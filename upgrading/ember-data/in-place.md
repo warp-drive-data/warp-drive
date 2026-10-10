@@ -83,8 +83,8 @@ a missing peer dependency by default, so an addon that lists `ember-data` as a p
 `ember-cli-mirage` or `ember-changeset`, keeps 4.12 in the lockfile after the `remove`. That copy
 does harm. `ember-changeset` 5 imports `@ember-data/model` whenever its
 `dependencySatisfies('ember-data', '*')` macro is true, so the app would load two data libraries.
-Tell pnpm to leave those peers unresolved, then remove and add the addons that list them so pnpm
-resolves them again:
+Tell pnpm to leave those peers unresolved. Then remove and add the addons that list them, so pnpm
+resolves the addons again without the peer:
 
 ```json [package.json]
 {
@@ -288,6 +288,12 @@ can ship on its own:
 - **Resolve the 5.x deprecations** the app prints, one flag at a time, and record each in the
   `deprecations` block of Step 2 or by raising `compatWith`. The
   [Deprecations API docs](/api/@warp-drive/core/build-config/deprecations/) list every flag.
+  Two show up in most 4.12 apps. `DEPRECATE_NON_STRICT_TYPES` fires for a relationship type
+  written in camelCase, such as `hasMany('coreComponent')`, and for a plural model name such as
+  `baseload-models`. Rename the model file, then run the `no-invalid-resource-types` rule of
+  `eslint-plugin-warp-drive` with `--fix` to rename the type strings at the call sites.
+  `DEPRECATE_LEGACY_REQUEST_METHODS` fires for every `record.save()`. It goes away with the
+  request builders in the next item, so leave it until then.
 - **Convert Models to schemas** with the [`migrate-to-schema` codemod](/upgrading/v5/codemods.md#migrate-to-schema),
   adding its output to the `schemas` option. [Step 5](/upgrading/v5/index.md#step-5-convert-profit)
   of the 4.x → 5.x guide walks through what it generates.
