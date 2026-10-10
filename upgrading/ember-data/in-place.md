@@ -36,34 +36,39 @@ request APIs, see [Adopting the Request APIs on 4.12](/upgrading/ember-data/incr
 
 ## Step 1 - Swap the packages
 
-Remove `ember-data`, any `@ember-data/*` package listed next to it, and the DefinitelyTyped
-packages. Then install the five packages that make up WarpDrive for Ember. `ember-data` and
-`@warp-drive/*` never share a package name, so nothing overlaps and no mirror packages are
+Remove `ember-data` and any `@ember-data/*` package listed next to it. Then install the five
+packages that make up WarpDrive for Ember, as devDependencies, where `ember-data` was. `ember-data`
+and `@warp-drive/*` never share a package name, so nothing overlaps and no mirror packages are
 involved.
 
 ::: code-group
 
 ```sh [pnpm]
-pnpm remove ember-data @types/ember-data @types/ember-data__adapter @types/ember-data__model @types/ember-data__serializer @types/ember-data__store
-pnpm add -E @warp-drive/core@latest @warp-drive/json-api@latest @warp-drive/ember@latest @warp-drive/legacy@latest @warp-drive/utilities@latest
+pnpm remove ember-data
+pnpm add -D -E @warp-drive/core@latest @warp-drive/json-api@latest @warp-drive/ember@latest @warp-drive/legacy@latest @warp-drive/utilities@latest
 ```
 
 ```sh [npm]
-npm remove ember-data @types/ember-data @types/ember-data__adapter @types/ember-data__model @types/ember-data__serializer @types/ember-data__store
-npm add -E @warp-drive/core@latest @warp-drive/json-api@latest @warp-drive/ember@latest @warp-drive/legacy@latest @warp-drive/utilities@latest
+npm remove ember-data
+npm add -D -E @warp-drive/core@latest @warp-drive/json-api@latest @warp-drive/ember@latest @warp-drive/legacy@latest @warp-drive/utilities@latest
 ```
 
 ```sh [yarn]
-yarn remove ember-data @types/ember-data @types/ember-data__adapter @types/ember-data__model @types/ember-data__serializer @types/ember-data__store
-yarn add -E @warp-drive/core@latest @warp-drive/json-api@latest @warp-drive/ember@latest @warp-drive/legacy@latest @warp-drive/utilities@latest
+yarn remove ember-data
+yarn add -D -E @warp-drive/core@latest @warp-drive/json-api@latest @warp-drive/ember@latest @warp-drive/legacy@latest @warp-drive/utilities@latest
 ```
 
 ```sh [bun]
-bun remove ember-data @types/ember-data @types/ember-data__adapter @types/ember-data__model @types/ember-data__serializer @types/ember-data__store
-bun add --exact @warp-drive/core@latest @warp-drive/json-api@latest @warp-drive/ember@latest @warp-drive/legacy@latest @warp-drive/utilities@latest
+bun remove ember-data
+bun add --dev --exact @warp-drive/core@latest @warp-drive/json-api@latest @warp-drive/ember@latest @warp-drive/legacy@latest @warp-drive/utilities@latest
 ```
 
 :::
+
+A TypeScript app also removes the DefinitelyTyped packages `@types/ember-data`,
+`@types/ember-data__adapter`, `@types/ember-data__model`, `@types/ember-data__serializer` and
+`@types/ember-data__store`, in a second `remove` command. A JavaScript app skips that command.
+pnpm and yarn stop with an error when a listed package is not installed.
 
 Those five are the whole install. `@warp-drive/build-config`, which the next step uses, arrives
 as a dependency of `@warp-drive/core`. Two optional packages:
@@ -71,7 +76,25 @@ as a dependency of `@warp-drive/core`. Two optional packages:
 - `@ember-data/debug` keeps the Data pane of the Ember Inspector working. `ember-data` brought it
   along; now you install it yourself.
 - `ember-inflector` stays only if your own code imports it. WarpDrive no longer reads its rules.
-  Step 5 covers moving custom pluralization rules over.
+  Step 6 covers moving custom pluralization rules over.
+
+Then check that `ember-data` is gone with `pnpm why ember-data` or `npm ls ember-data`. pnpm installs
+a missing peer dependency by default, so an addon that lists `ember-data` as a peer, such as
+`ember-cli-mirage` or `ember-changeset`, keeps 4.12 in the lockfile after the `remove`. That copy
+does harm. `ember-changeset` 5 imports `@ember-data/model` whenever its
+`dependencySatisfies('ember-data', '*')` macro is true, so the app would load two data libraries.
+Tell pnpm to leave those peers unresolved, then remove and add the addons that list them so pnpm
+resolves them again:
+
+```json [package.json]
+{
+  "pnpm": {
+    "peerDependencyRules": {
+      "ignoreMissing": ["ember-data", "@ember-data/*"]
+    }
+  }
+}
+```
 
 ## Step 2 - Configure the build
 
@@ -174,7 +197,23 @@ export default class Store extends AppStore {
 Drop the constructor that built a [`RequestManager`](/api/@warp-drive/core/classes/RequestManager) by hand. `useLegacyStore` builds it, and the
 `handlers` option is where your own handlers go.
 
-## Step 5 - Rewrite the imports
+## Step 5 - Own the transforms
+
+`ember-data` also registered the four default transforms, `string`, `number`, `boolean` and `date`.
+Every `attr('string')` resolves its transform through the container, so the app provides them now.
+Create one file per transform under `app/transforms/`:
+
+```js [app/transforms/string.js]
+export { StringTransform as default } from '@warp-drive/legacy/serializer/transform';
+```
+
+The other three files, `number.js`, `boolean.js` and `date.js`, re-export `NumberTransform`,
+`BooleanTransform` and `DateTransform` from the same module. Without them the first request fails
+with ``Unable to find the transform for `attr('string')` ``, and a route that loads the current user
+on boot sends the app to its logged-out state. Transforms you wrote yourself stay where they are.
+Step 6 rewrites their import.
+
+## Step 6 - Rewrite the imports
 
 Every module that came from `ember-data` now has a home in `@warp-drive/*`. Two things changed
 besides the module names: `Model` keeps its default export, but the adapter, serializer and
@@ -203,8 +242,13 @@ handler all live in `@warp-drive/core`.
 Let the linter do the bulk of it. Install
 [`eslint-plugin-warp-drive`](/guides/linting/index.md), enable its `no-legacy-imports` rule, and
 run ESLint with `--fix`. The rule rewrites the module paths and turns the default imports above
-into the named ones, which covers every row of the table except the last two:
+into the named ones. Three cases are left for you:
 
+- It rewrites `import` declarations only. The
+  `export { default } from '@ember-data/serializer/json-api';` that the app blueprint wrote to
+  `app/serializers/application.js` stays as it is. Change it by hand to
+  `export { JSONAPISerializer as default } from '@warp-drive/legacy/serializer/json-api';`. An
+  adapter or transform re-exported the same way needs the same edit.
 - It reports `ember-data/store` as still living in a legacy package and leaves the import as
   written. Import your service from Step 4 instead.
 - It leaves `ember-inflector` alone, since it is not an `ember-data` package. Import `pluralize`
@@ -216,16 +260,25 @@ into the named ones, which covers every row of the table except the last two:
 Generators keep working. `ember g model`, `adapter`, `serializer` and `transform` now come from
 `@warp-drive/legacy` and write the 5.x imports.
 
-## Step 6 - Run the app and the tests
+## Step 7 - Run the app and the tests
 
 The runtime surface is the one you had. Models, adapters, serializers and the store's request
 methods are deprecated in 5.x but still work, which is what `compatWith: '4.12'` guarantees.
 What you should see is new deprecation output, one warning per 5.x deprecation the app trips.
 Leave those for now; the next section is where they get resolved.
 
-Tests need no new setup. Anything that imported `ember-data/store` or an `@ember-data/*` module
-was rewritten in Step 5, and the test helpers from `ember-qunit` resolve the store service the
-same way they did before.
+Tests need no new setup unless they use Mirage. Anything that imported `ember-data/store` or an
+`@ember-data/*` module was rewritten in Step 6, and the test helpers from `ember-qunit` resolve the
+store service the same way they did before.
+
+`ember-cli-mirage` needs one change. Its `discoverEmberDataModels()` returns nothing after Step 1,
+because the addon checks for `ember-data` with `dependencySatisfies` at build time. The Mirage
+schema then has no models, and every test that creates a record fails with an error such as
+`upgrade.update is not a function`. Write the Mirage models yourself under `mirage/models/`, one
+per Model, with the same `belongsTo` and `hasMany` fields and the same `inverse` options, and drop
+the `discoverEmberDataModels(...)` spread from `mirage/config.js`. Those files stay correct after
+the Models become schemas, which Mirage cannot discover either. To replace Mirage, see
+[Migrating from Mirage to Holodeck](/guides/the-manual/cookbook/migrate-from-mirage-to-holodeck.md).
 
 ## After the move
 
