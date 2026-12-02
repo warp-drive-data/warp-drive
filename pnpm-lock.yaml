@@ -492,7 +492,7 @@ catalogs:
       version: 4.1.0
     terser:
       specifier: ^5.51.2
-      version: 5.51.2
+      version: 5.51.3
     todomvc-app-css:
       specifier: ^2.4.3
       version: 2.4.3
@@ -2236,7 +2236,7 @@ importers:
         version: 1.21.4(@glint/template@1.11.1)
       '@embroider/vite':
         specifier: 'catalog:'
-        version: 1.8.0(06e706818d9ae56bf9b02efdf8616be9)
+        version: 1.8.0(67599cb6082caff519e323355faacd86)
       '@glimmer/component':
         specifier: 'catalog:'
         version: 2.2.1
@@ -2263,7 +2263,7 @@ importers:
         version: file:packages/holodeck(94220347feafe5312c701fdcd5e3c417)
       '@warp-drive/internal-config':
         specifier: workspace:*
-        version: file:tools/internal-config(51c4e04b695b179d084f0270de3eb558)
+        version: file:tools/internal-config(d9c992c26c342aff32b86bd9f633ebfa)
       '@warp-drive/json-api':
         specifier: workspace:*
         version: file:warp-drive-packages/json-api(fc568952c2b64a0d8f9de57bbd92eeed)
@@ -2293,7 +2293,7 @@ importers:
         version: file:packages/eslint-plugin-warp-drive(327be7eca3708bfd1cfa8ee6769da09e)
       terser:
         specifier: 'catalog:'
-        version: 5.51.2
+        version: 5.51.3
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -2302,7 +2302,7 @@ importers:
         version: typescript@7.1.0-beta
       vite:
         specifier: 'catalog:'
-        version: 8.3.8(terser@5.51.2)
+        version: 8.3.8(terser@5.51.3)
 
   tests/dont-write-new-tests-here:
     devDependencies:
@@ -2536,7 +2536,7 @@ importers:
         version: 1.21.4
       '@embroider/vite':
         specifier: 'catalog:'
-        version: 1.8.0(a7399e9bfb95f639bfb823d88fa46048)
+        version: 1.8.0(2e5405a7f52d9c114e9052a820350f68)
       '@glimmer/component':
         specifier: 'catalog:'
         version: 2.2.1
@@ -2557,7 +2557,7 @@ importers:
         version: file:warp-drive-packages/ember(003609852ad14d971167cac14c653aa5)
       '@warp-drive/internal-config':
         specifier: workspace:*
-        version: file:tools/internal-config(a8c63d0e34369a2028e04d18da523f50)
+        version: file:tools/internal-config(b37564cd64cc7c6d48f390049961e303)
       '@warp-drive/legacy':
         specifier: workspace:*
         version: file:warp-drive-packages/legacy(c65e2ecade10f24aed7d6a4922d74509)
@@ -2578,10 +2578,10 @@ importers:
         version: 0.1.1(@babel/core@7.29.13)
       terser:
         specifier: 'catalog:'
-        version: 5.51.2
+        version: 5.51.3
       vite:
         specifier: 'catalog:'
-        version: 8.3.8(terser@5.51.2)
+        version: 8.3.8(terser@5.51.3)
     devDependencies:
       typescript-7:
         specifier: 'catalog:'
@@ -2618,7 +2618,7 @@ importers:
         version: 1.21.4
       '@embroider/vite':
         specifier: 'catalog:'
-        version: 1.8.0(a7399e9bfb95f639bfb823d88fa46048)
+        version: 1.8.0(2e5405a7f52d9c114e9052a820350f68)
       '@glimmer/component':
         specifier: 'catalog:'
         version: 2.2.1
@@ -2633,7 +2633,7 @@ importers:
         version: file:warp-drive-packages/ember(003609852ad14d971167cac14c653aa5)
       '@warp-drive/internal-config':
         specifier: workspace:*
-        version: file:tools/internal-config(a8c63d0e34369a2028e04d18da523f50)
+        version: file:tools/internal-config(b37564cd64cc7c6d48f390049961e303)
       '@warp-drive/json-api':
         specifier: workspace:*
         version: file:warp-drive-packages/json-api(7ed30833f46dd76a9c0fa78b437fe7b2)
@@ -2657,13 +2657,13 @@ importers:
         version: 0.1.1(@babel/core@7.29.13)
       terser:
         specifier: 'catalog:'
-        version: 5.51.2
+        version: 5.51.3
       typescript-7:
         specifier: 'catalog:'
         version: typescript@7.1.0-beta
       vite:
         specifier: 'catalog:'
-        version: 8.3.8(terser@5.51.2)
+        version: 8.3.8(terser@5.51.3)
 
   tests/ember-data__model:
     devDependencies:
@@ -2717,7 +2717,7 @@ importers:
         version: 1.21.4
       '@embroider/vite':
         specifier: 'catalog:'
-        version: 1.8.0(a7399e9bfb95f639bfb823d88fa46048)
+        version: 1.8.0(2e5405a7f52d9c114e9052a820350f68)
       '@glimmer/component':
         specifier: 'catalog:'
         version: 2.2.1
@@ -2738,7 +2738,7 @@ importers:
         version: file:warp-drive-packages/ember(003609852ad14d971167cac14c653aa5)
       '@warp-drive/internal-config':
         specifier: workspace:*
-        version: file:tools/internal-config(a8c63d0e34369a2028e04d18da523f50)
+        version: file:tools/internal-config(b37564cd64cc7c6d48f390049961e303)
       babel-plugin-ember-template-compilation:
         specifier: 'catalog:'
         version: 4.0.1
@@ -2753,13 +2753,13 @@ importers:
         version: 0.1.1(@babel/core@7.29.13)
       terser:
         specifier: 'catalog:'
-        version: 5.51.2
+        version: 5.51.3
       typescript-7:
         specifier: 'catalog:'
         version: typescript@7.1.0-beta
       vite:
         specifier: 'catalog:'
-        version: 8.3.8(terser@5.51.2)
+        version: 8.3.8(terser@5.51.3)
 
   tests/ember-data__request:
     devDependencies:
@@ -2795,7 +2795,7 @@ importers:
         version: 1.21.4
       '@embroider/vite':
         specifier: 'catalog:'
-        version: 1.8.0(a7399e9bfb95f639bfb823d88fa46048)
+        version: 1.8.0(2e5405a7f52d9c114e9052a820350f68)
       '@glimmer/component':
         specifier: 'catalog:'
         version: 2.2.1
@@ -2819,7 +2819,7 @@ importers:
         version: file:packages/holodeck(7ed30833f46dd76a9c0fa78b437fe7b2)
       '@warp-drive/internal-config':
         specifier: workspace:*
-        version: file:tools/internal-config(a8c63d0e34369a2028e04d18da523f50)
+        version: file:tools/internal-config(b37564cd64cc7c6d48f390049961e303)
       babel-plugin-ember-template-compilation:
         specifier: 'catalog:'
         version: 4.0.1
@@ -2834,13 +2834,13 @@ importers:
         version: 0.1.1(@babel/core@7.29.13)
       terser:
         specifier: 'catalog:'
-        version: 5.51.2
+        version: 5.51.3
       typescript-7:
         specifier: 'catalog:'
         version: typescript@7.1.0-beta
       vite:
         specifier: 'catalog:'
-        version: 8.3.8(terser@5.51.2)
+        version: 8.3.8(terser@5.51.3)
 
   tests/example-app-ember:
     devDependencies:
@@ -3008,7 +3008,7 @@ importers:
         version: 1.21.4(@glint/template@1.11.1)
       '@embroider/vite':
         specifier: 'catalog:'
-        version: 1.8.0(06e706818d9ae56bf9b02efdf8616be9)
+        version: 1.8.0(67599cb6082caff519e323355faacd86)
       '@glimmer/component':
         specifier: 'catalog:'
         version: 2.2.1
@@ -3041,7 +3041,7 @@ importers:
         version: file:packages/holodeck(94220347feafe5312c701fdcd5e3c417)
       '@warp-drive/internal-config':
         specifier: workspace:*
-        version: file:tools/internal-config(51c4e04b695b179d084f0270de3eb558)
+        version: file:tools/internal-config(d9c992c26c342aff32b86bd9f633ebfa)
       '@warp-drive/json-api':
         specifier: workspace:*
         version: file:warp-drive-packages/json-api(fc568952c2b64a0d8f9de57bbd92eeed)
@@ -3065,13 +3065,13 @@ importers:
         version: 0.1.1(@babel/core@7.29.13)
       terser:
         specifier: 'catalog:'
-        version: 5.51.2
+        version: 5.51.3
       typescript-7:
         specifier: 'catalog:'
         version: typescript@7.1.0-beta
       vite:
         specifier: 'catalog:'
-        version: 8.3.8(terser@5.51.2)
+        version: 8.3.8(terser@5.51.3)
 
   tests/framework-ember:
     devDependencies:
@@ -3098,7 +3098,7 @@ importers:
         version: 1.21.4(@glint/template@1.11.1)
       '@embroider/vite':
         specifier: 'catalog:'
-        version: 1.8.0(06e706818d9ae56bf9b02efdf8616be9)
+        version: 1.8.0(67599cb6082caff519e323355faacd86)
       '@glimmer/component':
         specifier: 'catalog:'
         version: 2.2.1
@@ -3128,7 +3128,7 @@ importers:
         version: file:packages/holodeck(9d6348a351ac239b72aa6271b6ae8820)
       '@warp-drive/internal-config':
         specifier: workspace:*
-        version: file:tools/internal-config(51c4e04b695b179d084f0270de3eb558)
+        version: file:tools/internal-config(d9c992c26c342aff32b86bd9f633ebfa)
       '@warp-drive/json-api':
         specifier: workspace:*
         version: file:warp-drive-packages/json-api(fc568952c2b64a0d8f9de57bbd92eeed)
@@ -3155,7 +3155,7 @@ importers:
         version: 0.1.1(@babel/core@7.29.13)
       terser:
         specifier: 'catalog:'
-        version: 5.51.2
+        version: 5.51.3
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -3164,7 +3164,7 @@ importers:
         version: typescript@7.1.0-beta
       vite:
         specifier: 'catalog:'
-        version: 8.3.8(terser@5.51.2)
+        version: 8.3.8(terser@5.51.3)
 
   tests/framework-react:
     devDependencies:
@@ -3383,7 +3383,7 @@ importers:
         version: 1.21.4
       '@embroider/vite':
         specifier: 'catalog:'
-        version: 1.8.0(a7399e9bfb95f639bfb823d88fa46048)
+        version: 1.8.0(2e5405a7f52d9c114e9052a820350f68)
       '@glimmer/component':
         specifier: 'catalog:'
         version: 2.2.1
@@ -3404,7 +3404,7 @@ importers:
         version: file:packages/holodeck(79d57da5f3a6a25ea1e19def19c0522a)
       '@warp-drive/internal-config':
         specifier: workspace:*
-        version: file:tools/internal-config(a8c63d0e34369a2028e04d18da523f50)
+        version: file:tools/internal-config(b37564cd64cc7c6d48f390049961e303)
       '@warp-drive/json-api':
         specifier: workspace:*
         version: file:warp-drive-packages/json-api(7ed30833f46dd76a9c0fa78b437fe7b2)
@@ -3428,13 +3428,13 @@ importers:
         version: 0.1.1(@babel/core@7.29.13)
       terser:
         specifier: 'catalog:'
-        version: 5.51.2
+        version: 5.51.3
       typescript-7:
         specifier: 'catalog:'
         version: typescript@7.1.0-beta
       vite:
         specifier: 'catalog:'
-        version: 8.3.8(terser@5.51.2)
+        version: 8.3.8(terser@5.51.3)
 
   tests/legacy:
     devDependencies:
@@ -3464,7 +3464,7 @@ importers:
         version: 1.21.4(@glint/template@1.11.1)
       '@embroider/vite':
         specifier: 'catalog:'
-        version: 1.8.0(06e706818d9ae56bf9b02efdf8616be9)
+        version: 1.8.0(67599cb6082caff519e323355faacd86)
       '@glimmer/component':
         specifier: 'catalog:'
         version: 2.2.1
@@ -3491,7 +3491,7 @@ importers:
         version: file:packages/holodeck(9d6348a351ac239b72aa6271b6ae8820)
       '@warp-drive/internal-config':
         specifier: workspace:*
-        version: file:tools/internal-config(51c4e04b695b179d084f0270de3eb558)
+        version: file:tools/internal-config(d9c992c26c342aff32b86bd9f633ebfa)
       '@warp-drive/json-api':
         specifier: workspace:*
         version: file:warp-drive-packages/json-api(fc568952c2b64a0d8f9de57bbd92eeed)
@@ -3521,7 +3521,7 @@ importers:
         version: file:packages/eslint-plugin-warp-drive(327be7eca3708bfd1cfa8ee6769da09e)
       terser:
         specifier: 'catalog:'
-        version: 5.51.2
+        version: 5.51.3
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -3530,7 +3530,7 @@ importers:
         version: typescript@7.1.0-beta
       vite:
         specifier: 'catalog:'
-        version: 8.3.8(terser@5.51.2)
+        version: 8.3.8(terser@5.51.3)
 
   tests/performance:
     devDependencies:
@@ -3560,7 +3560,7 @@ importers:
         version: 1.21.4
       '@embroider/vite':
         specifier: 'catalog:'
-        version: 1.8.0(6afc50813187e98e58e465a805852bae)
+        version: 1.8.0(0138621a694eb984c2cee2eec1345730)
       '@glimmer/component':
         specifier: 'catalog:'
         version: 2.2.1
@@ -3575,7 +3575,7 @@ importers:
         version: file:warp-drive-packages/ember(003609852ad14d971167cac14c653aa5)
       '@warp-drive/internal-config':
         specifier: workspace:*
-        version: file:tools/internal-config(c90b5af261c110f32017a6eb04a71097)
+        version: file:tools/internal-config(5adedb66abf1be0a28c3fb11b3b7f2d8)
       '@warp-drive/json-api':
         specifier: workspace:*
         version: file:warp-drive-packages/json-api(7ed30833f46dd76a9c0fa78b437fe7b2)
@@ -3599,13 +3599,13 @@ importers:
         version: 0.1.1(@babel/core@7.29.13)
       terser:
         specifier: 'catalog:'
-        version: 5.51.2
+        version: 5.51.3
       typescript:
         specifier: 6.0.3
         version: 6.0.3
       vite:
         specifier: 'catalog:'
-        version: 8.3.8(@types/node@26.6.6)(terser@5.51.2)
+        version: 8.3.8(@types/node@26.6.6)(terser@5.51.3)
       vite-bundle-analyzer:
         specifier: 'catalog:'
         version: 1.3.9
@@ -3674,7 +3674,7 @@ importers:
         version: 1.21.4
       '@embroider/vite':
         specifier: 'catalog:'
-        version: 1.8.0(a7399e9bfb95f639bfb823d88fa46048)
+        version: 1.8.0(2e5405a7f52d9c114e9052a820350f68)
       '@glimmer/component':
         specifier: 'catalog:'
         version: 2.2.1
@@ -3695,7 +3695,7 @@ importers:
         version: file:warp-drive-packages/ember(003609852ad14d971167cac14c653aa5)
       '@warp-drive/internal-config':
         specifier: workspace:*
-        version: file:tools/internal-config(a8c63d0e34369a2028e04d18da523f50)
+        version: file:tools/internal-config(b37564cd64cc7c6d48f390049961e303)
       babel-plugin-ember-template-compilation:
         specifier: 'catalog:'
         version: 4.0.1
@@ -3713,13 +3713,13 @@ importers:
         version: 0.1.1(@babel/core@7.29.13)
       terser:
         specifier: 'catalog:'
-        version: 5.51.2
+        version: 5.51.3
       typescript-7:
         specifier: 'catalog:'
         version: typescript@7.1.0-beta
       vite:
         specifier: 'catalog:'
-        version: 8.3.8(terser@5.51.2)
+        version: 8.3.8(terser@5.51.3)
 
   tests/warp-drive__schema: {}
 
@@ -11737,8 +11737,8 @@ packages:
     resolution: {integrity: sha512-G13vtMYPT/J8A4X2SjdtBTphZlrp1gKv6hZiOjw14RCWg6GbHuQBGtjlx75xLbYV/wEc0D7G5K4rxKP/cXk8Bw==}
     engines: {node: '>=10'}
 
-  terser@5.51.2:
-    resolution: {integrity: sha512-bWnjSNscmuI+GJze6ZupnHP8G/cTcsJF+bXCeQknk2SHQsgbNJnLrqiH9jZ2W4STPVXH2mDKKRX3iwPhc9Cn/Q==}
+  terser@5.51.3:
+    resolution: {integrity: sha512-j5jPZZ6Sz0Eg2unusKhdRzUhUlHXJ3Bw2AkIXyJ6AqajWwihUlZOdJS+KSnZzmtVk6mFGdm3hHg0+M2sgyEz5Q==}
     engines: {node: '>=10'}
     hasBin: true
 
@@ -14283,33 +14283,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@embroider/vite@1.8.0(06e706818d9ae56bf9b02efdf8616be9)':
-    dependencies:
-      '@embroider/core': 4.6.10(@glint/template@1.11.1)
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@embroider/reverse-exports': 0.2.0
-      assert-never: 1.4.0
-      browserslist: 4.29.5
-      browserslist-to-esbuild: 2.1.1(browserslist@4.29.5)
-      chalk: 5.6.2
-      content-tag: 4.2.1
-      debug: 4.4.3
-      fast-glob: 3.3.3
-      fs-extra: 10.1.0
-      jsdom: 25.0.1
-      send: 1.2.1
-      terser: 5.51.2
-      vite: 8.3.8(terser@5.51.2)
-    optionalDependencies:
-      '@babel/core': 7.29.13
-    transitivePeerDependencies:
-      - '@glint/template'
-      - bufferutil
-      - canvas
-      - supports-color
-      - utf-8-validate
-
-  '@embroider/vite@1.8.0(6afc50813187e98e58e465a805852bae)':
+  '@embroider/vite@1.8.0(0138621a694eb984c2cee2eec1345730)':
     dependencies:
       '@embroider/core': 4.6.10
       '@embroider/macros': 1.21.4
@@ -14324,8 +14298,60 @@ snapshots:
       fs-extra: 10.1.0
       jsdom: 25.0.1
       send: 1.2.1
-      terser: 5.51.2
-      vite: 8.3.8(@types/node@26.6.6)(terser@5.51.2)
+      terser: 5.51.3
+      vite: 8.3.8(@types/node@26.6.6)(terser@5.51.3)
+    optionalDependencies:
+      '@babel/core': 7.29.13
+    transitivePeerDependencies:
+      - '@glint/template'
+      - bufferutil
+      - canvas
+      - supports-color
+      - utf-8-validate
+
+  '@embroider/vite@1.8.0(2e5405a7f52d9c114e9052a820350f68)':
+    dependencies:
+      '@embroider/core': 4.6.10
+      '@embroider/macros': 1.21.4
+      '@embroider/reverse-exports': 0.2.0
+      assert-never: 1.4.0
+      browserslist: 4.29.5
+      browserslist-to-esbuild: 2.1.1(browserslist@4.29.5)
+      chalk: 5.6.2
+      content-tag: 4.2.1
+      debug: 4.4.3
+      fast-glob: 3.3.3
+      fs-extra: 10.1.0
+      jsdom: 25.0.1
+      send: 1.2.1
+      terser: 5.51.3
+      vite: 8.3.8(terser@5.51.3)
+    optionalDependencies:
+      '@babel/core': 7.29.13
+    transitivePeerDependencies:
+      - '@glint/template'
+      - bufferutil
+      - canvas
+      - supports-color
+      - utf-8-validate
+
+  '@embroider/vite@1.8.0(67599cb6082caff519e323355faacd86)':
+    dependencies:
+      '@embroider/core': 4.6.10(@glint/template@1.11.1)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
+      '@embroider/reverse-exports': 0.2.0
+      assert-never: 1.4.0
+      browserslist: 4.29.5
+      browserslist-to-esbuild: 2.1.1(browserslist@4.29.5)
+      chalk: 5.6.2
+      content-tag: 4.2.1
+      debug: 4.4.3
+      fast-glob: 3.3.3
+      fs-extra: 10.1.0
+      jsdom: 25.0.1
+      send: 1.2.1
+      terser: 5.51.3
+      vite: 8.3.8(terser@5.51.3)
     optionalDependencies:
       '@babel/core': 7.29.13
     transitivePeerDependencies:
@@ -14350,34 +14376,8 @@ snapshots:
       fs-extra: 10.1.0
       jsdom: 25.0.1
       send: 1.2.1
-      terser: 5.51.2
+      terser: 5.51.3
       vite: 8.3.8
-    optionalDependencies:
-      '@babel/core': 7.29.13
-    transitivePeerDependencies:
-      - '@glint/template'
-      - bufferutil
-      - canvas
-      - supports-color
-      - utf-8-validate
-
-  '@embroider/vite@1.8.0(a7399e9bfb95f639bfb823d88fa46048)':
-    dependencies:
-      '@embroider/core': 4.6.10
-      '@embroider/macros': 1.21.4
-      '@embroider/reverse-exports': 0.2.0
-      assert-never: 1.4.0
-      browserslist: 4.29.5
-      browserslist-to-esbuild: 2.1.1(browserslist@4.29.5)
-      chalk: 5.6.2
-      content-tag: 4.2.1
-      debug: 4.4.3
-      fast-glob: 3.3.3
-      fs-extra: 10.1.0
-      jsdom: 25.0.1
-      send: 1.2.1
-      terser: 5.51.2
-      vite: 8.3.8(terser@5.51.2)
     optionalDependencies:
       '@babel/core': 7.29.13
     transitivePeerDependencies:
@@ -15626,16 +15626,6 @@ snapshots:
   '@rolldown/binding-win32-x64-msvc@1.3.0':
     optional: true
 
-  '@rolldown/plugin-babel@0.3.1(2aa807cafbd3ccdb795a87e7d7aaaedb)':
-    dependencies:
-      '@babel/core': 7.29.13
-      artichokie: 0.4.5
-      picomatch: 4.0.7
-    optionalDependencies:
-      '@babel/plugin-transform-runtime': 7.29.7(@babel/core@7.29.13)
-      '@babel/runtime': 7.29.14
-      vite: 8.3.8(@types/node@26.6.6)(terser@5.51.2)
-
   '@rolldown/plugin-babel@0.3.1(2b8a51ab1f9dd9d6be81b546f979b595)':
     dependencies:
       '@babel/core': 7.29.13
@@ -15643,15 +15633,6 @@ snapshots:
       picomatch: 4.0.7
     optionalDependencies:
       '@babel/runtime': 7.29.14
-
-  '@rolldown/plugin-babel@0.3.1(34a616c46f969eb4835cfbbbdc7a86f8)':
-    dependencies:
-      '@babel/core': 7.29.13
-      artichokie: 0.4.5
-      picomatch: 4.0.7
-    optionalDependencies:
-      '@babel/runtime': 7.29.14
-      vite: 8.3.8(terser@5.51.2)
 
   '@rolldown/plugin-babel@0.3.1(427a610b4dd6f769456c69163c7174ca)':
     dependencies:
@@ -15661,6 +15642,25 @@ snapshots:
     optionalDependencies:
       '@babel/runtime': 7.29.14
       vite: 8.3.8
+
+  '@rolldown/plugin-babel@0.3.1(509e56fcf08130f94151eda5ce6a8380)':
+    dependencies:
+      '@babel/core': 7.29.13
+      artichokie: 0.4.5
+      picomatch: 4.0.7
+    optionalDependencies:
+      '@babel/plugin-transform-runtime': 7.29.7(@babel/core@7.29.13)
+      '@babel/runtime': 7.29.14
+      vite: 8.3.8(@types/node@26.6.6)(terser@5.51.3)
+
+  '@rolldown/plugin-babel@0.3.1(63eba0ddabfef6af9173e6c558e25e78)':
+    dependencies:
+      '@babel/core': 7.29.13
+      artichokie: 0.4.5
+      picomatch: 4.0.7
+    optionalDependencies:
+      '@babel/runtime': 7.29.14
+      vite: 8.3.8(terser@5.51.3)
 
   '@rolldown/plugin-babel@0.3.1(@babel/core@7.29.13)':
     dependencies:
@@ -15747,7 +15747,7 @@ snapshots:
     dependencies:
       serialize-javascript: 7.1.4
       smob: 1.6.2
-      terser: 5.51.2
+      terser: 5.51.3
     optionalDependencies:
       rollup: 4.68.3
 
@@ -17224,13 +17224,13 @@ snapshots:
       - vite
       - vue-tsc
 
-  '@warp-drive/internal-config@file:tools/internal-config(51c4e04b695b179d084f0270de3eb558)':
+  '@warp-drive/internal-config@file:tools/internal-config(5adedb66abf1be0a28c3fb11b3b7f2d8)':
     dependencies:
       '@babel/core': 7.29.13
       '@babel/eslint-parser': 8.0.7(@babel/core@7.29.13)(eslint@10.14.0)
       '@eslint/js': 10.0.1(eslint@10.14.0)
-      '@nullvoxpopuli/ember-rolldown': 2.13.0(1cc2b6dc6ba8b1e0c159c86b34b6aedd)
-      '@rolldown/plugin-babel': 0.3.1(34a616c46f969eb4835cfbbbdc7a86f8)
+      '@nullvoxpopuli/ember-rolldown': 2.13.0(bce1346ff0dd3733a164967226d86deb)
+      '@rolldown/plugin-babel': 0.3.1(509e56fcf08130f94151eda5ce6a8380)
       '@rollup/plugin-babel': 7.1.0(@babel/core@7.29.13)
       '@types/debug': 4.1.13
       '@typescript-eslint/eslint-plugin': 8.72.1(74d443500b8877a8decfabe88afc82df)
@@ -17554,13 +17554,13 @@ snapshots:
       - vite
       - vue-tsc
 
-  '@warp-drive/internal-config@file:tools/internal-config(a8c63d0e34369a2028e04d18da523f50)':
+  '@warp-drive/internal-config@file:tools/internal-config(b37564cd64cc7c6d48f390049961e303)':
     dependencies:
       '@babel/core': 7.29.13
       '@babel/eslint-parser': 8.0.7(@babel/core@7.29.13)(eslint@10.14.0)
       '@eslint/js': 10.0.1(eslint@10.14.0)
       '@nullvoxpopuli/ember-rolldown': 2.13.0(bce1346ff0dd3733a164967226d86deb)
-      '@rolldown/plugin-babel': 0.3.1(34a616c46f969eb4835cfbbbdc7a86f8)
+      '@rolldown/plugin-babel': 0.3.1(63eba0ddabfef6af9173e6c558e25e78)
       '@rollup/plugin-babel': 7.1.0(@babel/core@7.29.13)
       '@types/debug': 4.1.13
       '@typescript-eslint/eslint-plugin': 8.72.1(74d443500b8877a8decfabe88afc82df)
@@ -17609,13 +17609,13 @@ snapshots:
       - vite
       - vue-tsc
 
-  '@warp-drive/internal-config@file:tools/internal-config(c90b5af261c110f32017a6eb04a71097)':
+  '@warp-drive/internal-config@file:tools/internal-config(d9c992c26c342aff32b86bd9f633ebfa)':
     dependencies:
       '@babel/core': 7.29.13
       '@babel/eslint-parser': 8.0.7(@babel/core@7.29.13)(eslint@10.14.0)
       '@eslint/js': 10.0.1(eslint@10.14.0)
-      '@nullvoxpopuli/ember-rolldown': 2.13.0(bce1346ff0dd3733a164967226d86deb)
-      '@rolldown/plugin-babel': 0.3.1(2aa807cafbd3ccdb795a87e7d7aaaedb)
+      '@nullvoxpopuli/ember-rolldown': 2.13.0(1cc2b6dc6ba8b1e0c159c86b34b6aedd)
+      '@rolldown/plugin-babel': 0.3.1(63eba0ddabfef6af9173e6c558e25e78)
       '@rollup/plugin-babel': 7.1.0(@babel/core@7.29.13)
       '@types/debug': 4.1.13
       '@typescript-eslint/eslint-plugin': 8.72.1(74d443500b8877a8decfabe88afc82df)
@@ -22286,7 +22286,7 @@ snapshots:
       type-fest: 0.16.0
       unique-string: 2.0.0
 
-  terser@5.51.2:
+  terser@5.51.3:
     dependencies:
       '@jridgewell/source-map': 0.3.11
       acorn: 8.19.0
@@ -22985,7 +22985,7 @@ snapshots:
       '@types/node': 26.6.6
       fsevents: 2.3.3
 
-  vite@8.3.8(@types/node@26.6.6)(terser@5.51.2):
+  vite@8.3.8(@types/node@26.6.6)(terser@5.51.3):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -22995,9 +22995,9 @@ snapshots:
     optionalDependencies:
       '@types/node': 26.6.6
       fsevents: 2.3.3
-      terser: 5.51.2
+      terser: 5.51.3
 
-  vite@8.3.8(terser@5.51.2):
+  vite@8.3.8(terser@5.51.3):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -23006,7 +23006,7 @@ snapshots:
       tinyglobby: 0.2.17
     optionalDependencies:
       fsevents: 2.3.3
-      terser: 5.51.2
+      terser: 5.51.3
 
   vitefu@1.1.3(vite@8.3.8):
     optionalDependencies:
