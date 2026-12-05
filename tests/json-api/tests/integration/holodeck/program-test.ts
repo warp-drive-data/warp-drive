@@ -4,7 +4,7 @@ import type { Type } from '@warp-drive/core/types/symbols';
 import { module, test } from '@warp-drive/diagnostic';
 import { getIsRecording, MockServerHandler, setTestId } from '@warp-drive/holodeck';
 import { GET, PATCH } from '@warp-drive/holodeck/mock';
-import type { Program, SeedResource } from '@warp-drive/holodeck/program';
+import type { Program, RouteHandler, SeedResource } from '@warp-drive/holodeck/program';
 import { createProgram, Router, startProgram, updateProgram } from '@warp-drive/holodeck/program';
 import { buildBaseURL } from '@warp-drive/utilities';
 
@@ -47,6 +47,10 @@ function patchUser(manager: RequestManager, id: string, changes: Partial<SeedRes
 /**
  * A program that counts what runs, so that a test can assert what replay skips.
  */
+const typedForUser: RouteHandler<'/api/user/:id'> = {
+  request: (ctx) => ({ body: { data: ctx.find('user', ctx.params.id) } }),
+};
+
 function setupCountedProgram(): {
   program: Program;
   calls: { store: number; seed: number; define: number; handler: number };
@@ -294,7 +298,7 @@ module('Integration | holodeck | programs', function () {
           "Add the route to the program's Router, or declare an override for this request with " +
           "GET(this, 'api/user/1/pets', ...). " +
           'The router defines: GET /api/user/:id, PATCH /api/user/:id, POST /api/user/ops/bulk.create, ' +
-          'GET /api/pet/:id, DELETE /api/pet/:id.',
+          'GET /api/pet/:id, POST /api/pet, DELETE /api/pet/:id.',
         'recording names the missing route and both fixes'
       );
     } else {
@@ -509,6 +513,115 @@ module('Integration | holodeck | programs', function () {
     assert.equal(inFlight.content.data.attributes?.firstName, 'Christopher', 'a request in flight sees the write');
     assert.equal(inFlight.content.data.attributes?.lastName, 'Thoburn', 'a request in flight does not see after()');
     assert.equal(later.content.data.attributes?.lastName, 'Processed', 'a later request sees after()');
+  });
+
+  test('mintId gives each created resource the next id, and does not use an id again', async function (assert) {
+    startProgram(this, usersAndPets);
+    const manager = setupManager(this);
+    const create = (name: string) =>
+      manager.request<UserDocument>({
+        url: urlFor('api/pet'),
+        method: 'POST',
+        body: JSON.stringify({ data: { type: 'pet', attributes: { name } } }),
+      });
+
+    const first = await create('Muffin');
+    await manager.request({ url: urlFor('api/pet/3'), method: 'DELETE' });
+    const second = await create('Biscuit');
+
+    assert.equal(first.response?.status, 201, 'a POST with a body has status 201');
+    assert.equal(first.content.data.id, '3', 'the seed has pets 1 and 2, so the first new id is 3');
+    assert.equal(second.content.data.id, '4', 'the id of a removed resource is not used again');
+  });
+
+  test('a wrong call in a route handler fails while recording, with a message that names the fix', async function (assert) {
+    function explodes(): never {
+      throw new Error('the handler has a defect');
+    }
+    const loose: RouteHandler = {
+      request: (ctx) => ({ body: { data: ctx.find('user', ctx.params.userId) } }),
+    };
+    const failing = new Router((r) => {
+      r.GET('/api/wrong-param/:id', loose);
+      r.GET('/api/wrong-type/:id', { request: (ctx) => ({ body: { data: ctx.find('users', ctx.params.id) } }) });
+      r.POST('/api/no-body', { request: (ctx) => ({ body: { data: ctx.bodyResource() } }) });
+      r.GET('/api/throws', { request: () => explodes() });
+      r.GET('/api/typed/:id', {
+        // @ts-expect-error the pattern has no param "userId", so this does not compile
+        // oxlint-disable-next-line typescript/no-unsafe-argument
+        request: (ctx) => ({ body: { data: ctx.find('user', ctx.params.userId) } }),
+      });
+      // @ts-expect-error a handler typed for one pattern does not compile on another
+      r.GET('/api/pet/:petId', typedForUser);
+    });
+    startProgram(
+      this,
+      createProgram({ name: 'wrong calls', store: () => createStore(), seed: () => seed, router: failing })
+    );
+    const manager = setupManager(this);
+
+    const wrongParam = await failureOf(manager.request({ url: urlFor('api/wrong-param/1'), method: 'GET' }));
+    const wrongType = await failureOf(manager.request({ url: urlFor('api/wrong-type/1'), method: 'GET' }));
+    const noBody = await failureOf(manager.request({ url: urlFor('api/no-body'), method: 'POST' }));
+    const thrown = await failureOf(manager.request({ url: urlFor('api/throws'), method: 'GET' }));
+
+    if (!getIsRecording()) {
+      assert.true(wrongParam!.message.includes('This test started program "wrong calls".'), 'replay has no fixture');
+      return;
+    }
+    const prefix = (route: string) =>
+      `Holodeck: the route handler for ${route} in program "wrong calls" threw while recording request #0. `;
+    assert.equal(
+      wrongParam?.message,
+      prefix('GET /api/wrong-param/:id') +
+        'Holodeck: the route GET /api/wrong-param/:id has no param "userId". Its params are: id.',
+      'a wrong param name'
+    );
+    assert.equal(
+      wrongType?.message,
+      prefix('GET /api/wrong-type/:id') +
+        'Holodeck: ctx.find() names the resource type "users", and the program store has no schema for it. ' +
+        'The types are: user, pet.',
+      'a wrong resource type'
+    );
+    assert.equal(
+      noBody?.message,
+      prefix('POST /api/no-body') +
+        'Holodeck: ctx.bodyResource() needs a request body with one resource object in "data". ' +
+        'The body of this POST request is empty. ' +
+        'Send a body such as {"data":{"type":"user","attributes":{}}}, or read ctx.body for another shape.',
+      'a missing body'
+    );
+    assert.equal(thrown?.message, prefix('GET /api/throws') + 'the handler has a defect', 'a handler that throws');
+    assert.true(thrown!.stack!.includes('explodes'), 'the error keeps the stack of the handler');
+  });
+
+  test('a program that sets a reserved behavior fails when it boots', async function (assert) {
+    const program = createProgram({
+      name: 'reserved behavior',
+      store: () => createStore(),
+      seed: () => seed,
+      router,
+      behaviors: (r) => {
+        // @ts-expect-error the id behavior is reserved
+        r.POST('/api/pet', { id: '7' });
+      },
+    });
+    startProgram(this, program);
+
+    const error = await failureOf(setupManager(this).request({ url: urlFor('api/user/1'), method: 'GET' }));
+
+    if (getIsRecording()) {
+      assert.equal(
+        error?.message,
+        'Holodeck: program "reserved behavior" sets the behavior "id" for POST /api/pet. The behaviors id and patch are ' +
+          'reserved for generated programs, which this version of holodeck does not make. To assign an id in a route ' +
+          'handler, call ctx.mintId(type). To write more resources, call ctx.push().',
+        'recording rejects the reserved behavior'
+      );
+    } else {
+      assert.true(error!.message.includes('This test started program "reserved behavior".'), 'replay has no fixture');
+    }
   });
 
   test('startProgram rejects each wrong call with a message that names the fix', async function (assert) {

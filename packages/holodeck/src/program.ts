@@ -89,32 +89,71 @@ export interface HandlerResult {
 }
 
 /**
+ * @summary The resource object in `data` of a request body. A create has no id yet.
+ * @public
+ */
+export interface BodyResource {
+  type: string;
+  id?: string;
+  attributes?: Record<string, unknown>;
+  relationships?: Record<string, SeedRelationship | undefined>;
+}
+
+type ParamName<S extends string> = S extends `${infer Name}(${string}`
+  ? Name
+  : S extends `${infer Name}${'?' | '+' | '*'}`
+    ? Name
+    : S;
+type NamedGroups<P extends string> = P extends `${string}:${infer Rest}`
+  ? Rest extends `${infer Name}/${infer Tail}`
+    ? ParamName<Name> | NamedGroups<Tail>
+    : ParamName<Rest>
+  : never;
+
+/**
+ * `RouteParams<'/api/user/:id'>` is `{ readonly id: string }`. A pattern of type `string` gives a
+ * record of strings.
+ *
+ * @summary The named groups of a route pattern, as the type of `ctx.params`.
+ * @public
+ */
+export type RouteParams<P extends string = string> = string extends P
+  ? Readonly<Record<string, string>>
+  : Readonly<{ [K in NamedGroups<P> | (P extends `${string}*${string}` ? `${number}` : never)]: string }>;
+
+/**
  * @summary What a route handler receives: the program store, the parts of the request, and helpers that read and
  * write the store in seed shape.
  * @public
  */
-export interface ProgramContext {
+export interface ProgramContext<P extends string = string> {
   readonly store: Store;
-  readonly params: Readonly<Record<string, string>>;
+  /** The named groups of the route pattern. A name that the pattern does not have throws. */
+  readonly params: RouteParams<P>;
   readonly query: URLSearchParams;
+  /** The parsed JSON of the request body, or `null`. */
   readonly body: unknown;
   readonly route: string;
   readonly routeRequestNumber: number;
+  /** The resource object in `data` of the request body. Throws if the body has none. */
+  bodyResource(): BodyResource;
   find(type: string, id: string): SeedResource | null;
   findAll(type: string): SeedResource[];
   push(resources: SeedResource | Seed): void;
   remove(type: string, id: string): void;
-  desiredId(): string | null;
-  desiredPatch(): Seed | null;
-  commitDesiredPatch(): void;
+  /** The id for a resource that the route handler creates: one more than the highest numeric id of the type. */
+  mintId(type: string): string;
 }
 
 /**
+ * A handler in its own module can name its route pattern, so that `ctx.params` is typed:
+ * `export const GET: RouteHandler<'/api/user/:id'> = { ... }`.
+ *
  * @summary Answers the requests that match one route of a router.
  * @public
  */
-export interface RouteHandler {
-  request(ctx: ProgramContext, request: Request): HandlerResult | Promise<HandlerResult>;
+export interface RouteHandler<P extends string = string> {
+  request(ctx: ProgramContext<P>, request: Request): HandlerResult | Promise<HandlerResult>;
   protocols?: never;
   requestProtocol?: never;
   responseProtocol?: never;
@@ -124,13 +163,19 @@ export interface RouteHandler {
  * @summary A function that returns a route handler, called the first time a request matches the route.
  * @public
  */
-export type LazyHandler = () => RouteHandler | Promise<RouteHandler>;
+export type LazyHandler<P extends string = string> = () => RouteHandler<P> | Promise<RouteHandler<P>>;
 
 /**
+ * Each method takes a URL pattern and a route handler, or a function that returns the handler.
+ * `NoInfer` makes the pattern the only source of the param names, so that a handler typed for
+ * another pattern does not compile.
+ *
  * @summary The object a router's `define` callback receives, with one method per HTTP method.
  * @public
  */
-export type RouteMap = { [M in ProgramMethod]: (pattern: string, handler: LazyHandler) => void };
+export type RouteMap = {
+  [M in ProgramMethod]: <P extends string>(pattern: P, handler: NoInfer<RouteHandler<P> | LazyHandler<P>>) => void;
+};
 
 /**
  * @summary A per-route adjustment that a program applies to the requests it serves.
@@ -147,8 +192,10 @@ export interface Behavior {
    * It receives the context that the route handler received.
    */
   after?: (ctx: ProgramContext, request: Request) => void | Promise<void>;
-  id?: string;
-  patch?: Seed;
+  /** Reserved for the relay RFC. A program that sets it fails when it boots. */
+  id?: never;
+  /** Reserved for the relay RFC. A program that sets it fails when it boots. */
+  patch?: never;
 }
 
 /**
@@ -161,7 +208,7 @@ interface Route {
   method: ProgramMethod;
   pattern: string;
   matcher: URLPattern;
-  load: LazyHandler;
+  load: LazyHandler | null;
   handler: RouteHandler | null;
 }
 
@@ -175,6 +222,12 @@ const ROUTER_ROUTES = new WeakMap<Router, Route[]>();
  * ```ts
  * export const router = new Router((r) => {
  *   r.GET('/api/user/:id', async () => (await import('./handlers/user')).GET);
+ *   r.DELETE('/api/pet/:id', {
+ *     request(ctx) {
+ *       ctx.remove('pet', ctx.params.id);
+ *       return { body: null };
+ *     },
+ *   });
  * });
  * ```
  *
@@ -207,12 +260,17 @@ function routesOf(router: Router): Route[] {
   const defined: Route[] = [];
   const map = {} as RouteMap;
   for (const method of PROGRAM_METHODS) {
-    map[method] = (pattern: string, handler: LazyHandler) => {
-      if (typeof pattern !== 'string' || typeof handler !== 'function') {
+    map[method] = (pattern: string, handler: RouteHandler | LazyHandler) => {
+      const isHandler = Boolean(handler) && typeof handler === 'object';
+      if (typeof pattern !== 'string' || (!isHandler && typeof handler !== 'function')) {
         throw new Error(
-          `Holodeck: r.${method}() needs a URL pattern and a function that returns the route handler. ` +
-            `Use r.${method}('/api/user/:id', () => handler).`
+          `Holodeck: r.${method}() needs a URL pattern, and a route handler or a function that returns one. ` +
+            `Use r.${method}('/api/user/:id', { request(ctx) { ... } }) or ` +
+            `r.${method}('/api/user/:id', async () => (await import('./handlers/user')).${method}).`
         );
+      }
+      if (isHandler) {
+        checkHandler(handler, `${method} ${normalizePattern(pattern)}`, method);
       }
       const normalized = normalizePattern(pattern);
       if (defined.some((route) => route.method === method && route.pattern === normalized)) {
@@ -222,8 +280,8 @@ function routesOf(router: Router): Route[] {
         method,
         pattern: normalized,
         matcher: new URLPattern({ pathname: normalized }),
-        load: handler,
-        handler: null,
+        load: typeof handler === 'function' ? handler : null,
+        handler: typeof handler === 'function' ? null : handler,
       });
     };
   }
@@ -295,6 +353,27 @@ export function createProgram(definition: ProgramDefinition): Program {
   return program;
 }
 
+/**
+ * Checks a route handler when the router receives it, or when its function first returns it.
+ */
+function checkHandler(handler: unknown, routeKey: string, method: string): asserts handler is RouteHandler {
+  if (!handler || typeof handler !== 'object' || typeof (handler as RouteHandler).request !== 'function') {
+    throw new Error(
+      `Holodeck: the route ${routeKey} has no route handler. A route handler is an object with a request(ctx, request) method. ` +
+        `Use r.${method}('${routeKey.slice(method.length + 1)}', { request(ctx) { return { body: { data: null } }; } }), ` +
+        `or a function that returns such an object.`
+    );
+  }
+  for (const reserved of ['protocols', 'requestProtocol', 'responseProtocol']) {
+    if (reserved in handler) {
+      throw new Error(
+        `Holodeck: the route handler for ${routeKey} declares "${reserved}". The members protocols, requestProtocol, and ` +
+          `responseProtocol are reserved for safety protocols, which this version of holodeck does not run. Remove them.`
+      );
+    }
+  }
+}
+
 function describe(name: string | null): string {
   return name === null ? 'program (unnamed)' : `program ${JSON.stringify(name)}`;
 }
@@ -354,7 +433,8 @@ interface RouteBehaviors {
   each: Behavior[] | null;
 }
 
-const BEHAVIOR_FIELDS = new Set(['requestDelay', 'responseDelay', 'error', 'after', 'id', 'patch']);
+const BEHAVIOR_FIELDS = new Set(['requestDelay', 'responseDelay', 'error', 'after']);
+const RESERVED_BEHAVIOR_FIELDS = new Set(['id', 'patch']);
 
 /** A request that reached the program: its route, its counter, and its behavior are fixed. */
 interface Arrival {
@@ -382,6 +462,8 @@ class ProgramRun implements StartedProgram {
   declare private arrivals: Promise<unknown>;
   declare private behaviors: Map<string, RouteBehaviors>;
   declare private routeCounts: Map<string, number>;
+  /** Per type: the highest id that `ctx.mintId` returned in this test. */
+  declare private minted: Map<string, number>;
 
   constructor(program: Program, definition: ProgramDefinition, test: TestEntry) {
     this.name = program.name;
@@ -393,6 +475,7 @@ class ProgramRun implements StartedProgram {
     this.arrivals = Promise.resolve();
     this.behaviors = new Map();
     this.routeCounts = new Map();
+    this.minted = new Map();
   }
 
   /**
@@ -514,10 +597,17 @@ class ProgramRun implements StartedProgram {
         }
         for (const entry of Array.isArray(behavior) ? behavior : [behavior]) {
           for (const field of Object.keys(entry)) {
+            if (RESERVED_BEHAVIOR_FIELDS.has(field)) {
+              throw new Error(
+                `Holodeck: ${describe(this.name)} sets the behavior "${field}" for ${method} ${normalized}. The behaviors id and patch ` +
+                  `are reserved for generated programs, which this version of holodeck does not make. ` +
+                  `To assign an id in a route handler, call ctx.mintId(type). To write more resources, call ctx.push().`
+              );
+            }
             if (!BEHAVIOR_FIELDS.has(field)) {
               throw new Error(
-                `Holodeck: ${describe(this.name)} sets the behavior "${field}" for ${method} ${normalized}. ` +
-                  `This proof of concept supports: ${[...BEHAVIOR_FIELDS].join(', ')}.`
+                `Holodeck: ${describe(this.name)} sets the behavior "${field}" for ${method} ${normalized}, and no such behavior exists. ` +
+                  `The behaviors are: ${[...BEHAVIOR_FIELDS].join(', ')}.`
               );
             }
           }
@@ -563,9 +653,8 @@ class ProgramRun implements StartedProgram {
         route = candidate;
         params = {};
         for (const [name, value] of Object.entries(match.pathname.groups)) {
-          if (value !== undefined) {
-            params[name] = decodeURIComponent(value);
-          }
+          // An optional group that the URL does not have keeps its name, with no value.
+          params[name] = value === undefined ? (undefined as unknown as string) : decodeURIComponent(value);
         }
         break;
       }
@@ -621,10 +710,13 @@ class ProgramRun implements StartedProgram {
       try {
         result = await handler.request(ctx, new Request(url, init));
       } catch (e) {
-        throw new Error(
-          `Holodeck: the route handler for ${routeKey} in ${describe(this.name)} threw while recording request #${number}. ${(e as Error).message}`,
-          { cause: e }
-        );
+        // The error keeps its own stack, so that the report shows the line of the handler.
+        const prefix = `Holodeck: the route handler for ${routeKey} in ${describe(this.name)} threw while recording request #${number}. `;
+        if (e instanceof Error) {
+          e.message = `${prefix}${e.message}`;
+          throw e;
+        }
+        throw new Error(`${prefix}${String(e)}`, { cause: e });
       }
       if (
         !result ||
@@ -688,22 +780,8 @@ class ProgramRun implements StartedProgram {
     if (route.handler) {
       return route.handler;
     }
-    const routeKey = `${route.method} ${route.pattern}`;
-    const handler = await route.load();
-    if (!handler || typeof handler.request !== 'function') {
-      throw new Error(
-        `Holodeck: the route ${routeKey} did not load a route handler. The function given to r.${route.method}() must return ` +
-          `an object with a request(ctx, request) method, such as r.${route.method}('${route.pattern}', () => ({ request(ctx) { return { body: { data: null } }; } })).`
-      );
-    }
-    for (const reserved of ['protocols', 'requestProtocol', 'responseProtocol']) {
-      if (reserved in handler) {
-        throw new Error(
-          `Holodeck: the route handler for ${routeKey} declares "${reserved}". The members protocols, requestProtocol, and ` +
-            `responseProtocol are reserved for safety protocols, which this version of holodeck does not run. Remove them.`
-        );
-      }
-    }
+    const handler: unknown = await route.load!();
+    checkHandler(handler, `${route.method} ${route.pattern}`, route.method);
     route.handler = handler;
     return handler;
   }
@@ -725,23 +803,57 @@ class ProgramRun implements StartedProgram {
         body = null;
       }
     }
+    const routeKey = `${route.method} ${route.pattern}`;
     return {
       store,
-      params: Object.freeze(params),
+      // A wrong name gives `undefined`, and a handler that reads it records a wrong fixture with no error.
+      params: new Proxy(Object.freeze(params), {
+        get(target, name, receiver) {
+          // `JSON.stringify` reads `toJSON`, and `await` reads `then`.
+          if (typeof name === 'string' && !(name in target) && name !== 'toJSON' && name !== 'then') {
+            const names = Object.keys(target);
+            throw new Error(
+              `Holodeck: the route ${routeKey} has no param "${name}". ` +
+                (names.length ? `Its params are: ${names.join(', ')}.` : `Its pattern has no params.`)
+            );
+          }
+          return Reflect.get(target, name, receiver) as unknown;
+        },
+      }),
       query: url.searchParams,
       body,
       route: route.pattern,
       routeRequestNumber,
+      bodyResource: () => {
+        const data = body && typeof body === 'object' && 'data' in body ? body.data : undefined;
+        if (
+          !data ||
+          typeof data !== 'object' ||
+          Array.isArray(data) ||
+          typeof (data as BodyResource).type !== 'string'
+        ) {
+          throw new Error(
+            `Holodeck: ctx.bodyResource() needs a request body with one resource object in "data". ` +
+              `The body of this ${route.method} request is ${text === null ? 'empty' : text}. ` +
+              `Send a body such as {"data":{"type":"user","attributes":{}}}, or read ctx.body for another shape.`
+          );
+        }
+        return clone(data as BodyResource);
+      },
       find: (type, id) => findResource(store, type, id),
       findAll: (type) => findAllResources(store, type),
       push: (resources) => pushResources(store, Array.isArray(resources) ? resources : [resources]),
       remove: (type, id) => removeResource(store, type, id),
-      desiredId: () => behavior.id ?? null,
-      desiredPatch: () => (behavior.patch ? clone(behavior.patch) : null),
-      commitDesiredPatch: () => {
-        if (behavior.patch) {
-          pushResources(store, behavior.patch);
+      mintId: (type) => {
+        let highest = this.minted.get(type) ?? 0;
+        for (const resource of findAllResources(store, type)) {
+          const value = Number(resource.id);
+          if (Number.isInteger(value) && value > highest) {
+            highest = value;
+          }
         }
+        this.minted.set(type, highest + 1);
+        return String(highest + 1);
       },
     };
   }
@@ -810,6 +922,7 @@ function pushResources(store: Store, resources: SeedResource[]): void {
           `Use the shape { type: 'user', id: '1', attributes: { ... } }.`
       );
     }
+    checkType(store, resource.type, 'a program resource');
     const key = `${resource.type}:${resource.id}`;
     merged.set(key, mergeResource(merged.get(key) ?? findResource(store, resource.type, resource.id), resource));
   }
@@ -840,7 +953,28 @@ function pushResources(store: Store, resources: SeedResource[]): void {
   (store.push as (document: { data: object[]; included: object[] }) => unknown)({ data: [], included: data });
 }
 
+/**
+ * A type that the program store has no schema for is a typing error, such as 'users' for 'user'.
+ * Without this check a read gives `null`, and the route handler records a response with no data.
+ */
+function checkType(store: Store, type: unknown, caller: string): void {
+  if (typeof type !== 'string' || !store.schema.hasResource({ type })) {
+    throw new Error(
+      `Holodeck: ${caller} names the resource type ${JSON.stringify(type)}, and the program store has no schema for it. ` +
+        `The types are: ${[...store.schema.resourceTypes()].join(', ')}.`
+    );
+  }
+}
+
+function checkId(id: unknown, caller: string): void {
+  if (typeof id !== 'string' || id === '') {
+    throw new Error(`Holodeck: ${caller} needs the id as a string. Received ${JSON.stringify(id)}.`);
+  }
+}
+
 function findResource(store: Store, type: string, id: string): SeedResource | null {
+  checkType(store, type, 'ctx.find()');
+  checkId(id, 'ctx.find()');
   const key = keyFor(store, type, id);
   if (!key) {
     return null;
@@ -850,6 +984,7 @@ function findResource(store: Store, type: string, id: string): SeedResource | nu
 }
 
 function findAllResources(store: Store, type: string): SeedResource[] {
+  checkType(store, type, 'ctx.findAll()');
   const resources: SeedResource[] = [];
   for (const record of store.peekAll(type)) {
     const cached: CachedResource | null = store.cache.peekRemoteState(recordIdentifierFor(record));
@@ -861,6 +996,8 @@ function findAllResources(store: Store, type: string): SeedResource[] {
 }
 
 function removeResource(store: Store, type: string, id: string): void {
+  checkType(store, type, 'ctx.remove()');
+  checkId(id, 'ctx.remove()');
   const key = keyFor(store, type, id);
   if (key) {
     // A remote deletion: the cache also removes each reference to the resource.
