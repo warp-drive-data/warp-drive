@@ -154,15 +154,20 @@ export class MockServerHandler implements Handler {
     // While the suite records, the program answers the request and writes its
     // fixture before the request leaves the browser. The request then reads
     // that fixture from the mock server, as it does in replay.
-    if (served) {
-      await served;
-    }
+    const settled = served ? await served : undefined;
 
     try {
       const future = next(request);
       context.setStream(future.getStream());
-      return await future;
+      const result = await future;
+      if (settled) {
+        await settled();
+      }
+      return result;
     } catch (e) {
+      if (settled) {
+        await settled();
+      }
       if (e instanceof Error && !(e instanceof DOMException)) {
         const explanation = getHolodeckExplanation(e);
         if (explanation) {
@@ -224,7 +229,7 @@ interface HolodeckFetch {
   request: RequestInfo;
   queryForTest: string;
   /** Settles when the program has written the fixture for this request. `null` when no program serves it. */
-  served: Promise<void> | null;
+  served: Promise<(() => Promise<void>) | void> | null;
   /** The name of the program that owns this request, or `null` when a mock owns it. */
   program: string | null;
 }
@@ -257,7 +262,7 @@ function setupHolodeckFetch(owner: object, request: RequestInfo): HolodeckFetch 
   // slot so that a mock declared later lands on the next request. This runs
   // in both modes, before anything waits, so record and replay give each
   // request the same owner.
-  let served: Promise<void> | null = null;
+  let served: Promise<(() => Promise<void>) | void> | null = null;
   let program: string | null = null;
   if (test.program) {
     const mocks = (test.mock[method] ??= {});
@@ -357,7 +362,13 @@ export function installAdapterFor(owner: object, store: Store): void {
           }
           const { request, served } = setupHolodeckFetch(owner, options);
 
-          return served ? served.then(() => originalFetch(request)) : originalFetch(request);
+          if (!served) {
+            return originalFetch(request);
+          }
+          return served.then((settled) => {
+            const response = originalFetch(request);
+            return settled ? response.finally(settled) : response;
+          });
         };
       }
     }

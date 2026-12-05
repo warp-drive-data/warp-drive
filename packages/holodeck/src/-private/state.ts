@@ -20,8 +20,12 @@ export interface ProgramSlot {
  */
 export interface StartedProgram {
   readonly name: string | null;
-  /** Answers the request and writes its fixture. Runs only while recording. */
-  serve(slot: ProgramSlot): Promise<void>;
+  /**
+   * Answers the request and writes its fixture. Runs only while recording.
+   * Resolves with a function to call when the forwarded request settles, if
+   * the program has work to do at that time.
+   */
+  serve(slot: ProgramSlot): Promise<(() => Promise<void>) | void>;
 }
 
 export type CountsByMethod = Record<string, Record<string, number>>;
@@ -68,6 +72,8 @@ export interface FixturePayload {
   response: unknown;
   /** The name of the program that answered the request. Absent for a mock. */
   program?: string;
+  /** Milliseconds the mock server waits before it sends the fixture. Absent for no wait. */
+  delay?: number;
 }
 
 /**

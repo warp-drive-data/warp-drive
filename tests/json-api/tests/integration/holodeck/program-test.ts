@@ -8,6 +8,7 @@ import type { Program, SeedResource } from '@warp-drive/holodeck/program';
 import { createProgram, Router, startProgram, updateProgram } from '@warp-drive/holodeck/program';
 import { buildBaseURL } from '@warp-drive/utilities';
 
+import { router } from '../../programs/router';
 import seed from '../../programs/seeds/users-and-pets';
 import { createStore } from '../../programs/store';
 import { usersAndPets } from '../../programs/users-and-pets';
@@ -440,6 +441,74 @@ module('Integration | holodeck | programs', function () {
 
     assert.deepEqual(seeded.content.data.relationships?.owner?.data, { type: 'user', id: '1' }, 'the seed loads');
     assert.deepEqual(created.content.data.relationships?.owner?.data, { type: 'user', id: '1' }, 'the write lands');
+  });
+
+  test('a request delay lets a later mutation land first, and the mock server waits for both delays', async function (assert) {
+    const program = createProgram({
+      name: 'delays',
+      store: () => createStore(),
+      seed: async () => (await import('../../programs/seeds/users-and-pets')).default,
+      router,
+      behaviors: (r) => {
+        r.GET('/api/user/:id', [{ requestDelay: 150, responseDelay: 50 }]);
+      },
+    });
+    startProgram(this, program);
+    const manager = setupManager(this);
+
+    const start = performance.now();
+    const slow = manager.request<UserDocument>({ url: urlFor('api/user/1'), method: 'GET' });
+    // The write uses another URL. Chrome holds a request until an earlier request to the same URL has its headers.
+    await manager.request({ url: urlFor('api/pet/1'), method: 'DELETE' });
+    const written = performance.now() - start;
+    const delayed = await slow;
+    const elapsed = performance.now() - start;
+    const next = await manager.request<UserDocument>({ url: urlFor('api/user/1'), method: 'GET' });
+    const afterNext = performance.now() - start - elapsed;
+
+    assert.deepEqual(delayed.content.data.relationships?.pets?.data, [], 'the delayed read sees the later write');
+    assert.true(written < 150, `the write does not wait for the delayed read (${Math.round(written)} ms)`);
+    assert.true(elapsed >= 195, `the delayed read takes the sum of both delays or more (${Math.round(elapsed)} ms)`);
+    assert.true(
+      afterNext < 150,
+      `the array has one entry, so the next read has no delay (${Math.round(afterNext)} ms)`
+    );
+    assert.deepEqual(next.content.data.relationships?.pets?.data, [], 'the next read has the same state');
+    // oxlint-disable-next-line no-console
+    console.log(`[delays] mode=${getIsRecording() ? 'record' : 'replay'} delayed read ${Math.round(elapsed)} ms`);
+  });
+
+  test('an after behavior changes the program state when the response reaches the application', async function (assert) {
+    const program = createProgram({
+      name: 'after',
+      store: () => createStore(),
+      seed: async () => (await import('../../programs/seeds/users-and-pets')).default,
+      router,
+      behaviors: (r) => {
+        r.PATCH('/api/user/:id', {
+          after(ctx) {
+            ctx.push({ type: 'user', id: ctx.params.id, attributes: { lastName: 'Processed' } });
+          },
+        });
+      },
+    });
+    startProgram(this, program);
+    const manager = setupManager(this);
+    const url = urlFor('api/user/1');
+
+    const patch = manager.request<UserDocument>({
+      url,
+      method: 'PATCH',
+      body: JSON.stringify({ data: { type: 'user', id: '1', attributes: { firstName: 'Christopher' } } }),
+    });
+    const during = manager.request<UserDocument>({ url, method: 'GET' });
+    const [patched, inFlight] = await Promise.all([patch, during]);
+    const later = await manager.request<UserDocument>({ url, method: 'GET' });
+
+    assert.equal(patched.content.data.attributes?.lastName, 'Thoburn', 'the response has the state before after()');
+    assert.equal(inFlight.content.data.attributes?.firstName, 'Christopher', 'a request in flight sees the write');
+    assert.equal(inFlight.content.data.attributes?.lastName, 'Thoburn', 'a request in flight does not see after()');
+    assert.equal(later.content.data.attributes?.lastName, 'Processed', 'a later request sees after()');
   });
 
   test('startProgram rejects each wrong call with a message that names the fix', async function (assert) {

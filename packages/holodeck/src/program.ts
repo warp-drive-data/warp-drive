@@ -137,7 +137,16 @@ export type RouteMap = { [M in ProgramMethod]: (pattern: string, handler: LazyHa
  * @public
  */
 export interface Behavior {
+  /** Milliseconds to wait before the route handler runs. */
+  requestDelay?: number;
+  /** Milliseconds to wait after the route handler runs, before the response. */
+  responseDelay?: number;
   error?: { status: number; statusText?: string; headers?: Record<string, string>; body?: ObjectValue };
+  /**
+   * Runs when the response reaches the application, while the suite records.
+   * It receives the context that the route handler received.
+   */
+  after?: (ctx: ProgramContext, request: Request) => void | Promise<void>;
   id?: string;
   patch?: Seed;
 }
@@ -345,7 +354,23 @@ interface RouteBehaviors {
   each: Behavior[] | null;
 }
 
-const BEHAVIOR_FIELDS = new Set(['error', 'id', 'patch']);
+const BEHAVIOR_FIELDS = new Set(['requestDelay', 'responseDelay', 'error', 'after', 'id', 'patch']);
+
+/** A request that reached the program: its route, its counter, and its behavior are fixed. */
+interface Arrival {
+  slot: ProgramSlot;
+  store: Store;
+  url: URL;
+  route: Route;
+  params: Record<string, string>;
+  text: string | null;
+  routeRequestNumber: number;
+  behavior: Behavior;
+}
+
+function sleep(milliseconds: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
 
 class ProgramRun implements StartedProgram {
   declare readonly name: string | null;
@@ -354,6 +379,7 @@ class ProgramRun implements StartedProgram {
   declare private store: Store | null;
   declare private booting: Promise<Store> | null;
   declare private queue: Promise<unknown>;
+  declare private arrivals: Promise<unknown>;
   declare private behaviors: Map<string, RouteBehaviors>;
   declare private routeCounts: Map<string, number>;
 
@@ -364,6 +390,7 @@ class ProgramRun implements StartedProgram {
     this.store = null;
     this.booting = null;
     this.queue = Promise.resolve();
+    this.arrivals = Promise.resolve();
     this.behaviors = new Map();
     this.routeCounts = new Map();
   }
@@ -378,11 +405,42 @@ class ProgramRun implements StartedProgram {
     return run;
   }
 
-  serve(slot: ProgramSlot): Promise<void> {
-    return this.enqueue(() => this.answer(slot));
+  /**
+   * Each request and each update arrives in the order the test issued it. An
+   * arrival fixes the route, the per-route counter, and the behavior. Then it
+   * puts the work in the queue: at once, or when its `requestDelay` ends. The
+   * next arrival does not wait for that work. The work is in an object, so
+   * that the arrival promise does not adopt it.
+   */
+  private arrive<T>(schedule: () => Promise<{ work: Promise<T> }>): Promise<T> {
+    const arrived = this.arrivals.then(schedule);
+    this.arrivals = arrived.catch(() => {});
+    return arrived.then(({ work }) => work);
+  }
+
+  serve(slot: ProgramSlot): Promise<(() => Promise<void>) | void> {
+    return this.arrive(async () => {
+      const arrival = await this.receive(slot);
+      const delay = arrival.behavior.requestDelay ?? 0;
+      const work =
+        delay > 0
+          ? sleep(delay).then(() => this.enqueue(() => this.respond(arrival)))
+          : this.enqueue(() => this.respond(arrival));
+      // the caller reads a failure from the promise that `arrive` returns
+      work.catch(() => {});
+      return { work };
+    });
   }
 
   update(update: () => Seed | SeedDocument): Promise<void> {
+    return this.arrive(() => {
+      const work = this.applyUpdate(update);
+      work.catch(() => {});
+      return Promise.resolve({ work });
+    });
+  }
+
+  private applyUpdate(update: () => Seed | SeedDocument): Promise<void> {
     return this.enqueue(async () => {
       const store = await this.boot();
       const value = update();
@@ -463,6 +521,15 @@ class ProgramRun implements StartedProgram {
               );
             }
           }
+          for (const field of ['requestDelay', 'responseDelay'] as const) {
+            const value = entry[field];
+            if (value !== undefined && !(Number.isFinite(value) && value >= 0)) {
+              throw new Error(
+                `Holodeck: ${describe(this.name)} sets ${field} to ${String(value)} for ${method} ${normalized}. ` +
+                  `A delay is a number of milliseconds, 0 or more.`
+              );
+            }
+          }
           if (entry.error && !(entry.error.status >= 400)) {
             throw new Error(
               `Holodeck: ${describe(this.name)} sets an error behavior with status ${entry.error.status} for ${method} ${normalized}. ` +
@@ -479,7 +546,7 @@ class ProgramRun implements StartedProgram {
     define(map);
   }
 
-  private async answer(slot: ProgramSlot): Promise<void> {
+  private async receive(slot: ProgramSlot): Promise<Arrival> {
     const { method, key, number, request } = slot;
     const store = await this.boot();
     const url = new URL(request.url!, window.location.href);
@@ -527,6 +594,19 @@ class ProgramRun implements StartedProgram {
     this.routeCounts.set(routeKey, routeRequestNumber + 1);
     const behaviors = this.behaviors.get(routeKey);
     const behavior: Behavior = behaviors?.every ?? behaviors?.each?.[routeRequestNumber] ?? {};
+    return { slot, store, url, route, params, text, routeRequestNumber, behavior };
+  }
+
+  private async respond(arrival: Arrival): Promise<(() => Promise<void>) | void> {
+    const { slot, store, url, route, params, text, routeRequestNumber, behavior } = arrival;
+    const { method, key, number, request } = slot;
+    const routeKey = `${method} ${route.pattern}`;
+    const init: RequestInit = { method, headers: new Headers(request.headers) };
+    if (text !== null) {
+      init.body = text;
+    }
+
+    const ctx = this.contextFor(store, route, params, url, text, routeRequestNumber, behavior);
 
     let result: HandlerResult;
     if (behavior.error) {
@@ -538,11 +618,6 @@ class ProgramRun implements StartedProgram {
       };
     } else {
       const handler = await this.load(route);
-      const ctx = this.contextFor(store, route, params, url, text, routeRequestNumber, behavior);
-      const init: RequestInit = { method, headers: new Headers(request.headers) };
-      if (text !== null) {
-        init.body = text;
-      }
       try {
         result = await handler.request(ctx, new Request(url, init));
       } catch (e) {
@@ -576,6 +651,11 @@ class ProgramRun implements StartedProgram {
             ? 200
             : 204);
 
+    // The mock server waits for the sum when it sends the fixture, in both
+    // modes. The browser waits only for `requestDelay`, and only while
+    // recording, because that wait decides what the route handler sees.
+    const delay = (behavior.requestDelay ?? 0) + (behavior.responseDelay ?? 0);
+
     await recordFixture(this.test, number, {
       status,
       statusText: result.statusText ?? STATUS_TEXT_FOR.get(status) ?? '',
@@ -585,7 +665,23 @@ class ProgramRun implements StartedProgram {
       url: key,
       response: result.body,
       ...(this.name === null ? {} : { program: this.name }),
+      ...(delay > 0 ? { delay } : {}),
     });
+
+    const { after } = behavior;
+    if (after) {
+      return () =>
+        this.enqueue(async () => {
+          try {
+            await after(ctx, new Request(url, init));
+          } catch (e) {
+            throw new Error(
+              `Holodeck: the "after" behavior for ${routeKey} in ${describe(this.name)} threw after request #${number}. ${(e as Error).message}`,
+              { cause: e }
+            );
+          }
+        });
+    }
   }
 
   private async load(route: Route): Promise<RouteHandler> {
