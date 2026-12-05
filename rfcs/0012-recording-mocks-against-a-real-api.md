@@ -71,11 +71,12 @@ moved those questions here, so that programs can ship without them.
 
 ### Terminology
 
-- **Record run** and **replay run**. A local run of a suite records, and a run with `CI=1`
+- **Record mode** and **replay mode**. A local run of a suite records, and a run with `CI=1`
   replays. See [Recording and replaying](/guides/the-manual/testing/record-and-replay.md).
+- **Program-served request**, **override**, and **request number**. RFC A defines them.
 - **Upstream**. The real API that a relay forwards to. The launch options of the server name it by
   origin.
-- **Relay**. A test mode that answers a request from the upstream in a record run. A **static
+- **Relay**. A test mode that answers a request from the upstream in record mode. A **static
   relay** records the sanitized answer. A **dynamic relay** also captures the scene as a program.
 - **Scene**. The data that a test starts from, and what its requests do to that data.
 - **Safety protocol**. A request schema, a response schema, or both, on a route handler. A schema
@@ -98,16 +99,16 @@ moved those questions here, so that programs can ship without them.
 
 | Piece | Runs in | Runs when |
 | --- | --- | --- |
-| `/__relay`: forward to the upstream with the configured headers | Holodeck server | A relayed request, in a record run |
-| Route match, request schema, response schema | Browser | Each relayed or program-served request, in a record run |
-| Sanitizer | Browser | Each relayed request, in a record run |
-| Capture store, route handlers, behaviors | Browser | A dynamic relay, in a record run |
+| `/__relay`: forward to the upstream with the configured headers | Holodeck server | A relayed request, in record mode |
+| Route match, request schema, response schema | Browser | Each relayed or program-served request, in record mode |
+| Sanitizer | Browser | Each relayed request, in record mode |
+| Capture store, route handlers, behaviors | Browser | A dynamic relay, in record mode |
 | `/__generate`: write the capture file | Holodeck server | A dynamic relay, after each request |
 | Fixture write | Holodeck server | The record endpoint, as today |
-| Fixture read from disk | Holodeck server | Each request, in both runs, as today |
+| Fixture read from disk | Holodeck server | Each request, in both modes, as today |
 
 ```
-record run                                        replay run
+record mode                                       replay mode
   startRelay(this, { router })                      startRelay(this, { router })
   store.request(GET /api/users/1)                   store.request(GET /api/users/1)
     no mock owns request #0                           no mock owns request #0
@@ -242,12 +243,12 @@ When a protocol runs:
 
 | Request | `request` schema | `response` schema | `sanitize` |
 | --- | --- | --- | --- |
-| Program-served, in a record run | On the parsed body, before the handler | On the body that the handler returns | Never |
-| Relayed, in a record run | On the parsed body, before the upstream | On the upstream body. Its output value replaces the body | After the schema, before the fixture |
+| Program-served, in record mode | On the parsed body, before the handler | On the body that the handler returns | Never |
+| Relayed, in record mode | On the parsed body, before the upstream | On the upstream body. Its output value replaces the body | After the schema, before the fixture |
 | Dynamic relay | As relayed | As relayed for the upstream answer, then as program-served for the handler body | As relayed |
 | Answered by a mock helper | Never | Never | Never |
 | Answered by an `error` behavior | On the parsed body | Never | Never |
-| Each request, in a replay run | Never | Never | Never |
+| Each request, in replay mode | Never | Never | Never |
 
 When a schema returns issues, the request of the application rejects with an error, and holodeck
 records nothing. The error prints the path and the message of each issue, and no other part of
@@ -267,7 +268,7 @@ Three rules follow from measurements in the proof of concept:
 
 A mock helper is an override. Its author states the exact response, so no protocol checks it.
 
-A replay run runs no protocol, so CI does not find a fixture that fails a protocol today. The
+Replay mode runs no protocol, so CI does not find a fixture that fails a protocol today. The
 record run is the check, and the fixture on disk is the checked result.
 
 ### Static relay
@@ -307,14 +308,14 @@ export interface RelayOptions {
 export function startRelay(context: object, options: RelayOptions): void;
 ```
 
-`startRelay` is synchronous and starts nothing, in either run. It throws in these cases:
+`startRelay` is synchronous and starts nothing, in either mode. It throws in these cases:
 
 - The context has no test id.
 - The test already started a program or a relay.
 - The test already issued a request.
 - `options.router` is not a `Router`, or `options.capture` is malformed.
 
-In a record run, the relay does these steps for each request that no mock owns:
+In record mode, the relay does these steps for each request that no mock owns:
 
 1. It matches the request against the router and loads the handler for its protocols.
 2. It validates the request body. On a failure, nothing goes to the upstream.
@@ -371,7 +372,7 @@ refusal do not look the same.
 
 Each refusal fails the request of the application with the message of the server, and holodeck
 records nothing. The exception is `RELAY_NOT_CONFIGURED`: the relay test then reads its committed
-fixtures, as it does in a replay run. Holodeck prints one note for the page. A dynamic relay then
+fixtures, as it does in replay mode. Holodeck prints one note for the page. A dynamic relay then
 writes no capture. With this rule, a developer with no credentials can run the suite. See
 [Decision 6](#decision-6-a-relay-test-on-a-server-with-no-relay).
 
@@ -449,13 +450,15 @@ export function fromCapture(load: () => unknown): {
 };
 ```
 
-`route` is a route pattern of the router. `each[n]` is the behavior of request `n` of the test to
-that route. A request with no behavior has `{}`, and a route with no behavior has no entry.
+`route` is a route pattern of the router. `each` is an array behavior of RFC A: `each[n]` applies
+to program-served request `n` of the test on that route. A request with no behavior has `{}`, and
+a route with no behavior has no entry.
 
 `fromCapture` turns the file into the `seed` and the `behaviors` of a program. `load` returns the
 capture, or a module whose `default` is the capture. The file loads only when a test boots the
-program in a record run. A file that is not a capture fails that test with a message. RFC A must
-keep this order: a program loads its seed before it defines its behaviors.
+program in record mode. A file that is not a capture fails that test with a message. `fromCapture`
+depends on the boot order that RFC A states: boot awaits the seed, then runs the `behaviors`
+callback.
 
 ```ts
 // 1. tests/integration/users-test.ts: record the scene against the real API.
@@ -615,7 +618,7 @@ is not a candidate for merge.
   the scan can fail.
 - Valibot, Zod, and ArkType pass the same tests through the copied interface, at run time and at
   type level.
-- Two test applications run the relay in Chrome, in a record run and in a replay run.
+- Two test applications run the relay in Chrome, in record mode and in replay mode.
 - `tests/holodeck-relay/EVIDENCE.md` holds the measurements that [Alternatives](#alternatives)
   cites. `pnpm evidence` writes it.
 
@@ -709,7 +712,7 @@ The message of option A names both fixes. `allowUnguarded: true` selects option 
 
 A dynamic relay captures two reads and one create. A second test starts a program from the capture.
 
-| Format | Bodies that differ from the recording | `oxfmt --check` on the file | Loads of the capture in a replay run | Manual steps |
+| Format | Bodies that differ from the recording | `oxfmt --check` on the file | Loads of the capture in replay mode | Manual steps |
 | --- | --- | --- | --- | --- |
 | A. One JSON file and `fromCapture` | 0 of 3 | Passes | 0 | None |
 | B. One generated TypeScript module | 0 of 3 | Fails | Each time the test file loads | None |
