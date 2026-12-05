@@ -287,6 +287,12 @@ function setupHolodeckFetch(owner: object, request: RequestInfo): HolodeckFetch 
   request.mode = 'cors';
   request.credentials = 'omit';
   request.referrerPolicy = '';
+  // A PATCH and a GET of one path can have the same request number, and then
+  // the same URL. The HTTP cache of the browser holds a request until an
+  // earlier request for the same URL has its response headers, so a delayed
+  // response would hold the other request. The mock server sends `no-store`
+  // for each response, so the cache has no use here.
+  request.cache = 'no-store';
 
   // since holodeck currently runs on a separate port
   // and we don't want to trigger cors pre-flight

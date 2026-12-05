@@ -510,24 +510,93 @@ module('Integration | holodeck | programs', function () {
 
     const start = performance.now();
     const slow = manager.request<UserDocument>({ url: urlFor('api/user/1'), method: 'GET' });
-    // The write uses another URL. Chrome holds a request until an earlier request to the same URL has its headers.
-    await manager.request({ url: urlFor('api/pet/1'), method: 'DELETE' });
+    // The write has the same URL and the same request number as the delayed read.
+    await patchUser(manager, '1', { attributes: { firstName: 'Later' } });
     const written = performance.now() - start;
     const delayed = await slow;
     const elapsed = performance.now() - start;
     const next = await manager.request<UserDocument>({ url: urlFor('api/user/1'), method: 'GET' });
     const afterNext = performance.now() - start - elapsed;
 
-    assert.deepEqual(delayed.content.data.relationships?.pets?.data, [], 'the delayed read sees the later write');
+    assert.equal(delayed.content.data.attributes?.firstName, 'Later', 'the delayed read sees the later write');
     assert.true(written < 150, `the write does not wait for the delayed read (${Math.round(written)} ms)`);
     assert.true(elapsed >= 195, `the delayed read takes the sum of both delays or more (${Math.round(elapsed)} ms)`);
     assert.true(
       afterNext < 150,
       `the array has one entry, so the next read has no delay (${Math.round(afterNext)} ms)`
     );
-    assert.deepEqual(next.content.data.relationships?.pets?.data, [], 'the next read has the same state');
+    assert.equal(next.content.data.attributes?.firstName, 'Later', 'the next read has the same state');
     // oxlint-disable-next-line no-console
     console.log(`[delays] mode=${getIsRecording() ? 'record' : 'replay'} delayed read ${Math.round(elapsed)} ms`);
+  });
+
+  test('a delayed response does not hold a request for the same URL', async function (assert) {
+    const program = createProgram({
+      name: 'slow first read',
+      store: () => createStore(),
+      seed: () => seed,
+      router,
+      behaviors: (r) => {
+        r.GET('/api/user/:id', [{ responseDelay: 300 }]);
+      },
+    });
+    startProgram(this, program);
+    const manager = setupManager(this);
+    const order: string[] = [];
+
+    // The read and the write are each request 0 of their method for this path,
+    // so the browser sends them to the same URL.
+    const read = getUser(manager, '1').then(() => order.push('read'));
+    const write = patchUser(manager, '1', { attributes: { firstName: 'Fast' } }).then(() => order.push('write'));
+    await Promise.all([read, write]);
+
+    assert.deepEqual(order, ['write', 'read'], 'the write ends before the delayed read');
+  });
+
+  test('a program loads its seed before it defines its behaviors', async function (assert) {
+    const order: string[] = [];
+    const program = createProgram({
+      name: 'boot order',
+      store: () => createStore(),
+      seed: async () => {
+        await Promise.resolve();
+        order.push('seed');
+        return seed;
+      },
+      router,
+      behaviors: (r) => {
+        order.push('behaviors');
+        r.GET('/api/user/:id', {});
+      },
+    });
+    startProgram(this, program);
+
+    await getUser(setupManager(this), '1');
+
+    assert.deepEqual(order, getIsRecording() ? ['seed', 'behaviors'] : [], 'the order of the boot');
+  });
+
+  test('a route handler with no request function fails while recording', async function (assert) {
+    const router = new Router((r) => {
+      // @ts-expect-error a route handler needs a request function
+      r.GET('/api/user/:id', {});
+    });
+    startProgram(this, createProgram({ name: 'no request', store: () => createStore(), seed: () => [], router }));
+    const manager = setupManager(this);
+
+    const error = await failureOf(manager.request({ url: urlFor('api/user/1'), method: 'GET' }));
+
+    if (getIsRecording()) {
+      assert.equal(
+        error?.message,
+        'Holodeck: the route GET /api/user/:id has no route handler. A route handler is an object with a ' +
+          "request(ctx, request) method. Use r.GET('/api/user/:id', { request(ctx) { return { body: { data: null } }; } }), " +
+          'or a function that returns such an object.',
+        'recording rejects the handler'
+      );
+    } else {
+      assert.true(error!.message.includes('This test started program "no request".'), 'replay has no fixture to serve');
+    }
   });
 
   test('an after behavior changes the program state when the response reaches the application', async function (assert) {
