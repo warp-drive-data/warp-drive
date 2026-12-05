@@ -99,7 +99,9 @@ and side-effect imports like `import '...'`. Each imported name gets one of thes
   4.12 has a decision. An export that first appeared in a 5.x release and then went away has
   none yet, and that is the usual case for this report.
 - **Untracked** (`warp-drive.no-legacy-imports.untracked`). The module existed in `from` but did
-  not export this name, so the data has no record of where it went. Check the name, or set `from`
+  not export this name, and it does not export it in `to` either, so the data has no record of
+  where it went. A name that the module exports in `to` is kept without a report: that import is
+  already written for `to`. Check the name, or set `from`
   to the release the code was written against. When the module is a shim in `to`, a single
   `export * from` another module, the name follows that module instead, as a rewrite.
 - **Type-only target** (`warp-drive.no-legacy-imports.type-only-target`). A value import of

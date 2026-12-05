@@ -378,8 +378,13 @@ For one token of the `from` surface with declaration `d`:
    from `g` to the id `d` in the `from` surface. So the decision for a 4.12 declaration also
    answers for the same declaration in a 5.5 app, and `judge --from 5.5.0` lists only what no
    earlier decision covers.
-4. No candidates and no decision: the token is unresolved; it reports `unresolved` and `judge`
-   lists it as residue.
+4. No candidates and no decision, and the same module still exports the same name in `to`:
+   that export continues the token, and its `decl` gives the candidates. An import of it
+   resolves as written, so "nothing continues it" is false. `judge` still lists the token as
+   residue, because a decision (stage 3) comes first once one exists. Checked against the 34
+   decisions of 4.12.8: without the decisions file, 6 tokens resolve here, and each gets the
+   outcome that its decision gives.
+5. Else the token is unresolved; it reports `unresolved` and `judge` lists it as residue.
 
 Rank candidates, first rule that separates wins:
 
@@ -409,7 +414,9 @@ The decision for an import of `(module, name)` written against `from`:
 - module not in the `from` surface: `keep`;
 - module in `preferences.report`: `report` with that reason;
 - name not in the module: `report untracked`, unless the module's `forward` at `to` names a
-  module, then `rewrite` to `(forward, name)`;
+  module, then `rewrite` to `(forward, name)`,
+  or the module exports the name in `to` (`keep`: the import is written for `to` already, as the
+  fix writes it);
 - no candidate and a decision that says removed: `report removed` with `removedIn`,
   `explanation` (the entry's `reason`) and `shim`;
 - no candidate and no decision: `report unresolved` with `lastIn`, the last release from `from`
@@ -454,7 +461,9 @@ decides and the map does not: the map answers `keep` or `rewrite` for an export 
 in `to` is an old-contract package, which is right while that package is installed. The rule
 asks `map.legacyPackageOf(module)` for that package and `isMissingPackage(name)` whether the
 project lacks it, and reports in place of the keep or the rewrite when it does. `messages.json` is hand-written and carries what
-those messages print: `links` and, per reason, the links to list (`reasons`); `pulls`, the
+those messages print: `links` and, per reason, the links to list (`reasons`). A link can carry
+`before`, a `major.minor`: the link is left out when `from` is not older than it, so the 4.x to
+5.x guide is not printed for an app that starts on 5.5. It also carries `pulls`, the
 address prefix for a `removedIn` such as `#8550`; and `hints`, per module of
 `preferences.report` a list of `{ text, needs?, links? }`. The first hint without `needs`, or
 whose `needs` token the `to` surface exports, is the one a report carries, so a hint can name

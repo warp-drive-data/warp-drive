@@ -22,10 +22,11 @@
  * @typedef {{ schema: 1, kind: 'decisions', from: string, to: string, entries: DecisionEntry[] }} DecisionsFile
  * @typedef {{ schema: 1, audience?: string, tieBreak?: string[], report?: Record<string, string>, ignorePackages?: string[] }} Preferences
  * @typedef {{ title: string, url: string }} Link
+ * @typedef {Link & { before?: string }} LinkEntry  `before`: the link is for a `from` release older than this `major.minor`
  * @typedef {{ text: string, needs?: Target, links?: string[] }} Hint
  *   what to do about a module `preferences.report` names; `needs` limits the hint to a `to`
  *   release that exports that token, and the first hint that applies wins
- * @typedef {{ schema: 1, kind: 'messages', links: Record<string, Link>, reasons: Record<string, string[]>, hints?: Record<string, Hint[]>, pulls?: string }} Messages
+ * @typedef {{ schema: 1, kind: 'messages', links: Record<string, LinkEntry>, reasons: Record<string, string[]>, hints?: Record<string, Hint[]>, pulls?: string }} Messages
  * @typedef {{ schema: 1, baseline: string, releases: string[] }} Releases
  * @typedef {{ module: string, export: string, kind: 'value' | 'type', decl: string, deprecated: boolean, package: string, shim: boolean }} Token
  * @typedef {{ action: 'keep' }
@@ -743,7 +744,7 @@ function createMap(dataset, { from, to }) {
   }
 
   /**
-   * @typedef {{ via: 'declarations' | 'decision' | null, target: string | null, candidates: Token[], entry?: DecisionEntry }} Resolution
+   * @typedef {{ via: 'declarations' | 'decision' | 'name' | null, target: string | null, candidates: Token[], entry?: DecisionEntry }} Resolution
    * @type {Map<string, Resolution>}
    */
   const resolutions = new Map();
@@ -775,6 +776,16 @@ function createMap(dataset, { from, to }) {
       } else {
         resolution = { via: null, target, candidates: [] };
       }
+      // Stage 4: git lost the declaration and no decision names what continues it, but the same
+      // module still exports the same name in `to`. That export continues it: an import of it
+      // resolves as written, and its declaration says where its other homes are.
+      if (resolution.via === null) {
+        const same = exportOf(toSurface, source);
+        const homes = same ? homesOf(same.decl) : [];
+        if (homes.length) {
+          resolution = { via: 'name', target: same.decl, candidates: rankCandidates(homes, source, preferences) };
+        }
+      }
     }
     resolutions.set(key, resolution);
     return resolution;
@@ -789,11 +800,16 @@ function createMap(dataset, { from, to }) {
     const { messages } = dataset;
     const ids = chosen || (messages && messages.reasons && messages.reasons[reason]);
     if (!messages || !ids || !ids.length) return undefined;
-    return ids.map((id) => {
+    const fromMinor = from === 'head' ? null : minorOf(from);
+    const links = [];
+    for (const id of ids) {
       const link = messages.links[id];
       if (!link) throw new Error(`messages.json names an unknown link "${id}" for ${reason}`);
-      return Object.freeze({ title: link.title, url: link.url });
-    });
+      // a guide for one upgrade path says nothing to an app that starts after it
+      if (link.before && (fromMinor === null || compareMinors(fromMinor, link.before) >= 0)) continue;
+      links.push(Object.freeze({ title: link.title, url: link.url }));
+    }
+    return links.length ? links : undefined;
   }
 
   /**
@@ -889,7 +905,11 @@ function createMap(dataset, { from, to }) {
     const exported = Object.hasOwn(record.exports, name) ? record.exports[name] : undefined;
     if (!exported) {
       const forward = shimTarget(module);
-      if (!forward) return report('untracked');
+      if (!forward) {
+        // The module exports the name in `to`: the import is written for `to` already, as the
+        // fix of this rule writes it. It is no `from` code, so there is nothing to look up.
+        return exportOf(toSurface, { module, export: name }) ? KEEP : report('untracked');
+      }
       const target = { module: forward, export: name };
       return Object.hasOwn(reported, forward) ? reportModule(forward, target) : rewrite(target);
     }
@@ -902,12 +922,15 @@ function createMap(dataset, { from, to }) {
       }
       return report('unresolved', lastExport(dataset, exported.decl, from, to) || {});
     }
-    const [winner] = candidates;
+    // A value import must land on a value. When the best home is only a type and another home
+    // still exports the value, that home is the one a value import can use.
+    const needsValue = !typeOnly && exported.kind === 'value';
+    const winner = (needsValue && candidates.find((candidate) => candidate.kind === 'value')) || candidates[0];
     // A fix must not move an import into a module that is itself reported and never moved.
     if (Object.hasOwn(reported, winner.module)) return reportModule(winner.module, winner);
     // A value import of something that was a value and is only a type now would break at runtime,
     // also when the type kept the module and the name.
-    if (!typeOnly && exported.kind === 'value' && winner.kind === 'type') return report('type-only', { to: winner });
+    if (needsValue && winner.kind === 'type') return report('type-only', { to: winner });
     if (winner.module === module && winner.export === name) return KEEP;
     return rewrite(winner);
   }
@@ -1047,7 +1070,12 @@ function createMap(dataset, { from, to }) {
      */
     get residue() {
       return listTokens()
-        .filter((token) => token.via === null && !Object.hasOwn(reported, token.module) && !isIgnored(token.module))
+        .filter(
+          (token) =>
+            (token.via === null || token.via === 'name') &&
+            !Object.hasOwn(reported, token.module) &&
+            !isIgnored(token.module)
+        )
         .map(({ module, export: name, kind, decl, target }) => ({ module, export: name, kind, decl, target }));
     },
   };

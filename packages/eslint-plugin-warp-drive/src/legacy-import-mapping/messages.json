@@ -42,6 +42,7 @@
       "url": "https://warp-drive.io/upgrading/v5/#step-4-configure-the-store"
     },
     "upgrade-guide": {
+      "before": "5.0",
       "title": "4.x to 5.x migration guide",
       "url": "https://warp-drive.io/upgrading/v5/"
     }

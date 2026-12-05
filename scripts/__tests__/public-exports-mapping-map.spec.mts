@@ -521,12 +521,53 @@ describe('buildMap', () => {
       'decision'
     );
     assert.deepEqual(from50.stale, []);
-    const without = buildMap({ ...data, decisions: [], from: '5.0', to: '5.9' });
-    assert.equal(without.resolve('@ember-data/store', 'CacheHandler').action, 'report');
+  });
+
+  test('no decision, and the same module still exports the name: that export continues it, and stays residue', () => {
+    // 5.6.0 declares CacheHandler in another file with no recorded move; @ember-data/store still
+    // exports the name
+    const without = buildMap({ ...fixtureData(), decisions: [], from: '5.0', to: '5.9' });
+    assert.deepEqual(without.resolve('@ember-data/store', 'CacheHandler'), {
+      action: 'rewrite',
+      to: { module: '@warp-drive/core', export: 'CacheHandler' },
+    });
+    const token = without.tokens.find((t) => t.module === '@ember-data/store' && t.export === 'CacheHandler')!;
+    assert.equal(token.via, 'name');
+    // a judge can still settle it: a decision comes before this stage
     assert.equal(
       without.residue.some((t) => t.export === 'CacheHandler' && t.module === '@ember-data/store'),
       true
     );
+  });
+
+  test('a name the from release did not export and the to release does is kept, not untracked', () => {
+    const data = fixtureData();
+    const map = buildMap({ ...data, from: '5.6', to: '5.9' });
+    assert.deepEqual(map.resolve('@warp-drive/core/store', 'DefaultCachePolicy'), { action: 'keep' });
+    assert.deepEqual(map.resolve('@warp-drive/core/store', 'Nope'), { action: 'report', reason: 'untracked' });
+  });
+
+  test('a link with `before` is left out when from is not older than it', () => {
+    const data = fixtureData();
+    const messages = {
+      schema: 1 as const,
+      kind: 'messages' as const,
+      links: {
+        guide: { title: 'Guide', url: 'https://example.com/guide', before: '5.0' },
+        docs: { title: 'Docs', url: 'https://example.com/docs' },
+      },
+      reasons: { unresolved: ['guide', 'docs'] },
+    };
+    const titles = (from: string) => {
+      const decision = buildMap({ ...data, decisions: [], messages, from, to: '5.9' }).resolve(
+        '@ember-data/store/-private',
+        'IdentifierArray'
+      ) as Extract<Decision, { action: 'report' }>;
+      assert.equal(decision.reason, 'unresolved');
+      return decision.links?.map((link) => link.title);
+    };
+    assert.deepEqual(titles('4.12'), ['Guide', 'Docs']);
+    assert.deepEqual(titles('5.0'), ['Docs']);
   });
 
   describe('a declaration judged by more than one release', () => {
@@ -762,7 +803,8 @@ describe('buildMap', () => {
     diff.declarations['packages/-ember-data/addon/store.ts#default'] = null;
     diff.exports['ember-data/store'].changed.default.decl = 'nowhere.ts#default';
     const after = buildMap({ ...data, from: '4.12', to: '5.6' });
-    assert.equal(after.tokens.find((t) => t.module === 'ember-data/store')!.via, null);
+    // git lost the declaration; the module still exports the name, so the name stage answers
+    assert.equal(after.tokens.find((t) => t.module === 'ember-data/store')!.via, 'name');
     assert.equal(
       after.residue.some((t) => t.module === 'ember-data/store'),
       false

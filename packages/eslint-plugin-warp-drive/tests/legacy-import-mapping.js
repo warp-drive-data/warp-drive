@@ -201,15 +201,35 @@ describe('legacy-import-mapping', () => {
     });
 
     it('names the last release that exports an unresolved declaration, not only the from release', () => {
-      // the declaration of CacheHandler is in the 5.0.1 surface and not in the 5.6.0 one; the fixture
-      // has a decision for it, which this copy lacks
+      // the declaration of IdentifierArray is in the 5.0.1 surface and not in the 5.6.0 one; the
+      // fixture has a decision for it, which this copy lacks
       const dir = copyFixture('mapping-no-decisions-');
       fs.rmSync(path.join(dir, 'decisions'), { recursive: true });
-      const decision = loadMap({ dataDir: dir, from: '5.0', to: '5.9' }).resolve('@ember-data/store', 'CacheHandler');
+      const bare = loadMap({ dataDir: dir, from: '4.12', to: '5.9' });
+      const decision = bare.resolve('@ember-data/store/-private', 'IdentifierArray');
       assert.strictEqual(decision.reason, 'unresolved');
       assert.strictEqual(decision.lastIn, '5.0.1');
       assert.strictEqual(decision.goneIn, '5.6.0');
       assert.strictEqual(decision.removedIn, undefined);
+    });
+
+    it('follows an export that kept its module and name when git lost its declaration and no decision exists', () => {
+      // 5.6.0 declares CacheHandler in another file, with no recorded move; @ember-data/store
+      // still exports the name, from @warp-drive/core
+      const dir = copyFixture('mapping-same-name-');
+      fs.rmSync(path.join(dir, 'decisions'), { recursive: true });
+      assert.deepStrictEqual(
+        loadMap({ dataDir: dir, from: '5.0', to: '5.9' }).resolve('@ember-data/store', 'CacheHandler'),
+        { action: 'rewrite', to: { module: '@warp-drive/core', export: 'CacheHandler' } }
+      );
+    });
+
+    it('keeps a name that the from release did not export and the to release does: the import is to code', () => {
+      // CachePolicy is new in @warp-drive/core/store after 5.6; an import of it is written for 5.9
+      assert.deepStrictEqual(
+        loadMap({ dataDir: FIXTURE, from: '5.6', to: '5.9' }).resolve('@warp-drive/core/store', 'DefaultCachePolicy'),
+        { action: 'keep' }
+      );
     });
 
     it('reports a name the from release did not export', () => {
