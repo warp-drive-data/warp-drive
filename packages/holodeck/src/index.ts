@@ -171,8 +171,9 @@ export class MockServerHandler implements Handler {
         if (program && isMissingFixture(e)) {
           e.message =
             program === 'a relay'
-              ? `${e.message}\n\nThis test started a relay. A relay does not run in replay, so every request it ` +
-                `answers needs a committed fixture. Run the test locally to record it, then commit .mock-cache.`
+              ? `${e.message}\n\nThis test started a relay. A relay runs only while the suite records and the server ` +
+                `has a \`relay\`. Otherwise each request it answers needs a committed fixture. Launch the server ` +
+                `with \`relay\`, run the test locally to record it, then commit .mock-cache.`
               : `${e.message}\n\nThis test started program ${JSON.stringify(program)}. Programs do not run in replay, ` +
                 `so every request the program serves needs a committed fixture. Run the test locally to record it, ` +
                 `then commit .mock-cache.`;

@@ -507,6 +507,73 @@ ${table(
 `);
 }
 
+// ---------------------------------------------------------------------------
+// Decision 6. A relay test on a server that has no relay.
+// ---------------------------------------------------------------------------
+{
+  const { router: relayRouter } = await import('../harness/routes.mjs');
+  const requests = [{ url: '/api/users/1' }, { url: '/api/users/2' }];
+  const rows = [];
+
+  for (const [label, noRelay] of [
+    ['A. Each relayed request fails', 'fail'],
+    ['B. The test reads its committed fixtures', 'replay'],
+  ]) {
+    // a developer with the credentials records the test and commits the fixtures
+    const online = await startWorld();
+    removeFixtures('experiment-no-relay');
+    const recording = createTest(online.holodeck, 'experiment-no-relay');
+    startRelay(recording.context, { router: relayRouter });
+    for (const request of requests) {
+      await recording.request(request);
+    }
+    recording.end();
+    await online.close();
+    const committed = readCommittedText('experiment-no-relay');
+
+    // a developer without the credentials runs the suite locally, which records
+    const world = await startWorld(null);
+    const info = console.info;
+    console.info = () => {};
+    const t = createTest(world.holodeck, 'experiment-no-relay');
+    startRelay(t.context, { router: relayRouter, __experiment: { noRelay } });
+    let passed = 0;
+    let error = null;
+    for (const request of requests) {
+      try {
+        await t.request(request);
+        passed++;
+      } catch (e) {
+        error ??= e.message;
+      }
+    }
+    t.end();
+    console.info = info;
+    rows.push([
+      label,
+      `${passed} of ${requests.length}`,
+      String(world.upstream.log.length),
+      mark(readCommittedText('experiment-no-relay') === committed),
+      error ? `\`${firstLine(error)}\`` : 'none',
+    ]);
+    await world.close();
+    removeFixtures('experiment-no-relay');
+  }
+
+  sections.push(`## Decision 6. A relay test on a server that has no relay
+
+A local run of a suite records, because \`CI\` is not set. One developer has the credentials of the
+upstream, records a relay test with two requests, and commits the fixtures. A second developer has
+no credentials, so the server of that developer is launched without \`relay\`. The second developer
+runs the suite.
+
+${table(
+  ['Option', 'Requests that pass', 'Requests the upstream received', 'Committed fixtures unchanged', 'Error the developer sees'],
+  rows
+)}
+`);
+}
+
 const header = `# Evidence for the provisional decisions
 
 \`pnpm evidence\` in \`tests/holodeck-relay\` writes this file. Do not edit it.

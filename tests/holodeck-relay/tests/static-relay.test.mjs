@@ -422,13 +422,64 @@ describe('overrides and counters', () => {
 });
 
 describe('misuse', () => {
-  test('a relay test against a server launched without `relay` fails with the fix', async () => {
-    const world = await startWorld(null);
+  test('on a server launched without `relay`, a relay test reads its committed fixtures while the suite records', async () => {
+    const requests = [{ url: '/api/users/1' }, { url: '/api/users/2' }];
+    // a developer with the credentials records the test
+    const online = await startWorld();
+    let recorded;
     try {
-      await assert.rejects(record(world, 'not-configured', { router }, [{ url: '/api/users/1' }]), {
+      recorded = await record(online, 'no-relay-on-server', { router }, requests);
+    } finally {
+      await online.close();
+    }
+    const committed = readCommittedText('no-relay-on-server');
+
+    // a developer without the credentials runs the suite, which records, as each local run does
+    const world = await startWorld(null);
+    const noted = [];
+    const info = console.info;
+    console.info = (...args) => noted.push(args.join(' '));
+    try {
+      const t = createTest(world.holodeck, 'no-relay-on-server');
+      startRelay(t.context, { router });
+      const results = [await t.request(requests[0]), await t.request(requests[1])];
+      t.end();
+
+      assert.deepEqual(
+        results.map((result) => result.content),
+        recorded.map((result) => result.content)
+      );
+      assert.equal(readCommittedText('no-relay-on-server'), committed, 'the fixtures are unchanged');
+      assert.deepEqual(world.upstream.log, [], 'the upstream received nothing');
+      assert.deepEqual(noted, [
+        'Holodeck: the server was launched without `relay`, so each test that starts a relay reads its committed fixtures.',
+      ]);
+
+      // a test that was never recorded says what to do
+      removeFixtures('no-relay-never-recorded');
+      const missing = createTest(world.holodeck, 'no-relay-never-recorded');
+      startRelay(missing.context, { router });
+      await assert.rejects(
+        missing.request(requests[0]),
+        /This test started a relay\. A relay runs only while the suite records and the server has a `relay`\. Otherwise each request it answers needs a committed fixture\. Launch the server with `relay`, run the test locally to record it, then commit \.mock-cache\./
+      );
+      missing.end();
+      assert.equal(noted.length, 1, 'the note is printed once for a server');
+    } finally {
+      console.info = info;
+      await world.close();
+    }
+  });
+
+  test('the upstream refuses the credentials of the relay: nothing is recorded, and the message names the header', async () => {
+    const world = await startWorld({ headers: { Authorization: 'Bearer tok_expired_000000000000' } });
+    try {
+      // this handler has a protocol for an error document, so a 401 would pass its schema
+      await assert.rejects(record(world, 'expired-credential', { router }, [{ url: '/api/users/1' }]), {
         message:
-          'Holodeck: This test started a relay, but the server was launched without `relay`. Add `relay: { target, headers }` to launchProgram.',
+          'Holodeck: The upstream answered GET /api/users/1 with status 401, so the value of a relay header is wrong or expired (authorization). Nothing was recorded. Correct `relay.headers` and launch the server again.',
       });
+      assert.deepEqual(readFixtures('expired-credential'), []);
     } finally {
       await world.close();
     }
@@ -440,7 +491,7 @@ describe('misuse', () => {
       removeFixtures('never-recorded');
       await assert.rejects(
         replay(world, 'never-recorded', { router }, [{ url: '/api/users/1' }]),
-        /This test started a relay\. A relay does not run in replay, so every request it answers needs a committed fixture\. Run the test locally to record it, then commit \.mock-cache\./
+        /This test started a relay\. A relay runs only while the suite records and the server has a `relay`\./
       );
       assert.deepEqual(world.upstream.log, []);
     } finally {

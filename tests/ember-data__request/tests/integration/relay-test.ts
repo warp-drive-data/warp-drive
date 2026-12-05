@@ -120,7 +120,7 @@ module('Holodeck | Relay (proof of concept)', function () {
         'Holodeck: The relay refused PATCH /api/users/2 because it is a mutation. Launch the server with `relay.allowMutations: true` to record mutations against the upstream.'
       );
     } else {
-      assert.true(message.includes('This test started a relay. A relay does not run in replay'), message);
+      assert.true(message.includes('This test started a relay. A relay runs only while the suite records'), message);
     }
   });
 
@@ -137,7 +137,7 @@ module('Holodeck | Relay (proof of concept)', function () {
         'Holodeck: GET /api/me has no route in this relay, so nothing was sent to the upstream. Add the route to the router with a handler that declares `protocols`, or pass `allowUnguarded: true` to startRelay.'
       );
     } else {
-      assert.true(message.includes('This test started a relay. A relay does not run in replay'), message);
+      assert.true(message.includes('This test started a relay. A relay runs only while the suite records'), message);
     }
   });
 });

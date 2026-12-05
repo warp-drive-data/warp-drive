@@ -64,6 +64,12 @@ export interface RelayExperiment {
    */
   sanitizeRequest?: (text: string) => string;
   /**
+   * What a relay does while the suite records and the server has no `relay`.
+   * - `replay`: the test reads its committed fixtures, as it does in replay. (selected)
+   * - `fail`: each relayed request fails.
+   */
+  noRelay?: 'replay' | 'fail';
+  /**
    * Where a capture goes.
    * - `json`: one JSON file that `fromCapture` loads. (selected)
    * - `module`: one generated TypeScript module.
@@ -205,13 +211,39 @@ function unguardedMessage(label: string, routeKey: string | null): string {
     : `Holodeck: ${label} has no route in this relay, so nothing was sent to the upstream. Add the route to the router with a handler that declares \`protocols\`, or pass \`allowUnguarded: true\` to startRelay.`;
 }
 
-async function getRelayFailure(response: Response, label: string): Promise<string> {
+/**
+ * Thrown for a request that the relay does not answer, because the server has
+ * no `relay`. The request then reads its committed fixture.
+ */
+class RelayOff extends Error {}
+
+/** The hosts whose server answered that it has no `relay`. */
+const HOSTS_WITH_NO_RELAY = new Set<string>();
+
+function relayIsOff(options: RelayOptions): boolean {
+  return options.__experiment?.noRelay !== 'fail' && HOSTS_WITH_NO_RELAY.has(config.host);
+}
+
+async function getRelayFailure(response: Response, label: string, options?: RelayOptions): Promise<string> {
   try {
-    const { errors } = (await response.json()) as { errors?: { detail?: string }[] };
+    const { errors } = (await response.json()) as { errors?: { code?: string; detail?: string }[] };
+    if (options && errors?.[0]?.code === 'RELAY_NOT_CONFIGURED' && options.__experiment?.noRelay !== 'fail') {
+      if (!HOSTS_WITH_NO_RELAY.has(config.host)) {
+        HOSTS_WITH_NO_RELAY.add(config.host);
+        // oxlint-disable-next-line no-console
+        console.info(
+          'Holodeck: the server was launched without `relay`, so each test that starts a relay reads its committed fixtures.'
+        );
+      }
+      throw new RelayOff();
+    }
     if (errors?.[0]?.detail) {
       return errors[0].detail;
     }
-  } catch {
+  } catch (e) {
+    if (e instanceof RelayOff) {
+      throw e;
+    }
     // fall through
   }
   return `the server did not relay ${label} (${response.status}). Does this version of the holodeck server support \`relay\`?`;
@@ -255,7 +287,7 @@ async function askUpstream(relayed: RelayedRequest): Promise<UpstreamAnswer> {
     })
   );
   if (!response.ok) {
-    throw new Error(`Holodeck: ${await getRelayFailure(response, label)}`);
+    throw new Error(`Holodeck: ${await getRelayFailure(response, label, options)}`);
   }
   const upstream = (await response.json()) as {
     status: number;
@@ -322,6 +354,19 @@ class StaticRelay implements StartedProgram {
   }
 
   async serve(slot: ProgramSlot): Promise<void> {
+    if (relayIsOff(this.options)) {
+      return;
+    }
+    try {
+      await this.relay(slot);
+    } catch (e) {
+      if (!(e instanceof RelayOff)) {
+        throw e;
+      }
+    }
+  }
+
+  private async relay(slot: ProgramSlot): Promise<void> {
     const { method, key, number } = slot;
     const { options, test } = this;
     const url = new URL(slot.request.url!, window.location?.href ?? config.host);
@@ -543,7 +588,23 @@ function startCapture(test: TestEntry, options: RelayOptions, capture: CaptureOp
     return behavior;
   }
 
-  return new ProgramRun(program, definitionOf(program), test, feed);
+  const run = new ProgramRun(program, definitionOf(program), test, feed);
+  return {
+    name: run.name,
+    label: run.label,
+    async serve(slot) {
+      if (relayIsOff(options)) {
+        return;
+      }
+      try {
+        await run.serve(slot);
+      } catch (e) {
+        if (!(e instanceof RelayOff)) {
+          throw e;
+        }
+      }
+    },
+  };
 }
 
 /**

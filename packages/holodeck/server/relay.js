@@ -287,6 +287,18 @@ export async function forward(relay, description) {
   const contentType = response.headers.get('content-type');
   const text = await response.text();
 
+  // The relay sent its credentials and the upstream refused them. A 401 that
+  // is recorded here replaces a good fixture with a refusal, so nothing is recorded.
+  const configured = Object.keys(relay.headers);
+  if (response.status === 401 && configured.length) {
+    throw new RelayError(
+      502,
+      'RELAY_UPSTREAM_UNAUTHORIZED',
+      'Upstream refused the relay credentials',
+      `The upstream answered ${method} ${url.pathname}${url.search} with status 401, so the value of a relay header is wrong or expired (${configured.join(', ')}). Nothing was recorded. Correct \`relay.headers\` and launch the server again.`
+    );
+  }
+
   if (text.length > 0 && !isJSONContentType(contentType)) {
     throw new RelayError(
       502,

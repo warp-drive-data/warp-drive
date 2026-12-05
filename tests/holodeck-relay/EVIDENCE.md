@@ -188,3 +188,15 @@ the request with a dynamic relay. A second test starts the program from the capt
 | --- | --- | --- | --- | --- |
 | A. The response that the route handler builds from the capture store | no | no | yes | in the capture run, while the upstream is there to compare with |
 | B. The sanitized response of the upstream | yes | no | no | after the change to `startProgram`, when the upstream is not in use any more |
+
+## Decision 6. A relay test on a server that has no relay
+
+A local run of a suite records, because `CI` is not set. One developer has the credentials of the
+upstream, records a relay test with two requests, and commits the fixtures. A second developer has
+no credentials, so the server of that developer is launched without `relay`. The second developer
+runs the suite.
+
+| Option | Requests that pass | Requests the upstream received | Committed fixtures unchanged | Error the developer sees |
+| --- | --- | --- | --- | --- |
+| A. Each relayed request fails | 0 of 2 | 0 | yes | `Holodeck: This test started a relay, but the server was launched without `relay`. Add `relay: { target, headers }` to launchProgram.` |
+| B. The test reads its committed fixtures | 2 of 2 | 0 | yes | none |
