@@ -38,10 +38,19 @@ import { ManyArray } from '@ember-data/model/-private';
 import DS from 'ember-data';
 ```
 
-`Unknown` is reported because `@ember-data/model` did not export it in 4.12. `ManyArray` is
-reported because 5.9 has only a type by that name. `DS` is reported because no other module
-replaces `ember-data`: the message tells you to import each class from its own module, and the
-rule then rewrites those imports.
+Three imports stay as written, and each has a report:
+
+- `Unknown` is **untracked**: `@ember-data/model` did not export it in 4.12.
+- `ManyArray` has a **type-only target**: 5.9 has only a type by that name.
+- `DS` gets the **side effect** report: no other module replaces `ember-data`. The message tells
+  you to import each class from its own module, and the rule then rewrites those imports.
+
+To move an app:
+
+1. Set `from` to the release the app is on and `to` to the release you move to.
+2. Run `eslint --fix`.
+3. Read each report that remains. Its message names the next step, and
+   [What the rule does with each import](#what-the-rule-does-with-each-import) explains each one.
 
 ## Options
 
@@ -61,9 +70,10 @@ rules: {
 
 Both take a version (`'5.9.1'`), its minor (`'5.9'`), any patch or prerelease of a minor
 (`'5.9.0'`, `'5.10.0-alpha.1'`) or `'head'`, the unreleased version this plugin was built with.
-The data lists a release only when it moved or removed a public export, so a minor between two
-listed releases means the older one: `'5.3'` means 5.0. A version older than 4.12 or newer than
-the data is an error when the rule starts, and the error lists the versions the data covers.
+The data lists 4.12, 5.0, 5.4, 5.5, 5.6, 5.7, 5.8 and 5.9: a release is listed only when it
+moved or removed a public export. A minor between two listed releases means the older one:
+`'5.3'` means 5.0. A version older than 4.12 or newer than the data is an error when the rule
+starts, and the error lists the versions the data covers.
 
 ## What the rule does with each import
 
@@ -85,9 +95,9 @@ and side-effect imports like `import '...'`. Each imported name gets one of thes
 - **Unresolved** (`warp-drive.no-legacy-imports.unresolved`). Nothing in `to` continues the
   export, and nobody has judged what happened to it. It can have a new name that the data does
   not know. The import is left as written. The message names the last release that exports it
-  and the first that does not, so you know which release notes to read. Decisions exist for the
-  exports of 4.12 and for each later release that still has the same declaration; an export that
-  first appeared in 5.x and then went away is the usual case for this report.
+  and the first that does not, so you know which part of the changelog to read. Each export of
+  4.12 has a decision. An export that first appeared in a 5.x release and then went away has
+  none yet, and that is the usual case for this report.
 - **Untracked** (`warp-drive.no-legacy-imports.untracked`). The module existed in `from` but did
   not export this name, so the data has no record of where it went. Check the name, or set `from`
   to the release the code was written against. When the module is a shim in `to`, a single
@@ -102,16 +112,19 @@ and side-effect imports like `import '...'`. Each imported name gets one of thes
   is the usual state after an in-place upgrade that removes `ember-data`. The import is left as
   written, and the rule does not move an import into such a package. Install the package at the
   `to` version, or change the code that uses the export. The rule looks for the package from the
-  folder ESLint runs in. It makes this report only when it finds `@warp-drive/core` there, and a
-  package that `ember-data` brings counts as installed when `ember-data` is.
+  folder ESLint runs in. If `@warp-drive/core` is not installed there, the rule does not make
+  this report, because it cannot tell what the project has. If `ember-data` is installed, each
+  `@ember-data/*` package that it brings counts as installed.
 - **Side effect** (`warp-drive.no-legacy-imports.side-effect`). `ember-data` and
   `ember-data/store` set up things as a side effect of being imported, and no other module
   replaces them. No import of them is moved, and no import is moved into them: a name that only
   one of them exports in `to`, such as `Store` from `ember-data/-private`, gets this report too.
-  The message says what to do instead. For `ember-data/store`, create the store in your app
-  (with `useLegacyStore` from `@warp-drive/legacy` when `to` has it). For `ember-data`, import
-  each class from its own module and run the rule again. A direct import is reported once for
-  the declaration.
+  The message says what to do instead. For `ember-data/store`, create the store in your app:
+  when `to` has `useLegacyStore` in `@warp-drive/legacy`, the message shows the call, and
+  [Configure the Store](https://warp-drive.io/upgrading/v5/#step-4-configure-the-store) explains
+  each option. For `ember-data`, import each class from its own module and run the rule again. A
+  direct import is reported once for the declaration. `@ember-data/store` is another module: it
+  only exports the `Store` class, and the rule rewrites it.
 - **Keep**. The export did not move, or the module is not one the `from` release had. Third-party
   packages and modules that were new after `from` are never touched.
 
