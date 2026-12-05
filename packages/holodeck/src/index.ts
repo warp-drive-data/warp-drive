@@ -59,6 +59,7 @@ export function setTestId(context: object, str: string | null): void {
         CONNECT: {},
         TRACE: {},
       },
+      served: {},
       program: null,
     });
   } else {
@@ -89,8 +90,11 @@ function reportUnrequestedMocks(test: TestEntry): void {
     const requested = test.request[method] ?? {};
 
     for (const url of Object.keys(mocked)) {
-      const mockCount = mocked[url];
-      const requestCount = requested[url] ?? 0;
+      // The program takes one fixture and one request for each request that it serves.
+      // The report counts only the mocks of the test and the requests that reached them.
+      const served = test.served[method]?.[url] ?? 0;
+      const mockCount = mocked[url] - served;
+      const requestCount = (requested[url] ?? 0) - served;
 
       if (mockCount > requestCount) {
         unrequested.push(`\t${method} ${url} (mocked ${mockCount}, requested ${requestCount})`);
@@ -281,6 +285,8 @@ function setupHolodeckFetch(owner: object, request: RequestInfo): HolodeckFetch 
     const mocks = (test.mock[method] ??= {});
     if ((mocks[key] ?? 0) <= requestNumber) {
       mocks[key] = requestNumber + 1;
+      const servedCounts = (test.served[method] ??= {});
+      servedCounts[key] = (servedCounts[key] ?? 0) + 1;
       program = test.program.name ?? '(unnamed)';
       if (getIsRecording()) {
         served = test.program

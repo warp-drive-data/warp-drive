@@ -1442,4 +1442,136 @@ module('Integration | holodeck | programs', function () {
       'with its id in the relationship'
     );
   });
+
+  test('one write to two resources keeps a relationship write and an attribute write', async function (assert) {
+    startProgram(this, usersAndPets);
+    const manager = setupManager(this);
+    const pet = async (id: string) =>
+      (await manager.request<UserDocument>({ url: urlFor(`api/pet/${id}`), method: 'GET' })).content.data;
+
+    // Pet 2 has the owner user 2. The write takes each pet from user 2, and renames pet 2.
+    await updateProgram(this, () => [
+      { type: 'user', id: '2', relationships: { pets: { data: [] } } },
+      { type: 'pet', id: '2', attributes: { name: 'Pixel II' } },
+    ]);
+    const tom = await getUser(manager, '2');
+    const free = await pet('2');
+
+    // The write gives pet 2 to user 1, and renames it again.
+    await updateProgram(this, () => [
+      { type: 'pet', id: '2', attributes: { name: 'Pixel III' } },
+      {
+        type: 'user',
+        id: '1',
+        relationships: {
+          pets: {
+            data: [
+              { type: 'pet', id: '1' },
+              { type: 'pet', id: '2' },
+            ],
+          },
+        },
+      },
+    ]);
+    const chris = await getUser(manager, '1');
+    const moved = await pet('2');
+
+    assert.deepEqual(tom.relationships?.pets?.data, [], 'the relationship write lands');
+    assert.equal(free.relationships?.owner?.data, null, 'on the other side too');
+    assert.equal(free.attributes?.name, 'Pixel II', 'and the attribute write lands');
+    assert.deepEqual(
+      chris.relationships?.pets?.data,
+      [
+        { type: 'pet', id: '1' },
+        { type: 'pet', id: '2' },
+      ],
+      'a second write gives the pet to another user'
+    );
+    assert.deepEqual(moved.relationships?.owner?.data, { type: 'user', id: '1' }, 'on the other side too');
+    assert.equal(moved.attributes?.name, 'Pixel III', 'with its new attribute');
+  });
+
+  test('the report of an unused mock counts the mocks, and not the requests that the program served', async function (assert) {
+    const context = {};
+    setTestId(context, 'holoprograms-unused-after-served');
+    startProgram(context, usersAndPets);
+    const manager = setupManager(context);
+
+    await getUser(manager, '1');
+    await getUser(manager, '1');
+    await GET(context, 'api/user/1', () => ({
+      data: { type: 'user', id: '1', attributes: { firstName: 'OVERRIDE' } },
+    }));
+
+    assert.equal(
+      endContext(context)?.message,
+      'Holodeck: this test declared mocks it never requested.\n\n\tGET api/user/1 (mocked 1, requested 0)\n\n' +
+        'A mock that is never requested proves nothing. Remove it, or make the request it describes.',
+      'one mock, and no request for it'
+    );
+  });
+
+  test('a message names the member that the handler called, and no helper that holodeck does not have', async function (assert) {
+    const wrong = new Router((r) => {
+      r.GET('/api/mint', { request: (ctx) => ({ body: { meta: { id: ctx.mintId('users') } } }) });
+      r.GET('/api/push', {
+        request(ctx) {
+          ctx.push({ type: 'user', id: '' });
+          return { body: null };
+        },
+      });
+    });
+    startProgram(this, createProgram({ name: 'names', store: () => createStore(), seed: () => seed, router: wrong }));
+    const manager = setupManager(this);
+
+    const mint = await failureOf(manager.request({ url: urlFor('api/mint'), method: 'GET' }));
+    const push = await failureOf(manager.request({ url: urlFor('api/push'), method: 'GET' }));
+    const query = await failureOf(manager.request({ url: urlFor('api/users'), method: 'QUERY', body: '{}' }));
+    const member = await failureOf(
+      updateProgram(this, () => [
+        { type: 'user', id: '1', relationships: { pets: { data: [{ type: 'user', id: '2' }] } } },
+      ])
+    );
+
+    if (getIsRecording()) {
+      assert.true(
+        mint!.message.includes('ctx.mintId() names the resource type "users"'),
+        `mintId with a wrong type: ${mint!.message}`
+      );
+      assert.true(
+        push!.message.includes('a program resource needs a string "type" and a string "id" that is not empty'),
+        `push with an empty id: ${push!.message}`
+      );
+      assert.true(
+        query!.message.includes(
+          "Add the route to the program's Router. Holodeck has no mock helper for QUERY, so an override is not possible."
+        ),
+        `a QUERY request with no route: ${query!.message}`
+      );
+      assert.true(
+        member!.message.startsWith('Holodeck: updateProgram() did not write the resources.'),
+        `a relationship member of a wrong type: ${member!.message}`
+      );
+    } else {
+      assert.true(mint!.message.includes('This test started program "names".'), 'replay has no fixture');
+      assert.equal(member, null, 'replay does not run the callback');
+    }
+  });
+
+  test('serializeCache leaves out a reference to a deleted record', async function (assert) {
+    const store = createStore();
+    const rey = store.createRecord('pet', { id: '1', name: 'Rey' });
+    const pixel = store.createRecord('pet', { id: '2', name: 'Pixel' });
+    store.createRecord('user', { id: '1', firstName: 'Chris', pets: [rey, pixel] });
+    store.deleteRecord(pixel);
+
+    const made = await serializeCache(store);
+
+    assert.deepEqual(
+      made.map((resource) => `${resource.type}:${resource.id}`),
+      ['user:1', 'pet:1'],
+      'the deleted record is not in the seed'
+    );
+    assert.deepEqual(made[0].relationships?.pets?.data, [{ type: 'pet', id: '1' }], 'and no relationship names it');
+  });
 });

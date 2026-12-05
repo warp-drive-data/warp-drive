@@ -46,6 +46,8 @@ export interface TestEntry {
   mock: CountsByMethod;
   /** Per method and URL key: the count of requests the test issued. */
   request: CountsByMethod;
+  /** Per method and URL key: the count of requests that the program served. */
+  served: CountsByMethod;
   program: StartedProgram | null;
 }
 

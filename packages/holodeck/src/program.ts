@@ -460,6 +460,8 @@ interface RouteBehaviors {
   each: Behavior[] | null;
 }
 
+/** The methods that `@warp-drive/holodeck/mock` has a helper for. */
+const MOCK_HELPERS = new Set<string>(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD']);
 const BEHAVIOR_FIELDS = new Set(['requestDelay', 'responseDelay', 'error', 'after']);
 const RESERVED_BEHAVIOR_FIELDS = new Set(['id', 'patch']);
 
@@ -566,7 +568,15 @@ class ProgramRun implements StartedProgram {
             `Use updateProgram(this, () => [{ type: 'user', id: '1', attributes: { ... } }]).`
         );
       }
-      pushResources(store, resources);
+      try {
+        pushResources(store, resources);
+      } catch (e) {
+        const message = (e as Error).message;
+        if (message.startsWith('Holodeck:')) {
+          throw e;
+        }
+        throw new Error(`Holodeck: updateProgram() did not write the resources. ${message}`, { cause: e });
+      }
     });
   }
 
@@ -700,8 +710,10 @@ class ProgramRun implements StartedProgram {
       const known = routes.map((candidate) => `${candidate.method} ${candidate.pattern}`);
       throw new Error(
         `Holodeck: ${describe(this.name)} has no route for ${method} ${key} (request #${number}). ` +
-          `Add the route to the program's Router, or declare an override for this request with ` +
-          `${method}(this, '${key}', ...). ` +
+          (MOCK_HELPERS.has(method)
+            ? `Add the route to the program's Router, or declare an override for this request with ` +
+              `${method}(this, '${key}', ...). `
+            : `Add the route to the program's Router. Holodeck has no mock helper for ${method}, so an override is not possible. `) +
           (known.length ? `The router defines: ${known.join(', ')}.` : `The router defines no route.`)
       );
     }
@@ -890,6 +902,7 @@ class ProgramRun implements StartedProgram {
       push: (resources) => pushResources(store, Array.isArray(resources) ? resources : [resources]),
       remove: (type, id) => removeResource(store, type, id),
       mintId: (type) => {
+        checkType(store, type, 'ctx.mintId()');
         // A BigInt, because an id can have more digits than a number holds.
         let highest = this.minted.get(type) ?? 0n;
         for (const resource of findAllResources(store, type)) {
@@ -955,7 +968,19 @@ function withLid(identifier: SeedIdentifier): SeedIdentifier & { lid: string } {
  * document, because the cache validates each document as a complete response
  * and a request body rarely is one.
  */
-function mergeResource(existing: SeedResource | null, incoming: SeedResource): SeedResource {
+/**
+ * Gives the resource to write: the stored resource with the write on top.
+ *
+ * `relationshipsOfBase` is true when the base is an earlier write of the same call. For a stored
+ * base, only a relationship that the write names goes to the store again. If each stored
+ * relationship went too, a write of an attribute of a pet would state its stored `owner` again,
+ * and so undo a write to the `pets` of a user in the same call.
+ */
+function mergeResource(
+  existing: SeedResource | null,
+  incoming: SeedResource,
+  relationshipsOfBase = false
+): SeedResource {
   if (!existing) {
     return clone(incoming);
   }
@@ -970,7 +995,10 @@ function mergeResource(existing: SeedResource | null, incoming: SeedResource): S
   if (Object.keys(attributes).length) {
     merged.attributes = attributes;
   }
-  const names = new Set([...Object.keys(existing.relationships ?? {}), ...Object.keys(incoming.relationships ?? {})]);
+  const names = new Set([
+    ...(relationshipsOfBase ? Object.keys(existing.relationships ?? {}) : []),
+    ...Object.keys(incoming.relationships ?? {}),
+  ]);
   if (names.size) {
     merged.relationships = {};
     for (const name of names) {
@@ -989,21 +1017,23 @@ function mergeResource(existing: SeedResource | null, incoming: SeedResource): S
 }
 
 function pushResources(store: Store, resources: SeedResource[]): void {
-  const merged = new Map<string, SeedResource>();
+  // What this call names for each resource. Two writes to one resource in one call become one.
+  const writes = new Map<string, SeedResource>();
   for (const resource of resources) {
-    if (!resource || typeof resource.type !== 'string' || typeof resource.id !== 'string') {
+    if (!resource || typeof resource.type !== 'string' || typeof resource.id !== 'string' || resource.id === '') {
       throw new Error(
-        `Holodeck: a program resource needs a string "type" and a string "id". Received ${JSON.stringify(resource)}. ` +
+        `Holodeck: a program resource needs a string "type" and a string "id" that is not empty. Received ${JSON.stringify(resource)}. ` +
           `Use the shape { type: 'user', id: '1', attributes: { ... } }.`
       );
     }
     checkType(store, resource.type, 'a program resource');
     checkFieldNames(store, resource);
     const key = `${resource.type}:${resource.id}`;
-    merged.set(key, mergeResource(merged.get(key) ?? findResource(store, resource.type, resource.id), resource));
+    writes.set(key, mergeResource(writes.get(key) ?? null, resource, true));
   }
+  const merged = [...writes.values()].map((write) => mergeResource(findResource(store, write.type, write.id), write));
 
-  const data = [...merged.values()].map((resource) => {
+  const data = merged.map((resource) => {
     const relationships: Record<string, object> = {};
     for (const [name, relationship] of Object.entries(resource.relationships ?? {})) {
       if (!relationship) {
@@ -1204,13 +1234,19 @@ export interface SerializeCacheOptions {
 export function serializeCache(store: Store, options: SerializeCacheOptions = {}): Promise<Seed> {
   const ids = new Map<string, string>();
   const found: { id: string; cached: CachedResource }[] = [];
+  // The lids of deleted records. A relationship of another record can still name one.
+  const deleted = new Set<string>();
 
   // Pass one: list each resource, and give an id to each one that has none.
   for (const type of store.schema.resourceTypes()) {
     const listed: { key: ResourceKey; cached: CachedResource }[] = [];
     for (const key of resourceKeysOf(store, type)) {
       // A record that `createRecord` made with no field is empty, and it is still a resource of the seed.
-      if ((store.cache.isEmpty(key) && !store.cache.isNew(key)) || store.cache.isDeleted(key)) {
+      if (store.cache.isDeleted(key)) {
+        deleted.add(key.lid);
+        continue;
+      }
+      if (store.cache.isEmpty(key) && !store.cache.isNew(key)) {
         continue;
       }
       const cached: CachedResource | null = store.cache.peek(key);
@@ -1252,7 +1288,8 @@ export function serializeCache(store: Store, options: SerializeCacheOptions = {}
   }
 
   // Pass two: a record with no id is known to its relationships by lid only, so name each reference by id.
-  const identify = (reference: { type: string; id: string | null; lid?: string }): SeedIdentifier => {
+  type Reference = { type: string; id: string | null; lid?: string };
+  const identify = (reference: Reference): SeedIdentifier => {
     const id = reference.id ?? (reference.lid ? ids.get(reference.lid) : undefined);
     if (!id) {
       throw new Error(
@@ -1266,9 +1303,12 @@ export function serializeCache(store: Store, options: SerializeCacheOptions = {}
     for (const [name, relationship] of Object.entries(cached.relationships ?? {})) {
       const { data } = relationship as { data?: unknown };
       if (data !== undefined && data !== null) {
+        const kept = (reference: Reference): boolean => !(reference.lid && deleted.has(reference.lid));
         resource.relationships![name]!.data = Array.isArray(data)
-          ? (data as { type: string; id: string | null; lid?: string }[]).map(identify)
-          : identify(data as { type: string; id: string | null; lid?: string });
+          ? (data as Reference[]).filter(kept).map(identify)
+          : kept(data as Reference)
+            ? identify(data as Reference)
+            : null;
       }
     }
     return resource;
