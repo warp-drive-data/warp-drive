@@ -7,16 +7,22 @@ outline:
 
 # Migrating from ember-data
 
-<SinceBadge version="5.9.0" /> &nbsp; authored 2026-09-24
+<SinceBadge version="5.9.0" /> &nbsp; authored 2026-09-24, revised 2026-12-05
 
 This guide is for apps on any `ember-data` release from 1.x through 4.12 that want to move straight
 to the latest WarpDrive, without stopping at the versions in between. The app itself must run
 `ember-source` 3.28.12 or later, the lowest version the latest WarpDrive supports (see the
 [compatibility table](https://github.com/warp-drive-data/warp-drive/blob/main/README.md#ember-compatibility)).
 
-::: tip On 4.13?
-`ember-data` 4.13, published only as `v4-canary` alphas, already shares package names with WarpDrive, so follow
-[Migrating 4.x to 5.x](/upgrading/v5/index.md) with its mirror packages instead.
+Each sample and each error message on this page was run in an Ember 5.12 app with a classic build,
+on `ember-data` 4.12.8 and WarpDrive 5.9.1, the latest release on the revision date above.
+
+::: tip On 4.13 or 5.x?
+`ember-data` 4.13, published only under the `v4-canary` npm tag, and 5.3.1 or later depend on
+`@warp-drive/*` packages themselves. This page relies on `ember-data` and WarpDrive having no
+package name in common, so it does not fit those releases. Follow
+[Migrating 4.x to 5.x](/upgrading/v5/index.md), which keeps the two installs apart with mirror
+packages. It is also the guide for every other 5.x release.
 :::
 
 An app can run more than one store at once. Each store owns its own cache, its own schemas, and
@@ -35,22 +41,33 @@ versions install side by side, and the second store uses `@warp-drive/core`,
 `@warp-drive/json-api`, `@warp-drive/ember`, `@warp-drive/legacy` and `@warp-drive/utilities`
 directly. You don't need the mirror packages.
 
-Configure the second store first. It needs a full configuration of its own, covering presentation
-hooks, schemas, the request manager, and the cache. The [Migration](/upgrading/v5/index.md#migration)
+Then configure the second store. It needs a full configuration of its own: schemas, request
+handlers, and a cache. The [Migration](/upgrading/v5/index.md#migration)
 steps of the 4.x to 5.x guide install, build-configure and set up that store. They are written for
 mirror packages, so wherever they name a `@warp-drive-mirror/*` package, in an install command, an
 import, or the build config, use the matching `@warp-drive/*` package instead. The five packages
 above are the whole install. `@warp-drive/build-config` arrives as a dependency of `@warp-drive/core`.
 
-Use the "Coming from 4.12" shape of Step 4, with `legacyRequests: true`, for the migrating store.
-Leave `linksMode` off for now. A store set up with `linksMode: true` fails `store.createRecord`
-with the assertion `useLegacyStore was setup in linksMode`, because `createRecord` asks
-`adapterFor` whether an adapter wants to assign an id, and that lookup trips the assertion
-([#11230](https://github.com/warp-drive-data/warp-drive/pull/11230) fixes it). Turn `linksMode` on
-once that release is what you install.
+Use the "Coming from 4.12" tab of [Step 4](/upgrading/v5/index.md#step-4-configure-the-store),
+which calls [`useLegacyStore`](/api/@warp-drive/legacy/functions/useLegacyStore) with
+`legacyRequests: true`. Leave [`linksMode`](/guides/the-manual/misc/links-mode.md) off.
+`useLegacyStore` rejects the two options together with
+`If legacyRequests is true, linksMode must be false`, because `linksMode` assumes that no request
+goes through an adapter or a serializer. On 5.9, `linksMode` without `legacyRequests` also makes
+`store.createRecord` fail in a development build, with the assertion `useLegacyStore was setup in linksMode`
+([#11230](https://github.com/warp-drive-data/warp-drive/pull/11230) fixes that in 5.10). Turn
+`linksMode` on when the new store no longer makes a request through an adapter or a serializer.
+
+The new store cannot use your `@ember-data/model` classes. It still resolves them, because Ember
+resolves `model:<type>` for both stores, and then `store.push` and `store.createRecord` fail for
+that type. A development build reports `A record in a disconnected state cannot utilize the store`. Give the new store a schema for each
+resource type that a migrated slice loads. [Step 5](/upgrading/v5/index.md#step-5-convert-profit)
+of the 4.x to 5.x guide shows the schema that replaces a Model, and the
+[migrate-to-schema codemod](/upgrading/v5/codemods.md) generates it.
 
 The existing `ember-data` install keeps providing the `store` service. The rest of this guide
-calls the new one `v2-store`, matching the naming the 4.x to 5.x guide uses.
+calls the new one `v2-store`, in `app/services/v2-store.js`, matching the naming the 4.x to 5.x
+guide uses.
 [The Two Store Approach](/upgrading/v5/two-store-migration.md) covers TypeScript setup and what
 running two copies of the library costs you. Read its mirror package names the same way.
 
@@ -66,7 +83,8 @@ route and everything below it, so every record in a single render comes from one
 
 ## Move one route at a time
 
-A route that already encapsulates its slice needs one line changed. Swap which store it injects.
+When the new store has a schema for each type that a route loads, the route itself needs one line
+changed. Swap which store it injects.
 
 ```diff
 // app/routes/authenticated/logs.js
@@ -84,6 +102,20 @@ Everything the route loads now comes from the new store. Pick slices whose recor
 slice. A route whose model is linked into a sidebar rendered by the rest of the app is the wrong
 place to start.
 
+The `model()` hook stays as it is because `legacyRequests: true` keeps `findRecord`, `findAll`,
+`query` and `record.save()` on the new store. Those calls still go through your adapters and
+serializers, which Ember resolves for the new store as it does for `ember-data`: `adapter:log-entry`
+if the app has one, and `adapter:application` if not. The records that those calls return belong
+to the new store and come from its schemas.
+
+The schemas must therefore use the field names your Models use, because those are the names your
+serializer produces: `avatarUrl`, not the `avatar_url` that the API sends. A field whose schema has
+a `sourceKey` for the API name stays empty on this path.
+
+To take a request off the adapter, build it with a
+[request builder](/guides/the-manual/requests/builders.md) and pass it to `store.request`. A request
+that carries a `url` skips the adapter and the serializer and goes to the store's own handlers.
+
 ## Push the boundary down with contexts
 
 Injecting `v2-store` works until a component below the route needs the same store. Rewriting every
@@ -95,8 +127,23 @@ so the descendants never encode which store they are on. Kevin Kucharczyk's Embe
 [Contextualizing State](https://www.youtube.com/watch?v=ptCNK4ICxJ0) covers the pattern in depth.
 
 Install `ember-provide-consume-context@^0.10.0`, the range `@warp-drive/ember` declares as an
-optional peer dependency. Its `<Request>` and `<Paginate>` components read the store from the same
-`store` context, so providing it once serves them too.
+optional peer dependency.
+
+::: warning Pass `@store` to `<Request>` and `<Paginate>`
+These two `@warp-drive/ember` components are written to read the store from the same `store`
+context. With WarpDrive 5.9.1 and `ember-provide-consume-context` 0.10.0 they do not detect the
+addon at build time. They inject the `store` service instead, which in this setup is the
+`ember-data` store. In a migrated slice, give them the new store, where `this.store` is the store
+that the component injects or consumes:
+
+```hbs
+<Request @store={{this.store}} @query={{this.query}}>
+  ...
+</Request>
+```
+
+This is a defect of that combination, so test it again after you upgrade either package.
+:::
 
 ```js
 // app/components/logs-section.js
@@ -114,7 +161,8 @@ export default class LogsSectionComponent extends Component {
 }
 ```
 
-If the slice has no component of its own, provide the value inline instead. The template reads the
+If the slice has no component of its own, provide the value inline instead, with the
+`ContextProvider` component that the addon adds to your app. The template reads the
 service from its controller.
 
 ```js
@@ -220,15 +268,28 @@ export default class StatefulButtonComponent extends Component {
 
 The branch on `isMigrated` comes first because `cacheKeyFor`, the mutation builders, and every
 other `@warp-drive/*` helper accept only records the WarpDrive store created. Handing them a record
-from the `ember-data` store throws `is not a ReactiveResource or Model known to WarpDrive`. The
-unmigrated side keeps saving the way it always did.
+from the `ember-data` store fails. A development build throws
+`is not a ReactiveResource or Model known to WarpDrive`. The unmigrated side keeps saving the way
+it always did.
+
+The migrated side saves with a request builder, to show a request that skips the adapter.
+`record.save()` also works there while `legacyRequests` is on, and it goes through your adapter and
+serializer.
 
 `cache.peek` returns the resource with each relationship as a `{ type, id, lid }` identifier, so
 the body is safe to serialize even when the record has an inverse. For a new record it carries
 `id: null` and the client-side `lid`. Most servers ignore members they don't know. If yours rejects
 them, build `data` by hand from the attributes and relationship identifiers you mean to send.
 
-The re-fetch through `v1Store` applies only when the caller is itself unmigrated. A route whose
+The re-fetch through `v1Store` applies only when the leaf is inside a provider and the code that
+receives `onCreate` is still on the old store. The template that renders the leaf there passes the
+flag:
+
+```hbs
+<StatefulButton @callerOnV1={{true}} @onCreate={{this.addEntry}} />
+```
+
+The response to the create request gives the record its `id`, and the re-fetch uses that `id`. A route whose
 controller and components have all moved receives `v2-store` records from this leaf and needs no
 translation, so a shared leaf often needs only the fallback. When the re-fetch does apply, that
 second request fetches data you already hold. It is the cost of translating across the boundary,
@@ -238,14 +299,24 @@ prefer reshaping the slice so the whole interaction lands in one store.
 ## Finishing the migration
 
 Once the last slice moves, remove `ember-data` and the `@ember-data/*` packages along with their
-build config, delete the old store service, then rename `v2-store` to `store` so injections and
-providers collapse back to the default. That is the
+build config, delete the old store service if your app has one (`app/services/store.js`), and
+delete each Model that a schema replaced. Then rename `v2-store` to `store`. After the rename,
+change each `@service('v2-store')` and each `@consume('store')` to `@service store`, and delete
+the providers. A shared leaf such as `StatefulButton` loses its fallback and its `isMigrated`
+branch. That is the
 [Post Migration](/upgrading/v5/index.md#post-migration) checklist of the 4.x to 5.x guide minus
-its last step, because your imports are already `@warp-drive/*`.
+its last step, the rename of `@warp-drive-mirror` imports, because your imports are already
+`@warp-drive/*`.
 
-Because each store is configured independently, the second store is also where you drop what you
-no longer want. Adapters, serializers, and `Model` can stay in the old store and never be installed
-in the new one.
+Each store is configured independently, so the second store is also where you drop what you no
+longer want. A slice whose requests all go through `store.request` needs no adapter and no
+serializer, and a type with a schema needs no `Model`.
+
+If the new store still uses an adapter or a serializer at this point, change its imports in the
+same change as the rename. `@warp-drive/legacy` exports the same classes by name, for example
+`import { JSONAPIAdapter } from '@warp-drive/legacy/adapter/json-api'` and
+`import { JSONAPISerializer } from '@warp-drive/legacy/serializer/json-api'`. They inject the
+`store` service, so they work with the new store once it has that name.
 
 Tests written for the migration itself go with it. A test that asserts the two stores resolve as
 distinct services, or that a record cannot cross from one to the other, describes a state that no

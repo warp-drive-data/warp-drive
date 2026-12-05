@@ -37,9 +37,10 @@ Check which `ember-data` version your app is on.
   current `ember-data` and moves one route at a time. To stay on 4.12 and adopt the new request
   APIs in the store you already have, see
   [Adopting the Request APIs on 4.12](/upgrading/ember-data/incremental-adoption.md).
-- **4.13 or any 5.x.** These releases already depend on `@warp-drive/*` packages. Start at
-  [4.x → 5.x](/upgrading/v5/), which uses
-  [mirror packages](/upgrading/v5/two-store-migration.md#mirror-versions) to run both versions side by side.
+- **4.13 or any 5.x.** Start at [4.x → 5.x](/upgrading/v5/), which uses
+  [mirror packages](/upgrading/v5/two-store-migration.md#mirror-versions) to run both versions side
+  by side. 4.13 and 5.3.1 or later depend on `@warp-drive/*` packages themselves, which is why the
+  second copy needs other package names.
 
 ## Deprecations
 
