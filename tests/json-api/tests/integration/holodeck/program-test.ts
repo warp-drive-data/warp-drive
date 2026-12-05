@@ -4,7 +4,7 @@ import type { Type } from '@warp-drive/core/types/symbols';
 import { module, test } from '@warp-drive/diagnostic';
 import { getIsRecording, MockServerHandler, setTestId } from '@warp-drive/holodeck';
 import { GET, PATCH } from '@warp-drive/holodeck/mock';
-import type { Program, RouteHandler, Seed, SeedResource } from '@warp-drive/holodeck/program';
+import type { BehaviorMap, Program, RouteHandler, Seed, SeedResource } from '@warp-drive/holodeck/program';
 import { createProgram, Router, serializeCache, startProgram, updateProgram } from '@warp-drive/holodeck/program';
 import { buildBaseURL } from '@warp-drive/utilities';
 
@@ -315,15 +315,63 @@ module('Integration | holodeck | programs', function () {
   test('updateProgram changes the program store for one test', async function (assert) {
     startProgram(this, usersAndPets);
     const manager = setupManager(this);
+    let calls = 0;
 
-    await updateProgram(this, () => [{ type: 'user', id: '1', attributes: { firstName: 'Updated' } }]);
+    await updateProgram(this, () => {
+      calls++;
+      return [
+        { type: 'user', id: '1', attributes: { firstName: 'Updated' } },
+        {
+          type: 'pet',
+          id: '3',
+          attributes: { name: 'Muffin' },
+          relationships: { owner: { data: { type: 'user', id: '1' } } },
+        },
+      ];
+    });
     const user = await getUser(manager, '1');
 
+    assert.equal(calls, getIsRecording() ? 1 : 0, 'the callback runs only while the suite records');
     assert.deepEqual(
       user.attributes,
       { firstName: 'Updated', lastName: 'Thoburn' },
       'the update merged into the seeded resource'
     );
+    assert.deepEqual(
+      user.relationships?.pets?.data,
+      [
+        { type: 'pet', id: '1' },
+        { type: 'pet', id: '3' },
+      ],
+      'a later request lists the new pet, at the end of the list of its owner'
+    );
+  });
+
+  test('updateProgram rejects each wrong call with a message that names the fix', async function (assert) {
+    const noProgram = await failureOf(updateProgram(this, () => []));
+    startProgram(this, usersAndPets);
+    const noFunction = await failureOf(updateProgram(this, [] as never));
+    const wrongShape = await failureOf(updateProgram(this, () => ({ type: 'user', id: '1' }) as never));
+
+    assert.equal(
+      noProgram?.message,
+      'Holodeck: updateProgram() needs a started program. Call startProgram(this, program) first, at the start of the test.',
+      'a call before startProgram'
+    );
+    assert.true(
+      noFunction!.message.startsWith('Holodeck: updateProgram() needs a function that returns the resources'),
+      'a value in place of the function'
+    );
+    if (getIsRecording()) {
+      assert.true(
+        wrongShape!.message.startsWith(
+          'Holodeck: the updateProgram() callback must return an array of resource objects or a document with "data".'
+        ),
+        'a callback that returns one bare resource'
+      );
+    } else {
+      assert.equal(wrongShape, null, 'replay does not run the callback');
+    }
   });
 
   test('a query with a comma and brackets records and replays', async function (assert) {
@@ -745,6 +793,157 @@ module('Integration | holodeck | programs', function () {
       );
     } else {
       assert.true(error!.message.includes('This test started program "reserved behavior".'), 'replay has no fixture');
+    }
+  });
+
+  test('a behavior with a wrong route, field, delay, or status fails when the program boots', async function (assert) {
+    const cases: { id: string; behaviors: (r: BehaviorMap) => void; message: string }[] = [
+      {
+        id: 'route',
+        behaviors: (r) => r.GET('/api/users/:id', { responseDelay: 5 }),
+        message:
+          'Holodeck: program "wrong route" sets a behavior for GET /api/users/:id, and the router defines no such route. ' +
+          'A behavior uses the exact pattern of a route. The GET routes are: /api/user/:id, /api/pet/:id.',
+      },
+      {
+        id: 'field',
+        behaviors: (r) => r.GET('/api/user/:id', { delay: 5 } as never),
+        message:
+          'Holodeck: program "wrong field" sets the behavior "delay" for GET /api/user/:id, and no such behavior exists. ' +
+          'The behaviors are: requestDelay, responseDelay, error, after.',
+      },
+      {
+        id: 'delay',
+        behaviors: (r) => r.GET('/api/user/:id', { requestDelay: -1 }),
+        message:
+          'Holodeck: program "wrong delay" sets requestDelay to -1 for GET /api/user/:id. ' +
+          'A delay is a number of milliseconds, 0 or more.',
+      },
+      {
+        id: 'status',
+        behaviors: (r) => r.GET('/api/user/:id', { error: { status: 302 } }),
+        message:
+          'Holodeck: program "wrong status" sets an error behavior with status 302 for GET /api/user/:id. ' +
+          'An error status is 400 or higher. For another response, return it from the route handler.',
+      },
+    ];
+
+    for (const { id, behaviors, message } of cases) {
+      const context = {};
+      setTestId(context, `holoprograms-wrong-behavior-${id}`);
+      startProgram(
+        context,
+        createProgram({ name: `wrong ${id}`, store: () => createStore(), seed: () => seed, router, behaviors })
+      );
+      // updateProgram boots the program at the call while the suite records, and does nothing in replay
+      const error = await failureOf(updateProgram(context, () => []));
+
+      assert.equal(error?.message, getIsRecording() ? message : undefined, `a wrong ${id}`);
+      assert.equal(endContext(context), null, `the context for a wrong ${id} ends clean`);
+    }
+  });
+
+  test('a request that an override owns does not use an array entry of a behavior', async function (assert) {
+    const conflict = { errors: [{ status: '409', title: 'Conflict' }] };
+    const program = createProgram({
+      name: 'flaky with an override',
+      store: () => createStore(),
+      seed: () => seed,
+      router,
+      behaviors: (r) => {
+        r.PATCH('/api/user/:id', [{}, { error: { status: 409, body: conflict } }]);
+      },
+    });
+    startProgram(this, program);
+    const manager = setupManager(this);
+    const body = JSON.stringify({ data: { type: 'user', id: '1', attributes: { firstName: 'Christopher' } } });
+    const patch = () => manager.request<UserDocument>({ url: urlFor('api/user/1'), method: 'PATCH', body });
+
+    await PATCH(this, 'api/user/1', () => ({ data: { type: 'user', id: '1', attributes: { firstName: 'MOCK' } } }), {
+      body,
+    });
+    const overridden = await patch();
+    const first = await patch();
+    const second: (Error & { status?: number }) | null = await failureOf(patch());
+
+    assert.equal(overridden.content.data.attributes?.firstName, 'MOCK', 'PATCH #0 reads the mock');
+    assert.equal(first.content.data.attributes?.firstName, 'Christopher', 'PATCH #1 gets the first array entry');
+    assert.equal(second?.status, 409, 'PATCH #2 gets the second array entry');
+  });
+
+  test('the first route that matches answers, and a route defined two times fails', async function (assert) {
+    const ordered = new Router((r) => {
+      r.GET('/api/user/me', { request: () => ({ body: { data: { type: 'user', id: 'me' } } }) });
+      r.GET('/api/user/:id', typedForUser);
+      // a pattern with no leading slash gets one
+      r.GET('api/pet/:id', { request: (ctx) => ({ body: { data: ctx.find('pet', ctx.params.id) } }) });
+    });
+    startProgram(
+      this,
+      createProgram({ name: 'ordered', store: () => createStore(), seed: () => seed, router: ordered })
+    );
+    const manager = setupManager(this);
+
+    const me = await getUser(manager, 'me');
+    const chris = await getUser(manager, '1');
+    const pet = await manager.request<UserDocument>({ url: urlFor('api/pet/1'), method: 'GET' });
+
+    assert.equal(me.id, 'me', 'the route that the router defines first answers');
+    assert.equal(chris.id, '1', 'the next route answers another URL');
+    assert.equal(pet.content.data.id, '1', 'a pattern with no leading slash matches');
+
+    const twice = {};
+    setTestId(twice, 'holoprograms-route-twice');
+    const duplicate = new Router((r) => {
+      r.GET('/api/user/:id', typedForUser);
+      r.GET('api/user/:id', typedForUser);
+    });
+    startProgram(
+      twice,
+      createProgram({ name: 'twice', store: () => createStore(), seed: () => seed, router: duplicate })
+    );
+    const error = await failureOf(updateProgram(twice, () => []));
+
+    assert.equal(
+      error?.message,
+      getIsRecording() ? 'Holodeck: the router defines GET /api/user/:id twice. Remove one definition.' : undefined,
+      'a route defined two times fails when the program boots'
+    );
+    assert.equal(endContext(twice), null, 'the context ends clean');
+  });
+
+  test('a handler reads the query without the test params, and a request body that is not a string fails', async function (assert) {
+    const echo = new Router((r) => {
+      r.GET('/api/echo', { request: (ctx) => ({ body: { meta: { query: [...ctx.query.keys()] } } }) });
+      r.POST('/api/echo', { request: () => ({ body: { data: null } }) });
+    });
+    startProgram(this, createProgram({ name: 'echo', store: () => createStore(), seed: () => seed, router: echo }));
+    const manager = setupManager(this);
+
+    const read = await manager.request<{ meta: { query: string[] } }>({
+      url: `${urlFor('api/echo')}?include=pets&page[size]=2`,
+      method: 'GET',
+    });
+    // RequestManager accepts this body, and it is not a string
+    const failure = await failureOf(
+      manager.request({ url: urlFor('api/echo'), method: 'POST', body: new URLSearchParams({ name: 'Rey' }) })
+    );
+
+    assert.deepEqual(read.content.meta.query, ['include', 'page[size]'], 'the query has only the params of the test');
+    assert.equal(
+      read.response?.headers.get('content-type'),
+      'application/vnd.api+json',
+      'the response has the JSON:API content type'
+    );
+    if (getIsRecording()) {
+      assert.equal(
+        failure?.message,
+        'Holodeck: program "echo" cannot record POST api/echo (request #0), because the request body is not a string. ' +
+          'Replay matches a fixture on the request text. Pass the body as a string, such as body: JSON.stringify(data).',
+        'recording rejects a body that is not a string'
+      );
+    } else {
+      assert.true(failure!.message.includes('This test started program "echo".'), 'replay has no fixture');
     }
   });
 
