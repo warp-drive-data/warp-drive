@@ -9,10 +9,11 @@ import { type } from 'arktype';
 import * as v from 'valibot';
 import * as z from 'zod';
 
-import { createTest, readFixtures, relay, removeFixtures } from '../harness/holodeck.mjs';
+import { createTest, program, readFixtures, relay, removeFixtures } from '../harness/holodeck.mjs';
 import { startWorld } from '../harness/world.mjs';
 
-const { protocol, Router, startRelay } = relay;
+const { protocol, startRelay } = relay;
+const { Router } = program;
 
 const LIBRARIES = {
   valibot: {

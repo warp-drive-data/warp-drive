@@ -129,3 +129,4 @@ export function readCommittedText(testId) {
 export function removeFixtures(testId) {
   fs.rmSync(path.join(CACHE_ROOT, testId), { recursive: true, force: true });
 }
+export * as program from '../../../packages/holodeck/dist/program.js';

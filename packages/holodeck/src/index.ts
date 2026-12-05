@@ -10,157 +10,8 @@ import type { HTTPMethod, RequestContext, RequestInfo, StructuredDataDocument } 
 import type { MinimumAdapterInterface } from '@warp-drive/legacy/compat';
 import type { Store } from '@warp-drive/legacy/store';
 
+import { config, recordFixture, TEST_IDS, type TestEntry, urlKey } from './-private/state';
 import type { LazyScaffold, Scaffold, ScaffoldGenerator } from './mock';
-
-const TEST_IDS = new WeakMap<
-  object,
-  {
-    id: string;
-    /**
-     * keeps track of the count of calls to record a mock
-     */
-    mock: {
-      /**
-       * For each GET, we keep track of the count
-       * for a specific URL
-       */
-      GET: Record<string, number>;
-      /**
-       * For each PUT, we keep track of the count
-       * for a specific URL
-       */
-      PUT: Record<string, number>;
-      /**
-       * For each PATCH, we keep track of the count
-       * for a specific URL
-       */
-      PATCH: Record<string, number>;
-      /**
-       * For each DELETE, we keep track of the count
-       * for a specific URL
-       */
-      DELETE: Record<string, number>;
-      /**
-       * For each POST, we keep track of the count
-       * for a specific URL
-       */
-      POST: Record<string, number>;
-      /**
-       * For each OPTIONS, we keep track of the count
-       * for a specific URL
-       */
-      OPTIONS: Record<string, number>;
-      /**
-       * For each QUERY, we keep track of the count
-       * for a specific URL
-       */
-      QUERY: Record<string, number>;
-      /**
-       * for each HEAD, we keep track of the count
-       * for a specific URL
-       */
-      HEAD: Record<string, number>;
-      /**
-       * for each CONNECT, we keep track of the count
-       * for a specific URL
-       */
-      CONNECT: Record<string, number>;
-      /**
-       * for each TRACE, we keep track of the count
-       * for a specific URL
-       */
-      TRACE: Record<string, number>;
-    };
-    /**
-     * keeps track of the count of calls to make a request
-     */
-    request: {
-      /**
-       * For each GET, we keep track of the count
-       * for a specific URL
-       */
-      GET: Record<string, number>;
-      /**
-       * For each PUT, we keep track of the count
-       * for a specific URL
-       */
-      PUT: Record<string, number>;
-      /**
-       * For each PATCH, we keep track of the count
-       * for a specific URL
-       */
-      PATCH: Record<string, number>;
-      /**
-       * For each DELETE, we keep track of the count
-       * for a specific URL
-       */
-      DELETE: Record<string, number>;
-      /**
-       * For each POST, we keep track of the count
-       * for a specific URL
-       */
-      POST: Record<string, number>;
-      /**
-       * For each OPTIONS, we keep track of the count
-       * for a specific URL
-       */
-      OPTIONS: Record<string, number>;
-      /**
-       * For each QUERY, we keep track of the count
-       * for a specific URL
-       */
-      QUERY: Record<string, number>;
-      /**
-       * for each HEAD, we keep track of the count
-       * for a specific URL
-       */
-      HEAD: Record<string, number>;
-      /**
-       * for each CONNECT, we keep track of the count
-       * for a specific URL
-       */
-      CONNECT: Record<string, number>;
-      /**
-       * for each TRACE, we keep track of the count
-       * for a specific URL
-       */
-      TRACE: Record<string, number>;
-    };
-    /**
-     * Answers the requests of this test that no mock owns, while recording.
-     * A relay sets it. A HoloProgram would set it too.
-     */
-    intercept?: { label: string; run: RequestIntercept };
-  }
->();
-
-/**
- * What an interceptor receives for one request it owns.
- *
- * @internal
- */
-export interface InterceptedRequest {
-  method: HTTPMethod;
-  /** the url the code under test built, before holodeck added its test params */
-  url: string;
-  /** the number of this request among the test's requests to this method and url */
-  requestNumber: number;
-  /** the request as the code under test issued it */
-  request: RequestInfo;
-}
-
-/**
- * @internal
- */
-export type RequestIntercept = (info: InterceptedRequest) => Promise<void>;
-
-/**
- * The shape `setTestId` stores per test context, named so the report below can
- * take one as an argument.
- */
-type TestEntry = NonNullable<ReturnType<(typeof TEST_IDS)['get']>>;
-
-let HOST = '/';
 
 /**
  * @summary Sets the host url of the Holodeck mock server that recordings are sent to.
@@ -168,7 +19,7 @@ let HOST = '/';
  */
 
 export function setConfig({ host }: { host: string }): void {
-  HOST = host.endsWith('/') ? host : `${host}/`;
+  config.host = host.endsWith('/') ? host : `${host}/`;
 }
 
 /**
@@ -208,6 +59,7 @@ export function setTestId(context: object, str: string | null): void {
         CONNECT: {},
         TRACE: {},
       },
+      program: null,
     });
   } else {
     const test = TEST_IDS.get(context);
@@ -217,17 +69,6 @@ export function setTestId(context: object, str: string | null): void {
       reportUnrequestedMocks(test);
     }
   }
-}
-
-/**
- * A mock is declared relative to the mock server (`users/1`) while the request
- * carries the absolute url the code under test built
- * (`https://localhost:7358/users/1`). The mock server reconciles the two by
- * keying a fixture on the request's path, so compare them the same way.
- */
-function normalizeUrlKey(url: string): string {
-  const withoutOrigin = url.replace(/^[a-z][a-z0-9+.-]*:\/\/[^/]+/i, '');
-  return withoutOrigin.startsWith('/') ? withoutOrigin.slice(1) : withoutOrigin;
 }
 
 /**
@@ -243,19 +84,13 @@ function normalizeUrlKey(url: string): string {
 function reportUnrequestedMocks(test: TestEntry): void {
   const unrequested: string[] = [];
 
-  for (const method of Object.keys(test.mock) as HTTPMethod[]) {
+  for (const method of Object.keys(test.mock)) {
     const mocked = test.mock[method];
     const requested = test.request[method] ?? {};
-    const requestCounts = new Map<string, number>();
-
-    for (const url of Object.keys(requested)) {
-      const key = normalizeUrlKey(url);
-      requestCounts.set(key, (requestCounts.get(key) ?? 0) + requested[url]);
-    }
 
     for (const url of Object.keys(mocked)) {
       const mockCount = mocked[url];
-      const requestCount = requestCounts.get(normalizeUrlKey(url)) ?? 0;
+      const requestCount = requested[url] ?? 0;
 
       if (mockCount > requestCount) {
         unrequested.push(`\t${method} ${url} (mocked ${mockCount}, requested ${requestCount})`);
@@ -311,15 +146,19 @@ export class MockServerHandler implements Handler {
     this.owner = owner;
   }
   async request<T>(context: RequestContext, next: NextFn<T>): Promise<StructuredDataDocument<T>> {
-    const { request, queryForTest, intercepted } = setupHolodeckFetch(
+    const { request, queryForTest, served, program } = setupHolodeckFetch(
       this.owner,
       Object.assign({}, context.request)
     );
 
+    // While the suite records, the program answers the request and writes its
+    // fixture before the request leaves the browser. The request then reads
+    // that fixture from the mock server, as it does in replay.
+    if (served) {
+      await served;
+    }
+
     try {
-      if (intercepted) {
-        await intercepted();
-      }
       const future = next(request);
       context.setStream(future.getStream());
       return await future;
@@ -329,9 +168,14 @@ export class MockServerHandler implements Handler {
         if (explanation) {
           e.message = `${e.message}\n\n${explanation}`;
         }
-        const label = TEST_IDS.get(this.owner)?.intercept?.label;
-        if (label && !getIsRecording() && isMissingFixture(e)) {
-          e.message = `${e.message}\n\nThis test started a ${label}. A ${label} does not run in replay, so every request it answers needs a committed fixture. Run the test locally to record it, then commit .mock-cache.`;
+        if (program && isMissingFixture(e)) {
+          e.message =
+            program === 'a relay'
+              ? `${e.message}\n\nThis test started a relay. A relay does not run in replay, so every request it ` +
+                `answers needs a committed fixture. Run the test locally to record it, then commit .mock-cache.`
+              : `${e.message}\n\nThis test started program ${JSON.stringify(program)}. Programs do not run in replay, ` +
+                `so every request the program serves needs a committed fixture. Run the test locally to record it, ` +
+                `then commit .mock-cache.`;
         }
         e.message = e.message.split(queryForTest).join('');
       }
@@ -379,38 +223,16 @@ function isMissingFixture(e: Error): boolean {
   return Array.isArray(content?.errors) && content.errors.some((error) => error?.code === 'MOCK_NOT_FOUND');
 }
 
-/**
- * Decides who answers request `requestNumber` to a method and url: a mock the
- * test declared, or the interceptor. It runs when holodeck numbers the
- * request, in record and in replay, so both modes agree.
- *
- * A mock owns the request when at least `requestNumber + 1` mocks are
- * declared for its method and url. Otherwise the interceptor owns it, and the
- * mock count rises to `requestNumber + 1`, so a mock declared afterwards
- * lands on the next request and the unused-mock check stays correct.
- */
-function claimRequest(test: TestEntry, method: HTTPMethod, url: string, requestNumber: number): boolean {
-  const key = normalizeUrlKey(url);
-  const mocked = (test.mock[method] ??= {});
-  let declared = 0;
-  let declaredKey = key;
-  for (const mockUrl of Object.keys(mocked)) {
-    if (normalizeUrlKey(mockUrl) === key) {
-      declared += mocked[mockUrl];
-      declaredKey = mockUrl;
-    }
-  }
-  if (declared > requestNumber) {
-    return false;
-  }
-  mocked[declaredKey] = (mocked[declaredKey] ?? 0) + (requestNumber + 1 - declared);
-  return true;
+interface HolodeckFetch {
+  request: RequestInfo;
+  queryForTest: string;
+  /** Settles when the program has written the fixture for this request. `null` when no program serves it. */
+  served: Promise<void> | null;
+  /** The name of the program that owns this request, or `null` when a mock owns it. */
+  program: string | null;
 }
 
-function setupHolodeckFetch(
-  owner: object,
-  request: RequestInfo
-): { request: RequestInfo; queryForTest: string; intercepted: (() => Promise<void>) | null } {
+function setupHolodeckFetch(owner: object, request: RequestInfo): HolodeckFetch {
   const test = TEST_IDS.get(owner);
   if (!test) {
     throw new Error(`MockServerHandler is not configured with a testId. Use setTestId to set the testId for each test`);
@@ -427,22 +249,31 @@ function setupHolodeckFetch(
 
     test.request[method] = {};
   }
-  if (!(url in test.request[method])) {
-    test.request[method][url] = 0;
+  const key = urlKey(url);
+  if (!(key in test.request[method])) {
+    test.request[method][key] = 0;
+  }
+  const requestNumber = test.request[method][key]++;
+
+  // A mock owns request `n` when the test declared at least `n + 1` mocks for
+  // this method and URL. The program owns every other request, and takes the
+  // slot so that a mock declared later lands on the next request. This runs
+  // in both modes, before anything waits, so record and replay give each
+  // request the same owner.
+  let served: Promise<void> | null = null;
+  let program: string | null = null;
+  if (test.program) {
+    const mocks = (test.mock[method] ??= {});
+    if ((mocks[key] ?? 0) <= requestNumber) {
+      mocks[key] = requestNumber + 1;
+      program = test.program.label ?? test.program.name ?? '(unnamed)';
+      if (getIsRecording()) {
+        served = test.program.serve({ method, key, number: requestNumber, request: Object.assign({}, request) });
+      }
+    }
   }
 
-  const requestNumber = test.request[method][url]++;
   const queryForTest = `${firstChar}__xTestId=${test.id}&__xTestRequestNumber=${requestNumber}`;
-
-  // the interceptor sees the request as the code under test issued it, before
-  // the changes below
-  let intercepted: (() => Promise<void>) | null = null;
-  if (test.intercept && claimRequest(test, method, url, requestNumber) && getIsRecording()) {
-    const { run } = test.intercept;
-    const original = Object.assign({}, request);
-    intercepted = () => run({ method, url, requestNumber, request: original });
-  }
-
   request.url = url + queryForTest;
   request.method = method;
 
@@ -468,87 +299,7 @@ function setupHolodeckFetch(
     request.headers = headers;
   }
 
-  return { request, queryForTest, intercepted };
-}
-
-/**
- * Gives a test its interceptor. A test has at most one, and it must have it
- * before its first request, so that every request has one owner.
- *
- * @internal
- */
-export function setRequestIntercept(context: object, label: string, run: RequestIntercept): void {
-  const test = TEST_IDS.get(context);
-  if (!test) {
-    throw new Error(
-      `Holodeck: cannot start a ${label} before the test has a testId. Call setTestId in the beforeEach hook of the suite.`
-    );
-  }
-  if (test.intercept) {
-    throw new Error(
-      `Holodeck: this test already started a ${test.intercept.label}. A test starts one program or one relay.`
-    );
-  }
-  for (const counts of Object.values(test.request)) {
-    if (Object.keys(counts).length) {
-      throw new Error(
-        `Holodeck: cannot start a ${label} after the test issued a request. Start the ${label} first.`
-      );
-    }
-  }
-  test.intercept = { label, run };
-}
-
-/**
- * Writes the fixture for a request the interceptor owns, through the record
- * endpoint, which stays the only writer of fixtures.
- *
- * @internal
- */
-export async function recordInterceptedFixture(context: object, requestNumber: number, scaffold: Scaffold): Promise<void> {
-  const test = TEST_IDS.get(context);
-  if (!test) {
-    throw new Error(`Holodeck: the test ended before its fixture was recorded.`);
-  }
-  const response = await fetch(`${HOST}__record?__xTestId=${test.id}&__xTestRequestNumber=${requestNumber}`, {
-    method: 'POST',
-    body: JSON.stringify(scaffold),
-    mode: 'cors',
-    credentials: 'omit',
-    referrerPolicy: '',
-  });
-
-  if (!response.ok) {
-    throw new Error(
-      `Holodeck: the server did not record ${scaffold.method} ${scaffold.url} (${response.status}). ${await getRecordFailureDetail(response)}`
-    );
-  }
-}
-
-/**
- * Sends a request to an endpoint of the holodeck server on behalf of a test.
- *
- * @internal
- */
-export function fetchFromHolodeck(context: object, endpoint: string, requestNumber: number, body: string): Promise<Response> {
-  const test = TEST_IDS.get(context);
-  if (!test) {
-    throw new Error(`Holodeck: the test ended before its request finished.`);
-  }
-  return fetch(`${HOST}${endpoint}?__xTestId=${test.id}&__xTestRequestNumber=${requestNumber}`, {
-    method: 'POST',
-    body,
-    mode: 'cors',
-    credentials: 'omit',
-    referrerPolicy: '',
-  });
-}
-
-/**
- * @internal
- */
-export function getHost(): string {
-  return HOST;
+  return { request, queryForTest, served, program };
 }
 
 interface HasAdapterForFn {
@@ -607,9 +358,9 @@ export function installAdapterFor(owner: object, store: Store): void {
           if (!originalFetch) {
             throw new Error(`Adapter ${String(modelName)} does not implement _fetchRequest`);
           }
-          const { request } = setupHolodeckFetch(owner, options);
+          const { request, served } = setupHolodeckFetch(owner, options);
 
-          return originalFetch(request);
+          return served ? served.then(() => originalFetch(request)) : originalFetch(request);
         };
       }
     }
@@ -661,12 +412,13 @@ export async function mock(
     console.log(`⚠️ Using custom HTTP method ${mockMethod} for response to request ${mockUrl}`);
     test.mock[mockMethod] = {};
   }
-  if (!(mockUrl in test.mock[mockMethod])) {
-    test.mock[mockMethod][mockUrl] = 0;
+  const key = urlKey(mockUrl);
+  if (!(key in test.mock[mockMethod])) {
+    test.mock[mockMethod][key] = 0;
   }
   // counted whether or not we are recording, so that a mock the test never
   // requests is reported in replay runs too, not only while recording.
-  const testMockNum = test.mock[mockMethod][mockUrl]++;
+  const testMockNum = test.mock[mockMethod][key]++;
 
   // `isRecording` is the per-request RECORD override, which records even when
   // the suite as a whole is replaying.
@@ -674,34 +426,5 @@ export async function mock(
     return;
   }
 
-  const requestToMock = buildScaffold();
-  const url = `${HOST}__record?__xTestId=${test.id}&__xTestRequestNumber=${testMockNum}`;
-  const response = await fetch(url, {
-    method: 'POST',
-    body: JSON.stringify(requestToMock),
-    mode: 'cors',
-    credentials: 'omit',
-    referrerPolicy: '',
-  });
-
-  if (!response.ok) {
-    throw new Error(
-      `MockError: Holodeck failed to record ${mockMethod} ${mockUrl} (${response.status} ${response.statusText}). ${await getRecordFailureDetail(response)}`
-    );
-  }
-}
-
-/**
- * A failed recording is otherwise invisible until the next replay run fails
- * with a missing fixture, so report what the server said at the point of
- * failure.
- */
-async function getRecordFailureDetail(response: Response): Promise<string> {
-  try {
-    const body = (await response.json()) as { errors?: { detail?: string }[] };
-    const detail = body.errors?.[0]?.detail;
-    return detail ?? 'The mock server gave no explanation.';
-  } catch {
-    return 'The mock server gave no explanation.';
-  }
+  await recordFixture(test, testMockNum, buildScaffold());
 }

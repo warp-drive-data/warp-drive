@@ -8,12 +8,13 @@
  */
 import fs from 'node:fs';
 
-import { createTest, readCommittedText, readFixtures, relay, removeFixtures } from '../harness/holodeck.mjs';
+import { createTest, program, readCommittedText, readFixtures, relay, removeFixtures } from '../harness/holodeck.mjs';
 import { REAL } from '../harness/upstream.mjs';
 import { startWorld, TOKEN } from '../harness/world.mjs';
 import { SCHEMAS } from './schemas.mjs';
 
-const { protocol, Router, startRelay } = relay;
+const { protocol, startRelay } = relay;
+const { Router } = program;
 const version = (name) =>
   JSON.parse(fs.readFileSync(new URL(`../node_modules/${name}/package.json`, import.meta.url), 'utf8')).version;
 

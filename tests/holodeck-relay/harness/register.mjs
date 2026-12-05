@@ -11,6 +11,8 @@ const STUBS = {
 
 // core reads `window` without a guard
 globalThis.window ??= globalThis;
+// the client resolves a request url against the page, as a browser does
+globalThis.location ??= { href: "https://app.invalid/" };
 
 registerHooks({
   resolve(specifier, context, nextResolve) {

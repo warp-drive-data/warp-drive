@@ -1,0 +1,66 @@
+{
+  "seed": [
+    {
+      "type": "user",
+      "id": "1",
+      "attributes": {
+        "firstName": "Chris",
+        "lastName": "Thoburn",
+        "email": "user-1@example.com"
+      }
+    },
+    {
+      "type": "user",
+      "id": "2",
+      "attributes": {
+        "firstName": "Wesley",
+        "lastName": "Thoburn",
+        "email": "user-2@example.com"
+      }
+    }
+  ],
+  "behaviors": [
+    {
+      "method": "PATCH",
+      "route": "/api/users/:id",
+      "each": [
+        {
+          "patch": [
+            {
+              "type": "user",
+              "id": "2",
+              "attributes": {
+                "firstName": "Wes"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "route": "/api/users/:id",
+      "each": [
+        {},
+        {
+          "error": {
+            "status": 404,
+            "statusText": "Not Found",
+            "headers": {
+              "Content-Type": "application/vnd.api+json"
+            },
+            "body": {
+              "errors": [
+                {
+                  "status": "404",
+                  "title": "Not Found",
+                  "detail": "No user 2"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

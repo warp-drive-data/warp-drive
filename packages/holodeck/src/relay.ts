@@ -1,183 +1,43 @@
 /**
  * @module
  * @summary Proof of concept for the RFC "Recording Holodeck Mocks Against a Real API": `startRelay`, safety
- * protocols on Standard Schema v1, and a stand-in for the HoloPrograms `Router`.
+ * protocols on Standard Schema v1, and the capture of a scene as a program.
  */
-import type { ObjectValue, Value } from '@warp-drive/core/types/json/raw';
+import type { Store } from '@warp-drive/core';
 
-import type { InterceptedRequest } from './index';
-import { fetchFromHolodeck, getHost, recordInterceptedFixture, setRequestIntercept } from './index';
+import type { ProtocolMembers, SafetyProtocols } from './-private/protocols';
+import { canGuard, formatIssues, responseProtocols, validateRequest } from './-private/protocols';
+import {
+  config,
+  type ProgramSlot,
+  recordFixture,
+  type StartedProgram,
+  TEST_IDS,
+  type TestEntry,
+} from './-private/state';
+import type { Behavior, BehaviorMap, FedRequest, ProgramMethod, Seed, SeedResource } from './program';
+import {
+  createProgram,
+  definitionOf,
+  findResource,
+  loadHandler,
+  matchRoute,
+  ProgramRun,
+  pushResources,
+  Router,
+} from './program';
 
-// ---------------------------------------------------------------------------
-// Standard Schema v1, copied from https://standardschema.dev as the spec
-// invites. Holodeck adds no dependency.
-// ---------------------------------------------------------------------------
-
-/**
- * @public
- */
-export interface StandardSchemaV1<Input = unknown, Output = Input> {
-  readonly '~standard': StandardSchemaV1Props<Input, Output>;
-}
-
-/**
- * @public
- */
-export interface StandardSchemaV1Props<Input = unknown, Output = Input> {
-  readonly version: 1;
-  readonly vendor: string;
-  readonly validate: (value: unknown) => StandardResult<Output> | Promise<StandardResult<Output>>;
-  readonly types?: { readonly input: Input; readonly output: Output } | undefined;
-}
-
-/**
- * @public
- */
-export type StandardResult<Output> =
-  | { readonly value: Output; readonly issues?: undefined }
-  | { readonly issues: ReadonlyArray<StandardIssue> };
-
-/**
- * @public
- */
-export interface StandardIssue {
-  readonly message: string;
-  readonly path?: ReadonlyArray<PropertyKey | { readonly key: PropertyKey }> | undefined;
-}
-
-/**
- * The output type of a schema.
- *
- * @public
- */
-export type InferOutput<Schema extends StandardSchemaV1> = NonNullable<Schema['~standard']['types']>['output'];
-
-// ---------------------------------------------------------------------------
-// Safety protocols
-// ---------------------------------------------------------------------------
-
-/**
- * @public
- */
-export interface SafetyProtocols<Body = unknown> {
-  request?: StandardSchemaV1;
-  response?: StandardSchemaV1<unknown, Body>;
-  sanitize?: (body: Body, request: Request) => ObjectValue | Promise<ObjectValue>;
-}
-
-/**
- * Returns its argument. It exists so that TypeScript infers the type of the
- * `sanitize` parameter from the `response` schema.
- *
- * @public
- */
-export function protocol<Body>(protocols: SafetyProtocols<Body>): SafetyProtocols<Body> {
-  return protocols;
-}
-
-/**
- * What `responseProtocol` receives.
- *
- * @public
- */
-export interface RelayedResponse {
-  status: number;
-  headers: Headers;
-  body: unknown;
-}
-
-/**
- * Stands in for the `ProgramContext` of the HoloPrograms RFC.
- *
- * @public
- */
-export type ProgramContext = unknown;
-
-/**
- * Stands in for the `HandlerResult` of the HoloPrograms RFC.
- *
- * @public
- */
-export interface HandlerResult {
-  status?: number;
-  statusText?: string;
-  headers?: Record<string, string>;
-  body: ObjectValue | null;
-}
-
-/**
- * The `RouteHandler` of the HoloPrograms RFC, with the three members that RFC
- * reserves filled in. `request` is optional here: a relay never calls it.
- *
- * @public
- */
-export interface RouteHandler {
-  request?(ctx: ProgramContext, request: Request): HandlerResult | Promise<HandlerResult>;
-  // `any` lets a handler hold protocols with different body types
-  // oxlint-disable-next-line no-explicit-any
-  protocols?: SafetyProtocols<any> | Record<string, SafetyProtocols<any>>;
-  requestProtocol?: (request: Request) => string;
-  responseProtocol?: (request: Request, response: RelayedResponse) => string;
-}
-
-// ---------------------------------------------------------------------------
-// Router. A stand-in with the surface of the HoloPrograms RFC.
-// ---------------------------------------------------------------------------
-
-/**
- * @public
- */
-export type ProgramMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 'QUERY';
-
-/**
- * @public
- */
-export type LazyHandler = () => RouteHandler | Promise<RouteHandler>;
-
-/**
- * @public
- */
-export type RouteMap = { [M in ProgramMethod]: (pattern: string, handler: LazyHandler) => void };
-
-const METHODS: ProgramMethod[] = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'QUERY'];
-
-interface Route {
-  method: ProgramMethod;
-  source: string;
-  pattern: URLPattern;
-  load: LazyHandler;
-  handler: Promise<RouteHandler> | null;
-}
-
-const ROUTES = new WeakMap<Router, { define: ((r: RouteMap) => void) | null; routes: Route[] }>();
-
-/**
- * @public
- */
-export class Router {
-  constructor(define: (r: RouteMap) => void) {
-    ROUTES.set(this, { define, routes: [] });
-  }
-}
-
-function matchRoute(router: Router, method: string, pathname: string): Route | null {
-  const state = ROUTES.get(router)!;
-  if (state.define) {
-    const map = {} as RouteMap;
-    for (const m of METHODS) {
-      map[m] = (source, load) => {
-        state.routes.push({ method: m, source, pattern: new URLPattern({ pathname: source }), load, handler: null });
-      };
-    }
-    state.define(map);
-    state.define = null;
-  }
-  return state.routes.find((route) => route.method === method && route.pattern.test({ pathname })) ?? null;
-}
-
-// ---------------------------------------------------------------------------
-// startRelay
-// ---------------------------------------------------------------------------
+export type {
+  InferOutput,
+  ProtocolMembers,
+  ProtocolResponse,
+  SafetyProtocols,
+  StandardIssue,
+  StandardResult,
+  StandardSchemaV1,
+  StandardSchemaV1Props,
+} from './-private/protocols';
+export { protocol } from './-private/protocols';
 
 /**
  * The switches the proof of concept uses to run both options of a decision.
@@ -203,6 +63,29 @@ export interface RelayExperiment {
    * `sanitizeRequest` hook would do to replay.
    */
   sanitizeRequest?: (text: string) => string;
+  /**
+   * Where a capture goes.
+   * - `json`: one JSON file that `fromCapture` loads. (selected)
+   * - `module`: one generated TypeScript module.
+   * - `console`: the console, for the author to copy.
+   */
+  captureFormat?: 'json' | 'module' | 'console';
+  /**
+   * What a dynamic relay records for a request.
+   * - `handler`: the response that the route handler builds from the capture store. (selected)
+   * - `upstream`: the sanitized response of the upstream.
+   */
+  captureRecords?: 'handler' | 'upstream';
+}
+
+/**
+ * @public
+ */
+export interface CaptureOptions {
+  /** The file name of the capture: lower-case letters, digits, and hyphens. */
+  name: string;
+  /** Returns a new store with the schemas of the application. The capture store of the test. */
+  store: () => Store;
 }
 
 /**
@@ -211,8 +94,41 @@ export interface RelayExperiment {
 export interface RelayOptions {
   router: Router;
   allowUnguarded?: boolean;
+  /** Makes the relay dynamic: the scene is captured as a seed and behaviors. */
+  capture?: CaptureOptions;
   /** @internal */
   __experiment?: RelayExperiment;
+}
+
+/**
+ * @summary What a dynamic relay captures: the seed of a program and the behaviors of its routes.
+ * @public
+ */
+export interface Capture {
+  seed: Seed;
+  behaviors: CapturedBehaviors[];
+}
+
+/**
+ * @summary The behaviors that a capture holds for one route, one for each request to the route, in order.
+ * @public
+ */
+export interface CapturedBehaviors {
+  method: ProgramMethod;
+  route: string;
+  each: Behavior[];
+}
+
+const CAPTURE_NAME = /^[a-z0-9][a-z0-9-]*$/;
+
+function entryFor(context: object): TestEntry {
+  const test = TEST_IDS.get(context);
+  if (!test) {
+    throw new Error(
+      `Holodeck: cannot start a relay before the test has a testId. Call setTestId in the beforeEach hook of the suite.`
+    );
+  }
+  return test;
 }
 
 /**
@@ -221,166 +137,127 @@ export interface RelayOptions {
  * with, and its validated and sanitized answer becomes a fixture. In replay
  * nothing runs.
  *
+ * With `capture`, the relay is dynamic. Each answer goes into a capture store,
+ * the route handlers build the recorded responses from that store, and the
+ * scene is written as a capture file that `fromCapture` turns into a program.
+ *
  * @public
  */
 export function startRelay(context: object, options: RelayOptions): void {
   if (!(options?.router instanceof Router)) {
     throw new Error('Holodeck: startRelay needs a router. Call startRelay(this, { router }).');
   }
-  setRequestIntercept(context, 'relay', (info) => relay(context, options, info));
+  const { capture } = options;
+  if (capture !== undefined) {
+    if (!capture || typeof capture.name !== 'string' || !CAPTURE_NAME.test(capture.name)) {
+      throw new Error(
+        `Holodeck: \`capture.name\` is the file name of the capture. Use lower-case letters, digits, and hyphens, such as "users-scene". Received ${JSON.stringify(capture?.name)}.`
+      );
+    }
+    if (typeof capture.store !== 'function') {
+      throw new Error(
+        `Holodeck: \`capture.store\` must be a function that returns a new Store with the application's schemas, such as store: () => new Store().`
+      );
+    }
+  }
+  const test = entryFor(context);
+  if (test.program) {
+    throw new Error(
+      `Holodeck: this test already started ${test.program.label ?? 'a program'}. A test starts one program or one relay.`
+    );
+  }
+  for (const counts of Object.values(test.request)) {
+    if (Object.keys(counts).length) {
+      throw new Error(`Holodeck: cannot start a relay after the test issued a request. Start the relay first.`);
+    }
+  }
+  test.program = capture ? startCapture(test, options, capture) : new StaticRelay(test, options);
 }
 
-function formatIssues(issues: ReadonlyArray<StandardIssue>): string {
-  return issues
-    .map((issue) => {
-      const path = (issue.path ?? [])
-        .map((segment) => String(typeof segment === 'object' ? segment.key : segment))
-        .join('.');
-      return `  ${path ? `${path}: ` : ''}${issue.message}`;
-    })
-    .join('\n');
+// ---------------------------------------------------------------------------
+// The upstream
+// ---------------------------------------------------------------------------
+
+interface UpstreamAnswer {
+  status: number;
+  statusText: string;
+  headers: Record<string, string>;
+  body: unknown;
 }
 
-const PROTOCOL_MEMBERS = ['request', 'response', 'sanitize'];
+interface RelayedRequest {
+  test: TestEntry;
+  options: RelayOptions;
+  number: number;
+  /** `METHOD /path?query` */
+  label: string;
+  /** `METHOD /pattern`, or `null` when no route matched */
+  routeKey: string | null;
+  handler: ProtocolMembers | null;
+  request: Request;
+  url: URL;
+  text: string | null;
+}
 
-function isSingleProtocol(protocols: NonNullable<RouteHandler['protocols']>): protocols is SafetyProtocols {
-  return PROTOCOL_MEMBERS.some((member) => {
-    const value = (protocols as Record<string, unknown>)[member];
-    return typeof value === 'function' || (typeof value === 'object' && value !== null && '~standard' in value);
+function unguardedMessage(label: string, routeKey: string | null): string {
+  return routeKey
+    ? `Holodeck: ${label} has no safety protocol in this relay, so nothing was sent to the upstream. Add \`protocols\` with a \`response\` schema to the route handler for ${routeKey}, or pass \`allowUnguarded: true\` to startRelay.`
+    : `Holodeck: ${label} has no route in this relay, so nothing was sent to the upstream. Add the route to the router with a handler that declares \`protocols\`, or pass \`allowUnguarded: true\` to startRelay.`;
+}
+
+async function getRelayFailure(response: Response, label: string): Promise<string> {
+  try {
+    const { errors } = (await response.json()) as { errors?: { detail?: string }[] };
+    if (errors?.[0]?.detail) {
+      return errors[0].detail;
+    }
+  } catch {
+    // fall through
+  }
+  return `the server did not relay ${label} (${response.status}). Does this version of the holodeck server support \`relay\`?`;
+}
+
+function postToHolodeck(test: TestEntry, endpoint: string, number: number, body: string): Promise<Response> {
+  return fetch(`${config.host}${endpoint}?__xTestId=${test.id}&__xTestRequestNumber=${number}`, {
+    method: 'POST',
+    body,
+    mode: 'cors',
+    credentials: 'omit',
+    referrerPolicy: '',
   });
 }
 
 /**
- * Checks a handler once, when a request first matches its route.
+ * Sends one request to the upstream through the server, and returns the
+ * validated and sanitized answer. The request already passed its `request`
+ * schema.
  */
-function checkHandler(handler: RouteHandler, routeLabel: string): void {
-  const { protocols } = handler;
-  if (!protocols || isSingleProtocol(protocols)) {
-    return;
-  }
-  const named = Object.values(protocols);
-  for (const name of Object.keys(protocols)) {
-    if (PROTOCOL_MEMBERS.includes(name)) {
-      throw new Error(
-        `Holodeck: the route handler for ${routeLabel} names a protocol "${name}". The names request, response, and sanitize belong to a protocol. Use another name.`
-      );
-    }
-  }
-  if (!handler.responseProtocol) {
-    throw new Error(
-      `Holodeck: the route handler for ${routeLabel} declares named protocols without \`responseProtocol\`. Add \`responseProtocol(request, response)\` and return the name of the protocol for that response.`
-    );
-  }
-  if (!handler.requestProtocol && named.some((p) => p.request)) {
-    throw new Error(
-      `Holodeck: the route handler for ${routeLabel} declares named protocols with a \`request\` schema, but no \`requestProtocol\`. Add \`requestProtocol(request)\` and return the name of the protocol for that request.`
-    );
-  }
-}
-
-function pickProtocol(
-  handler: RouteHandler | null,
-  routeLabel: string,
-  selector: 'requestProtocol' | 'responseProtocol',
-  pick: () => string | undefined
-): SafetyProtocols | null {
-  const protocols = handler?.protocols;
-  if (!protocols) {
-    return null;
-  }
-  if (isSingleProtocol(protocols)) {
-    return protocols;
-  }
-  const name = pick();
-  if (name === undefined) {
-    return null;
-  }
-  const picked = protocols[name];
-  if (!picked) {
-    throw new Error(
-      `Holodeck: \`${selector}\` of the route handler for ${routeLabel} returned "${name}", which is not one of its protocols: ${Object.keys(protocols).join(', ')}.`
-    );
-  }
-  return picked;
-}
-
-async function relay(context: object, options: RelayOptions, info: InterceptedRequest): Promise<void> {
+async function askUpstream(relayed: RelayedRequest): Promise<UpstreamAnswer> {
+  const { test, options, number, label, routeKey, handler, request, url, text } = relayed;
   const experiment = options.__experiment ?? {};
-  const { method, requestNumber } = info;
-
-  const base = typeof location === 'object' && location?.href ? location.href : getHost();
-  const absolute = new URL(info.url, base);
-  // the key the server builds for this request when it replays it
-  const searchParams = absolute.searchParams.toString();
-  const fixtureUrl = (absolute.pathname + (searchParams ? `?${searchParams}` : '')).slice(1);
-  const label = `${method} ${absolute.pathname}${absolute.search}`;
-
-  const text = info.request.body ?? null;
-  if (text !== null && typeof text !== 'string') {
-    throw new Error(
-      `Holodeck: ${label} has a body that is not a string. A fixture matches on the request text, so the relay needs the body as a string. Pass JSON.stringify(body).`
-    );
-  }
-  const headers = new Headers(info.request.headers);
-  const request = new Request(absolute, {
-    method,
-    headers,
-    body: method === 'GET' || method === 'HEAD' ? null : text,
-  });
-
-  // 1. find the guard
-  const route = matchRoute(options.router, method, absolute.pathname);
-  let handler: RouteHandler | null = null;
-  let routeLabel = label;
-  if (route) {
-    routeLabel = `${route.method} ${route.source}`;
-    route.handler ??= Promise.resolve(route.load()).then((loaded) => {
-      checkHandler(loaded, routeLabel);
-      return loaded;
-    });
-    handler = await route.handler;
-  }
-
-  const requestProtocols = pickProtocol(handler, routeLabel, 'requestProtocol', () =>
-    handler?.requestProtocol?.(request)
-  );
-
-  // 2. a bad request never reaches the upstream. The schema checks the request.
-  // It does not change it: the text the test sent is what the relay forwards
-  // and what the fixture matches on.
-  if (requestProtocols?.request) {
-    const result = await requestProtocols.request['~standard'].validate(text === null ? null : JSON.parse(text));
-    if (result.issues) {
-      throw new Error(
-        `Holodeck: the request ${label} failed its safety protocol and was not sent to the upstream.\n${formatIssues(result.issues)}`
-      );
-    }
-  }
-
   const allowUnguarded = options.allowUnguarded === true || experiment.unguarded === 'relay';
-  const mayBeGuarded = handler?.protocols
-    ? !isSingleProtocol(handler.protocols) || Boolean(handler.protocols.response)
-    : false;
-  if (!mayBeGuarded && !allowUnguarded) {
-    throw new Error(unguardedMessage(label, route ? routeLabel : null));
+
+  // 1. an unguarded request never reaches the upstream
+  if (!canGuard(handler) && !allowUnguarded) {
+    throw new Error(unguardedMessage(label, routeKey));
   }
 
-  // 3. the server forwards the request. The credentials are there, not here.
-  const relayed = await fetchFromHolodeck(
-    context,
+  // 2. the server forwards the request. The credentials are there, not here.
+  const response = await postToHolodeck(
+    test,
     '__relay',
-    requestNumber,
+    number,
     JSON.stringify({
-      method,
-      url: absolute.pathname + absolute.search,
-      headers: Object.fromEntries(headers.entries()),
+      method: request.method,
+      url: url.pathname + url.search,
+      headers: Object.fromEntries(request.headers.entries()),
       body: text,
     })
   );
-  if (!relayed.ok) {
-    throw new Error(`Holodeck: ${await getRelayFailure(relayed, label)}`);
+  if (!response.ok) {
+    throw new Error(`Holodeck: ${await getRelayFailure(response, label)}`);
   }
-  const upstream = (await relayed.json()) as {
+  const upstream = (await response.json()) as {
     status: number;
     statusText: string;
     headers: Record<string, string>;
@@ -396,57 +273,346 @@ async function relay(context: object, options: RelayOptions, info: InterceptedRe
     );
   }
 
-  // 4. validate, then sanitize
-  const responseProtocols = pickProtocol(handler, routeLabel, 'responseProtocol', () =>
-    handler?.responseProtocol?.(request, { status: upstream.status, headers: new Headers(upstream.headers), body })
-  );
+  // 3. validate, then sanitize
+  const protocols: SafetyProtocols | null = responseProtocols(handler, routeKey ?? label, request, {
+    status: upstream.status,
+    headers: new Headers(upstream.headers),
+    body,
+  });
 
-  if (!responseProtocols?.response && !allowUnguarded) {
-    throw new Error(unguardedMessage(label, route ? routeLabel : null));
+  if (!protocols?.response && !allowUnguarded) {
+    throw new Error(unguardedMessage(label, routeKey));
   }
 
-  if (responseProtocols?.response) {
-    const result = await responseProtocols.response['~standard'].validate(body);
+  if (protocols?.response) {
+    const result = await protocols.response['~standard'].validate(body);
     if (result.issues) {
       throw new Error(
         `Holodeck: the response to ${label} (status ${upstream.status}) failed its safety protocol and was not recorded.\n${formatIssues(result.issues)}`
       );
     }
+    // The output of the schema replaces the body of a real response, so a
+    // schema that lists the allowed members removes each other member.
     if (experiment.schemaOutput !== 'discard') {
       body = result.value;
     }
   }
-  if (responseProtocols?.sanitize) {
-    body = await responseProtocols.sanitize(body, request);
+  if (protocols?.sanitize) {
+    body = await protocols.sanitize(body, request);
   }
 
-  // 5. the record endpoint writes the fixture, as it writes every fixture
-  await recordInterceptedFixture(context, requestNumber, {
-    status: upstream.status,
-    statusText: upstream.statusText,
-    headers: upstream.headers,
-    body: text === null ? null : experiment.sanitizeRequest ? experiment.sanitizeRequest(text) : text,
-    method,
-    url: fixtureUrl,
-    response: body as Record<string, Value> | null,
-    source: 'relay',
-  });
+  return { status: upstream.status, statusText: upstream.statusText, headers: upstream.headers, body };
 }
 
-function unguardedMessage(label: string, routeLabel: string | null): string {
-  return routeLabel
-    ? `Holodeck: ${label} has no safety protocol in this relay, so nothing was sent to the upstream. Add \`protocols\` with a \`response\` schema to the route handler for ${routeLabel}, or pass \`allowUnguarded: true\` to startRelay.`
-    : `Holodeck: ${label} has no route in this relay, so nothing was sent to the upstream. Add the route to the router with a handler that declares \`protocols\`, or pass \`allowUnguarded: true\` to startRelay.`;
-}
+// ---------------------------------------------------------------------------
+// Static relay
+// ---------------------------------------------------------------------------
 
-async function getRelayFailure(response: Response, label: string): Promise<string> {
-  try {
-    const { errors } = (await response.json()) as { errors?: { detail?: string }[] };
-    if (errors?.[0]?.detail) {
-      return errors[0].detail;
+class StaticRelay implements StartedProgram {
+  declare readonly name: null;
+  declare readonly label: string;
+  declare private test: TestEntry;
+  declare private options: RelayOptions;
+
+  constructor(test: TestEntry, options: RelayOptions) {
+    this.name = null;
+    this.label = 'a relay';
+    this.test = test;
+    this.options = options;
+  }
+
+  async serve(slot: ProgramSlot): Promise<void> {
+    const { method, key, number } = slot;
+    const { options, test } = this;
+    const url = new URL(slot.request.url!, window.location?.href ?? config.host);
+    const label = `${method} ${url.pathname}${url.search}`;
+
+    const text = slot.request.body ?? null;
+    if (text !== null && typeof text !== 'string') {
+      throw new Error(
+        `Holodeck: ${label} has a body that is not a string. A fixture matches on the request text, so the relay needs the body as a string. Pass JSON.stringify(body).`
+      );
     }
-  } catch {
-    // fall through
+    const request = new Request(url, {
+      method,
+      headers: new Headers(slot.request.headers),
+      body: method === 'GET' || method === 'HEAD' ? null : text,
+    });
+
+    const matched = matchRoute(options.router, method, url.pathname);
+    const routeKey = matched ? `${matched.route.method} ${matched.route.pattern}` : null;
+    // A static relay reads the protocols of the handler. It does not call `request`.
+    const handler = matched ? await loadHandler(matched.route) : null;
+
+    await validateRequest(
+      handler,
+      routeKey ?? label,
+      request,
+      text,
+      `Holodeck: the request ${label} failed its safety protocol and was not sent to the upstream.`
+    );
+
+    const answer = await askUpstream({ test, options, number, label, routeKey, handler, request, url, text });
+
+    const sanitizeRequest = options.__experiment?.sanitizeRequest;
+    await recordFixture(test, number, {
+      status: answer.status,
+      statusText: answer.statusText,
+      headers: answer.headers,
+      body: text === null ? null : sanitizeRequest ? sanitizeRequest(text) : text,
+      method,
+      url: key,
+      response: answer.body,
+      source: 'relay',
+    });
   }
-  return `the server did not relay ${label} (${response.status}). Does this version of the holodeck server support \`relay\`?`;
+}
+
+// ---------------------------------------------------------------------------
+// Dynamic relay
+// ---------------------------------------------------------------------------
+
+const METHOD_OVERRIDE_HEADERS = ['x-http-method-override', 'http-method-override'];
+
+/**
+ * The rule of the server, in the browser. A capture closes its seed at the
+ * first mutation.
+ */
+function isMutation(request: Request): boolean {
+  const { method } = request;
+  if (method === 'POST') {
+    return !METHOD_OVERRIDE_HEADERS.some((name) => request.headers.get(name)?.toUpperCase() === 'QUERY');
+  }
+  return method === 'PUT' || method === 'PATCH' || method === 'DELETE';
+}
+
+function isResource(value: unknown): value is SeedResource {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof (value as SeedResource).type === 'string' &&
+    typeof (value as SeedResource).id === 'string'
+  );
+}
+
+/**
+ * The resources of a JSON:API document: its primary data and its included resources.
+ */
+function resourcesOf(body: unknown): SeedResource[] {
+  if (!body || typeof body !== 'object') {
+    return [];
+  }
+  const { data, included } = body as { data?: unknown; included?: unknown };
+  return [...(Array.isArray(data) ? data : [data]), ...(Array.isArray(included) ? included : [])].filter(isResource);
+}
+
+function same(a: unknown, b: unknown): boolean {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+/**
+ * The part of a resource that the stored resource does not have yet.
+ */
+function deltaOf(existing: SeedResource | null, incoming: SeedResource): SeedResource | null {
+  if (!existing) {
+    return incoming;
+  }
+  const delta: SeedResource = { type: incoming.type, id: incoming.id };
+  for (const member of ['attributes', 'relationships'] as const) {
+    const changed: Record<string, unknown> = {};
+    for (const [name, value] of Object.entries(incoming[member] ?? {})) {
+      if (!same(existing[member]?.[name], value)) {
+        changed[name] = value;
+      }
+    }
+    if (Object.keys(changed).length) {
+      (delta as unknown as Record<string, unknown>)[member] = changed;
+    }
+  }
+  return delta.attributes || delta.relationships ? delta : null;
+}
+
+function startCapture(test: TestEntry, options: RelayOptions, capture: CaptureOptions): StartedProgram {
+  const experiment = options.__experiment ?? {};
+  // The capture store starts empty. The upstream fills it.
+  const program = createProgram({ name: capture.name, store: capture.store, seed: () => [], router: options.router });
+
+  const captured = new Map<string, { type: string; id: string }>();
+  const behaviors = new Map<string, CapturedBehaviors>();
+  let seed: Seed | null = null;
+
+  const read = (store: Store): Seed =>
+    [...captured.values()].map(({ type, id }) => findResource(store, type, id)).filter((r) => r !== null);
+
+  function remember(routeKey: string, routeRequestNumber: number, behavior: Behavior): void {
+    if (!Object.keys(behavior).length) {
+      return;
+    }
+    let entry = behaviors.get(routeKey);
+    if (!entry) {
+      const [method, route] = routeKey.split(' ') as [ProgramMethod, string];
+      entry = { method, route, each: [] };
+      behaviors.set(routeKey, entry);
+    }
+    // one behavior for each request to the route, so that the list follows the request order
+    while (entry.each.length < routeRequestNumber) {
+      entry.each.push({});
+    }
+    entry.each[routeRequestNumber] = behavior;
+  }
+
+  async function feed(fed: FedRequest): Promise<Behavior> {
+    const { slot, routeKey, routeRequestNumber, handler, request, text, store } = fed;
+    const url = new URL(request.url);
+    const label = `${request.method} ${url.pathname}${url.search}`;
+    const answer = await askUpstream({
+      test,
+      options,
+      number: slot.number,
+      label,
+      routeKey,
+      handler,
+      request,
+      url,
+      text,
+    });
+
+    let behavior: Behavior = {};
+    if (answer.status >= 400) {
+      // The upstream refused the request. The program repeats the refusal.
+      behavior = {
+        error: {
+          status: answer.status,
+          statusText: answer.statusText,
+          headers: answer.headers,
+          ...(answer.body === null ? {} : { body: answer.body as NonNullable<Behavior['error']>['body'] }),
+        },
+      };
+    } else {
+      const resources = resourcesOf(answer.body);
+      if (seed === null && !isMutation(request)) {
+        // a read before the first mutation extends the seed
+        pushResources(store, resources);
+        for (const { type, id } of resources) {
+          captured.set(`${type}:${id}`, { type, id });
+        }
+      } else {
+        // The first mutation closes the seed, before the mutation applies.
+        seed ??= read(store);
+        // From here on, the upstream changes the program through behaviors:
+        // what the answer adds to the store is a patch, and one new resource gives an id.
+        const created: SeedResource[] = [];
+        const patch: Seed = [];
+        for (const resource of resources) {
+          const existing = findResource(store, resource.type, resource.id);
+          const delta = deltaOf(existing, resource);
+          if (delta) {
+            patch.push(delta);
+          }
+          if (!existing) {
+            created.push(resource);
+          }
+        }
+        if (created.length === 1) {
+          behavior.id = created[0].id;
+        }
+        if (patch.length) {
+          behavior.patch = patch;
+        }
+      }
+    }
+
+    remember(routeKey, routeRequestNumber, behavior);
+    await writeCapture(test, slot.number, capture.name, experiment.captureFormat ?? 'json', {
+      seed: seed ?? read(store),
+      behaviors: [...behaviors.values()],
+    });
+
+    if (experiment.captureRecords === 'upstream') {
+      // records the answer of the upstream in place of the answer of the handler
+      return {
+        error: {
+          status: answer.status,
+          statusText: answer.statusText,
+          headers: answer.headers,
+          body: answer.body as NonNullable<Behavior['error']>['body'],
+        },
+        ...behavior,
+      };
+    }
+    return behavior;
+  }
+
+  return new ProgramRun(program, definitionOf(program), test, feed);
+}
+
+/**
+ * Writes the capture. The relay writes it after each request, so the file
+ * holds the scene up to the last request and no hook waits for the end of the
+ * test.
+ */
+async function writeCapture(
+  test: TestEntry,
+  number: number,
+  name: string,
+  format: 'json' | 'module' | 'console',
+  capture: Capture
+): Promise<void> {
+  if (format === 'console') {
+    // oxlint-disable-next-line no-console
+    console.log(`Holodeck capture "${name}":\n${JSON.stringify(capture, null, 2)}`);
+    return;
+  }
+  const response = await postToHolodeck(test, '__generate', number, JSON.stringify({ name, format, capture }));
+  if (!response.ok) {
+    throw new Error(`Holodeck: ${await getRelayFailure(response, `the capture "${name}"`)}`);
+  }
+}
+
+/**
+ * Turns a capture file into the `seed` and the `behaviors` of a program.
+ *
+ * ```ts
+ * export const usersScene = createProgram({
+ *   name: 'users scene',
+ *   store: () => new TestStore(),
+ *   router,
+ *   ...fromCapture(() => import('../holodeck/generated/users-scene.json')),
+ * });
+ * ```
+ *
+ * The file loads only when a test boots the program while the suite records.
+ *
+ * @summary Turns a capture file into the seed and the behaviors of a program.
+ * @public
+ */
+export function fromCapture(load: () => unknown): {
+  seed: () => Promise<Seed>;
+  behaviors: (r: BehaviorMap) => void;
+} {
+  if (typeof load !== 'function') {
+    throw new Error(
+      `Holodeck: fromCapture() needs a function that loads the capture file, so that replay does not load it. Use fromCapture(() => import('./generated/users-scene.json')).`
+    );
+  }
+  let capture: Capture | null = null;
+  return {
+    async seed() {
+      const loaded = (await load()) as { default?: unknown } | null;
+      const value = (loaded && typeof loaded === 'object' && 'default' in loaded ? loaded.default : loaded) as Capture;
+      if (!value || !Array.isArray(value.seed) || !Array.isArray(value.behaviors)) {
+        throw new Error(
+          `Holodeck: fromCapture() did not load a capture. A capture file holds { "seed": [...], "behaviors": [...] }, as a dynamic relay writes it.`
+        );
+      }
+      capture = value;
+      return value.seed;
+    },
+    // A program loads its seed before it defines its behaviors.
+    behaviors(r) {
+      for (const { method, route, each } of capture!.behaviors) {
+        r[method](route, each);
+      }
+    },
+  };
 }

@@ -85,6 +85,10 @@
       "types": "./dist/mock.d.ts",
       "default": "./dist/mock.js"
     },
+    "./program": {
+      "types": "./dist/program.d.ts",
+      "default": "./dist/program.js"
+    },
     "./relay": {
       "types": "./dist/relay.d.ts",
       "default": "./dist/relay.js"

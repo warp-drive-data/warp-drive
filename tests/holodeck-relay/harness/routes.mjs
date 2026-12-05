@@ -4,9 +4,10 @@
  */
 import * as v from 'valibot';
 
-import { relay } from './holodeck.mjs';
+import { program, relay } from './holodeck.mjs';
 
-const { protocol, Router } = relay;
+const { protocol } = relay;
+const { Router } = program;
 
 const userResource = v.object({
   type: v.literal('user'),

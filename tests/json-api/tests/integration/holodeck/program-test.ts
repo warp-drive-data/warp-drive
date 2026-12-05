@@ -1,0 +1,478 @@
+import { Fetch, recordIdentifierFor, RequestManager } from '@warp-drive/core';
+import { withReactiveResponse } from '@warp-drive/core/request';
+import type { Type } from '@warp-drive/core/types/symbols';
+import { module, test } from '@warp-drive/diagnostic';
+import { getIsRecording, MockServerHandler, setTestId } from '@warp-drive/holodeck';
+import { GET, PATCH } from '@warp-drive/holodeck/mock';
+import type { Program, SeedResource } from '@warp-drive/holodeck/program';
+import { createProgram, Router, startProgram, updateProgram } from '@warp-drive/holodeck/program';
+import { buildBaseURL } from '@warp-drive/utilities';
+
+import seed from '../../programs/seeds/users-and-pets';
+import { createStore } from '../../programs/store';
+import { usersAndPets } from '../../programs/users-and-pets';
+
+interface NewUser {
+  [Type]: 'user';
+  id: string | null;
+  firstName: string;
+}
+
+interface UserDocument {
+  data: SeedResource;
+}
+
+function setupManager(context: object): RequestManager {
+  return new RequestManager().use([new MockServerHandler(context), Fetch]);
+}
+
+function urlFor(resourcePath: string): string {
+  return buildBaseURL({ resourcePath });
+}
+
+async function getUser(manager: RequestManager, id: string): Promise<SeedResource> {
+  const { content } = await manager.request<UserDocument>({ url: urlFor(`api/user/${id}`), method: 'GET' });
+  return content.data;
+}
+
+function patchUser(manager: RequestManager, id: string, changes: Partial<SeedResource>): Promise<unknown> {
+  return manager.request({
+    url: urlFor(`api/user/${id}`),
+    method: 'PATCH',
+    body: JSON.stringify({ data: { type: 'user', id, ...changes } }),
+  });
+}
+
+/**
+ * A program that counts what runs, so that a test can assert what replay skips.
+ */
+function setupCountedProgram(): {
+  program: Program;
+  calls: { store: number; seed: number; define: number; handler: number };
+} {
+  const calls = { store: 0, seed: 0, define: 0, handler: 0 };
+  const router = new Router((r) => {
+    calls.define++;
+    r.GET('/api/user/:id', () => ({
+      request(ctx) {
+        calls.handler++;
+        return { body: { data: ctx.find('user', ctx.params.id) } };
+      },
+    }));
+  });
+  const program = createProgram({
+    name: 'counted',
+    store: () => {
+      calls.store++;
+      return createStore();
+    },
+    seed: () => {
+      calls.seed++;
+      return seed;
+    },
+    router,
+  });
+  return { program, calls };
+}
+
+/**
+ * Ends a context that a test created for itself, and returns the error that
+ * the unused-mock check reports, if any.
+ */
+function endContext(context: object): Error | null {
+  try {
+    setTestId(context, null);
+    return null;
+  } catch (e) {
+    return e as Error;
+  }
+}
+
+async function failureOf(promise: Promise<unknown>): Promise<Error | null> {
+  try {
+    await promise;
+    return null;
+  } catch (e) {
+    return e as Error;
+  }
+}
+
+module('Integration | holodeck | programs', function () {
+  test('a program answers a request from its seed', async function (assert) {
+    startProgram(this, usersAndPets);
+    const manager = setupManager(this);
+
+    const user = await getUser(manager, '1');
+
+    assert.deepEqual(user.attributes, { firstName: 'Chris', lastName: 'Thoburn' }, 'the seed attributes are returned');
+    assert.deepEqual(
+      user.relationships?.pets,
+      {
+        links: { self: '/api/user/1/relationships/pets', related: '/api/user/1/pets' },
+        data: [{ type: 'pet', id: '1' }],
+      },
+      'the relationship has its links, and its data has no lid'
+    );
+  });
+
+  test('a mutation changes what a later request returns', async function (assert) {
+    startProgram(this, usersAndPets);
+    const manager = setupManager(this);
+
+    await patchUser(manager, '1', {
+      relationships: {
+        pets: {
+          data: [
+            { type: 'pet', id: '1' },
+            { type: 'pet', id: '2' },
+          ],
+        },
+      },
+    });
+    const chris = await getUser(manager, '1');
+    const tom = await getUser(manager, '2');
+
+    assert.deepEqual(
+      chris.relationships?.pets?.data,
+      [
+        { type: 'pet', id: '1' },
+        { type: 'pet', id: '2' },
+      ],
+      'the first user has both pets'
+    );
+    assert.deepEqual(
+      chris.relationships?.pets?.links,
+      { self: '/api/user/1/relationships/pets', related: '/api/user/1/pets' },
+      'a write that names no links keeps the stored links'
+    );
+    assert.deepEqual(tom.relationships?.pets?.data, [], 'the store moved the pet away from the second user');
+  });
+
+  test('replay does not boot the program', async function (assert) {
+    const { program, calls } = setupCountedProgram();
+    startProgram(this, program);
+    const manager = setupManager(this);
+
+    assert.deepEqual(calls, { store: 0, seed: 0, define: 0, handler: 0 }, 'startProgram boots nothing');
+
+    const first = await getUser(manager, '1');
+    const second = await getUser(manager, '1');
+
+    assert.equal(first.attributes?.firstName, 'Chris', 'the first request has its answer');
+    assert.equal(second.attributes?.firstName, 'Chris', 'the second request has its answer');
+    if (getIsRecording()) {
+      assert.deepEqual(
+        calls,
+        { store: 1, seed: 1, define: 1, handler: 2 },
+        'recording boots once and runs each handler'
+      );
+    } else {
+      assert.deepEqual(calls, { store: 0, seed: 0, define: 0, handler: 0 }, 'replay runs no program code');
+    }
+  });
+
+  test('each test context has its own program store', async function (assert) {
+    const a = {};
+    const b = {};
+    setTestId(a, 'holoprograms-isolation-a');
+    setTestId(b, 'holoprograms-isolation-b');
+    startProgram(a, usersAndPets);
+    startProgram(b, usersAndPets);
+    const managerA = setupManager(a);
+    const managerB = setupManager(b);
+
+    await Promise.all([
+      patchUser(managerA, '1', { attributes: { firstName: 'A' } }),
+      patchUser(managerB, '1', { attributes: { firstName: 'B' } }),
+    ]);
+    const [userA, userB] = await Promise.all([getUser(managerA, '1'), getUser(managerB, '1')]);
+
+    assert.equal(userA.attributes?.firstName, 'A', 'context a reads its own write');
+    assert.equal(userB.attributes?.firstName, 'B', 'context b reads its own write');
+    assert.equal(endContext(a), null, 'context a ends clean');
+    assert.equal(endContext(b), null, 'context b ends clean');
+  });
+
+  test('a mock declared before a request owns that request, and the program owns the next', async function (assert) {
+    startProgram(this, usersAndPets);
+    const manager = setupManager(this);
+    const body = JSON.stringify({ data: { type: 'user', id: '1', attributes: { firstName: 'Christopher' } } });
+    const patch = () => manager.request<UserDocument>({ url: urlFor('api/user/1'), method: 'PATCH', body });
+
+    await PATCH(
+      this,
+      'api/user/1',
+      () => ({ data: { type: 'user', id: '1', attributes: { firstName: 'OVERRIDE' } } }),
+      {
+        body,
+      }
+    );
+    const overridden = await patch();
+    const afterOverride = await getUser(manager, '1');
+    const served = await patch();
+
+    assert.equal(overridden.content.data.attributes?.firstName, 'OVERRIDE', 'PATCH #0 reads the mock');
+    assert.equal(
+      afterOverride.attributes?.firstName,
+      'Chris',
+      'the overridden request did not change the program store'
+    );
+    assert.equal(served.content.data.attributes?.firstName, 'Christopher', 'PATCH #1 reads the program');
+  });
+
+  test('a mock declared after a program-served request lands on the next request', async function (assert) {
+    startProgram(this, usersAndPets);
+    const manager = setupManager(this);
+
+    const first = await getUser(manager, '1');
+    await GET(this, 'api/user/1', () => ({ data: { type: 'user', id: '1', attributes: { firstName: 'OVERRIDE' } } }));
+    const second = await getUser(manager, '1');
+    const third = await getUser(manager, '1');
+
+    assert.equal(first.attributes?.firstName, 'Chris', 'GET #0 reads the program');
+    assert.equal(second.attributes?.firstName, 'OVERRIDE', 'GET #1 reads the mock');
+    assert.equal(third.attributes?.firstName, 'Chris', 'GET #2 reads the program');
+  });
+
+  test('a mock declared while a program-served request is in flight lands after it', async function (assert) {
+    startProgram(this, usersAndPets);
+    const manager = setupManager(this);
+
+    const inFlight = getUser(manager, '1');
+    await GET(this, 'api/user/1', () => ({ data: { type: 'user', id: '1', attributes: { firstName: 'OVERRIDE' } } }));
+    const first = await inFlight;
+    const second = await getUser(manager, '1');
+
+    assert.equal(first.attributes?.firstName, 'Chris', 'GET #0 was issued first, so the program owns it');
+    assert.equal(second.attributes?.firstName, 'OVERRIDE', 'GET #1 reads the mock');
+  });
+
+  test('a mock that no request reaches fails the test, with a program started', async function (assert) {
+    const context = {};
+    setTestId(context, 'holoprograms-unused-override');
+    startProgram(context, usersAndPets);
+    const manager = setupManager(context);
+
+    await GET(context, 'api/user/2', () => ({
+      data: { type: 'user', id: '2', attributes: { firstName: 'OVERRIDE' } },
+    }));
+    await getUser(manager, '1');
+
+    assert.equal(
+      endContext(context)?.message,
+      'Holodeck: this test declared mocks it never requested.\n\n\tGET api/user/2 (mocked 1, requested 0)\n\n' +
+        'A mock that is never requested proves nothing. Remove it, or make the request it describes.',
+      'the unused-mock check names the mock, and does not name the program-served request'
+    );
+  });
+
+  test('program-served requests do not trip the unused-mock check', async function (assert) {
+    const context = {};
+    setTestId(context, 'holoprograms-no-false-report');
+    startProgram(context, usersAndPets);
+    const manager = setupManager(context);
+
+    await getUser(manager, '1');
+    await getUser(manager, '1');
+    await getUser(manager, '2');
+    await patchUser(manager, '1', { attributes: { firstName: 'Christopher' } });
+
+    assert.equal(endContext(context), null, 'four program-served requests report nothing');
+  });
+
+  test('a request with no route fails with a message that names the fix', async function (assert) {
+    startProgram(this, usersAndPets);
+    const manager = setupManager(this);
+
+    const error = await failureOf(manager.request({ url: urlFor('api/user/1/pets'), method: 'GET' }));
+
+    if (getIsRecording()) {
+      assert.equal(
+        error?.message,
+        'Holodeck: program "users and pets" has no route for GET api/user/1/pets (request #0). ' +
+          "Add the route to the program's Router, or declare an override for this request with " +
+          "GET(this, 'api/user/1/pets', ...). " +
+          'The router defines: GET /api/user/:id, PATCH /api/user/:id, POST /api/user/ops/bulk.create, ' +
+          'GET /api/pet/:id, DELETE /api/pet/:id.',
+        'recording names the missing route and both fixes'
+      );
+    } else {
+      assert.true(
+        error!.message.includes(
+          'This test started program "users and pets". Programs do not run in replay, so every request the program ' +
+            'serves needs a committed fixture. Run the test locally to record it, then commit .mock-cache.'
+        ),
+        `replay explains the missing fixture: ${error?.message}`
+      );
+    }
+  });
+
+  test('updateProgram changes the program store for one test', async function (assert) {
+    startProgram(this, usersAndPets);
+    const manager = setupManager(this);
+
+    await updateProgram(this, () => [{ type: 'user', id: '1', attributes: { firstName: 'Updated' } }]);
+    const user = await getUser(manager, '1');
+
+    assert.deepEqual(
+      user.attributes,
+      { firstName: 'Updated', lastName: 'Thoburn' },
+      'the update merged into the seeded resource'
+    );
+  });
+
+  test('a query with a comma and brackets records and replays', async function (assert) {
+    startProgram(this, usersAndPets);
+    const manager = setupManager(this);
+
+    const { content } = await manager.request<UserDocument>({
+      url: `${urlFor('api/user/1')}?include=pets,pets.owner&fields[user]=firstName`,
+      method: 'GET',
+    });
+
+    assert.equal(content.data.id, '1', 'the program keys the fixture the way replay looks it up');
+  });
+
+  test('a handler result with a null body records a 204, and a removal clears each reference', async function (assert) {
+    startProgram(this, usersAndPets);
+    const manager = setupManager(this);
+
+    const removal = await manager.request({ url: urlFor('api/pet/1'), method: 'DELETE' });
+    const owner = await getUser(manager, '1');
+    const missing = await failureOf(manager.request({ url: urlFor('api/pet/1'), method: 'GET' }));
+
+    assert.equal(removal.response?.status, 204, 'a null body gives 204');
+    assert.deepEqual(owner.relationships?.pets?.data, [], 'the owner no longer lists the removed pet');
+    assert.equal((missing as Error & { status?: number })?.status, 404, 'a later read of the pet is a 404');
+  });
+
+  test('a handler that declares a reserved member fails while recording', async function (assert) {
+    const router = new Router((r) => {
+      r.GET(
+        '/api/user/:id',
+        () =>
+          ({
+            request: () => ({ body: { data: null } }),
+            protocols: {},
+          }) as never
+      );
+    });
+    startProgram(this, createProgram({ name: 'reserved', store: () => createStore(), seed: () => [], router }));
+    const manager = setupManager(this);
+
+    const error = await failureOf(manager.request({ url: urlFor('api/user/1'), method: 'GET' }));
+
+    if (getIsRecording()) {
+      assert.equal(
+        error?.message,
+        'Holodeck: the route handler for GET /api/user/:id declares "protocols". The members protocols, ' +
+          'requestProtocol, and responseProtocol are reserved for safety protocols, which this version of holodeck ' +
+          'does not run. Remove them.',
+        'recording rejects the reserved member'
+      );
+    } else {
+      assert.true(error!.message.includes('This test started program "reserved".'), 'replay has no fixture to serve');
+    }
+  });
+
+  test('a record that the client created does not hide a program resource', async function (assert) {
+    startProgram(this, usersAndPets);
+    const store = createStore([new MockServerHandler(this)]);
+    const body = JSON.stringify({ data: [{ type: 'user', attributes: { firstName: 'Krystan' } }] });
+    const created = store.createRecord<NewUser>('user', { firstName: 'Krystan' });
+
+    await store.request(
+      withReactiveResponse({
+        op: 'createRecord',
+        url: urlFor('api/user/ops/bulk.create'),
+        method: 'POST',
+        body,
+        records: [recordIdentifierFor(created)],
+      })
+    );
+    const user = await getUser(setupManager(this), '3');
+
+    assert.equal(created.id, '3', 'the program assigned the id');
+    assert.equal(user.attributes?.firstName, 'Krystan', 'the program finds the created resource by its id');
+    store.destroy();
+  });
+
+  test('a seed and a write need no links for a linksMode relationship', async function (assert) {
+    const router = new Router((r) => {
+      r.GET('/api/pet/:id', () => ({ request: (ctx) => ({ body: { data: ctx.find('pet', ctx.params.id) } }) }));
+      r.POST('/api/pet', () => ({
+        request(ctx) {
+          const { data } = ctx.body as { data: Omit<SeedResource, 'id'> };
+          ctx.push({ ...data, id: '2' });
+          return { body: { data: ctx.find('pet', '2') } };
+        },
+      }));
+    });
+    const program = createProgram({
+      name: 'no links',
+      store: () => createStore(),
+      seed: () => [
+        { type: 'user', id: '1', relationships: { pets: { data: [{ type: 'pet', id: '1' }] } } },
+        {
+          type: 'pet',
+          id: '1',
+          attributes: { name: 'Rey' },
+          relationships: { owner: { data: { type: 'user', id: '1' } } },
+        },
+      ],
+      router,
+    });
+    startProgram(this, program);
+    const manager = setupManager(this);
+
+    const seeded = await manager.request<UserDocument>({ url: urlFor('api/pet/1'), method: 'GET' });
+    const created = await manager.request<UserDocument>({
+      url: urlFor('api/pet'),
+      method: 'POST',
+      body: JSON.stringify({
+        data: {
+          type: 'pet',
+          attributes: { name: 'Muffin' },
+          relationships: { owner: { data: { type: 'user', id: '1' } } },
+        },
+      }),
+    });
+
+    assert.deepEqual(seeded.content.data.relationships?.owner?.data, { type: 'user', id: '1' }, 'the seed loads');
+    assert.deepEqual(created.content.data.relationships?.owner?.data, { type: 'user', id: '1' }, 'the write lands');
+  });
+
+  test('startProgram rejects each wrong call with a message that names the fix', async function (assert) {
+    const manager = setupManager(this);
+
+    assert.throws(
+      () => startProgram({}, usersAndPets),
+      /startProgram\(\) needs a test context that has a test id/,
+      'a context without a test id'
+    );
+    assert.throws(
+      () => startProgram(this, 'users and pets' as never),
+      /needs the object that createProgram\(\) returned, not the name "users and pets"/,
+      'a name in place of the program object'
+    );
+
+    const late = {};
+    setTestId(late, 'holoprograms-late-start');
+    await GET(late, 'api/user/1', () => ({ data: { type: 'user', id: '1', attributes: { firstName: 'Chris' } } }));
+    await getUser(setupManager(late), '1');
+    assert.throws(
+      () => startProgram(late, usersAndPets),
+      /startProgram\(\) ran after this test issued a request/,
+      'a start after the first request'
+    );
+    assert.equal(endContext(late), null, 'the late context ends clean');
+
+    startProgram(this, usersAndPets);
+    assert.throws(
+      () => startProgram(this, usersAndPets),
+      /this test already started program "users and pets"/,
+      'a second start'
+    );
+    await getUser(manager, '1');
+  });
+});

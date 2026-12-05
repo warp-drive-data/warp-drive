@@ -20,7 +20,9 @@ import {
   getCertInfo,
   getNiceUrl,
 } from './utils.js';
-import { createRelay, findSecret, forward, redactRelayOptions, RelayError } from './relay.js';
+import { createRelay, findSecret, forward, redactRelayOptions, RelayError, writeCapture } from './relay.js';
+
+const NULL_BODY_STATUS = new Set([204, 205, 304]);
 
 async function replayRequest(context, cacheKey) {
   let metaJson;
@@ -53,10 +55,16 @@ async function replayRequest(context, cacheKey) {
     // so it is an `uncaughtException` -- unreachable by `.catch()` or an
     // `unhandledRejection` handler, and fatal to this process. Do not "fix" a
     // recurrence by installing one; keep the body a real `ReadableStream`.
-    const bodyInit =
-      metaJson.status !== 204 && metaJson.status < 500 ? Readable.toWeb(fs.createReadStream(bodyPath)) : '';
+    // A response with one of these statuses has no body, and `new Response()`
+    // throws when it is given one, even an empty string.
+    const hasNoBody = NULL_BODY_STATUS.has(metaJson.status);
+    const bodyInit = hasNoBody ? null : metaJson.status < 500 ? Readable.toWeb(fs.createReadStream(bodyPath)) : '';
 
     const headers = new Headers(metaJson.headers || {});
+    if (hasNoBody) {
+      headers.delete('Content-Length');
+      headers.delete('Content-Encoding');
+    }
     const response = new Response(/** @type {BodyInit} */ (bodyInit), {
       status: metaJson.status,
       statusText: metaJson.statusText,
@@ -160,9 +168,24 @@ function createTestHandler(projectRoot, relay) {
         }
       }
 
+      if (req.method === 'POST' && niceUrl === '__generate') {
+        context.header('Content-Type', 'application/vnd.api+json');
+        try {
+          const file = writeCapture(projectRoot, relay, await req.json());
+          context.status(201);
+          return context.body(JSON.stringify({ data: { type: 'capture', id: file } }));
+        } catch (e) {
+          if (!(e instanceof RelayError)) {
+            throw e;
+          }
+          context.status(e.status);
+          return context.body(JSON.stringify(e));
+        }
+      }
+
       if (req.method === 'POST' && niceUrl === '__record') {
         const payload = await req.json();
-        const { url, method, status, statusText, body, response, source } = payload;
+        const { url, method, status, statusText, body, response, source, program } = payload;
         let { headers } = payload;
 
         if (source !== undefined && source !== 'relay') {
@@ -238,11 +261,18 @@ function createTestHandler(projectRoot, relay) {
 
         fs.writeFileSync(
           `${cacheKey}.meta.json`,
-          JSON.stringify(
-            source
-              ? { url, status, statusText, headers, method, requestBody: body, source }
-              : { url, status, statusText, headers, method, requestBody: body }
-          )
+          // `program` and `source` are written only when a program or a relay
+          // answered the request, so that a fixture a mock recorded keeps its bytes
+          JSON.stringify({
+            url,
+            status,
+            statusText,
+            headers,
+            method,
+            requestBody: body,
+            ...(program ? { program } : {}),
+            ...(source ? { source } : {}),
+          })
         );
         fs.writeFileSync(`${cacheKey}.body.br`, compressedResponse);
 
@@ -443,6 +473,9 @@ async function _createServer(options) {
   };
 }
 
+/**
+ * @param {{ port?: number, relay?: { target: string, headers?: Record<string, string>, allowMutations?: boolean }, [option: string]: unknown }} config
+ */
 export async function launchProgram(config = {}) {
   const projectRoot = process.cwd();
   const pkg = await import(pathToFileURL(path.join(projectRoot, 'package.json')).href, { with: { type: 'json' } });

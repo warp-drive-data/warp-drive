@@ -1,0 +1,1 @@
+{"url":"api/users/2","status":204,"statusText":"No Content","headers":{"Content-Type":"application/vnd.api+json","Content-Encoding":"br","Cache-Control":"no-store","Content-Length":8},"method":"DELETE","requestBody":null,"program":"users mutations"}

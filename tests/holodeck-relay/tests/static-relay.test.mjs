@@ -15,12 +15,14 @@ import {
   readFixtures,
   relay,
   removeFixtures,
+  program,
 } from '../harness/holodeck.mjs';
 import { leakySessionHandler, router, userDocument } from '../harness/routes.mjs';
 import { REAL, UPSTREAM_HEADERS } from '../harness/upstream.mjs';
 import { postRelay, startWorld, TOKEN } from '../harness/world.mjs';
 
-const { Router, startRelay } = relay;
+const { startRelay } = relay;
+const { Router } = program;
 
 /** Records one relayed test and returns what each request resolved to. */
 async function record(world, testId, options, requests) {
