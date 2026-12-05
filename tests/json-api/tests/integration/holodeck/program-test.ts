@@ -645,7 +645,7 @@ module('Integration | holodeck | programs', function () {
       });
 
     const first = await rename('One');
-    const second = (await failureOf(rename('Two'))) as (Error & { status?: number; content?: unknown }) | null;
+    const second: (Error & { status?: number; content?: unknown }) | null = await failureOf(rename('Two'));
     const afterError = await getUser(manager, '1');
     const third = await rename('Three');
 
