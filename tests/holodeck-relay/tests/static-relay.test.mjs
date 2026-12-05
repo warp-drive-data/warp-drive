@@ -488,6 +488,21 @@ describe('misuse', () => {
     }
   });
 
+  test('updateProgram refuses a test that started a relay', async () => {
+    const world = await startWorld();
+    try {
+      const t = createTest(world.holodeck, 'update-in-relay');
+      startRelay(t.context, { router });
+      await assert.rejects(
+        program.updateProgram(t.context, () => []),
+        /updateProgram\(\) needs a started program, and this test started a relay\. The upstream holds the data of a relay\./
+      );
+      t.end();
+    } finally {
+      await world.close();
+    }
+  });
+
   test('replay of a relay test with no fixture says how to record it', async () => {
     const world = await startWorld();
     try {

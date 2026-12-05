@@ -1222,5 +1222,13 @@ export function updateProgram(context: object, update: () => Seed | SeedDocument
   if (!getIsRecording()) {
     return Promise.resolve();
   }
-  return (test.program as ProgramRun).update(update);
+  if (!(test.program instanceof ProgramRun) || test.program.label) {
+    return Promise.reject(
+      new Error(
+        `Holodeck: updateProgram() needs a started program, and this test started a relay. The upstream holds the data of a relay. ` +
+          `To change it, change the upstream, or record the scene with \`capture\` and start the program from the capture.`
+      )
+    );
+  }
+  return test.program.update(update);
 }
