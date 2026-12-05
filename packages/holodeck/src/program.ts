@@ -39,7 +39,12 @@ export interface SeedResource {
   type: string;
   id: string;
   attributes?: ObjectValue;
-  relationships?: Record<string, SeedRelationship>;
+  /**
+   * `undefined` is allowed for a relationship, so that an inline seed with resources of several
+   * types compiles. TypeScript gives each element of such an array the keys of the others, as
+   * optional keys of type `undefined`.
+   */
+  relationships?: Record<string, SeedRelationship | undefined>;
   links?: ObjectValue;
   meta?: ObjectValue;
 }
@@ -715,6 +720,9 @@ function pushResources(store: Store, resources: SeedResource[]): void {
   const data = [...merged.values()].map((resource) => {
     const relationships: Record<string, object> = {};
     for (const [name, relationship] of Object.entries(resource.relationships ?? {})) {
+      if (!relationship) {
+        continue;
+      }
       const { data: related } = relationship;
       relationships[name] =
         related === undefined || related === null
@@ -728,8 +736,11 @@ function pushResources(store: Store, resources: SeedResource[]): void {
     };
   });
 
-  // `store.push` writes remote state, which is what a server holds.
-  (store.push as (document: { data: object[] }) => unknown)({ data });
+  // `store.push` writes remote state, which is what a server holds. The resources go in `included`,
+  // because the cache checks each primary resource of a response for full linkage, so that the
+  // client can fetch each `linksMode` relationship later. A server holds each related resource, and
+  // fetches nothing.
+  (store.push as (document: { data: object[]; included: object[] }) => unknown)({ data: [], included: data });
 }
 
 function findResource(store: Store, type: string, id: string): SeedResource | null {

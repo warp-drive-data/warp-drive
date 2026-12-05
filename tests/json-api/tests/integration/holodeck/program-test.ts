@@ -133,7 +133,7 @@ module('Integration | holodeck | programs', function () {
     const tom = await getUser(manager, '2');
 
     assert.deepEqual(
-      chris.relationships?.pets.data,
+      chris.relationships?.pets?.data,
       [
         { type: 'pet', id: '1' },
         { type: 'pet', id: '2' },
@@ -141,11 +141,11 @@ module('Integration | holodeck | programs', function () {
       'the first user has both pets'
     );
     assert.deepEqual(
-      chris.relationships?.pets.links,
+      chris.relationships?.pets?.links,
       { self: '/api/user/1/relationships/pets', related: '/api/user/1/pets' },
       'a write that names no links keeps the stored links'
     );
-    assert.deepEqual(tom.relationships?.pets.data, [], 'the store moved the pet away from the second user');
+    assert.deepEqual(tom.relationships?.pets?.data, [], 'the store moved the pet away from the second user');
   });
 
   test('replay does not boot the program', async function (assert) {
@@ -342,7 +342,7 @@ module('Integration | holodeck | programs', function () {
     const missing = await failureOf(manager.request({ url: urlFor('api/pet/1'), method: 'GET' }));
 
     assert.equal(removal.response?.status, 204, 'a null body gives 204');
-    assert.deepEqual(owner.relationships?.pets.data, [], 'the owner no longer lists the removed pet');
+    assert.deepEqual(owner.relationships?.pets?.data, [], 'the owner no longer lists the removed pet');
     assert.equal((missing as Error & { status?: number })?.status, 404, 'a later read of the pet is a 404');
   });
 
@@ -395,6 +395,51 @@ module('Integration | holodeck | programs', function () {
     assert.equal(created.id, '3', 'the program assigned the id');
     assert.equal(user.attributes?.firstName, 'Krystan', 'the program finds the created resource by its id');
     store.destroy();
+  });
+
+  test('a seed and a write need no links for a linksMode relationship', async function (assert) {
+    const router = new Router((r) => {
+      r.GET('/api/pet/:id', () => ({ request: (ctx) => ({ body: { data: ctx.find('pet', ctx.params.id) } }) }));
+      r.POST('/api/pet', () => ({
+        request(ctx) {
+          const { data } = ctx.body as { data: Omit<SeedResource, 'id'> };
+          ctx.push({ ...data, id: '2' });
+          return { body: { data: ctx.find('pet', '2') } };
+        },
+      }));
+    });
+    const program = createProgram({
+      name: 'no links',
+      store: () => createStore(),
+      seed: () => [
+        { type: 'user', id: '1', relationships: { pets: { data: [{ type: 'pet', id: '1' }] } } },
+        {
+          type: 'pet',
+          id: '1',
+          attributes: { name: 'Rey' },
+          relationships: { owner: { data: { type: 'user', id: '1' } } },
+        },
+      ],
+      router,
+    });
+    startProgram(this, program);
+    const manager = setupManager(this);
+
+    const seeded = await manager.request<UserDocument>({ url: urlFor('api/pet/1'), method: 'GET' });
+    const created = await manager.request<UserDocument>({
+      url: urlFor('api/pet'),
+      method: 'POST',
+      body: JSON.stringify({
+        data: {
+          type: 'pet',
+          attributes: { name: 'Muffin' },
+          relationships: { owner: { data: { type: 'user', id: '1' } } },
+        },
+      }),
+    });
+
+    assert.deepEqual(seeded.content.data.relationships?.owner?.data, { type: 'user', id: '1' }, 'the seed loads');
+    assert.deepEqual(created.content.data.relationships?.owner?.data, { type: 'user', id: '1' }, 'the write lands');
   });
 
   test('startProgram rejects each wrong call with a message that names the fix', async function (assert) {
