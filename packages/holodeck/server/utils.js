@@ -59,6 +59,7 @@ export function getNiceUrl(url) {
   const urlObj = new URL(url);
   urlObj.searchParams.delete('__xTestId');
   urlObj.searchParams.delete('__xTestRequestNumber');
+  urlObj.searchParams.delete('__xTestWaited');
   const params = urlObj.searchParams.toString();
   return (urlObj.pathname + (params ? `?${params}` : '')).slice(1);
 }

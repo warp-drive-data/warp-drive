@@ -1,9 +1,10 @@
 {
   "title": "Holodeck",
-  "items": ["set-up-holodeck", "mock-http-requests-in-tests", "using-record"],
+  "items": ["set-up-holodeck", "mock-http-requests-in-tests", "use-holoprograms-in-tests", "using-record"],
   "files": {
     "set-up-holodeck": { "title": "Set Up Holodeck" },
     "mock-http-requests-in-tests": { "title": "Mock HTTP Requests in Tests" },
+    "use-holoprograms-in-tests": { "title": "Use HoloPrograms in Tests" },
     "using-record": { "title": "Use RECORD in Holodeck Mocks" }
   }
 }
