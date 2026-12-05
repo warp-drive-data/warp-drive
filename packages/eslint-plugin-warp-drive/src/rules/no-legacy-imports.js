@@ -213,7 +213,7 @@ module.exports = {
         'as written. Check the name, or set the `from` option to the release this code was written against.',
       [TYPE_ONLY_TARGET_ID]:
         '"{{name}}" from "{{module}}" is a value, but {{to}} only has a type for it: {{target}}. The import is left as ' +
-        'written. Use `import type` if it is only used as a type{{typeThen}}; otherwise it needs manual migration.',
+        'written. {{typeAdvice}}',
       [SIDE_EFFECT_ID]: '{{subject}}{{hint}}{{links}}',
       [NOT_INSTALLED_ID]:
         '{{subject}}, and "{{package}}" is not installed. The import is left as written. {{next}}.{{links}}',
@@ -231,6 +231,7 @@ module.exports = {
       throw new Error(`no-legacy-imports: ${/** @type {Error} */ (error).message}`, { cause: error });
     }
     const sourceCode = context.sourceCode || context.getSourceCode();
+    const javascript = /\.(?:[cm]?js|gjs|jsx)$/u.test(context.filename || '');
     const versions = { from: label(map.from), to: label(map.to) };
 
     /**
@@ -351,11 +352,15 @@ module.exports = {
               ? `Read the changelog for the releases after ${label(decision.lastIn)} up to ${label(decision.goneIn)}`
               : 'Look for it in the changelog and the API docs',
           target: decision.to ? `${decision.to.export} in "${decision.to.module}"` : '',
-          // a type that kept the module and the name needs no rewrite once the import is type-only
-          typeThen:
-            decision.to && (decision.to.module !== module || decision.to.export !== name)
-              ? ', and the rule then rewrites it'
-              : '',
+          // A JavaScript file cannot import a type. In a TypeScript file, a type that kept the
+          // module and the name needs no rewrite once the import is type-only.
+          typeAdvice: javascript
+            ? 'This file is JavaScript, so it needs the value: change the code that uses it.'
+            : `Use \`import type\` if it is only used as a type${
+                decision.to && (decision.to.module !== module || decision.to.export !== name)
+                  ? ', and the rule then rewrites it'
+                  : ''
+              }; otherwise it needs manual migration.`,
           removedIn: decision.removedIn ? ` It was removed in ${decision.removedInUrl || decision.removedIn}.` : '',
           links: describeLinks(decision.links),
         },

@@ -612,6 +612,23 @@ describe('no-legacy-imports', () => {
       assert.match(message.message, /Use `import type` if it is only used as a type, and the rule then rewrites it;/);
     });
 
+    it('does not tell a JavaScript file to use import type', () => {
+      const [message] = new Linter().verify(
+        `import { ManyArray } from '@ember-data/model/-private';`,
+        {
+          plugins: { 'warp-drive': { rules: { 'no-legacy-imports': rule } } },
+          rules: { 'warp-drive/no-legacy-imports': ['error', { from: '4.12', to: '5.9' }] },
+        },
+        { filename: 'app/models/user.js' }
+      );
+      assert.strictEqual(
+        message.message,
+        '"ManyArray" from "@ember-data/model/-private" is a value, but 5.9.1 only has a type for it: ManyArray in ' +
+          '"@warp-drive/legacy/model". The import is left as written. This file is JavaScript, so it needs the ' +
+          'value: change the code that uses it.'
+      );
+    });
+
     it('promises no rewrite for a value that became a type in place', () => {
       const [message] = messagesFor(`import { ConfiguredStore } from '@warp-drive/core';`, { from: '5.6', to: '5.9' });
       assert.match(message.message, /only has a type for it: ConfiguredStore in "@warp-drive\/core"\./);

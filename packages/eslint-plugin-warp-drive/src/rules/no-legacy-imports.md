@@ -108,7 +108,8 @@ and side-effect imports like `import '...'`. Each imported name gets one of thes
   something that was a value in `from` and is only a type in `to`, in another module or in the
   same one. The import would bring in a name with no runtime value, so it is left as written. Use
   `import type` if the name is only used as a type, and the rule then rewrites it when the type
-  lives elsewhere. Otherwise it needs manual migration.
+  lives elsewhere. Otherwise it needs manual migration. A JavaScript file cannot import a type,
+  so there the message says to change the code that uses the value.
 - **Not installed** (`warp-drive.no-legacy-imports.not-installed`). In `to`, only `ember-data` or
   an `@ember-data/*` package exports the name, and your project does not have that package. This
   is the usual state after an in-place upgrade that removes `ember-data`. The import is left as
