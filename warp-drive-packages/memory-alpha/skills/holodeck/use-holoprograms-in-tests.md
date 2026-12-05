@@ -103,8 +103,9 @@ its request manager, it builds its URLs as before, and it sends each request as 
    `{ type, id, attributes?, relationships? }`. The `data` of a relationship is one
    `{ type, id }`, an array of them, or `null`.
 
-   The default status is 200 for `GET`, 201 for a `POST` with a body, 200 for another method with
-   a body, and 204 when `body` is `null`. Set `status` only for another status.
+   The default status is 200 for a `GET`, a `HEAD`, or a `QUERY`. For a `POST` it is 201. For a
+   `PUT`, a `PATCH`, or a `DELETE` it is 200. For these four methods it is 204 when `body` is
+   `null`. Set `status` only for another status.
 4. Map each route in a `Router`. The second argument is the handler, or a function that returns
    it. Use a function with `import()` for a handler in its own module, so that the module loads
    only when a request needs it.
