@@ -1,0 +1,23 @@
+{
+  "name": "holodeck-relay-poc",
+  "version": "5.10.0-alpha.26",
+  "private": true,
+  "description": "Proof of concept for the RFC \"Recording Holodeck Mocks Against a Real API\". Runs the real holodeck server and the built holodeck client in Node against a local upstream API.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --use-system-ca --import ./harness/register.mjs --test --test-concurrency=1 'tests/*.test.mjs'",
+    "evidence": "node --use-system-ca --import ./harness/register.mjs ./experiments/run.mjs",
+    "check:types": "node ./node_modules/typescript-7/bin/tsc --noEmit"
+  },
+  "devDependencies": {
+    "@standard-schema/spec": "1.1.0",
+    "@types/node": "catalog:",
+    "@warp-drive/core": "workspace:*",
+    "@warp-drive/holodeck": "workspace:*",
+    "arktype": "^3.0.0",
+    "typescript-7": "catalog:",
+    "valibot": "^1.5.0",
+    "zod": "^4.0.0"
+  }
+}

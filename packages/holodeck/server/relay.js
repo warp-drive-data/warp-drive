@@ -1,0 +1,300 @@
+/**
+ * Static relay, server side. Proof of concept for the RFC "Recording Holodeck
+ * Mocks Against a Real API".
+ *
+ * The relay holds the upstream credentials. The browser never receives them:
+ * it sends a description of the request to `/__relay`, and this module forwards
+ * it to the one configured upstream and returns a reduced copy of the answer.
+ */
+
+const MUTATION_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+const RELAY_METHODS = new Set(['GET', 'HEAD', 'QUERY', 'POST', 'PUT', 'PATCH', 'DELETE']);
+const METHOD_OVERRIDE_HEADERS = ['x-http-method-override', 'http-method-override'];
+const MAX_REDIRECTS = 5;
+const MIN_SECRET_LENGTH = 8;
+const RELAY_OPTIONS = ['target', 'headers', 'allowMutations'];
+
+/**
+ * Headers the relay never copies from the browser's description. The first
+ * group belongs to the connection. The second group would let a test replace
+ * what the server is configured to send.
+ */
+const DROPPED_REQUEST_HEADERS = new Set([
+  'connection',
+  'content-length',
+  'host',
+  'keep-alive',
+  'proxy-authenticate',
+  'proxy-authorization',
+  'te',
+  'trailer',
+  'transfer-encoding',
+  'upgrade',
+  'cookie',
+  'origin',
+  'referer',
+]);
+
+export class RelayError extends Error {
+  constructor(status, code, title, detail) {
+    super(detail);
+    this.status = status;
+    this.code = code;
+    this.title = title;
+  }
+
+  toJSON() {
+    return {
+      errors: [{ status: String(this.status), code: this.code, title: this.title, detail: this.message }],
+    };
+  }
+}
+
+/**
+ * Validates the `relay` launch option and returns the relay, or `null` when
+ * the server was launched without one.
+ *
+ * The option crosses to the server worker by structured clone, so it holds
+ * values only. Without the key check below, a function in it makes
+ * `postMessage` throw `DataCloneError` inside an event listener of the
+ * launching process: an uncaught exception, and a launch that never settles.
+ */
+export function createRelay(options) {
+  if (options === undefined || options === null) {
+    return null;
+  }
+  if (typeof options !== 'object') {
+    throw new Error('Holodeck: `relay` must be an object like `{ target, headers }`.');
+  }
+  for (const key of Object.keys(options)) {
+    if (!RELAY_OPTIONS.includes(key)) {
+      throw new Error(
+        `Holodeck: \`relay.${key}\` is not a relay option. The options are ${RELAY_OPTIONS.join(', ')}. They cross to the server worker as data, so a function cannot be one of them.`
+      );
+    }
+  }
+
+  let target;
+  try {
+    target = new URL(options.target);
+  } catch {
+    throw new Error(
+      `Holodeck: \`relay.target\` must be an absolute URL such as "https://api.example.com". Received ${JSON.stringify(options.target)}.`
+    );
+  }
+  if (target.protocol !== 'https:' && target.protocol !== 'http:') {
+    throw new Error(`Holodeck: \`relay.target\` must use http or https. Received "${target.protocol}".`);
+  }
+  if (target.pathname !== '/' || target.search || target.hash || target.username || target.password) {
+    throw new Error(
+      `Holodeck: \`relay.target\` must be an origin only, with no path, query, or credentials. Received "${options.target}". Use "${target.origin}".`
+    );
+  }
+
+  const headers = {};
+  for (const [name, value] of Object.entries(options.headers ?? {})) {
+    if (typeof value !== 'string') {
+      throw new Error(`Holodeck: \`relay.headers["${name}"]\` must be a string. Is the environment variable set?`);
+    }
+    headers[name.toLowerCase()] = value;
+  }
+
+  return {
+    origin: target.origin,
+    headers,
+    allowMutations: options.allowMutations === true,
+    secrets: collectSecrets(headers),
+  };
+}
+
+/**
+ * Every configured header value is a credential by definition: the browser's
+ * own headers already carry everything else. A value in the form
+ * `<scheme> <token>` also yields its token, because an API that echoes a
+ * credential usually echoes the token alone.
+ */
+function collectSecrets(headers) {
+  const secrets = [];
+  for (const [name, value] of Object.entries(headers)) {
+    if (value.length >= MIN_SECRET_LENGTH) {
+      secrets.push({ name, value });
+    }
+    const token = /^\S+\s+(\S.*)$/.exec(value)?.[1];
+    if (token && token.length >= MIN_SECRET_LENGTH) {
+      secrets.push({ name, value: token });
+    }
+  }
+  return secrets;
+}
+
+/**
+ * The launch banner prints the settings. Print the relay without its header
+ * values.
+ */
+export function redactRelayOptions(config) {
+  if (!config || typeof config.relay !== 'object' || config.relay === null) {
+    return config;
+  }
+  const headers = {};
+  for (const name of Object.keys(config.relay.headers ?? {})) {
+    headers[name] = '[redacted]';
+  }
+  return { ...config, relay: { ...config.relay, headers } };
+}
+
+/**
+ * Returns the name of the configured header whose value appears in `text`, or
+ * `null`. The record endpoint calls it for every fixture while a relay is
+ * configured, so a credential cannot reach `.mock-cache` through a response
+ * body, a request body, a url, or a header, whatever the browser sent.
+ */
+export function findSecret(relay, text) {
+  for (const secret of relay.secrets) {
+    if (text.includes(secret.value)) {
+      return secret.name;
+    }
+  }
+  return null;
+}
+
+function isMutation(method, headers) {
+  if (!MUTATION_METHODS.has(method)) {
+    return false;
+  }
+  if (method === 'POST') {
+    for (const name of METHOD_OVERRIDE_HEADERS) {
+      if (headers[name]?.toUpperCase() === 'QUERY') {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+function isJSONContentType(contentType) {
+  return /^application\/([a-z0-9.+-]*\+)?json\b/i.test(contentType ?? '');
+}
+
+/**
+ * Forwards one described request to the upstream and returns
+ * `{ status, statusText, headers, body }`.
+ *
+ * `headers` holds `Content-Type` and nothing else. The upstream's other
+ * headers stop here, so a `Set-Cookie` or a rate-limit header reaches neither
+ * the browser nor a fixture.
+ */
+export async function forward(relay, description) {
+  const method = typeof description?.method === 'string' ? description.method.toUpperCase() : '';
+  if (!RELAY_METHODS.has(method)) {
+    throw new RelayError(
+      400,
+      'RELAY_BAD_REQUEST',
+      'Relay request is malformed',
+      `The relay does not forward the method ${JSON.stringify(description?.method)}.`
+    );
+  }
+  if (typeof description.url !== 'string') {
+    throw new RelayError(400, 'RELAY_BAD_REQUEST', 'Relay request is malformed', 'The relay request has no `url`.');
+  }
+
+  // Resolve with the parser `fetch` uses, then compare origins. This one check
+  // refuses `//other.example/x`, `https://other.example/x`, `/\other.example`,
+  // and `https://api.example.com@other.example/`.
+  let url;
+  try {
+    url = new URL(description.url, relay.origin);
+  } catch {
+    url = null;
+  }
+  if (!url || url.origin !== relay.origin) {
+    throw new RelayError(
+      400,
+      'RELAY_TARGET_REFUSED',
+      'Relay refused a request outside its target',
+      `The relay forwards to ${relay.origin} only. It refused ${JSON.stringify(description.url)}.`
+    );
+  }
+
+  const headers = {};
+  for (const [name, value] of Object.entries(description.headers ?? {})) {
+    const lower = name.toLowerCase();
+    if (!DROPPED_REQUEST_HEADERS.has(lower) && typeof value === 'string') {
+      headers[lower] = value;
+    }
+  }
+
+  if (isMutation(method, headers) && !relay.allowMutations) {
+    throw new RelayError(
+      405,
+      'RELAY_MUTATION_REFUSED',
+      'Relay refused a mutation',
+      `The relay refused ${method} ${url.pathname}${url.search} because it is a mutation. Launch the server with \`relay.allowMutations: true\` to record mutations against the upstream.`
+    );
+  }
+
+  // configured headers win over anything the browser described
+  Object.assign(headers, relay.headers);
+
+  const body = typeof description.body === 'string' && method !== 'GET' && method !== 'HEAD' ? description.body : null;
+
+  let response;
+  let current = url;
+  for (let hop = 0; ; hop++) {
+    try {
+      response = await fetch(current, { method, headers, body, redirect: 'manual' });
+    } catch (e) {
+      throw new RelayError(
+        502,
+        'RELAY_UPSTREAM_UNREACHABLE',
+        'Relay could not reach the upstream',
+        `The relay could not reach ${relay.origin} for ${method} ${url.pathname}${url.search}: ${e?.cause?.code ?? e?.cause?.message ?? e?.message}.`
+      );
+    }
+
+    const location = response.status >= 300 && response.status < 400 ? response.headers.get('location') : null;
+    if (!location) {
+      break;
+    }
+
+    // `fetch` would follow this redirect and take the configured headers with
+    // it. Follow it only where it cannot leave the target.
+    const next = new URL(location, current);
+    await response.body?.cancel();
+    if (next.origin !== relay.origin) {
+      throw new RelayError(
+        502,
+        'RELAY_REDIRECT_REFUSED',
+        'Relay refused a redirect outside its target',
+        `The upstream answered ${method} ${url.pathname}${url.search} with a redirect to ${next.origin}. The relay forwards to ${relay.origin} only, so it did not follow the redirect.`
+      );
+    }
+    if ((method !== 'GET' && method !== 'HEAD') || hop >= MAX_REDIRECTS) {
+      throw new RelayError(
+        502,
+        'RELAY_REDIRECT_REFUSED',
+        'Relay refused a redirect',
+        `The upstream answered ${method} ${url.pathname}${url.search} with a redirect to ${next.pathname}. The relay follows a redirect only for GET and HEAD, and at most ${MAX_REDIRECTS} times.`
+      );
+    }
+    current = next;
+  }
+
+  const contentType = response.headers.get('content-type');
+  const text = await response.text();
+
+  if (text.length > 0 && !isJSONContentType(contentType)) {
+    throw new RelayError(
+      502,
+      'RELAY_BODY_NOT_JSON',
+      'Relay received a body that is not JSON',
+      `The upstream answered ${method} ${url.pathname}${url.search} with status ${response.status} and Content-Type ${JSON.stringify(contentType)}. Holodeck stores JSON bodies only, so nothing was recorded.`
+    );
+  }
+
+  return {
+    status: response.status,
+    statusText: response.statusText,
+    headers: contentType ? { 'Content-Type': contentType } : {},
+    body: text.length > 0 ? text : null,
+  };
+}

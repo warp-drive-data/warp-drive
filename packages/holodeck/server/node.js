@@ -20,6 +20,7 @@ import {
   getCertInfo,
   getNiceUrl,
 } from './utils.js';
+import { createRelay, findSecret, forward, redactRelayOptions, RelayError } from './relay.js';
 
 async function replayRequest(context, cacheKey) {
   let metaJson;
@@ -88,7 +89,7 @@ async function replayRequest(context, cacheKey) {
   }
 }
 
-function createTestHandler(projectRoot) {
+function createTestHandler(projectRoot, relay) {
   const TestHandler = async (context) => {
     try {
       const { req } = context;
@@ -135,9 +136,78 @@ function createTestHandler(projectRoot) {
         );
       }
 
+      if (req.method === 'POST' && niceUrl === '__relay') {
+        context.header('Content-Type', 'application/vnd.api+json');
+        try {
+          if (!relay) {
+            throw new RelayError(
+              400,
+              'RELAY_NOT_CONFIGURED',
+              'Relay is not configured',
+              'This test started a relay, but the server was launched without `relay`. Add `relay: { target, headers }` to launchProgram.'
+            );
+          }
+          const result = await forward(relay, await req.json());
+          context.header('Cache-Control', 'no-store');
+          context.status(200);
+          return context.body(JSON.stringify(result));
+        } catch (e) {
+          if (!(e instanceof RelayError)) {
+            throw e;
+          }
+          context.status(e.status);
+          return context.body(JSON.stringify(e));
+        }
+      }
+
       if (req.method === 'POST' && niceUrl === '__record') {
         const payload = await req.json();
-        const { url, headers, method, status, statusText, body, response } = payload;
+        const { url, method, status, statusText, body, response, source } = payload;
+        let { headers } = payload;
+
+        if (source !== undefined && source !== 'relay') {
+          context.header('Content-Type', 'application/vnd.api+json');
+          context.status(400);
+          return context.body(
+            JSON.stringify({
+              errors: [
+                {
+                  status: '400',
+                  code: 'MOCK_BAD_SOURCE',
+                  title: 'Fixture source is unknown',
+                  detail: `The only fixture source holodeck knows is "relay". Received ${JSON.stringify(source)}.`,
+                },
+              ],
+            })
+          );
+        }
+
+        // A relayed fixture keeps Content-Type and no other header, whatever
+        // the browser sent. This endpoint is the only writer of fixtures, so
+        // the rule holds here even if the client has a defect.
+        if (source === 'relay') {
+          headers = headers?.['Content-Type'] ? { 'Content-Type': headers['Content-Type'] } : {};
+        }
+
+        // While a relay is configured, no fixture may contain a configured
+        // header value: not in the url, the request text, or the response.
+        const leaked = relay ? findSecret(relay, JSON.stringify({ url, headers, body, response })) : null;
+        if (leaked) {
+          context.header('Content-Type', 'application/vnd.api+json');
+          context.status(422);
+          return context.body(
+            JSON.stringify({
+              errors: [
+                {
+                  status: '422',
+                  code: 'RELAY_SECRET_IN_FIXTURE',
+                  title: 'Fixture contains a relay credential',
+                  detail: `The fixture for ${method} ${url} contains the value of the relay header "${leaked}", so it was not written. Remove the value in \`sanitize\`, or do not send it in the request.`,
+                },
+              ],
+            })
+          );
+        }
         const cacheKey = generateFilepath({
           projectRoot,
           testId,
@@ -168,7 +238,11 @@ function createTestHandler(projectRoot) {
 
         fs.writeFileSync(
           `${cacheKey}.meta.json`,
-          JSON.stringify({ url, status, statusText, headers, method, requestBody: body })
+          JSON.stringify(
+            source
+              ? { url, status, statusText, headers, method, requestBody: body, source }
+              : { url, status, statusText, headers, method, requestBody: body }
+          )
         );
         fs.writeFileSync(`${cacheKey}.body.br`, compressedResponse);
 
@@ -311,7 +385,7 @@ async function _createServer(options) {
       credentials: false,
     })
   );
-  app.all('*', createTestHandler(options.projectRoot));
+  app.all('*', createTestHandler(options.projectRoot, createRelay(options.relay)));
 
   const location = {
     port: options.port ?? DEFAULT_PORT,
@@ -374,6 +448,8 @@ export async function launchProgram(config = {}) {
     throw new Error(`Package name not found in package.json`);
   }
   const options = { name, projectRoot, ...config };
+  // validate here: an error thrown inside the worker never reaches the caller
+  createRelay(options.relay);
   console.log(
     styleText(
       'gray',
@@ -386,7 +462,7 @@ export async function launchProgram(config = {}) {
         'gray',
         `\n\tHolodeck Access Granted\n\t\tprogram: ${styleText('magenta', name)}\n\t\tsettings: ${styleText(
           'green',
-          JSON.stringify(config).split('\n').join(' ')
+          JSON.stringify(redactRelayOptions(config)).split('\n').join(' ')
         )}\n\t\tdirectory: ${styleText('cyan', projectRoot)}\n\t\tengine: ${styleText(
           'cyan',
           'node'

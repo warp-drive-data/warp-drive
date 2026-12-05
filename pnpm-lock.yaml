@@ -3352,6 +3352,33 @@ importers:
         specifier: 'catalog:'
         version: 3.3.14(typescript@7.1.0-beta)
 
+  tests/holodeck-relay:
+    devDependencies:
+      '@standard-schema/spec':
+        specifier: 1.1.0
+        version: 1.1.0
+      '@types/node':
+        specifier: ^26.6.6
+        version: 26.6.6
+      '@warp-drive/core':
+        specifier: workspace:*
+        version: file:warp-drive-packages/core
+      '@warp-drive/holodeck':
+        specifier: workspace:*
+        version: file:packages/holodeck(cbe88b4d19c87bb9ca4f5bef2a80ad43)
+      arktype:
+        specifier: ^3.0.0
+        version: 3.0.0
+      typescript-7:
+        specifier: 'catalog:'
+        version: typescript@7.1.0-beta
+      valibot:
+        specifier: ^1.5.0
+        version: 1.5.0(typescript@7.1.0-beta)
+      zod:
+        specifier: ^4.0.0
+        version: 4.6.7
+
   tests/json-api:
     devDependencies:
       '@babel/core':
@@ -8117,6 +8144,10 @@ packages:
     resolution: {integrity: sha512-Z/ZeOgVl7bcSYZ/u/rh0fOpvEpq//LZmdbkXyc7syVzjPAhfOa9ebsdTSjEBDU4vs5nC98Kfduj1uFo0qyET3g==}
     engines: {node: '>= 0.4'}
 
+  arktype@3.0.0:
+    resolution: {integrity: sha512-g8vufnTR5hUi4hE4s9LMKRnHCiixlE0/9iU9BADDBbrCB2BM96jHA5VM6kTRgzliJ8XRUdmrAFollfp65pazJQ==}
+    hasBin: true
+
   array-timsort@1.0.3:
     resolution: {integrity: sha512-/+3GRL7dDAGEfM6TseQk/U+mi18TU2Ms9I3UlLdUMhz2hbvGNTKdj9xniwXfUqgYhHxRx0+8UnKkvlNwVU+cWQ==}
 
@@ -12639,6 +12670,9 @@ packages:
   zimmerframe@1.1.5:
     resolution: {integrity: sha512-msJxIvYDYcoNL+PJsu+7qmpDWsYmAxTY+2TNYXXF0hzBzBk0BMecOqDOG/EckUoKCuKwObfbugIl8QpqHDXeFA==}
 
+  zod@4.6.7:
+    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
+
   zwitch@2.0.4:
     resolution: {integrity: sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A==}
 
@@ -17114,6 +17148,12 @@ snapshots:
       '@warp-drive/legacy': file:warp-drive-packages/legacy(b25b8b4510ac9e46b5762a4c8c7f422d)
       '@warp-drive/utilities': file:warp-drive-packages/utilities(fc568952c2b64a0d8f9de57bbd92eeed)
 
+  '@warp-drive/holodeck@file:packages/holodeck(cbe88b4d19c87bb9ca4f5bef2a80ad43)':
+    dependencies:
+      '@hono/node-server': 2.1.8(hono@4.13.19)
+      '@warp-drive/core': file:warp-drive-packages/core
+      hono: 4.13.19
+
   '@warp-drive/internal-config@file:tools/internal-config':
     dependencies:
       '@babel/core': 7.29.13
@@ -18246,6 +18286,8 @@ snapshots:
   argparse@3.0.4: {}
 
   aria-query@5.3.1: {}
+
+  arktype@3.0.0: {}
 
   array-timsort@1.0.3: {}
 
@@ -22920,6 +22962,10 @@ snapshots:
     optionalDependencies:
       typescript: 6.0.3
 
+  valibot@1.5.0(typescript@7.1.0-beta):
+    optionalDependencies:
+      typescript: 7.1.0-beta
+
   vary@1.1.2: {}
 
   verkit@0.5.0: {}
@@ -23550,5 +23596,7 @@ snapshots:
       '@yuku-toolchain/win32-x64': 0.27.0
 
   zimmerframe@1.1.5: {}
+
+  zod@4.6.7: {}
 
   zwitch@2.0.4: {}

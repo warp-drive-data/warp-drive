@@ -18,7 +18,11 @@ export interface Scaffold {
   body: Record<string, string> | string | null;
   method: string;
   url: string;
-  response: Record<string, unknown>;
+  response: Record<string, unknown> | null;
+  /**
+   * Set to `"relay"` on a fixture that holodeck recorded from a real API.
+   */
+  source?: 'relay';
 }
 
 /**

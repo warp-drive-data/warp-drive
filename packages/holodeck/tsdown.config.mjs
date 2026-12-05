@@ -1,7 +1,7 @@
 import { createConfig } from '@warp-drive/internal-config/tsdown/config.js';
 
 export const externals = [];
-export const entryPoints = ['./src/index.ts', './src/mock.ts'];
+export const entryPoints = ['./src/index.ts', './src/mock.ts', './src/relay.ts'];
 
 export default createConfig(
   {

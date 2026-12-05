@@ -84,6 +84,10 @@
     "./mock": {
       "types": "./dist/mock.d.ts",
       "default": "./dist/mock.js"
+    },
+    "./relay": {
+      "types": "./dist/relay.d.ts",
+      "default": "./dist/relay.js"
     }
   }
 }

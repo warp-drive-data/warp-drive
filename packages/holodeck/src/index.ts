@@ -126,8 +126,33 @@ const TEST_IDS = new WeakMap<
        */
       TRACE: Record<string, number>;
     };
+    /**
+     * Answers the requests of this test that no mock owns, while recording.
+     * A relay sets it. A HoloProgram would set it too.
+     */
+    intercept?: { label: string; run: RequestIntercept };
   }
 >();
+
+/**
+ * What an interceptor receives for one request it owns.
+ *
+ * @internal
+ */
+export interface InterceptedRequest {
+  method: HTTPMethod;
+  /** the url the code under test built, before holodeck added its test params */
+  url: string;
+  /** the number of this request among the test's requests to this method and url */
+  requestNumber: number;
+  /** the request as the code under test issued it */
+  request: RequestInfo;
+}
+
+/**
+ * @internal
+ */
+export type RequestIntercept = (info: InterceptedRequest) => Promise<void>;
 
 /**
  * The shape `setTestId` stores per test context, named so the report below can
@@ -286,9 +311,15 @@ export class MockServerHandler implements Handler {
     this.owner = owner;
   }
   async request<T>(context: RequestContext, next: NextFn<T>): Promise<StructuredDataDocument<T>> {
-    const { request, queryForTest } = setupHolodeckFetch(this.owner, Object.assign({}, context.request));
+    const { request, queryForTest, intercepted } = setupHolodeckFetch(
+      this.owner,
+      Object.assign({}, context.request)
+    );
 
     try {
+      if (intercepted) {
+        await intercepted();
+      }
       const future = next(request);
       context.setStream(future.getStream());
       return await future;
@@ -297,6 +328,10 @@ export class MockServerHandler implements Handler {
         const explanation = getHolodeckExplanation(e);
         if (explanation) {
           e.message = `${e.message}\n\n${explanation}`;
+        }
+        const label = TEST_IDS.get(this.owner)?.intercept?.label;
+        if (label && !getIsRecording() && isMissingFixture(e)) {
+          e.message = `${e.message}\n\nThis test started a ${label}. A ${label} does not run in replay, so every request it answers needs a committed fixture. Run the test locally to record it, then commit .mock-cache.`;
         }
         e.message = e.message.split(queryForTest).join('');
       }
@@ -339,7 +374,43 @@ function getHolodeckExplanation(e: Error): string | null {
   );
 }
 
-function setupHolodeckFetch(owner: object, request: RequestInfo): { request: RequestInfo; queryForTest: string } {
+function isMissingFixture(e: Error): boolean {
+  const { content } = e as Error & { content?: { errors?: { code?: string }[] } };
+  return Array.isArray(content?.errors) && content.errors.some((error) => error?.code === 'MOCK_NOT_FOUND');
+}
+
+/**
+ * Decides who answers request `requestNumber` to a method and url: a mock the
+ * test declared, or the interceptor. It runs when holodeck numbers the
+ * request, in record and in replay, so both modes agree.
+ *
+ * A mock owns the request when at least `requestNumber + 1` mocks are
+ * declared for its method and url. Otherwise the interceptor owns it, and the
+ * mock count rises to `requestNumber + 1`, so a mock declared afterwards
+ * lands on the next request and the unused-mock check stays correct.
+ */
+function claimRequest(test: TestEntry, method: HTTPMethod, url: string, requestNumber: number): boolean {
+  const key = normalizeUrlKey(url);
+  const mocked = (test.mock[method] ??= {});
+  let declared = 0;
+  let declaredKey = key;
+  for (const mockUrl of Object.keys(mocked)) {
+    if (normalizeUrlKey(mockUrl) === key) {
+      declared += mocked[mockUrl];
+      declaredKey = mockUrl;
+    }
+  }
+  if (declared > requestNumber) {
+    return false;
+  }
+  mocked[declaredKey] = (mocked[declaredKey] ?? 0) + (requestNumber + 1 - declared);
+  return true;
+}
+
+function setupHolodeckFetch(
+  owner: object,
+  request: RequestInfo
+): { request: RequestInfo; queryForTest: string; intercepted: (() => Promise<void>) | null } {
   const test = TEST_IDS.get(owner);
   if (!test) {
     throw new Error(`MockServerHandler is not configured with a testId. Use setTestId to set the testId for each test`);
@@ -360,7 +431,18 @@ function setupHolodeckFetch(owner: object, request: RequestInfo): { request: Req
     test.request[method][url] = 0;
   }
 
-  const queryForTest = `${firstChar}__xTestId=${test.id}&__xTestRequestNumber=${test.request[method][url]++}`;
+  const requestNumber = test.request[method][url]++;
+  const queryForTest = `${firstChar}__xTestId=${test.id}&__xTestRequestNumber=${requestNumber}`;
+
+  // the interceptor sees the request as the code under test issued it, before
+  // the changes below
+  let intercepted: (() => Promise<void>) | null = null;
+  if (test.intercept && claimRequest(test, method, url, requestNumber) && getIsRecording()) {
+    const { run } = test.intercept;
+    const original = Object.assign({}, request);
+    intercepted = () => run({ method, url, requestNumber, request: original });
+  }
+
   request.url = url + queryForTest;
   request.method = method;
 
@@ -386,7 +468,87 @@ function setupHolodeckFetch(owner: object, request: RequestInfo): { request: Req
     request.headers = headers;
   }
 
-  return { request, queryForTest };
+  return { request, queryForTest, intercepted };
+}
+
+/**
+ * Gives a test its interceptor. A test has at most one, and it must have it
+ * before its first request, so that every request has one owner.
+ *
+ * @internal
+ */
+export function setRequestIntercept(context: object, label: string, run: RequestIntercept): void {
+  const test = TEST_IDS.get(context);
+  if (!test) {
+    throw new Error(
+      `Holodeck: cannot start a ${label} before the test has a testId. Call setTestId in the beforeEach hook of the suite.`
+    );
+  }
+  if (test.intercept) {
+    throw new Error(
+      `Holodeck: this test already started a ${test.intercept.label}. A test starts one program or one relay.`
+    );
+  }
+  for (const counts of Object.values(test.request)) {
+    if (Object.keys(counts).length) {
+      throw new Error(
+        `Holodeck: cannot start a ${label} after the test issued a request. Start the ${label} first.`
+      );
+    }
+  }
+  test.intercept = { label, run };
+}
+
+/**
+ * Writes the fixture for a request the interceptor owns, through the record
+ * endpoint, which stays the only writer of fixtures.
+ *
+ * @internal
+ */
+export async function recordInterceptedFixture(context: object, requestNumber: number, scaffold: Scaffold): Promise<void> {
+  const test = TEST_IDS.get(context);
+  if (!test) {
+    throw new Error(`Holodeck: the test ended before its fixture was recorded.`);
+  }
+  const response = await fetch(`${HOST}__record?__xTestId=${test.id}&__xTestRequestNumber=${requestNumber}`, {
+    method: 'POST',
+    body: JSON.stringify(scaffold),
+    mode: 'cors',
+    credentials: 'omit',
+    referrerPolicy: '',
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Holodeck: the server did not record ${scaffold.method} ${scaffold.url} (${response.status}). ${await getRecordFailureDetail(response)}`
+    );
+  }
+}
+
+/**
+ * Sends a request to an endpoint of the holodeck server on behalf of a test.
+ *
+ * @internal
+ */
+export function fetchFromHolodeck(context: object, endpoint: string, requestNumber: number, body: string): Promise<Response> {
+  const test = TEST_IDS.get(context);
+  if (!test) {
+    throw new Error(`Holodeck: the test ended before its request finished.`);
+  }
+  return fetch(`${HOST}${endpoint}?__xTestId=${test.id}&__xTestRequestNumber=${requestNumber}`, {
+    method: 'POST',
+    body,
+    mode: 'cors',
+    credentials: 'omit',
+    referrerPolicy: '',
+  });
+}
+
+/**
+ * @internal
+ */
+export function getHost(): string {
+  return HOST;
 }
 
 interface HasAdapterForFn {

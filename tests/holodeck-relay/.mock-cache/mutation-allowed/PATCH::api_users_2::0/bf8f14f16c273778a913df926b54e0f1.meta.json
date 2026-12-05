@@ -1,0 +1,1 @@
+{"url":"api/users/2","status":200,"statusText":"OK","headers":{"Content-Type":"application/vnd.api+json","Content-Encoding":"br","Cache-Control":"no-store","Content-Length":86},"method":"PATCH","requestBody":"{\"data\":{\"type\":\"user\",\"id\":\"2\",\"attributes\":{\"firstName\":\"Wes\"}}}","source":"relay"}
