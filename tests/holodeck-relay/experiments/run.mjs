@@ -210,7 +210,7 @@ ${table(
     'B. `sanitizeRequest` rewrites the request text before it is recorded',
     mark(sanitized.fixtures.length),
     mark(sanitized.committed.includes(PASSWORD)),
-    sanitized.replayError ? `no: \`${firstLine(sanitized.replayError).replace(/\?__xTestId.*$/, '')}\`` : 'yes',
+    sanitized.replayError ? `no: \`${firstLine(sanitized.replayError).replace(/https:\/\/localhost:\d+/, "<holodeck>")}\`` : 'yes',
   ]);
 
   const credential = await run(world, 'experiment-request-text', { router }, [patch({ note: TOKEN })]);

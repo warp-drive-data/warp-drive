@@ -2838,6 +2838,9 @@ importers:
       typescript-7:
         specifier: 'catalog:'
         version: typescript@7.1.0-beta
+      valibot:
+        specifier: ^1.5.0
+        version: 1.5.0(typescript@7.1.0-beta)
       vite:
         specifier: 'catalog:'
         version: 8.3.8(terser@5.51.2)

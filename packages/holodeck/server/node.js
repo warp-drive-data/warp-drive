@@ -378,7 +378,10 @@ async function _createServer(options) {
         // console.log(`CORS Origin: ${origin} => ${result}`);
         return result;
       },
-      allowHeaders: ['Accept', 'Content-Type'],
+      // The two override headers let a test send a query as a POST. A browser
+      // sends a preflight for a request that carries one, and the preflight
+      // fails unless the header is listed here.
+      allowHeaders: ['Accept', 'Content-Type', 'X-HTTP-Method-Override', 'Http-Method-Override'],
       allowMethods: ['GET', 'HEAD', 'PUT', 'POST', 'DELETE', 'PATCH'],
       exposeHeaders: ['Content-Length', 'Content-Type'],
       maxAge: 60_000,

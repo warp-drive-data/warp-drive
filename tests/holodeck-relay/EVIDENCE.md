@@ -67,5 +67,5 @@ on the text of its body, in the name of the fixture file.
 | Option | Fixture written | Password in fixture | Replay finds the fixture |
 | --- | --- | --- | --- |
 | A. Store the request text as it is | yes | yes | yes |
-| B. `sanitizeRequest` rewrites the request text before it is recorded | yes | no | no: `[400] PATCH https://localhost:53166/api/users/2` |
+| B. `sanitizeRequest` rewrites the request text before it is recorded | yes | no | no: `[400] PATCH <holodeck>/api/users/2` |
 | A, and the request text holds the relay credential | no: `Holodeck: the server did not record PATCH api/users/2 (422). The fixture for PATCH api/users/2 contains the value of the relay header "authorization", so it was not written. Remove the value in `sanitize`, or do not send it in the request.` | no | - |
