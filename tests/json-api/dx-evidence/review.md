@@ -53,8 +53,8 @@ Four reviewers (Claude Haiku, Sonnet, Opus, and Fable) each got the RFC and the 
 
 | # | Finding | Correction | Test |
 | --- | --- | --- | --- |
-| 1 | `blog` + `post-1` and `blog-post` + `1` got one lid, so one resource replaced the other. | The lid has the encoded type and the encoded id, with a `/` between them. | `two types whose names and ids join to the same text stay two resources` |
-| 2 | `serializeCache` gave the default id `pet-1` to a record when the store held a `pet-1`. | The default id skips a used id. A `mintId` option that returns a used id fails. | `serializeCache gives no id that a resource of the type already has` |
+| 1 | `blog` + `post-1` and `blog-post` + `1` got one lid, so one resource replaced the other. | The lid has the encoded type and the encoded id, with a `/` between them. | `a type and an id that join to the same text name two resources` |
+| 2 | `serializeCache` gave the default id `pet-1` to a record when the store held a `pet-1`. | The default id skips a used id. A `mintId` option that returns a used id fails. | `serializeCache does not give an id that the store already has` |
 | 3 | An `after` behavior that throws ran two times. | It runs one time, and the request fails. | `an after behavior that throws runs one time and fails the request` |
 | 4 | In record mode a request waited for `requestDelay` two times. Two requests could end in another order than in replay. | The browser reports its wait, and the server waits for the rest. | `requests with delays end in the same order in record mode and in replay mode` |
 | 5 | `ctx.mintId` gave one id two times after an id above 2^53. | The count uses a `BigInt`. | `mintId gives a new id after an id with more digits than a number holds` |
@@ -68,7 +68,7 @@ Four reviewers (Claude Haiku, Sonnet, Opus, and Fable) each got the RFC and the 
 | 13 | A handler status of 99 or 600 reached the server. | A status is an integer from 200 to 599. | the same test as 12 |
 | 14 | A request that missed the fixture of its override got the hint to start a program, in a test that started one. | The hint shows only if the test started no program. | `a request that misses the fixture of its override gets no hint to start a program` |
 | 15 | `serializeCache` left out a created record with no field. | It keeps a new record. | `serializeCache keeps a created record that has no field` |
-| 16 | `updateProgram` threw for a context with no test id. The RFC says that it rejects. | It rejects. | `updateProgram rejects...` (one more assertion) |
+| 16 | `updateProgram` threw for a context with no test id. The RFC says that it rejects. | It rejects. | `updateProgram rejects each wrong call with a message that names the fix` |
 | 17 | The start banner said `program:`. The RFC says `project:`. | The banner says `project:`. | none: a line of server output |
 | 18 | One write with a relationship write and an attribute write to the related resource lost the relationship write, or threw. | A write sends only the relationships that it names. | `one write to two resources keeps a relationship write and an attribute write` |
 | 19 | The report of an unused mock counted the requests that the program served: `mocked 3, requested 2` for one mock. | The report counts the mocks of the test. | `the report of an unused mock counts the mocks, and not the requests that the program served` |
