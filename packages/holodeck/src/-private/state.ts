@@ -4,6 +4,16 @@ import type { RequestInfo } from '@warp-drive/core/types/request';
  * A request that a test issued and that no mock owns. The program that the
  * test started answers it while the suite records.
  */
+/**
+ * What a program gives back for one request, after it wrote the fixture.
+ */
+export interface ProgramServed {
+  /** Runs the `after` behavior of the request. The caller calls it when the response reaches the application. */
+  after?: () => Promise<void>;
+  /** Milliseconds that the browser already waited for the `requestDelay` of the request. */
+  waited: number;
+}
+
 export interface ProgramSlot {
   method: string;
   /** The fixture key for the URL, as {@link urlKey} builds it. */
@@ -25,7 +35,7 @@ export interface StartedProgram {
    * Resolves with a function to call when the forwarded request settles, if
    * the program has work to do at that time.
    */
-  serve(slot: ProgramSlot): Promise<(() => Promise<void>) | void>;
+  serve(slot: ProgramSlot): Promise<ProgramServed>;
 }
 
 export type CountsByMethod = Record<string, Record<string, number>>;
@@ -58,6 +68,7 @@ export function urlKey(url: string): string {
   const parsed = new URL(url, 'https://holodeck.invalid/');
   parsed.searchParams.delete('__xTestId');
   parsed.searchParams.delete('__xTestRequestNumber');
+  parsed.searchParams.delete('__xTestWaited');
   const query = parsed.searchParams.toString();
   return (parsed.pathname + (query ? `?${query}` : '')).slice(1);
 }

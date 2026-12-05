@@ -88,7 +88,7 @@ Run `pnpm test:dev`, then open `http://localhost:4200/tests`. The holodeck banne
 
 ```
 [holodeck] 	Holodeck Access Granted
-[holodeck] 		program: web
+[holodeck] 		project: web
 ...
 [holodeck] 	Serving Holodeck HTTP Mocks from https://localhost:7358
 ...

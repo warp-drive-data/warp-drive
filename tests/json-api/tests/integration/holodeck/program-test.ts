@@ -351,6 +351,7 @@ module('Integration | holodeck | programs', function () {
 
   test('updateProgram rejects each wrong call with a message that names the fix', async function (assert) {
     const noProgram = await failureOf(updateProgram(this, () => []));
+    const noTestId = await failureOf(updateProgram({}, () => []));
     startProgram(this, usersAndPets);
     const noFunction = await failureOf(updateProgram(this, [] as never));
     const wrongShape = await failureOf(updateProgram(this, () => ({ type: 'user', id: '1' }) as never));
@@ -359,6 +360,10 @@ module('Integration | holodeck | programs', function () {
       noProgram?.message,
       'Holodeck: updateProgram() needs a started program. Call startProgram(this, program) first, at the start of the test.',
       'a call before startProgram'
+    );
+    assert.true(
+      noTestId!.message.startsWith('Holodeck: updateProgram() needs a test context that has a test id.'),
+      'a context without a test id rejects, and does not throw'
     );
     assert.true(
       noFunction!.message.startsWith('Holodeck: updateProgram() needs a function that returns the resources'),
@@ -1178,5 +1183,263 @@ module('Integration | holodeck | programs', function () {
       'a second start'
     );
     await getUser(manager, '1');
+  });
+
+  test('an after behavior that throws runs one time and fails the request', async function (assert) {
+    let calls = 0;
+    const program = createProgram({
+      name: 'after throws',
+      store: () => createStore(),
+      seed: () => seed,
+      router,
+      behaviors: (r) => {
+        r.GET('/api/user/:id', {
+          after() {
+            calls++;
+            throw new Error('after failed');
+          },
+        });
+      },
+    });
+    startProgram(this, program);
+
+    const error = await failureOf(getUser(setupManager(this), '1'));
+
+    if (getIsRecording()) {
+      assert.equal(calls, 1, 'the behavior runs one time');
+      assert.equal(
+        error?.message,
+        'Holodeck: the "after" behavior for GET /api/user/:id in program "after throws" threw after request #0. after failed',
+        'the request fails with the error of the behavior'
+      );
+    } else {
+      assert.equal(calls, 0, 'replay does not run the behavior');
+      assert.equal(error, null, 'replay serves the fixture');
+    }
+  });
+
+  test('requests with delays end in the same order in record mode and in replay mode', async function (assert) {
+    const program = createProgram({
+      name: 'two delays',
+      store: () => createStore(),
+      seed: () => seed,
+      router,
+      behaviors: (r) => {
+        r.GET('/api/user/:id', { requestDelay: 100 });
+        r.GET('/api/pet/:id', { responseDelay: 400 });
+      },
+    });
+    startProgram(this, program);
+    const manager = setupManager(this);
+    const order: string[] = [];
+    const start = performance.now();
+    let userTime = 0;
+
+    await Promise.all([
+      getUser(manager, '1').then(() => {
+        order.push('user');
+        userTime = performance.now() - start;
+      }),
+      manager.request({ url: urlFor('api/pet/1'), method: 'GET' }).then(() => order.push('pet')),
+    ]);
+
+    assert.deepEqual(order, ['user', 'pet'], 'the request with the shorter delay ends first');
+    assert.true(userTime >= 95, `the request waits for its delay (${Math.round(userTime)} ms)`);
+    assert.true(userTime < 300, `the request does not wait for its delay two times (${Math.round(userTime)} ms)`);
+  });
+
+  test('mintId gives a new id after an id with more digits than a number holds', async function (assert) {
+    const program = createProgram({
+      name: 'long ids',
+      store: () => createStore(),
+      seed: () => [{ type: 'pet', id: '1234567890123456789', attributes: { name: 'Rey' } }],
+      router,
+    });
+    startProgram(this, program);
+    const manager = setupManager(this);
+    const create = (name: string) =>
+      manager.request<UserDocument>({
+        url: urlFor('api/pet'),
+        method: 'POST',
+        body: JSON.stringify({ data: { type: 'pet', attributes: { name } } }),
+      });
+
+    const first = await create('Pixel');
+    const second = await create('Muffin');
+
+    assert.equal(first.content.data.id, '1234567890123456790', 'the first new id');
+    assert.equal(second.content.data.id, '1234567890123456791', 'the second new id');
+  });
+
+  test('a read gives the links and the meta of a resource, and a write keeps them', async function (assert) {
+    const program = createProgram({
+      name: 'resource links',
+      store: () => createStore(),
+      seed: () => [
+        {
+          type: 'user',
+          id: '1',
+          attributes: { firstName: 'Chris', lastName: 'Thoburn' },
+          links: { self: '/api/user/1' },
+          meta: { revision: 7 },
+        },
+      ],
+      router,
+    });
+    startProgram(this, program);
+    const manager = setupManager(this);
+
+    const read = await getUser(manager, '1');
+    await patchUser(manager, '1', { attributes: { firstName: 'Christopher' } });
+    await updateProgram(this, () => [
+      { type: 'user', id: '1', attributes: { lastName: undefined }, meta: { revision: 8 } },
+    ]);
+    const later = await getUser(manager, '1');
+
+    assert.deepEqual(read.links, { self: '/api/user/1' }, 'the links of the seed');
+    assert.deepEqual(read.meta, { revision: 7 }, 'the meta of the seed');
+    assert.deepEqual(later.links, { self: '/api/user/1' }, 'a write that names no links keeps them');
+    assert.deepEqual(later.meta, { revision: 8 }, 'a write that names meta replaces it');
+    assert.deepEqual(
+      later.attributes,
+      { firstName: 'Christopher', lastName: 'Thoburn' },
+      'an attribute with the value undefined keeps its stored value'
+    );
+  });
+
+  test('a write with a name that the schema does not have fails while recording', async function (assert) {
+    startProgram(this, usersAndPets);
+
+    const attribute = await failureOf(
+      updateProgram(this, () => [{ type: 'user', id: '1', attributes: { firstname: 'Chris' } }])
+    );
+    const relationship = await failureOf(
+      updateProgram(this, () => [{ type: 'user', id: '1', relationships: { pet: { data: null } } }])
+    );
+
+    if (getIsRecording()) {
+      assert.equal(
+        attribute?.message,
+        'Holodeck: a program resource of the type "user" has the attribute "firstname", and the schema has no such attribute. ' +
+          'The attributes are: firstName, lastName.',
+        'a wrong attribute name'
+      );
+      assert.equal(
+        relationship?.message,
+        'Holodeck: a program resource of the type "user" has the relationship "pet", and the schema has no such relationship. ' +
+          'The relationships are: pets.',
+        'a wrong relationship name'
+      );
+    } else {
+      assert.deepEqual([attribute, relationship], [null, null], 'replay does not run the callback');
+    }
+  });
+
+  test('a content-type header in lower case stays the one content type of the response', async function (assert) {
+    const plain = new Router((r) => {
+      r.GET('/api/plain', {
+        request: () => ({ headers: { 'content-type': 'application/json' }, body: { data: null } }),
+      });
+    });
+    startProgram(this, createProgram({ name: 'plain', store: () => createStore(), seed: () => [], router: plain }));
+
+    const { response } = await setupManager(this).request({ url: urlFor('api/plain'), method: 'GET' });
+
+    assert.equal(response?.headers.get('content-type'), 'application/json', 'the header of the handler result');
+  });
+
+  test('a param keeps the text of a percent escape that is not valid, and a pattern can end a name with a dot or a dash', async function (assert) {
+    const files = new Router((r) => {
+      r.GET('/api/file/:name.json', { request: (ctx) => ({ body: { meta: { name: ctx.params.name } } }) });
+      r.GET('/api/range/:from-:to', {
+        request: (ctx) => ({ body: { meta: { from: ctx.params.from, to: ctx.params.to } } }),
+      });
+      r.GET('/api/raw/:id', { request: (ctx) => ({ body: { meta: { id: ctx.params.id } } }) });
+    });
+    startProgram(this, createProgram({ name: 'files', store: () => createStore(), seed: () => [], router: files }));
+    const manager = setupManager(this);
+    const meta = async (path: string) =>
+      (await manager.request<{ meta: Record<string, string> }>({ url: urlFor(path), method: 'GET' })).content.meta;
+
+    assert.deepEqual(await meta('api/file/report.json'), { name: 'report' }, 'a name ends at a dot');
+    assert.deepEqual(await meta('api/range/10-20'), { from: '10', to: '20' }, 'a name ends at a dash');
+    assert.deepEqual(await meta('api/raw/50%'), { id: '50%' }, 'a percent sign with no escape');
+  });
+
+  test('a behavior entry that is not an object, and a status out of range, each fail with a message', async function (assert) {
+    const hole = createProgram({
+      name: 'hole',
+      store: () => createStore(),
+      seed: () => seed,
+      router,
+      behaviors: (r) => {
+        r.GET('/api/user/:id', [undefined as never, { error: { status: 500 } }]);
+      },
+    });
+    const teapot = new Router((r) => {
+      r.GET('/api/user/:id', { request: () => ({ status: 99, body: null }) });
+    });
+    const context = {};
+    setTestId(context, 'holoprograms-wrong-status');
+    startProgram(
+      context,
+      createProgram({ name: 'status', store: () => createStore(), seed: () => [], router: teapot })
+    );
+    startProgram(this, hole);
+
+    const entry = await failureOf(getUser(setupManager(this), '1'));
+    const status = await failureOf(getUser(setupManager(context), '1'));
+    setTestId(context, null);
+
+    if (getIsRecording()) {
+      assert.equal(
+        entry?.message,
+        'Holodeck: program "hole" sets a behavior for GET /api/user/:id, and entry 0 is undefined. ' +
+          'A behavior is an object. Use {} for a request with no behavior.',
+        'an entry that is not an object'
+      );
+      assert.equal(
+        status?.message,
+        'Holodeck: the route handler for GET /api/user/:id in program "status" returned the status 99. ' +
+          'A status is an integer from 200 to 599.',
+        'a status out of range'
+      );
+    } else {
+      assert.true(entry!.message.includes('This test started program "hole".'), 'replay has no fixture for the first');
+      assert.true(status!.message.includes('This test started program "status".'), 'or for the second');
+    }
+  });
+
+  test('a request that misses the fixture of its override gets no hint to start a program', async function (assert) {
+    startProgram(this, usersAndPets);
+    const sent = JSON.stringify({ data: { type: 'user', id: '1', attributes: { firstName: 'Sent' } } });
+    const mocked = JSON.stringify({ data: { type: 'user', id: '1', attributes: { firstName: 'Mocked' } } });
+    await PATCH(this, 'api/user/1', () => ({ data: { type: 'user', id: '1' } }), { body: mocked });
+
+    const error = await failureOf(
+      setupManager(this).request({ url: urlFor('api/user/1'), method: 'PATCH', body: sent })
+    );
+
+    assert.true(Boolean(error), 'the request has no fixture for its body');
+    assert.false(error!.message.includes('did not start a program'), 'the test did start a program');
+  });
+
+  test('serializeCache keeps a created record that has no field', async function (assert) {
+    const store = createStore();
+    const empty = store.createRecord('pet', {});
+    store.createRecord('user', { id: '1', firstName: 'Chris', pets: [empty] });
+
+    const made = await serializeCache(store);
+
+    assert.deepEqual(
+      made.map((resource) => `${resource.type}:${resource.id}`),
+      ['user:1', 'pet:pet-1'],
+      'the record is in the seed'
+    );
+    assert.deepEqual(
+      made[0].relationships?.pets?.data,
+      [{ type: 'pet', id: 'pet-1' }],
+      'with its id in the relationship'
+    );
   });
 });
