@@ -534,6 +534,31 @@ module('Integration | holodeck | programs', function () {
     assert.equal(second.content.data.id, '4', 'the id of a removed resource is not used again');
   });
 
+  test('a QUERY request with a body records and replays', async function (assert) {
+    const search = new Router((r) => {
+      r.QUERY('/api/users', {
+        request(ctx) {
+          const { firstName } = ctx.body as { firstName: string };
+          return { body: { data: ctx.findAll('user').filter((user) => user.attributes?.firstName === firstName) } };
+        },
+      });
+    });
+    startProgram(this, createProgram({ name: 'search', store: () => createStore(), seed: () => seed, router: search }));
+
+    const found = await setupManager(this).request<{ data: SeedResource[] }>({
+      url: urlFor('api/users'),
+      method: 'QUERY',
+      body: JSON.stringify({ firstName: 'Tom' }),
+    });
+
+    assert.equal(found.response?.status, 200, 'a QUERY has status 200');
+    assert.deepEqual(
+      found.content.data.map((user) => user.id),
+      ['2'],
+      'the route handler reads the body of the QUERY'
+    );
+  });
+
   test('findRelated gives the resources of a relationship, in order', async function (assert) {
     const related = new Router((r) => {
       r.GET('/api/user/:id/pets', {

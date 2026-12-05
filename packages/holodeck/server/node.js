@@ -329,7 +329,7 @@ async function _createServer(options) {
         return result;
       },
       allowHeaders: ['Accept', 'Content-Type'],
-      allowMethods: ['GET', 'HEAD', 'PUT', 'POST', 'DELETE', 'PATCH'],
+      allowMethods: ['GET', 'HEAD', 'PUT', 'POST', 'DELETE', 'PATCH', 'QUERY'],
       exposeHeaders: ['Content-Length', 'Content-Type'],
       maxAge: 60_000,
       credentials: false,
