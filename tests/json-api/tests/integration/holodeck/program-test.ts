@@ -1574,4 +1574,31 @@ module('Integration | holodeck | programs', function () {
     );
     assert.deepEqual(made[0].relationships?.pets?.data, [{ type: 'pet', id: '1' }], 'and no relationship names it');
   });
+
+  test('a program that sets two behaviors for one route fails while recording', async function (assert) {
+    const twice = createProgram({
+      name: 'twice',
+      store: () => createStore(),
+      seed: () => seed,
+      router,
+      behaviors: (r) => {
+        r.GET('/api/user/:id', { responseDelay: 1 });
+        r.GET('api/user/:id', [{}]);
+      },
+    });
+    startProgram(this, twice);
+    const failure = await failureOf(getUser(setupManager(this), '1'));
+
+    if (getIsRecording()) {
+      assert.true(
+        failure!.message.includes(
+          'Holodeck: program "twice" sets a behavior for GET /api/user/:id two times. ' +
+            'Set one behavior for a route. Use an array to give each request its own behavior.'
+        ),
+        `the message names the route: ${failure!.message}`
+      );
+    } else {
+      assert.true(failure!.message.includes('This test started program "twice".'), 'replay has no fixture');
+    }
+  });
 });

@@ -673,6 +673,12 @@ class ProgramRun implements StartedProgram {
             );
           }
         }
+        if (this.behaviors.has(`${method} ${normalized}`)) {
+          throw new Error(
+            `Holodeck: ${describe(this.name)} sets a behavior for ${method} ${normalized} two times. ` +
+              `Set one behavior for a route. Use an array to give each request its own behavior.`
+          );
+        }
         this.behaviors.set(
           `${method} ${normalized}`,
           Array.isArray(behavior) ? { every: null, each: behavior } : { every: behavior, each: null }
