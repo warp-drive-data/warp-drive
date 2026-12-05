@@ -109,6 +109,22 @@
         }
       }
     },
+    "@warp-drive/core-types/schema/fields": {
+      "added": {
+        "isManyKind": {
+          "decl": "warp-drive-packages/core/src/types/schema/fields.ts#isManyKind",
+          "kind": "value"
+        },
+        "isRelationshipKind": {
+          "decl": "warp-drive-packages/core/src/types/schema/fields.ts#isRelationshipKind",
+          "kind": "value"
+        },
+        "isSingleKind": {
+          "decl": "warp-drive-packages/core/src/types/schema/fields.ts#isSingleKind",
+          "kind": "value"
+        }
+      }
+    },
     "@warp-drive/core/configure": {
       "added": {
         "registerSignals": {
@@ -178,6 +194,22 @@
         "LOG_CONFIG": {
           "decl": "warp-drive-packages/core/src/types/runtime.ts#LOG_CONFIG",
           "kind": "type"
+        }
+      }
+    },
+    "@warp-drive/core/types/schema/fields": {
+      "added": {
+        "isManyKind": {
+          "decl": "warp-drive-packages/core/src/types/schema/fields.ts#isManyKind",
+          "kind": "value"
+        },
+        "isRelationshipKind": {
+          "decl": "warp-drive-packages/core/src/types/schema/fields.ts#isRelationshipKind",
+          "kind": "value"
+        },
+        "isSingleKind": {
+          "decl": "warp-drive-packages/core/src/types/schema/fields.ts#isSingleKind",
+          "kind": "value"
         }
       }
     },
@@ -406,6 +438,10 @@
           "@warp-drive/alien-signals/install",
           "@warp-drive/alien-signals/primitives"
         ]
+      },
+      "@warp-drive/tutorials": {
+        "dir": "packages/tutorials",
+        "modules": []
       }
     },
     "changed": {
