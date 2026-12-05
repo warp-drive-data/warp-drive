@@ -3369,6 +3369,9 @@ importers:
       '@warp-drive/holodeck':
         specifier: workspace:*
         version: file:packages/holodeck(cbe88b4d19c87bb9ca4f5bef2a80ad43)
+      '@warp-drive/json-api':
+        specifier: workspace:*
+        version: file:warp-drive-packages/json-api(cbe88b4d19c87bb9ca4f5bef2a80ad43)
       arktype:
         specifier: ^3.0.0
         version: 3.0.0

@@ -1,14 +1,21 @@
-// The built holodeck client reads its record flag through `@embroider/macros`,
-// which an application build replaces. In Node, resolve it to a stub so that
-// the client runs as built. Tests then switch modes with `setIsRecording`.
+// The built WarpDrive packages read their build flags through
+// `@embroider/macros`, and core imports two functions from `@ember/debug`. An
+// application build supplies both. In Node, resolve them to stubs so that the
+// packages run as built. Tests switch modes with `setIsRecording`.
 import { registerHooks } from 'node:module';
 
-const STUB = new URL('./macros-stub.mjs', import.meta.url).href;
+const STUBS = {
+  '@embroider/macros': new URL('./macros-stub.mjs', import.meta.url).href,
+  '@ember/debug': new URL('./ember-debug-stub.mjs', import.meta.url).href,
+};
+
+// core reads `window` without a guard
+globalThis.window ??= globalThis;
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
-    if (specifier === '@embroider/macros') {
-      return { url: STUB, shortCircuit: true };
+    if (specifier in STUBS) {
+      return { url: STUBS[specifier], shortCircuit: true };
     }
     return nextResolve(specifier, context);
   },

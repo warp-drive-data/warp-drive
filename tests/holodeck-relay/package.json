@@ -15,6 +15,7 @@
     "@types/node": "catalog:",
     "@warp-drive/core": "workspace:*",
     "@warp-drive/holodeck": "workspace:*",
+    "@warp-drive/json-api": "workspace:*",
     "arktype": "^3.0.0",
     "typescript-7": "catalog:",
     "valibot": "^1.5.0",
