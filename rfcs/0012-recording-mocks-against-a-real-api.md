@@ -43,7 +43,7 @@ them:
 - the `/__relay` route;
 - the `id` and `patch` behaviors.
 
-A proof of concept runs the design: branch `poc/holodeck-relay`. Nine decisions of this RFC each
+A proof of concept runs the design: branch `poc/holodeck-relay`. Ten decisions of this RFC each
 have a measurement there. See [Proof of concept](#proof-of-concept).
 
 ## Motivation
@@ -178,9 +178,10 @@ export interface RouteHandler<P extends string = string> {
 }
 ```
 
-This RFC makes `request` optional (see [Unresolved questions](#unresolved-questions), item 1). A
-static relay reads the protocols of a handler and does not call `request`. A program and a dynamic
-relay fail a request with a message when its handler has no `request` function.
+This RFC makes `request` optional. RFC A keeps it required and names this change (see
+[Unresolved questions](#unresolved-questions), item 1). A static relay reads the protocols of a
+handler and does not call `request`. A program and a dynamic relay fail a request with a message
+when its handler has no `request` function.
 
 ```ts
 // tests/holodeck/handlers/user.ts
@@ -238,6 +239,9 @@ names the route:
 - A record of protocols needs `responseProtocol`.
 - A record needs `requestProtocol` only if one of its protocols has a `request` schema.
 - The names `request`, `response`, and `sanitize` are not protocol names.
+- `protocols` is an object with one member at least. A `request` and a `response` each have a
+  `~standard` member with a `validate` function. `sanitize` and each selector are functions.
+- A selector needs a record of protocols. With one protocol or with none, it never runs.
 
 When a protocol runs:
 
@@ -406,6 +410,12 @@ answer of the upstream, as a static relay does. Then:
 
 With no mutation, the seed is each resource that the test read.
 
+The capture store holds what the schemas of the application have, as each program store does. An
+upstream resource with an attribute or a relationship that the schema does not have fails the
+request, and the message names the member. The fix is in the safety protocol: remove the member in
+the `response` schema or in `sanitize`. See
+[Decision 10](#decision-10-a-member-that-the-capture-store-has-no-schema-for).
+
 Then the route handler builds the response from the capture store, as for a program. Its
 `response` schema checks that response, and holodeck records it with `source: "relay"`. The test
 therefore runs against what the program will answer, while the real API is there to compare with.
@@ -430,6 +440,10 @@ export interface Behavior {
 - `id`. `ctx.mintId(type)` returns the scripted ids first, then its usual next id.
 - `patch`. For this request the patch wins over the route handler. Holodeck writes the patch to the
   program store after each `ctx.push` of the handler, and when the handler returns.
+- A patch is a write of RFC A, as `ctx.push` is. It changes only the members that it names, and a
+  member that the schema does not have fails the request.
+- An `id` that is not a string or a list of strings, and a `patch` that is not an array of resource
+  objects, each throw when the program boots.
 
 A route handler needs no change to work with them. See
 [Decision 7](#decision-7-the-id-and-patch-behaviors).
@@ -815,6 +829,21 @@ of the vision. Its cost is the last cell: a test that puts the header on a write
 Each other override value is a mutation, so a `GET` with `X-HTTP-Method-Override: DELETE` does
 not pass.
 
+#### Decision 10. A member that the capture store has no schema for
+
+RFC A makes `ctx.push` reject a member that the schema of the type does not have. A capture from a
+real API meets that rule. The upstream answers with `passwordHash`, `ssn`, and `lastLoginAt`. The
+schema of the capture store has `firstName`, `lastName`, and `email`. The safety protocol is an
+ArkType `type`, which keeps each member that it does not list.
+
+| Option | The request of the capture run | The message names `passwordHash` | `passwordHash` in the capture or in a fixture |
+| --- | --- | --- | --- |
+| A. The request fails and names the member | Fails | Yes | No |
+| B. The relay drops the member | Passes | No | No |
+
+Neither option puts the member in a file. Only option A tells the author that the protocol lets the
+member through. Decision 1 shows that the same protocol puts it in the fixture of a static relay.
+
 ### The mutation rule as a function
 
 The vision has an `isMutationRequest` hook. A function does not cross to the server worker: the
@@ -859,10 +888,12 @@ a production API with a `DELETE` in it deletes real data.
 Each question needs a maintainer. The first option is the recommendation. The text above
 specifies it, and the proof of concept implements it.
 
-1. **`RouteHandler.request` optional.** This RFC changes a type of RFC A. Options: (a) `request` is
-   optional, and a program fails a request with a message when its handler has none; (b)
-   `request` stays required. A handler that only guards a static relay then has a function that
-   never runs.
+1. **`RouteHandler.request` optional.** RFC A keeps `request` required, and it states that this RFC
+   makes it optional. Options: (a) `request` is optional, and a program fails a request with a
+   message when its handler has none; (b) `request` stays required. A handler that only guards a
+   static relay then has a function that never runs. In a trial of RFC A with `request?`, each
+   handler of its proof of concept compiles. The cost of (a) is the compile error for a program
+   handler with no `request`.
 2. **The directory of a capture.** Options: (a) `holodeck/generated/`, fixed; (b) a `directory`
    launch option. A fixed directory keeps the write path out of the hands of the browser.
 3. **A capture for an API that is not JSON:API.** Options: (a) not supported, until a program has a
