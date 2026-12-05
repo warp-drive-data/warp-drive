@@ -38,12 +38,13 @@ export interface SeedRelationship {
 export interface SeedResource {
   type: string;
   id: string;
-  attributes?: ObjectValue;
   /**
-   * `undefined` is allowed for a relationship, so that an inline seed with resources of several
-   * types compiles. TypeScript gives each element of such an array the keys of the others, as
-   * optional keys of type `undefined`.
+   * Typed as the response of a mock helper is typed, so that an inline seed with resources of
+   * several types compiles under TypeScript 7. That compiler gives each element of such an array
+   * the keys of the others, as optional keys of type `undefined`, which a JSON value type rejects.
    */
+  attributes?: Record<string, unknown>;
+  /** `undefined` is allowed for a relationship, for the reason given on `attributes`. */
   relationships?: Record<string, SeedRelationship | undefined>;
   links?: ObjectValue;
   meta?: ObjectValue;
