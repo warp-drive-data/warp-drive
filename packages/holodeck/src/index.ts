@@ -10,132 +10,8 @@ import type { HTTPMethod, RequestContext, RequestInfo, StructuredDataDocument } 
 import type { MinimumAdapterInterface } from '@warp-drive/legacy/compat';
 import type { Store } from '@warp-drive/legacy/store';
 
+import { config, recordFixture, TEST_IDS, type TestEntry, urlKey } from './-private/state';
 import type { LazyScaffold, Scaffold, ScaffoldGenerator } from './mock';
-
-const TEST_IDS = new WeakMap<
-  object,
-  {
-    id: string;
-    /**
-     * keeps track of the count of calls to record a mock
-     */
-    mock: {
-      /**
-       * For each GET, we keep track of the count
-       * for a specific URL
-       */
-      GET: Record<string, number>;
-      /**
-       * For each PUT, we keep track of the count
-       * for a specific URL
-       */
-      PUT: Record<string, number>;
-      /**
-       * For each PATCH, we keep track of the count
-       * for a specific URL
-       */
-      PATCH: Record<string, number>;
-      /**
-       * For each DELETE, we keep track of the count
-       * for a specific URL
-       */
-      DELETE: Record<string, number>;
-      /**
-       * For each POST, we keep track of the count
-       * for a specific URL
-       */
-      POST: Record<string, number>;
-      /**
-       * For each OPTIONS, we keep track of the count
-       * for a specific URL
-       */
-      OPTIONS: Record<string, number>;
-      /**
-       * For each QUERY, we keep track of the count
-       * for a specific URL
-       */
-      QUERY: Record<string, number>;
-      /**
-       * for each HEAD, we keep track of the count
-       * for a specific URL
-       */
-      HEAD: Record<string, number>;
-      /**
-       * for each CONNECT, we keep track of the count
-       * for a specific URL
-       */
-      CONNECT: Record<string, number>;
-      /**
-       * for each TRACE, we keep track of the count
-       * for a specific URL
-       */
-      TRACE: Record<string, number>;
-    };
-    /**
-     * keeps track of the count of calls to make a request
-     */
-    request: {
-      /**
-       * For each GET, we keep track of the count
-       * for a specific URL
-       */
-      GET: Record<string, number>;
-      /**
-       * For each PUT, we keep track of the count
-       * for a specific URL
-       */
-      PUT: Record<string, number>;
-      /**
-       * For each PATCH, we keep track of the count
-       * for a specific URL
-       */
-      PATCH: Record<string, number>;
-      /**
-       * For each DELETE, we keep track of the count
-       * for a specific URL
-       */
-      DELETE: Record<string, number>;
-      /**
-       * For each POST, we keep track of the count
-       * for a specific URL
-       */
-      POST: Record<string, number>;
-      /**
-       * For each OPTIONS, we keep track of the count
-       * for a specific URL
-       */
-      OPTIONS: Record<string, number>;
-      /**
-       * For each QUERY, we keep track of the count
-       * for a specific URL
-       */
-      QUERY: Record<string, number>;
-      /**
-       * for each HEAD, we keep track of the count
-       * for a specific URL
-       */
-      HEAD: Record<string, number>;
-      /**
-       * for each CONNECT, we keep track of the count
-       * for a specific URL
-       */
-      CONNECT: Record<string, number>;
-      /**
-       * for each TRACE, we keep track of the count
-       * for a specific URL
-       */
-      TRACE: Record<string, number>;
-    };
-  }
->();
-
-/**
- * The shape `setTestId` stores per test context, named so the report below can
- * take one as an argument.
- */
-type TestEntry = NonNullable<ReturnType<(typeof TEST_IDS)['get']>>;
-
-let HOST = '/';
 
 /**
  * @summary Sets the host url of the Holodeck mock server that recordings are sent to.
@@ -143,7 +19,7 @@ let HOST = '/';
  */
 
 export function setConfig({ host }: { host: string }): void {
-  HOST = host.endsWith('/') ? host : `${host}/`;
+  config.host = host.endsWith('/') ? host : `${host}/`;
 }
 
 /**
@@ -183,6 +59,7 @@ export function setTestId(context: object, str: string | null): void {
         CONNECT: {},
         TRACE: {},
       },
+      program: null,
     });
   } else {
     const test = TEST_IDS.get(context);
@@ -192,17 +69,6 @@ export function setTestId(context: object, str: string | null): void {
       reportUnrequestedMocks(test);
     }
   }
-}
-
-/**
- * A mock is declared relative to the mock server (`users/1`) while the request
- * carries the absolute url the code under test built
- * (`https://localhost:7358/users/1`). The mock server reconciles the two by
- * keying a fixture on the request's path, so compare them the same way.
- */
-function normalizeUrlKey(url: string): string {
-  const withoutOrigin = url.replace(/^[a-z][a-z0-9+.-]*:\/\/[^/]+/i, '');
-  return withoutOrigin.startsWith('/') ? withoutOrigin.slice(1) : withoutOrigin;
 }
 
 /**
@@ -218,19 +84,13 @@ function normalizeUrlKey(url: string): string {
 function reportUnrequestedMocks(test: TestEntry): void {
   const unrequested: string[] = [];
 
-  for (const method of Object.keys(test.mock) as HTTPMethod[]) {
+  for (const method of Object.keys(test.mock)) {
     const mocked = test.mock[method];
     const requested = test.request[method] ?? {};
-    const requestCounts = new Map<string, number>();
-
-    for (const url of Object.keys(requested)) {
-      const key = normalizeUrlKey(url);
-      requestCounts.set(key, (requestCounts.get(key) ?? 0) + requested[url]);
-    }
 
     for (const url of Object.keys(mocked)) {
       const mockCount = mocked[url];
-      const requestCount = requestCounts.get(normalizeUrlKey(url)) ?? 0;
+      const requestCount = requested[url] ?? 0;
 
       if (mockCount > requestCount) {
         unrequested.push(`\t${method} ${url} (mocked ${mockCount}, requested ${requestCount})`);
@@ -286,7 +146,17 @@ export class MockServerHandler implements Handler {
     this.owner = owner;
   }
   async request<T>(context: RequestContext, next: NextFn<T>): Promise<StructuredDataDocument<T>> {
-    const { request, queryForTest } = setupHolodeckFetch(this.owner, Object.assign({}, context.request));
+    const { request, queryForTest, served, program } = setupHolodeckFetch(
+      this.owner,
+      Object.assign({}, context.request)
+    );
+
+    // While the suite records, the program answers the request and writes its
+    // fixture before the request leaves the browser. The request then reads
+    // that fixture from the mock server, as it does in replay.
+    if (served) {
+      await served;
+    }
 
     try {
       const future = next(request);
@@ -297,6 +167,12 @@ export class MockServerHandler implements Handler {
         const explanation = getHolodeckExplanation(e);
         if (explanation) {
           e.message = `${e.message}\n\n${explanation}`;
+        }
+        if (program && isMissingFixture(e)) {
+          e.message =
+            `${e.message}\n\nThis test started program ${JSON.stringify(program)}. Programs do not run in replay, ` +
+            `so every request the program serves needs a committed fixture. Run the test locally to record it, ` +
+            `then commit .mock-cache.`;
         }
         e.message = e.message.split(queryForTest).join('');
       }
@@ -339,7 +215,21 @@ function getHolodeckExplanation(e: Error): string | null {
   );
 }
 
-function setupHolodeckFetch(owner: object, request: RequestInfo): { request: RequestInfo; queryForTest: string } {
+function isMissingFixture(e: Error): boolean {
+  const { content } = e as Error & { content?: { errors?: { code?: string }[] } };
+  return Array.isArray(content?.errors) && content.errors.some((error) => error?.code === 'MOCK_NOT_FOUND');
+}
+
+interface HolodeckFetch {
+  request: RequestInfo;
+  queryForTest: string;
+  /** Settles when the program has written the fixture for this request. `null` when no program serves it. */
+  served: Promise<void> | null;
+  /** The name of the program that owns this request, or `null` when a mock owns it. */
+  program: string | null;
+}
+
+function setupHolodeckFetch(owner: object, request: RequestInfo): HolodeckFetch {
   const test = TEST_IDS.get(owner);
   if (!test) {
     throw new Error(`MockServerHandler is not configured with a testId. Use setTestId to set the testId for each test`);
@@ -356,11 +246,31 @@ function setupHolodeckFetch(owner: object, request: RequestInfo): { request: Req
 
     test.request[method] = {};
   }
-  if (!(url in test.request[method])) {
-    test.request[method][url] = 0;
+  const key = urlKey(url);
+  if (!(key in test.request[method])) {
+    test.request[method][key] = 0;
+  }
+  const requestNumber = test.request[method][key]++;
+
+  // A mock owns request `n` when the test declared at least `n + 1` mocks for
+  // this method and URL. The program owns every other request, and takes the
+  // slot so that a mock declared later lands on the next request. This runs
+  // in both modes, before anything waits, so record and replay give each
+  // request the same owner.
+  let served: Promise<void> | null = null;
+  let program: string | null = null;
+  if (test.program) {
+    const mocks = (test.mock[method] ??= {});
+    if ((mocks[key] ?? 0) <= requestNumber) {
+      mocks[key] = requestNumber + 1;
+      program = test.program.name ?? '(unnamed)';
+      if (getIsRecording()) {
+        served = test.program.serve({ method, key, number: requestNumber, request: Object.assign({}, request) });
+      }
+    }
   }
 
-  const queryForTest = `${firstChar}__xTestId=${test.id}&__xTestRequestNumber=${test.request[method][url]++}`;
+  const queryForTest = `${firstChar}__xTestId=${test.id}&__xTestRequestNumber=${requestNumber}`;
   request.url = url + queryForTest;
   request.method = method;
 
@@ -386,7 +296,7 @@ function setupHolodeckFetch(owner: object, request: RequestInfo): { request: Req
     request.headers = headers;
   }
 
-  return { request, queryForTest };
+  return { request, queryForTest, served, program };
 }
 
 interface HasAdapterForFn {
@@ -445,9 +355,9 @@ export function installAdapterFor(owner: object, store: Store): void {
           if (!originalFetch) {
             throw new Error(`Adapter ${String(modelName)} does not implement _fetchRequest`);
           }
-          const { request } = setupHolodeckFetch(owner, options);
+          const { request, served } = setupHolodeckFetch(owner, options);
 
-          return originalFetch(request);
+          return served ? served.then(() => originalFetch(request)) : originalFetch(request);
         };
       }
     }
@@ -499,12 +409,13 @@ export async function mock(
     console.log(`⚠️ Using custom HTTP method ${mockMethod} for response to request ${mockUrl}`);
     test.mock[mockMethod] = {};
   }
-  if (!(mockUrl in test.mock[mockMethod])) {
-    test.mock[mockMethod][mockUrl] = 0;
+  const key = urlKey(mockUrl);
+  if (!(key in test.mock[mockMethod])) {
+    test.mock[mockMethod][key] = 0;
   }
   // counted whether or not we are recording, so that a mock the test never
   // requests is reported in replay runs too, not only while recording.
-  const testMockNum = test.mock[mockMethod][mockUrl]++;
+  const testMockNum = test.mock[mockMethod][key]++;
 
   // `isRecording` is the per-request RECORD override, which records even when
   // the suite as a whole is replaying.
@@ -512,34 +423,5 @@ export async function mock(
     return;
   }
 
-  const requestToMock = buildScaffold();
-  const url = `${HOST}__record?__xTestId=${test.id}&__xTestRequestNumber=${testMockNum}`;
-  const response = await fetch(url, {
-    method: 'POST',
-    body: JSON.stringify(requestToMock),
-    mode: 'cors',
-    credentials: 'omit',
-    referrerPolicy: '',
-  });
-
-  if (!response.ok) {
-    throw new Error(
-      `MockError: Holodeck failed to record ${mockMethod} ${mockUrl} (${response.status} ${response.statusText}). ${await getRecordFailureDetail(response)}`
-    );
-  }
-}
-
-/**
- * A failed recording is otherwise invisible until the next replay run fails
- * with a missing fixture, so report what the server said at the point of
- * failure.
- */
-async function getRecordFailureDetail(response: Response): Promise<string> {
-  try {
-    const body = (await response.json()) as { errors?: { detail?: string }[] };
-    const detail = body.errors?.[0]?.detail;
-    return detail ?? 'The mock server gave no explanation.';
-  } catch {
-    return 'The mock server gave no explanation.';
-  }
+  await recordFixture(test, testMockNum, buildScaffold());
 }

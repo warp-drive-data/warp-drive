@@ -21,6 +21,8 @@ import {
   getNiceUrl,
 } from './utils.js';
 
+const NULL_BODY_STATUS = new Set([204, 205, 304]);
+
 async function replayRequest(context, cacheKey) {
   let metaJson;
   try {
@@ -52,10 +54,16 @@ async function replayRequest(context, cacheKey) {
     // so it is an `uncaughtException` -- unreachable by `.catch()` or an
     // `unhandledRejection` handler, and fatal to this process. Do not "fix" a
     // recurrence by installing one; keep the body a real `ReadableStream`.
-    const bodyInit =
-      metaJson.status !== 204 && metaJson.status < 500 ? Readable.toWeb(fs.createReadStream(bodyPath)) : '';
+    // A response with one of these statuses has no body, and `new Response()`
+    // throws when it is given one, even an empty string.
+    const hasNoBody = NULL_BODY_STATUS.has(metaJson.status);
+    const bodyInit = hasNoBody ? null : metaJson.status < 500 ? Readable.toWeb(fs.createReadStream(bodyPath)) : '';
 
     const headers = new Headers(metaJson.headers || {});
+    if (hasNoBody) {
+      headers.delete('Content-Length');
+      headers.delete('Content-Encoding');
+    }
     const response = new Response(/** @type {BodyInit} */ (bodyInit), {
       status: metaJson.status,
       statusText: metaJson.statusText,
@@ -137,7 +145,7 @@ function createTestHandler(projectRoot) {
 
       if (req.method === 'POST' && niceUrl === '__record') {
         const payload = await req.json();
-        const { url, headers, method, status, statusText, body, response } = payload;
+        const { url, headers, method, status, statusText, body, response, program } = payload;
         const cacheKey = generateFilepath({
           projectRoot,
           testId,
@@ -168,7 +176,17 @@ function createTestHandler(projectRoot) {
 
         fs.writeFileSync(
           `${cacheKey}.meta.json`,
-          JSON.stringify({ url, status, statusText, headers, method, requestBody: body })
+          // `program` is written only when a program answered the request, so
+          // that a fixture a mock recorded keeps its bytes
+          JSON.stringify({
+            url,
+            status,
+            statusText,
+            headers,
+            method,
+            requestBody: body,
+            ...(program ? { program } : {}),
+          })
         );
         fs.writeFileSync(`${cacheKey}.body.br`, compressedResponse);
 
