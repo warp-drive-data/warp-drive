@@ -534,6 +534,61 @@ module('Integration | holodeck | programs', function () {
     assert.equal(second.content.data.id, '4', 'the id of a removed resource is not used again');
   });
 
+  test('findRelated gives the resources of a relationship, in order', async function (assert) {
+    const related = new Router((r) => {
+      r.GET('/api/user/:id/pets', {
+        request: (ctx) => ({ body: { data: ctx.findRelated('user', ctx.params.id, 'pets') } }),
+      });
+      r.GET('/api/pet/:id/owner', {
+        request: (ctx) => ({ body: { data: ctx.findRelated('pet', ctx.params.id, 'owner') } }),
+      });
+      r.GET('/api/user/:id/friends', {
+        request: (ctx) => ({ body: { data: ctx.findRelated('user', ctx.params.id, 'friends') } }),
+      });
+    });
+    startProgram(
+      this,
+      createProgram({ name: 'related', store: () => createStore(), seed: () => seed, router: related })
+    );
+    const manager = setupManager(this);
+    const list = async (path: string) =>
+      (await manager.request<{ data: SeedResource[] }>({ url: urlFor(path), method: 'GET' })).content.data;
+    await updateProgram(this, () => [
+      {
+        type: 'pet',
+        id: '3',
+        attributes: { name: 'Muffin' },
+        relationships: { owner: { data: { type: 'user', id: '1' } } },
+      },
+    ]);
+
+    const pets = await list('api/user/1/pets');
+    const owner = await list('api/pet/2/owner');
+    const none = await list('api/user/99/pets');
+    const wrong = await failureOf(manager.request({ url: urlFor('api/user/1/friends'), method: 'GET' }));
+
+    assert.deepEqual(
+      pets.map((pet) => pet.attributes?.name),
+      ['Rey', 'Muffin'],
+      'a to-many relationship gives each resource, and a new one is last'
+    );
+    assert.deepEqual(
+      owner.map((user) => user.attributes?.firstName),
+      ['Tom'],
+      'a to-one relationship gives an array with one resource'
+    );
+    assert.deepEqual(none, [], 'a resource that the store does not have gives an empty array');
+    if (getIsRecording()) {
+      assert.equal(
+        wrong?.message,
+        'Holodeck: the route handler for GET /api/user/:id/friends in program "related" threw while recording request #0. ' +
+          'Holodeck: ctx.findRelated() names the relationship "friends", and the schema of "user" has no such relationship. ' +
+          'Its relationships are: pets.',
+        'a wrong relationship name'
+      );
+    }
+  });
+
   test('a wrong call in a route handler fails while recording, with a message that names the fix', async function (assert) {
     function explodes(): never {
       throw new Error('the handler has a defect');
@@ -546,6 +601,8 @@ module('Integration | holodeck | programs', function () {
       r.GET('/api/wrong-type/:id', { request: (ctx) => ({ body: { data: ctx.find('users', ctx.params.id) } }) });
       r.POST('/api/no-body', { request: (ctx) => ({ body: { data: ctx.bodyResource() } }) });
       r.GET('/api/throws', { request: () => explodes() });
+      // @ts-expect-error a result needs a "body", so a bare document does not compile
+      r.GET('/api/bare/:id', { request: (ctx) => ({ data: ctx.find('user', ctx.params.id) }) });
       r.GET('/api/typed/:id', {
         // @ts-expect-error the pattern has no param "userId", so this does not compile
         // oxlint-disable-next-line typescript/no-unsafe-argument
@@ -564,6 +621,7 @@ module('Integration | holodeck | programs', function () {
     const wrongType = await failureOf(manager.request({ url: urlFor('api/wrong-type/1'), method: 'GET' }));
     const noBody = await failureOf(manager.request({ url: urlFor('api/no-body'), method: 'POST' }));
     const thrown = await failureOf(manager.request({ url: urlFor('api/throws'), method: 'GET' }));
+    const bare = await failureOf(manager.request({ url: urlFor('api/bare/1'), method: 'GET' }));
 
     if (!getIsRecording()) {
       assert.true(wrongParam!.message.includes('This test started program "wrong calls".'), 'replay has no fixture');
@@ -591,6 +649,13 @@ module('Integration | holodeck | programs', function () {
         'The body of this POST request is empty. ' +
         'Send a body such as {"data":{"type":"user","attributes":{}}}, or read ctx.body for another shape.',
       'a missing body'
+    );
+    assert.equal(
+      bare?.message,
+      'Holodeck: the route handler for GET /api/bare/:id in program "wrong calls" must return an object with a "body", ' +
+        'such as return { body: { data: resource } }. Use body: null for a response with no content. ' +
+        'Holodeck then records status 204 for a POST, PUT, PATCH, or DELETE.',
+      'a document without the "body" wrapper'
     );
     assert.equal(thrown?.message, prefix('GET /api/throws') + 'the handler has a defect', 'a handler that throws');
     assert.true(thrown!.stack!.includes('explodes'), 'the error keeps the stack of the handler');
@@ -680,7 +745,7 @@ module('Integration | holodeck | programs', function () {
     );
     assert.throws(
       () => startProgram(this, 'users and pets' as never),
-      /needs the object that createProgram\(\) returned, not the name "users and pets"/,
+      /needs the object that createProgram\(\) returned, not the name "users and pets"\. Import that object and pass it: startProgram\(this, program\)\./,
       'a name in place of the program object'
     );
 

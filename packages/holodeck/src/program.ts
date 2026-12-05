@@ -146,6 +146,11 @@ export interface ProgramContext<P extends string = string> {
   bodyResource(): BodyResource;
   find(type: string, id: string): SeedResource | null;
   findAll(type: string): SeedResource[];
+  /**
+   * The resources that one relationship of a resource points to, in the order of the relationship. A to-one
+   * relationship gives an array with one resource, or an empty array.
+   */
+  findRelated(type: string, id: string, relationship: string): SeedResource[];
   push(resources: SeedResource | Seed): void;
   remove(type: string, id: string): void;
   /** The id for a resource that the route handler creates: one more than the highest numeric id of the type. */
@@ -735,7 +740,8 @@ class ProgramRun implements StartedProgram {
       ) {
         throw new Error(
           `Holodeck: the route handler for ${routeKey} in ${describe(this.name)} must return an object with a "body", ` +
-            `such as return { body: { data: ctx.find('user', ctx.params.id) } }. Use body: null for a response with no content.`
+            `such as return { body: { data: resource } }. Use body: null for a response with no content. ` +
+            `Holodeck then records status 204 for a POST, PUT, PATCH, or DELETE.`
         );
       }
     }
@@ -850,6 +856,7 @@ class ProgramRun implements StartedProgram {
       },
       find: (type, id) => findResource(store, type, id),
       findAll: (type) => findAllResources(store, type),
+      findRelated: (type, id, relationship) => findRelatedResources(store, type, id, relationship),
       push: (resources) => pushResources(store, Array.isArray(resources) ? resources : [resources]),
       remove: (type, id) => removeResource(store, type, id),
       mintId: (type) => {
@@ -1003,6 +1010,35 @@ function findAllResources(store: Store, type: string): SeedResource[] {
   return resources;
 }
 
+const RELATIONSHIP_KINDS = new Set<string>(['belongsTo', 'hasMany', 'resource', 'collection']);
+
+function findRelatedResources(store: Store, type: string, id: string, name: string): SeedResource[] {
+  checkType(store, type, 'ctx.findRelated()');
+  checkId(id, 'ctx.findRelated()');
+  const names: string[] = [];
+  for (const [field, schema] of store.schema.fields({ type })) {
+    if (RELATIONSHIP_KINDS.has(schema.kind)) {
+      names.push(field);
+    }
+  }
+  if (!names.includes(name)) {
+    throw new Error(
+      `Holodeck: ctx.findRelated() names the relationship ${JSON.stringify(name)}, and the schema of "${type}" has no such relationship. ` +
+        (names.length ? `Its relationships are: ${names.join(', ')}.` : `It has no relationships.`)
+    );
+  }
+  const data = findResource(store, type, id)?.relationships?.[name]?.data;
+  const identifiers = Array.isArray(data) ? data : data ? [data] : [];
+  const related: SeedResource[] = [];
+  for (const identifier of identifiers) {
+    const resource = findResource(store, identifier.type, identifier.id);
+    if (resource) {
+      related.push(resource);
+    }
+  }
+  return related;
+}
+
 function removeResource(store: Store, type: string, id: string): void {
   checkType(store, type, 'ctx.remove()');
   checkId(id, 'ctx.remove()');
@@ -1046,7 +1082,7 @@ export function startProgram(context: object, program: Program): void {
     throw new Error(
       `Holodeck: startProgram() needs the object that createProgram() returned` +
         (typeof program === 'string' ? `, not the name ${JSON.stringify(program)}` : '') +
-        `. Import the program and pass it, such as startProgram(this, usersAndPets).`
+        `. Import that object and pass it: startProgram(this, program).`
     );
   }
   if (test.program) {
