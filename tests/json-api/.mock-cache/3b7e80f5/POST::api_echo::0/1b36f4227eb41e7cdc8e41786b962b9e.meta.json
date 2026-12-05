@@ -1,0 +1,1 @@
+{"url":"api/echo","status":201,"statusText":"Created","headers":{"Content-Type":"application/vnd.api+json","Content-Encoding":"br","Cache-Control":"no-store","Content-Length":98},"method":"POST","requestBody":"{\"data\":{\"type\":\"user\",\"attributes\":{\"firstName\":\"Echo\"}}}","program":"probes"}

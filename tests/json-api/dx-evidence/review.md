@@ -60,7 +60,7 @@ Four reviewers (Claude Haiku, Sonnet, Opus, and Fable) each got the RFC and the 
 | 5 | `ctx.mintId` gave one id two times after an id above 2^53. | The count uses a `BigInt`. | `mintId gives a new id after an id with more digits than a number holds` |
 | 6 | `ctx.find` lost the `links` and the `meta` of a resource. The JSON:API cache does not keep them. | Holodeck keeps them for each program store. | `a read gives the links and the meta of a resource, and a write keeps them` |
 | 7 | A write with a name that the schema does not have was accepted, and the fixture held it. | The write fails with a message that lists the valid names. | `a write with a name that the schema does not have fails while recording` |
-| 8 | An attribute with the value `undefined` erased the stored value. | The stored value stays. | the same test as 7 |
+| 8 | An attribute with the value `undefined` erased the stored value. | The stored value stays. | the same test as 6 |
 | 9 | A `content-type` header in lower case got a second content type. | The server checks the name in each letter case. | `a content-type header in lower case stays the one content type of the response` |
 | 10 | The type of `ctx.params` did not agree with `URLPattern` for `/api/file/:name.json` and `/api/:from-:to`. | The type reads a name as `URLPattern` does. | `a param keeps the text of a percent escape that is not valid, and a pattern can end a name with a dot or a dash` |
 | 11 | A percent escape that is not valid threw `URI malformed`. | The param keeps the text as it is. | the same test as 10 |
