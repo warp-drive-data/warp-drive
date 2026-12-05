@@ -811,7 +811,7 @@ module('Integration | holodeck | programs', function () {
         behaviors: (r) => r.GET('/api/user/:id', { delay: 5 } as never),
         message:
           'Holodeck: program "wrong field" sets the behavior "delay" for GET /api/user/:id, and no such behavior exists. ' +
-          'The behaviors are: requestDelay, responseDelay, error, after.',
+          'The behaviors are: requestDelay, responseDelay, error, after, id, patch.',
       },
       {
         id: 'delay',
