@@ -18,7 +18,7 @@ Request builders for **REST**ful APIs.
 
 A request builder is a function that takes the few things that vary about a request, such as
 the resource type, an id, or query params, and returns the request options object you pass to
-`store.request()`: the `url`, `method`, and `headers`, plus the ***Warp*Drive**-specific fields
+`store.request()`: the `url`, `method`, and `headers`, plus the **_War&#x70;_&#x44;rive**-specific fields
 such as `op` that let the cache understand the request. The builders live in the
 [`@ember-data/rest/request`](/api/@ember-data/rest/request/) entry point.
 

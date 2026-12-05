@@ -1,13 +1,12 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/eslint-plugin-warp-drive.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/eslint-plugin-warp-drive.md
 description: >-
   ESLint rules and a recommended flat config for apps using WarpDrive, catching
   invalid resource types, ids and relationships, legacy imports and discouraged
   request patterns.
 ---
 
-Lint rules for helping to ensure best practices and hygiene when using ***Warp*Drive**.
+Lint rules for helping to ensure best practices and hygiene when using **_War&#x70;_&#x44;rive**.
 
 :::tip 💡 Backwards Compatibility
 For security and backwards compatibility, this Package is also available as `eslint-plugin-ember-data`
@@ -83,7 +82,7 @@ module.exports = [
 ```
 
 The internal rule, `no-test-module-hooks`, encodes conventions for a large test suite like
-***Warp*Drive**'s own rather than for app code, so it is kept out of `recommended` and is
+**_War&#x70;_&#x44;rive**'s own rather than for app code, so it is kept out of `recommended` and is
 available as its own flat config:
 
 ```ts

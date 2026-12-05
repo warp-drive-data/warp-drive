@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/store/functions/restoreDeprecatedStoreBehaviors.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/store/functions/restoreDeprecatedStoreBehaviors.md
 description: >-
   Legacy opt-in that restores the adapter-based `findRecord`, `findAll`,
   `query`, `saveRecord`, and related methods onto a `Store` class.
@@ -14,7 +13,7 @@ description: >-
 function restoreDeprecatedStoreBehaviors(StoreKlass: typeof Store$1): void;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/store.ts:43](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/legacy/src/store.ts#L43)
+Defined in: [warp-drive-packages/legacy/src/store.ts:43](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/legacy/src/store.ts#L43)
 
 Restores the deprecated `findRecord`/`findAll`/`query`/`queryRecord`/
 `findBelongsTo`/`findHasMany`/`createRecord`/`deleteRecord`/`saveRecord`

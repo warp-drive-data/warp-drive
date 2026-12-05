@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/request/functions/withResponseType.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/request/functions/withResponseType.md
 description: >-
   Types a request object with the response type that `store.request` or
   `RequestManager.request` should resolve with; no runtime effect.
@@ -10,11 +9,11 @@ description: >-
 
 ```ts
 function withResponseType<T>(obj: RequestInfo): RequestInfo<T> & {
-  ___(unique) Symbol(RequestSignature): T;
+  "___(unique) Symbol(RequestSignature)": T;
 };
 ```
 
-Defined in: [warp-drive-packages/core/src/request.ts:53](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/request.ts#L53)
+Defined in: [warp-drive-packages/core/src/request.ts:53](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/request.ts#L53)
 
 Brands the supplied object with the supplied response type.
 
@@ -50,3 +49,7 @@ result.content.data; // will have type User
 [`RequestInfo`](../../types/request/types/RequestInfo.md)
 
 ## Returns
+
+[`RequestInfo`](../../types/request/types/RequestInfo.md)<`T`> & {
+`"___(unique) Symbol(RequestSignature)"`: `T`;
+}

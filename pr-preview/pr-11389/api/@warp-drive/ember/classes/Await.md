@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/ember/classes/Await.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/ember/classes/Await.md
 description: >-
   Component that renders a pending, error or success block for the state of a
   promise or awaitable.
@@ -8,7 +7,7 @@ description: >-
 
 # &#x20;\<Await />
 
-Defined in: [warp-drive-packages/ember/src/-private/await.gts:143](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/ember/src/-private/await.gts#L143)
+Defined in: [warp-drive-packages/ember/src/-private/await.gts:143](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/ember/src/-private/await.gts#L143)
 
 The `<Await />` component allow you to utilize reactive control flow
 for asynchronous states in your application.
@@ -92,9 +91,7 @@ new Await<T, E>(owner: Owner, args: {
 
 #### Inherited from
 
-```ts
-Component<AwaitSignature<T, E>>.constructor
-```
+`Component<AwaitSignature<T, E>>.constructor`
 
 ## Properties
 
@@ -106,7 +103,7 @@ Component<AwaitSignature<T, E>>.constructor
 get error(): E;
 ```
 
-Defined in: [warp-drive-packages/ember/src/-private/await.gts:154](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/ember/src/-private/await.gts#L154)
+Defined in: [warp-drive-packages/ember/src/-private/await.gts:154](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/ember/src/-private/await.gts#L154)
 
 The rejection reason, once [state](#state) has errored.
 
@@ -124,7 +121,7 @@ The rejection reason, once [state](#state) has errored.
 get result(): T;
 ```
 
-Defined in: [warp-drive-packages/ember/src/-private/await.gts:161](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/ember/src/-private/await.gts#L161)
+Defined in: [warp-drive-packages/ember/src/-private/await.gts:161](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/ember/src/-private/await.gts#L161)
 
 The resolved value, once [state](#state) has succeeded.
 
@@ -142,7 +139,7 @@ The resolved value, once [state](#state) has succeeded.
 get state(): Readonly<PromiseState<T, E>>;
 ```
 
-Defined in: [warp-drive-packages/ember/src/-private/await.gts:147](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/ember/src/-private/await.gts#L147)
+Defined in: [warp-drive-packages/ember/src/-private/await.gts:147](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/ember/src/-private/await.gts#L147)
 
 The reactive PromiseState for the awaited promise.
 

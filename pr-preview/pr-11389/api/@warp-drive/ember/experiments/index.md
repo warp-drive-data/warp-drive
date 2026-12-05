@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/ember/experiments.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/ember/experiments.md
 description: >-
   Experimental Ember components, `Paginate` and `EachLink`, for rendering
   reactive paginated collections built on `@warp-drive/experiments/pagination`.

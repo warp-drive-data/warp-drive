@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/alien-signals/primitives/functions/createMemo.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/alien-signals/primitives/functions/createMemo.md
 description: >-
   Creates a memo that caches a function's result, or its error, until a signal
   or memo it read changes.
@@ -16,7 +15,7 @@ function createMemo<T>(
 ): MemoNode<T>;
 ```
 
-Defined in: [primitives.ts:259](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/alien-signals/src/primitives.ts#L259)
+Defined in: [primitives.ts:259](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/alien-signals/src/primitives.ts#L259)
 
 Creates a [MemoNode](../types/MemoNode.md) that caches the result of `fn`. Read it with [readMemo](readMemo.md): the
 first read runs `fn`, and later reads return the cached result until a signal or memo `fn` read

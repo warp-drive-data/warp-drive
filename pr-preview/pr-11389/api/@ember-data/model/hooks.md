@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@ember-data/model/hooks.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@ember-data/model/hooks.md
 description: >-
   Legacy alias that re-exports the `Model` lifecycle hooks `instantiateRecord`,
   `teardownRecord`, `modelFor`, and `buildSchema` from

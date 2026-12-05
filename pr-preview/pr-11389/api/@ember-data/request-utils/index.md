@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@ember-data/request-utils.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@ember-data/request-utils.md
 description: >-
   (Legacy) URL and query-param helpers such as `buildBaseURL` and
   `buildQueryParams` for request builders; new apps should import them from

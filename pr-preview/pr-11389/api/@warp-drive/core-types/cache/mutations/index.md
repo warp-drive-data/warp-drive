@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core-types/cache/mutations.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core-types/cache/mutations.md
 description: >-
   Legacy alias re-exporting `@warp-drive/core/types/cache/mutations`, the
   relationship mutations passed to `cache.mutate`; new code should import from

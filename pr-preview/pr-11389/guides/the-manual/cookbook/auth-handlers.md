@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/cookbook/auth-handlers.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/cookbook/auth-handlers.md
 description: >-
   Write a request `Handler` that adds JWT bearer tokens or CSRF tokens to
   outgoing requests, including an Ember class-based handler with injected

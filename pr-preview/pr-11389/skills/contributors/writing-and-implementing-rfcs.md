@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/skills/contributors/writing-and-implementing-rfcs.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/skills/contributors/writing-and-implementing-rfcs.md
 ---
 # Writing and Implementing RFCs
 

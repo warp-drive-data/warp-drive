@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/adapter/error/types/AdapterError.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/adapter/error/types/AdapterError.md
 description: >-
   Legacy base error an adapter returns or throws to signal a failed API request;
   extend it to define app-specific error types.
@@ -14,6 +13,6 @@ description: >-
 type AdapterError = AdapterRequestError<"AdapterError">;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/adapter/error.ts:89](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/legacy/src/adapter/error.ts#L89)
+Defined in: [warp-drive-packages/legacy/src/adapter/error.ts:89](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/legacy/src/adapter/error.ts#L89)
 
 The [AdapterRequestError](AdapterRequestError.md) shape thrown by the [AdapterError](../variables/AdapterError.md) constructor.

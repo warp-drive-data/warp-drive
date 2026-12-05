@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/identifier/types/ResourceKey.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/identifier/types/ResourceKey.md
 description: >-
   Stable object with a unique `lid` plus `type` and `id` that uniquely
   references one resource's data in the cache, loaded or not.
@@ -14,7 +13,7 @@ type ResourceKey<T extends string = string> =
 | NewResourceKey<T>;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/identifier.ts:162](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/identifier.ts#L162)
+Defined in: [warp-drive-packages/core/src/types/identifier.ts:162](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/identifier.ts#L162)
 
 A referentially stable object with a unique string (lid) that can be used
 as a reference to data in the cache.

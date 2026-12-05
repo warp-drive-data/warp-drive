@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/utilities/handlers/types/CompressionOptions.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/utilities/handlers/types/CompressionOptions.md
 description: >-
   Options for `new AutoCompress()`: the compression format, size constraints and
   whether to stream the body.
@@ -17,7 +16,7 @@ interface CompressionOptions {
 }
 ```
 
-Defined in: [-private/handlers/auto-compress.ts:79](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/utilities/src/-private/handlers/auto-compress.ts#L79)
+Defined in: [-private/handlers/auto-compress.ts:79](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/utilities/src/-private/handlers/auto-compress.ts#L79)
 
 Options for configuring the [AutoCompress](../classes/AutoCompress.md) handler.
 
@@ -26,10 +25,10 @@ Options for configuring the [AutoCompress](../classes/AutoCompress.md) handler.
 ### allowStreaming?
 
 ```ts
-optional allowStreaming?: boolean;
+allowStreaming?: boolean;
 ```
 
-Defined in: [-private/handlers/auto-compress.ts:115](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/utilities/src/-private/handlers/auto-compress.ts#L115)
+Defined in: [-private/handlers/auto-compress.ts:115](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/utilities/src/-private/handlers/auto-compress.ts#L115)
 
 Some browsers support `ReadableStream` as a request body. This option
 enables passing the compression stream as the request body instead of
@@ -65,10 +64,10 @@ false
 ### constraints?
 
 ```ts
-optional constraints?: Constraints;
+constraints?: Constraints;
 ```
 
-Defined in: [-private/handlers/auto-compress.ts:157](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/utilities/src/-private/handlers/auto-compress.ts#L157)
+Defined in: [-private/handlers/auto-compress.ts:157](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/utilities/src/-private/handlers/auto-compress.ts#L157)
 
 The constraints for the request body. This is used to determine
 whether to compress the request body or not.
@@ -105,10 +104,10 @@ disable compression.
 ### forceStreaming?
 
 ```ts
-optional forceStreaming?: boolean;
+forceStreaming?: boolean;
 ```
 
-Defined in: [-private/handlers/auto-compress.ts:124](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/utilities/src/-private/handlers/auto-compress.ts#L124)
+Defined in: [-private/handlers/auto-compress.ts:124](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/utilities/src/-private/handlers/auto-compress.ts#L124)
 
 If `true`, the request will be forced into streaming mode even
 if the browser does not support it. This is useful if later handlers
@@ -125,10 +124,10 @@ false
 ### format?
 
 ```ts
-optional format?: CompressionFormat;
+format?: CompressionFormat;
 ```
 
-Defined in: [-private/handlers/auto-compress.ts:87](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/utilities/src/-private/handlers/auto-compress.ts#L87)
+Defined in: [-private/handlers/auto-compress.ts:87](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/utilities/src/-private/handlers/auto-compress.ts#L87)
 
 The compression format to use. Must be a valid
 compression format supported by [CompressionStream](https://developer.mozilla.org/en-US/docs/Web/API/CompressionStream)

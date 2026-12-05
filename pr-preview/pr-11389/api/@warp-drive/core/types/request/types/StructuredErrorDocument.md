@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/request/types/StructuredErrorDocument.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/request/types/StructuredErrorDocument.md
 description: >-
   The Error a request's `Future` rejects with when the request fails, carrying
   the `request`, `response`, `error`, and any `content` received.
@@ -24,7 +23,7 @@ interface StructuredErrorDocument<T = unknown> extends Error {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:531](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/request.ts#L531)
+Defined in: [warp-drive-packages/core/src/types/request.ts:531](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/request.ts#L531)
 
 When a [Future](../../../request/types/Future.md) rejects, it throws either an [Error](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Error)
 an [AggregateError](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/AggregateError) or a [DOMException](https://developer.mozilla.org/docs/Web/API/DOMException) that maintains
@@ -49,24 +48,22 @@ the error will be a [FetchError](FetchError.md)
 ### cause?
 
 ```ts
-optional cause?: unknown;
+cause?: unknown;
 ```
 
 #### Inherited from
 
-```ts
-Error.cause
-```
+`Error.cause`
 
 ***
 
 ### content?
 
 ```ts
-optional content?: T;
+content?: T;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:551](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/request.ts#L551)
+Defined in: [warp-drive-packages/core/src/types/request.ts:551](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/request.ts#L551)
 
 the processed content of the response, if any was received before the failure
 
@@ -78,7 +75,7 @@ the processed content of the response, if any was received before the failure
 error: string | object;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:547](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/request.ts#L547)
+Defined in: [warp-drive-packages/core/src/types/request.ts:547](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/request.ts#L547)
 
 the error that caused the request to fail
 
@@ -92,9 +89,7 @@ message: string;
 
 #### Inherited from
 
-```ts
-Error.message
-```
+`Error.message`
 
 ***
 
@@ -106,9 +101,7 @@ name: string;
 
 #### Inherited from
 
-```ts
-Error.name
-```
+`Error.name`
 
 ***
 
@@ -118,7 +111,7 @@ Error.name
 request: ImmutableRequestInfo;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:539](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/request.ts#L539)
+Defined in: [warp-drive-packages/core/src/types/request.ts:539](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/request.ts#L539)
 
 #### See
 
@@ -135,7 +128,7 @@ response:
   | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:543](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/request.ts#L543)
+Defined in: [warp-drive-packages/core/src/types/request.ts:543](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/request.ts#L543)
 
 the response set by the handler chain, if any
 
@@ -144,11 +137,9 @@ the response set by the handler chain, if any
 ### stack?
 
 ```ts
-optional stack?: string;
+stack?: string;
 ```
 
 #### Inherited from
 
-```ts
-Error.stack
-```
+`Error.stack`

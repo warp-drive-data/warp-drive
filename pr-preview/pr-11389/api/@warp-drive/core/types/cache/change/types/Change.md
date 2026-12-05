@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/cache/change/types/Change.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/cache/change/types/Change.md
 description: >-
   One upsert or removal of a resource or document recorded by the cache, with an
   optional patch, as returned by `cache.diff`.
@@ -18,7 +17,7 @@ interface Change {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/change.ts:25](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/cache/change.ts#L25)
+Defined in: [warp-drive-packages/core/src/types/cache/change.ts:25](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/cache/change.ts#L25)
 
 Describes a single mutation to a resource or document that occurred
 in the cache, as returned by [Cache.diff](../../types/Cache.md#diff).
@@ -43,7 +42,7 @@ identifier:
   | ResourceKey;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/change.ts:29](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/cache/change.ts#L29)
+Defined in: [warp-drive-packages/core/src/types/cache/change.ts:29](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/cache/change.ts#L29)
 
 the [ResourceKey](../../../identifier/types/ResourceKey.md) or [RequestKey](../../../identifier/types/RequestKey.md) of the entity that changed
 
@@ -55,7 +54,7 @@ the [ResourceKey](../../../identifier/types/ResourceKey.md) or [RequestKey](../.
 op: "upsert" | "remove";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/change.ts:34](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/cache/change.ts#L34)
+Defined in: [warp-drive-packages/core/src/types/cache/change.ts:34](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/cache/change.ts#L34)
 
 the type of change that occurred. If `'upsert'`, [patch](#patch)
 will be present with the data to merge into the cache for the entity.
@@ -65,10 +64,10 @@ will be present with the data to merge into the cache for the entity.
 ### patch?
 
 ```ts
-optional patch?: unknown;
+patch?: unknown;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/change.ts:46](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/cache/change.ts#L46)
+Defined in: [warp-drive-packages/core/src/types/cache/change.ts:46](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/cache/change.ts#L46)
 
 When [op](#op) is `'upsert'`, the data to merge into the
 cache for the entity.

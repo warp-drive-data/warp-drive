@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/utilities/json-api/functions/query.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/utilities/json-api/functions/query.md
 description: >-
   Builds a JSON:API `GET` request that queries a resource type, sending the
   query as URL query params.
@@ -39,7 +38,7 @@ function query<T extends TypedRecordInstance, M extends
 ): QueryRequestOptions<ReactiveDataDocument<T[], M, E>>;
 ```
 
-Defined in: [-private/json-api/query.ts:70](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/utilities/src/-private/json-api/query.ts#L70)
+Defined in: [-private/json-api/query.ts:70](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/utilities/src/-private/json-api/query.ts#L70)
 
 Builds request options to query for resources, usually by a primary
 type, configured for the url and header expectations of most JSON:API APIs.
@@ -135,7 +134,7 @@ function query(
 ): QueryRequestOptions;
 ```
 
-Defined in: [-private/json-api/query.ts:79](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/utilities/src/-private/json-api/query.ts#L79)
+Defined in: [-private/json-api/query.ts:79](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/utilities/src/-private/json-api/query.ts#L79)
 
 Builds request options to query for resources, usually by a primary
 type, configured for the url and header expectations of most JSON:API APIs.

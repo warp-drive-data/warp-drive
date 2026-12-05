@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/request/types/FetchError.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/request/types/FetchError.md
 description: >-
   The shape of errors thrown by the Fetch handler for failed, aborted, or
   network-errored requests, carrying the HTTP `status` and `statusText`.
@@ -46,7 +45,7 @@ interface FetchError extends DOMException {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/request/-private/utils.ts:120](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/request/-private/utils.ts#L120)
+Defined in: [warp-drive-packages/core/src/request/-private/utils.ts:120](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/request/-private/utils.ts#L120)
 
 Additional properties exposed on errors thrown by the
 [Fetch Handler](../../../variables/Fetch.md).
@@ -64,7 +63,7 @@ to [Error](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Ob
 
 ## Properties
 
-### ABORT\_ERR
+### ABORT_ERR
 
 ```ts
 readonly ABORT_ERR: 20;
@@ -72,23 +71,19 @@ readonly ABORT_ERR: 20;
 
 #### Inherited from
 
-```ts
-DOMException.ABORT_ERR
-```
+`DOMException.ABORT_ERR`
 
 ***
 
 ### cause?
 
 ```ts
-optional cause?: unknown;
+cause?: unknown;
 ```
 
 #### Inherited from
 
-```ts
-DOMException.cause
-```
+`DOMException.cause`
 
 ***
 
@@ -98,7 +93,7 @@ DOMException.cause
 code: number;
 ```
 
-Defined in: [warp-drive-packages/core/src/request/-private/utils.ts:126](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/request/-private/utils.ts#L126)
+Defined in: [warp-drive-packages/core/src/request/-private/utils.ts:126](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/request/-private/utils.ts#L126)
 
 Alias for [status](#status).
 
@@ -106,13 +101,11 @@ Alias for [status](#status).
 
 #### Overrides
 
-```ts
-DOMException.code
-```
+`DOMException.code`
 
 ***
 
-### DATA\_CLONE\_ERR
+### DATA_CLONE_ERR
 
 ```ts
 readonly DATA_CLONE_ERR: 25;
@@ -120,13 +113,11 @@ readonly DATA_CLONE_ERR: 25;
 
 #### Inherited from
 
-```ts
-DOMException.DATA_CLONE_ERR
-```
+`DOMException.DATA_CLONE_ERR`
 
 ***
 
-### DOMSTRING\_SIZE\_ERR
+### DOMSTRING_SIZE_ERR
 
 ```ts
 readonly DOMSTRING_SIZE_ERR: 2;
@@ -134,13 +125,11 @@ readonly DOMSTRING_SIZE_ERR: 2;
 
 #### Inherited from
 
-```ts
-DOMException.DOMSTRING_SIZE_ERR
-```
+`DOMException.DOMSTRING_SIZE_ERR`
 
 ***
 
-### HIERARCHY\_REQUEST\_ERR
+### HIERARCHY_REQUEST_ERR
 
 ```ts
 readonly HIERARCHY_REQUEST_ERR: 3;
@@ -148,13 +137,11 @@ readonly HIERARCHY_REQUEST_ERR: 3;
 
 #### Inherited from
 
-```ts
-DOMException.HIERARCHY_REQUEST_ERR
-```
+`DOMException.HIERARCHY_REQUEST_ERR`
 
 ***
 
-### INDEX\_SIZE\_ERR
+### INDEX_SIZE_ERR
 
 ```ts
 readonly INDEX_SIZE_ERR: 1;
@@ -162,13 +149,11 @@ readonly INDEX_SIZE_ERR: 1;
 
 #### Inherited from
 
-```ts
-DOMException.INDEX_SIZE_ERR
-```
+`DOMException.INDEX_SIZE_ERR`
 
 ***
 
-### INUSE\_ATTRIBUTE\_ERR
+### INUSE_ATTRIBUTE_ERR
 
 ```ts
 readonly INUSE_ATTRIBUTE_ERR: 10;
@@ -176,13 +161,11 @@ readonly INUSE_ATTRIBUTE_ERR: 10;
 
 #### Inherited from
 
-```ts
-DOMException.INUSE_ATTRIBUTE_ERR
-```
+`DOMException.INUSE_ATTRIBUTE_ERR`
 
 ***
 
-### INVALID\_ACCESS\_ERR
+### INVALID_ACCESS_ERR
 
 ```ts
 readonly INVALID_ACCESS_ERR: 15;
@@ -190,13 +173,11 @@ readonly INVALID_ACCESS_ERR: 15;
 
 #### Inherited from
 
-```ts
-DOMException.INVALID_ACCESS_ERR
-```
+`DOMException.INVALID_ACCESS_ERR`
 
 ***
 
-### INVALID\_CHARACTER\_ERR
+### INVALID_CHARACTER_ERR
 
 ```ts
 readonly INVALID_CHARACTER_ERR: 5;
@@ -204,13 +185,11 @@ readonly INVALID_CHARACTER_ERR: 5;
 
 #### Inherited from
 
-```ts
-DOMException.INVALID_CHARACTER_ERR
-```
+`DOMException.INVALID_CHARACTER_ERR`
 
 ***
 
-### INVALID\_MODIFICATION\_ERR
+### INVALID_MODIFICATION_ERR
 
 ```ts
 readonly INVALID_MODIFICATION_ERR: 13;
@@ -218,13 +197,11 @@ readonly INVALID_MODIFICATION_ERR: 13;
 
 #### Inherited from
 
-```ts
-DOMException.INVALID_MODIFICATION_ERR
-```
+`DOMException.INVALID_MODIFICATION_ERR`
 
 ***
 
-### INVALID\_NODE\_TYPE\_ERR
+### INVALID_NODE_TYPE_ERR
 
 ```ts
 readonly INVALID_NODE_TYPE_ERR: 24;
@@ -232,13 +209,11 @@ readonly INVALID_NODE_TYPE_ERR: 24;
 
 #### Inherited from
 
-```ts
-DOMException.INVALID_NODE_TYPE_ERR
-```
+`DOMException.INVALID_NODE_TYPE_ERR`
 
 ***
 
-### INVALID\_STATE\_ERR
+### INVALID_STATE_ERR
 
 ```ts
 readonly INVALID_STATE_ERR: 11;
@@ -246,9 +221,7 @@ readonly INVALID_STATE_ERR: 11;
 
 #### Inherited from
 
-```ts
-DOMException.INVALID_STATE_ERR
-```
+`DOMException.INVALID_STATE_ERR`
 
 ***
 
@@ -258,7 +231,7 @@ DOMException.INVALID_STATE_ERR
 isRequestError: true;
 ```
 
-Defined in: [warp-drive-packages/core/src/request/-private/utils.ts:156](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/request/-private/utils.ts#L156)
+Defined in: [warp-drive-packages/core/src/request/-private/utils.ts:156](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/request/-private/utils.ts#L156)
 
 A property signifying that an Error uses the FetchError
 interface.
@@ -277,9 +250,7 @@ The **`message`** read-only property of the DOMException interface returns a str
 
 #### Inherited from
 
-```ts
-DOMException.message
-```
+`DOMException.message`
 
 ***
 
@@ -289,7 +260,7 @@ DOMException.message
 name: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/request/-private/utils.ts:134](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/request/-private/utils.ts#L134)
+Defined in: [warp-drive-packages/core/src/request/-private/utils.ts:134](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/request/-private/utils.ts#L134)
 
 The name associated to the [status code](#status).
 
@@ -299,13 +270,11 @@ a 404 status with status text of `Not Found` would have the name
 
 #### Overrides
 
-```ts
-DOMException.name
-```
+`DOMException.name`
 
 ***
 
-### NAMESPACE\_ERR
+### NAMESPACE_ERR
 
 ```ts
 readonly NAMESPACE_ERR: 14;
@@ -313,13 +282,11 @@ readonly NAMESPACE_ERR: 14;
 
 #### Inherited from
 
-```ts
-DOMException.NAMESPACE_ERR
-```
+`DOMException.NAMESPACE_ERR`
 
 ***
 
-### NETWORK\_ERR
+### NETWORK_ERR
 
 ```ts
 readonly NETWORK_ERR: 19;
@@ -327,13 +294,11 @@ readonly NETWORK_ERR: 19;
 
 #### Inherited from
 
-```ts
-DOMException.NETWORK_ERR
-```
+`DOMException.NETWORK_ERR`
 
 ***
 
-### NO\_DATA\_ALLOWED\_ERR
+### NO_DATA_ALLOWED_ERR
 
 ```ts
 readonly NO_DATA_ALLOWED_ERR: 6;
@@ -341,13 +306,11 @@ readonly NO_DATA_ALLOWED_ERR: 6;
 
 #### Inherited from
 
-```ts
-DOMException.NO_DATA_ALLOWED_ERR
-```
+`DOMException.NO_DATA_ALLOWED_ERR`
 
 ***
 
-### NO\_MODIFICATION\_ALLOWED\_ERR
+### NO_MODIFICATION_ALLOWED_ERR
 
 ```ts
 readonly NO_MODIFICATION_ALLOWED_ERR: 7;
@@ -355,13 +318,11 @@ readonly NO_MODIFICATION_ALLOWED_ERR: 7;
 
 #### Inherited from
 
-```ts
-DOMException.NO_MODIFICATION_ALLOWED_ERR
-```
+`DOMException.NO_MODIFICATION_ALLOWED_ERR`
 
 ***
 
-### NOT\_FOUND\_ERR
+### NOT_FOUND_ERR
 
 ```ts
 readonly NOT_FOUND_ERR: 8;
@@ -369,13 +330,11 @@ readonly NOT_FOUND_ERR: 8;
 
 #### Inherited from
 
-```ts
-DOMException.NOT_FOUND_ERR
-```
+`DOMException.NOT_FOUND_ERR`
 
 ***
 
-### NOT\_SUPPORTED\_ERR
+### NOT_SUPPORTED_ERR
 
 ```ts
 readonly NOT_SUPPORTED_ERR: 9;
@@ -383,13 +342,11 @@ readonly NOT_SUPPORTED_ERR: 9;
 
 #### Inherited from
 
-```ts
-DOMException.NOT_SUPPORTED_ERR
-```
+`DOMException.NOT_SUPPORTED_ERR`
 
 ***
 
-### QUOTA\_EXCEEDED\_ERR
+### QUOTA_EXCEEDED_ERR
 
 ```ts
 readonly QUOTA_EXCEEDED_ERR: 22;
@@ -397,13 +354,11 @@ readonly QUOTA_EXCEEDED_ERR: 22;
 
 #### Inherited from
 
-```ts
-DOMException.QUOTA_EXCEEDED_ERR
-```
+`DOMException.QUOTA_EXCEEDED_ERR`
 
 ***
 
-### SECURITY\_ERR
+### SECURITY_ERR
 
 ```ts
 readonly SECURITY_ERR: 18;
@@ -411,23 +366,19 @@ readonly SECURITY_ERR: 18;
 
 #### Inherited from
 
-```ts
-DOMException.SECURITY_ERR
-```
+`DOMException.SECURITY_ERR`
 
 ***
 
 ### stack?
 
 ```ts
-optional stack?: string;
+stack?: string;
 ```
 
 #### Inherited from
 
-```ts
-DOMException.stack
-```
+`DOMException.stack`
 
 ***
 
@@ -437,7 +388,7 @@ DOMException.stack
 status: number;
 ```
 
-Defined in: [warp-drive-packages/core/src/request/-private/utils.ts:143](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/request/-private/utils.ts#L143)
+Defined in: [warp-drive-packages/core/src/request/-private/utils.ts:143](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/request/-private/utils.ts#L143)
 
 The http status code associated to the returned error.
 
@@ -454,7 +405,7 @@ Aborted requests will have an error code of `20`.
 statusText: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/request/-private/utils.ts:151](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/request/-private/utils.ts#L151)
+Defined in: [warp-drive-packages/core/src/request/-private/utils.ts:151](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/request/-private/utils.ts#L151)
 
 The Status Text associated to the [status code](#status)
 for the error.
@@ -463,7 +414,7 @@ for the error.
 
 ***
 
-### SYNTAX\_ERR
+### SYNTAX_ERR
 
 ```ts
 readonly SYNTAX_ERR: 12;
@@ -471,13 +422,11 @@ readonly SYNTAX_ERR: 12;
 
 #### Inherited from
 
-```ts
-DOMException.SYNTAX_ERR
-```
+`DOMException.SYNTAX_ERR`
 
 ***
 
-### TIMEOUT\_ERR
+### TIMEOUT_ERR
 
 ```ts
 readonly TIMEOUT_ERR: 23;
@@ -485,13 +434,11 @@ readonly TIMEOUT_ERR: 23;
 
 #### Inherited from
 
-```ts
-DOMException.TIMEOUT_ERR
-```
+`DOMException.TIMEOUT_ERR`
 
 ***
 
-### TYPE\_MISMATCH\_ERR
+### TYPE_MISMATCH_ERR
 
 ```ts
 readonly TYPE_MISMATCH_ERR: 17;
@@ -499,13 +446,11 @@ readonly TYPE_MISMATCH_ERR: 17;
 
 #### Inherited from
 
-```ts
-DOMException.TYPE_MISMATCH_ERR
-```
+`DOMException.TYPE_MISMATCH_ERR`
 
 ***
 
-### URL\_MISMATCH\_ERR
+### URL_MISMATCH_ERR
 
 ```ts
 readonly URL_MISMATCH_ERR: 21;
@@ -513,13 +458,11 @@ readonly URL_MISMATCH_ERR: 21;
 
 #### Inherited from
 
-```ts
-DOMException.URL_MISMATCH_ERR
-```
+`DOMException.URL_MISMATCH_ERR`
 
 ***
 
-### VALIDATION\_ERR
+### VALIDATION_ERR
 
 ```ts
 readonly VALIDATION_ERR: 16;
@@ -527,13 +470,11 @@ readonly VALIDATION_ERR: 16;
 
 #### Inherited from
 
-```ts
-DOMException.VALIDATION_ERR
-```
+`DOMException.VALIDATION_ERR`
 
 ***
 
-### WRONG\_DOCUMENT\_ERR
+### WRONG_DOCUMENT_ERR
 
 ```ts
 readonly WRONG_DOCUMENT_ERR: 4;
@@ -541,6 +482,4 @@ readonly WRONG_DOCUMENT_ERR: 4;
 
 #### Inherited from
 
-```ts
-DOMException.WRONG_DOCUMENT_ERR
-```
+`DOMException.WRONG_DOCUMENT_ERR`

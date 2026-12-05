@@ -1,13 +1,12 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive/types/CAUTION_MEGA_DANGER_ZONE_Extension.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive/types/CAUTION_MEGA_DANGER_ZONE_Extension.md
 description: >-
   Registers named methods, getters, and values to add to ReactiveResources,
   ReactiveObjects, or ReactiveArrays; meant only as a temporary aid when
   migrating from Model or ModelFragments.
 ---
 
-# &#x20;CAUTION\_MEGA\_DANGER\_ZONE\_Extension
+# &#x20;CAUTION_MEGA_DANGER_ZONE_Extension
 
 ```ts
 interface CAUTION_MEGA_DANGER_ZONE_Extension {
@@ -19,7 +18,7 @@ interface CAUTION_MEGA_DANGER_ZONE_Extension {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:95](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L95)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:98](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L98)
 
 Extensions allow providing non-schema driven behaviors to
 ReactiveResources, ReactiveArrays, and ReactiveObjects.
@@ -38,7 +37,7 @@ features:
 | Record<string | symbol, unknown>;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:185](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L185)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:188](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L188)
 
 An object with iterable keys whose values are the getters
 or methods to expose on the object or array.
@@ -123,7 +122,7 @@ store.schema.CAUTION_MEGA_DANGER_ZONE_registerExtension({
 kind: "object" | "array";
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:100](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L100)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:103](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L103)
 
 Whether this extension extends the behaviors of objects
 (both ReactiveObjects and ReactiveResources) or of arrays.
@@ -136,7 +135,7 @@ Whether this extension extends the behaviors of objects
 name: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:106](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L106)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:109](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L109)
 
 The name of the extension, to be used when specifying
 either `objectExtensions` or `arrayExtensions` on the

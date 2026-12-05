@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/adapter.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/adapter.md
 description: >-
   Legacy adapter layer through which the store fetches and saves data from an
   API, superseded by `RequestManager` handlers.
@@ -48,7 +47,7 @@ pass it along. Handlers support:
   handler, and wrappers such as `Gate` from `@warp-drive/utilities/handlers` run another
   handler only for the requests it accepts
 * explicit imports rather than lookup by name at runtime
-* any framework ***Warp*Drive** supports, since `@warp-drive/core` has no runtime
+* any framework **_War&#x70;_&#x44;rive** supports, since `@warp-drive/core` has no runtime
   dependency on Ember (see [Installation](/guides/installation/))
 
 For an alternative modern pattern to Adapters, see the
@@ -205,7 +204,7 @@ class extends Store {
 }
 ```
 
-By default when using with Ember you only need to implement this hook if you want your adapter usage to be statically analyzeable. *Ember***Data** will attempt to resolve adapters using Ember's resolver. To provide a single Adapter for your application like the above you would provide it as the default export of the file `app/adapters/application.{js/ts}`
+By default when using with Ember you only need to implement this hook if you want your adapter usage to be statically analyzeable. *Ember*__Data__ will attempt to resolve adapters using Ember's resolver. To provide a single Adapter for your application like the above you would provide it as the default export of the file `app/adapters/application.{js/ts}`
 
 ### Using an Adapter
 

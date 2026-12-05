@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/build-config/functions/babelPlugin.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/build-config/functions/babelPlugin.md
 description: >-
   Creates the Babel plugins that apply a WarpDrive build config, for projects
   not already using `@embroider/macros`.
@@ -15,7 +14,7 @@ function babelPlugin(options: WarpDriveConfig): {
 };
 ```
 
-Defined in: [warp-drive-packages/build-config/src/index.ts:34](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/build-config/src/index.ts#L34)
+Defined in: [warp-drive-packages/build-config/src/index.ts:34](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/build-config/src/index.ts#L34)
 
 Create the Babel plugin for WarpDrive
 

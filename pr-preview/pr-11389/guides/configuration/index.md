@@ -11,12 +11,12 @@ description: >-
 
 # Setup
 
-Before we start working with our data we need to configure ***Warp*Drive**'s [build plugin](#configure-the-build-plugin) and
+Before we start working with our data we need to configure **_War&#x70;_&#x44;rive**'s [build plugin](#configure-the-build-plugin) and
 a [Store](#configure-the-store) to manage our data.
 
 ## Configure the Build Plugin
 
-***Warp*Drive** uses a [babel plugin](https://www.npmjs.com/package/@embroider/macros) to inject app-specific [configuration](/api/@warp-drive/core/build-config/types/WarpDriveConfig) allowing us to provide advanced dev-mode debugging features, deprecation management, and canary feature toggles.
+**_War&#x70;_&#x44;rive** uses a [babel plugin](https://www.npmjs.com/package/@embroider/macros) to inject app-specific [configuration](/api/@warp-drive/core/build-config/types/WarpDriveConfig) allowing us to provide advanced dev-mode debugging features, deprecation management, and canary feature toggles.
 
 For most projects, the configuration is done inside of the project's babel configuration file.
 For ember apps that still have an `ember-cli-build` file, this plugin comes built-in to the
@@ -108,11 +108,11 @@ module.exports = async function (defaults) {
 
 ## Configure The Store
 
-The [`Store`](/api/@warp-drive/core/classes/Store) is the central piece of the ***Warp*Drive** experience, linking
+The [`Store`](/api/@warp-drive/core/classes/Store) is the central piece of the **_War&#x70;_&#x44;rive** experience, linking
 together how we handle requests, the schemas for what our data looks like,
 how to cache it, and what sort of reactive objects to create for that data.
 
-***Warp*Drive** provides [a utility to quickly setup a store configured
+**_War&#x70;_&#x44;rive** provides [a utility to quickly setup a store configured
 with recommended defaults](/api/@warp-drive/core/functions/useRecommendedStore).
 
 :::tabs

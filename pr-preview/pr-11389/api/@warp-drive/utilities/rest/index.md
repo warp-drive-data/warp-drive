@@ -1,12 +1,11 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/utilities/rest.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/utilities/rest.md
 description: >-
   Request builders for find, query, create, update, and delete against REST APIs
   with camelCased plural URLs.
 ---
 
-This module provides utilities for working with **REST**ful APIs with ***Warp*Drive**
+This module provides utilities for working with **REST**ful APIs with **_War&#x70;_&#x44;rive**
 
 ## Usage
 

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive/types/LegacyManyArray.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive/types/LegacyManyArray.md
 description: >-
   Legacy mutable reactive array holding the related records of a legacy or
   linksMode has-many relationship.
@@ -76,7 +75,7 @@ interface LegacyManyArray<T = unknown> extends ReactiveResourceArray<T> {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-many-array.ts:68](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/store/-private/record-arrays/legacy-many-array.ts#L68)
+Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-many-array.ts:68](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/store/-private/record-arrays/legacy-many-array.ts#L68)
 
 A `ManyArray` is a `MutableArray` that represents the contents of a has-many
 relationship.
@@ -138,7 +137,7 @@ relationship's *owner*.
 ### \[iterator]\()
 
 ```ts
-iterator: ArrayIterator<T>;
+[iterator](): ArrayIterator<T>;
 ```
 
 Iterator
@@ -289,7 +288,7 @@ If not specified, length of the this object is used as its default value.
 createRecord(hash: CreateRecordProperties<T>): T;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-many-array.ts:133](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/store/-private/record-arrays/legacy-many-array.ts#L133)
+Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-many-array.ts:133](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/store/-private/record-arrays/legacy-many-array.ts#L133)
 
 Create a child record and associated it to the collection
 
@@ -1277,7 +1276,7 @@ If initialValue is specified, it is used as the initial value to start the accum
 reload(options?: BaseFinderOptions): Promise<LegacyManyArray<T>>;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-many-array.ts:126](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/store/-private/record-arrays/legacy-many-array.ts#L126)
+Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-many-array.ts:126](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/store/-private/record-arrays/legacy-many-array.ts#L126)
 
 Reloads all of the records in the manyArray. If the manyArray
 holds a relationship that was originally fetched using a links url
@@ -1888,13 +1887,13 @@ when they will be absent when used in a 'with' statement.
 #### \[iterator]?
 
 ```ts
-optional [iterator]?: boolean;
+[iterator]?: boolean;
 ```
 
 #### \[unscopables]?
 
 ```ts
-readonly optional [unscopables]?: boolean;
+readonly [unscopables]?: boolean;
 ```
 
 Is an object whose properties have the value 'true'
@@ -1903,121 +1902,121 @@ when they will be absent when used in a 'with' statement.
 #### at?
 
 ```ts
-optional at?: boolean;
+at?: boolean;
 ```
 
 #### concat?
 
 ```ts
-optional concat?: boolean;
+concat?: boolean;
 ```
 
 #### copyWithin?
 
 ```ts
-optional copyWithin?: boolean;
+copyWithin?: boolean;
 ```
 
 #### entries?
 
 ```ts
-optional entries?: boolean;
+entries?: boolean;
 ```
 
 #### every?
 
 ```ts
-optional every?: boolean;
+every?: boolean;
 ```
 
 #### fill?
 
 ```ts
-optional fill?: boolean;
+fill?: boolean;
 ```
 
 #### filter?
 
 ```ts
-optional filter?: boolean;
+filter?: boolean;
 ```
 
 #### find?
 
 ```ts
-optional find?: boolean;
+find?: boolean;
 ```
 
 #### findIndex?
 
 ```ts
-optional findIndex?: boolean;
+findIndex?: boolean;
 ```
 
 #### findLast?
 
 ```ts
-optional findLast?: boolean;
+findLast?: boolean;
 ```
 
 #### findLastIndex?
 
 ```ts
-optional findLastIndex?: boolean;
+findLastIndex?: boolean;
 ```
 
 #### flat?
 
 ```ts
-optional flat?: boolean;
+flat?: boolean;
 ```
 
 #### flatMap?
 
 ```ts
-optional flatMap?: boolean;
+flatMap?: boolean;
 ```
 
 #### forEach?
 
 ```ts
-optional forEach?: boolean;
+forEach?: boolean;
 ```
 
 #### includes?
 
 ```ts
-optional includes?: boolean;
+includes?: boolean;
 ```
 
 #### indexOf?
 
 ```ts
-optional indexOf?: boolean;
+indexOf?: boolean;
 ```
 
 #### join?
 
 ```ts
-optional join?: boolean;
+join?: boolean;
 ```
 
 #### keys?
 
 ```ts
-optional keys?: boolean;
+keys?: boolean;
 ```
 
 #### lastIndexOf?
 
 ```ts
-optional lastIndexOf?: boolean;
+lastIndexOf?: boolean;
 ```
 
 #### length?
 
 ```ts
-optional length?: boolean;
+length?: boolean;
 ```
 
 Gets or sets the length of the array. This is a number one higher than the highest index in the array.
@@ -2025,115 +2024,115 @@ Gets or sets the length of the array. This is a number one higher than the highe
 #### map?
 
 ```ts
-optional map?: boolean;
+map?: boolean;
 ```
 
 #### pop?
 
 ```ts
-optional pop?: boolean;
+pop?: boolean;
 ```
 
 #### push?
 
 ```ts
-optional push?: boolean;
+push?: boolean;
 ```
 
 #### reduce?
 
 ```ts
-optional reduce?: boolean;
+reduce?: boolean;
 ```
 
 #### reduceRight?
 
 ```ts
-optional reduceRight?: boolean;
+reduceRight?: boolean;
 ```
 
 #### reverse?
 
 ```ts
-optional reverse?: boolean;
+reverse?: boolean;
 ```
 
 #### shift?
 
 ```ts
-optional shift?: boolean;
+shift?: boolean;
 ```
 
 #### slice?
 
 ```ts
-optional slice?: boolean;
+slice?: boolean;
 ```
 
 #### some?
 
 ```ts
-optional some?: boolean;
+some?: boolean;
 ```
 
 #### sort?
 
 ```ts
-optional sort?: boolean;
+sort?: boolean;
 ```
 
 #### splice?
 
 ```ts
-optional splice?: boolean;
+splice?: boolean;
 ```
 
 #### toLocaleString?
 
 ```ts
-optional toLocaleString?: boolean;
+toLocaleString?: boolean;
 ```
 
 #### toReversed?
 
 ```ts
-optional toReversed?: boolean;
+toReversed?: boolean;
 ```
 
 #### toSorted?
 
 ```ts
-optional toSorted?: boolean;
+toSorted?: boolean;
 ```
 
 #### toSpliced?
 
 ```ts
-optional toSpliced?: boolean;
+toSpliced?: boolean;
 ```
 
 #### toString?
 
 ```ts
-optional toString?: boolean;
+toString?: boolean;
 ```
 
 #### unshift?
 
 ```ts
-optional unshift?: boolean;
+unshift?: boolean;
 ```
 
 #### values?
 
 ```ts
-optional values?: boolean;
+values?: boolean;
 ```
 
 #### with?
 
 ```ts
-optional with?: boolean;
+with?: boolean;
 ```
 
 #### Inherited from
@@ -2148,7 +2147,7 @@ optional with?: boolean;
 isLoaded: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-many-array.ts:100](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/store/-private/record-arrays/legacy-many-array.ts#L100)
+Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-many-array.ts:100](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/store/-private/record-arrays/legacy-many-array.ts#L100)
 
 The loading state of this array
 
@@ -2177,7 +2176,7 @@ links:
   | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-many-array.ts:84](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/store/-private/record-arrays/legacy-many-array.ts#L84)
+Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-many-array.ts:84](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/store/-private/record-arrays/legacy-many-array.ts#L84)
 
 The links for the has-many relationship, as returned in the
 relationship's payload from the server. Used to refetch the
@@ -2191,7 +2190,7 @@ relationship when reloading.
 meta: ObjectValue | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-many-array.ts:75](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/store/-private/record-arrays/legacy-many-array.ts#L75)
+Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-many-array.ts:75](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/store/-private/record-arrays/legacy-many-array.ts#L75)
 
 The meta data for the has-many relationship, as returned in the
 relationship's payload from the server.
@@ -2204,7 +2203,7 @@ relationship's payload from the server.
 save: () => Promise<LegacyManyArray<T>>;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-many-array.ts:154](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/store/-private/record-arrays/legacy-many-array.ts#L154)
+Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-many-array.ts:154](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/store/-private/record-arrays/legacy-many-array.ts#L154)
 
 Saves all of the records in the `ManyArray`.
 

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/request/types/Handler.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/request/types/Handler.md
 description: >-
   An object with a `request` method that a RequestManager calls to fulfill a
   request, either itself or by calling `next` to pass it along.
@@ -18,7 +17,7 @@ interface Handler {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/request/-private/types.ts:266](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/request/-private/types.ts#L266)
+Defined in: [warp-drive-packages/core/src/request/-private/types.ts:266](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/request/-private/types.ts#L266)
 
 Requests are fulfilled by handlers. A handler receives the request context
 as well as a `next` function with which to pass along a request to the next
@@ -140,7 +139,7 @@ request<T = unknown>(context: RequestContext, next: NextFn<T>):
 | Future<T>;
 ```
 
-Defined in: [warp-drive-packages/core/src/request/-private/types.ts:274](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/request/-private/types.ts#L274)
+Defined in: [warp-drive-packages/core/src/request/-private/types.ts:274](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/request/-private/types.ts#L274)
 
 Method to implement to handle requests. Receives the request
 context and a nextFn to call to pass-along the request to

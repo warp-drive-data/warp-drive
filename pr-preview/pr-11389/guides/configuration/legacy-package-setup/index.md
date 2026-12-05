@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/configuration/legacy-package-setup.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/configuration/legacy-package-setup.md
 description: >-
   Install the pre-unification @ember-data/* and @warp-drive/* packages with
   exact pinned versions, for apps still on the legacy multi-package setup rather
@@ -20,7 +19,7 @@ Curious? Read the [RFC](https://rfcs.emberjs.com/id/1075-warp-drive-package-unif
 
 # Configuration
 
-***Warp*Drive** is highly configurable. The library is designed as a series of small packages with clear
+**_War&#x70;_&#x44;rive** is highly configurable. The library is designed as a series of small packages with clear
 interface-driven boundaries between each other and brought together by configuration.
 
 Below, we detail the installation for the most common configurations.

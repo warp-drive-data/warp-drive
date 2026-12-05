@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/schema/fields/types/DerivedField.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/schema/fields/types/DerivedField.md
 description: >-
   Field schema of kind `derived` for a read-only, memoized value computed by a
   registered derivation and never cached or sent to the server.
@@ -17,7 +16,7 @@ interface DerivedField {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1009](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L1009)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1009](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L1009)
 
 Represents a field whose value is derived
 from other fields in the schema.
@@ -43,7 +42,7 @@ that may not be loaded should be avoided.
 kind: "derived";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1015](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L1015)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1015](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L1015)
 
 The kind of field this is.
 
@@ -55,7 +54,7 @@ The kind of field this is.
 name: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1022](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L1022)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1022](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L1022)
 
 The name of the field.
 
@@ -64,10 +63,10 @@ The name of the field.
 ### options?
 
 ```ts
-optional options?: ObjectValue;
+options?: ObjectValue;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1053](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L1053)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1053](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L1053)
 
 Options to pass to the derivation, if any
 
@@ -82,7 +81,7 @@ options schema.
 type: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1043](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L1043)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1043](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L1043)
 
 The name of the derivation to use.
 

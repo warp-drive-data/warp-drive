@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/experiments/worker-fetch.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/experiments/worker-fetch.md
 description: >-
   Experimental `WorkerFetch` request handler that sends requests from the main
   thread to a `DataWorker` and settles them with its responses.

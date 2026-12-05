@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/requests/using-just-fetch.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/requests/using-just-fetch.md
 description: >-
   Make requests with a standalone RequestManager and the Fetch handler without a
   Store, and know what you give up by skipping the Store's cache; draft page.
@@ -33,10 +32,10 @@ store.request({ url: '/users' })
 This is because most applications will want access to features only available when
 using the store such as reactive-data, advanced caching, and relational mapping.
 
-Out of the box, the entire ***Warp*Drive** experience is optimized to be small and
+Out of the box, the entire **_War&#x70;_&#x44;rive** experience is optimized to be small and
 fast. However, if all your application needs is a pipeline to help you manage requests
 in a conventional way (or that plus reactive promise states / reactive control flow) then
-its possible to use an even more minimal ***Warp*Drive** setup.
+its possible to use an even more minimal **_War&#x70;_&#x44;rive** setup.
 
 This guide covers how to do so.
 

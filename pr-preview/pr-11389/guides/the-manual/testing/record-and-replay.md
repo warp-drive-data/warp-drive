@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/testing/record-and-replay.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/testing/record-and-replay.md
 ---
 
 # Recording and replaying

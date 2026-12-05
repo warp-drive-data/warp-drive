@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/model/migration-support/types/WithLegacy.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/model/migration-support/types/WithLegacy.md
 description: >-
   Legacy type that adds the `Model`-style state flags and methods (`save`,
   `isNew`, `errors`, etc.) that `withDefaults` provides to a LegacyMode record
@@ -15,7 +14,7 @@ description: >-
 type WithLegacy<T extends TypedRecordInstance> = T & LegacyModeRecord<T>;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/model/migration-support.ts:212](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/legacy/src/model/migration-support.ts#L212)
+Defined in: [warp-drive-packages/legacy/src/model/migration-support.ts:212](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/legacy/src/model/migration-support.ts#L212)
 
 A Type utility that enables quickly adding type information for the fields
 defined by `import { withDefaults } from '@warp-drive/legacy/model/migration-support'`.

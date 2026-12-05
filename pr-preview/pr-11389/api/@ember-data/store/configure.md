@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@ember-data/store/configure.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@ember-data/store/configure.md
 description: >-
   Re-exports `setupSignals`, which configures the signals implementation
   WarpDrive uses for reactivity.

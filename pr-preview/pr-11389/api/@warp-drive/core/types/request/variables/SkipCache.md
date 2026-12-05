@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/request/variables/SkipCache.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/request/variables/SkipCache.md
 description: >-
   Symbol key for a request's `cacheOptions` that, when true, makes the request
   bypass the CacheHandler so it neither resolves from nor updates the cache.
@@ -12,7 +11,7 @@ description: >-
 const SkipCache: "___(unique) Symbol(SkipCache)";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:36](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/request.ts#L36)
+Defined in: [warp-drive-packages/core/src/types/request.ts:36](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/request.ts#L36)
 
 A [cacheOptions](../types/RequestInfo.md#cacheoptions) flag which, when set,
 signals that a request should never be handled by the cache-manager and

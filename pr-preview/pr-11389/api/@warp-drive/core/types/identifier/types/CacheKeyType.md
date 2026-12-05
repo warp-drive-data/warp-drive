@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/identifier/types/CacheKeyType.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/identifier/types/CacheKeyType.md
 description: >-
   Which cache bucket a key belongs to: `'record'` for resource keys or
   `'document'` for request keys.
@@ -12,7 +11,7 @@ description: >-
 type CacheKeyType = "record" | "document";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/identifier.ts:40](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/identifier.ts#L40)
+Defined in: [warp-drive-packages/core/src/types/identifier.ts:40](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/identifier.ts#L40)
 
 Identifies which "bucket" of the cache a key belongs to: resources
 (`'record'`, see [ResourceKey](ResourceKey.md)) or request documents

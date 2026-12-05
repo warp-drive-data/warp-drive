@@ -1,12 +1,11 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/eslint-plugin-warp-drive/variables/export=.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/eslint-plugin-warp-drive/variables/export=.md
 ---
 
 # &#x20;export=
 
 ```ts
-export=: {
+"export=": {
   meta: {
      name: string;
      version: string;
@@ -15,7 +14,7 @@ export=: {
 };
 ```
 
-Defined in: [index.js:12](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/packages/eslint-plugin-warp-drive/src/index.js#L12)
+Defined in: [index.js:12](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/packages/eslint-plugin-warp-drive/src/index.js#L12)
 
 ## Type Declaration
 

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/experiments/pagination/functions/getPaginationCache.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/experiments/pagination/functions/getPaginationCache.md
 description: >-
   Experimental: returns the shared pagination cache for a collection's `first`
   or `self` link, creating it on first use.
@@ -14,7 +13,7 @@ description: >-
 function getPaginationCache<RT, E>(key: string): PaginationCache<RT, E>;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-cache.ts:259](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-cache.ts#L259)
+Defined in: [warp-drive-packages/core/src/signals/pagination-cache.ts:259](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-cache.ts#L259)
 
 Get the shared [PaginationCache](../types/PaginationCache.md) for a given cache key (the collection's
 `first` or `self` link). Returns the same instance for the same key for the

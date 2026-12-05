@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/schema/fields/types/SchemaArrayField.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/schema/fields/types/SchemaArrayField.md
 description: >-
   Field schema of kind `schema-array` for an array of objects described by an
   `ObjectSchema`, with options for member identity keys and polymorphism.
@@ -18,7 +17,7 @@ interface SchemaArrayField {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:818](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L818)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:818](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L818)
 
 Represents a field whose value is an array
 of objects with a well-defined structure
@@ -38,7 +37,7 @@ use 'array' instead.
 kind: "schema-array";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:824](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L824)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:824](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L824)
 
 The kind of field this is.
 
@@ -50,7 +49,7 @@ The kind of field this is.
 name: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:831](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L831)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:831](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L831)
 
 The name of the field.
 
@@ -59,7 +58,7 @@ The name of the field.
 ### options?
 
 ```ts
-optional options?: {
+options?: {
   arrayExtensions?: string[];
   defaultValue?: boolean;
   key?: string;
@@ -69,7 +68,7 @@ optional options?: {
 };
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:901](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L901)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:901](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L901)
 
 Options for configuring the behavior of the
 SchemaArray.
@@ -104,7 +103,7 @@ Valid options are:
 #### arrayExtensions?
 
 ```ts
-optional arrayExtensions?: string[];
+arrayExtensions?: string[];
 ```
 
 ::: warning ⚠️ Dangerous Feature Ahead
@@ -112,7 +111,7 @@ optional arrayExtensions?: string[];
 
 Configures which extensions this array is allowed to use.
 Extensions are registered with the store's schema service
-via [SchemaService.CAUTION\_MEGA\_DANGER\_ZONE\_registerExtension](../../schema-service/types/SchemaService.md#caution_mega_danger_zone_registerextension)
+via [SchemaService.CAUTION_MEGA_DANGER_ZONE_registerExtension](../../schema-service/types/SchemaService.md#caution_mega_danger_zone_registerextension)
 
 Extensions should only be used for temporary enhancements
 to arrays to support migrating away from deprecated behaviors
@@ -121,7 +120,7 @@ such as Ember's "ArrayLike" and FragmentArray from ember-data-model-fragments
 #### defaultValue?
 
 ```ts
-optional defaultValue?: boolean;
+defaultValue?: boolean;
 ```
 
 If true, if no value for this field exists in the cache,
@@ -131,7 +130,7 @@ as opposed to the field's value being `null`.
 #### key?
 
 ```ts
-optional key?: string;
+key?: string;
 ```
 
 Configures how the SchemaArray determines whether
@@ -157,7 +156,7 @@ Valid options are:
 #### objectExtensions?
 
 ```ts
-optional objectExtensions?: string[];
+objectExtensions?: string[];
 ```
 
 ::: warning ⚠️ Dangerous Feature Ahead
@@ -166,7 +165,7 @@ optional objectExtensions?: string[];
 Configures which extensions this object should use.
 
 Extensions are registered with the store's schema service
-via [SchemaService.CAUTION\_MEGA\_DANGER\_ZONE\_registerExtension](../../schema-service/types/SchemaService.md#caution_mega_danger_zone_registerextension)
+via [SchemaService.CAUTION_MEGA_DANGER_ZONE_registerExtension](../../schema-service/types/SchemaService.md#caution_mega_danger_zone_registerextension)
 
 Extensions should only be used for temporary enhancements
 to objects to support migrating away from deprecated patterns
@@ -175,7 +174,7 @@ like custom getters, computeds, and methods
 #### polymorphic?
 
 ```ts
-optional polymorphic?: boolean;
+polymorphic?: boolean;
 ```
 
 Whether this SchemaArray is Polymorphic.
@@ -185,7 +184,7 @@ If the SchemaArray is polymorphic, `options.type` must also be supplied.
 #### type?
 
 ```ts
-optional type?: string;
+type?: string;
 ```
 
 If the SchemaArray is Polymorphic, the key on the raw cache data to use
@@ -206,10 +205,10 @@ Valid options are:
 ### sourceKey?
 
 ```ts
-optional sourceKey?: string;
+sourceKey?: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:855](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L855)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:855](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L855)
 
 The name of the field as returned by the API
 and inserted into the [Cache](../../../cache/types/Cache.md) if it differs
@@ -240,7 +239,7 @@ This option is only needed when the value differs from name.
 type: string | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:870](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L870)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:870](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L870)
 
 If the SchemaArray is not polymorphic:
 

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/record/types/TypeFromInstanceOrString.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/record/types/TypeFromInstanceOrString.md
 description: >-
   Type utility giving a record type's `[Type]` resource type string, or `string`
   if it declares none.
@@ -12,7 +11,7 @@ description: >-
 type TypeFromInstanceOrString<T> = T extends TypedRecordInstance ? T[typeof Type] : string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/record.ts:55](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/record.ts#L55)
+Defined in: [warp-drive-packages/core/src/types/record.ts:55](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/record.ts#L55)
 
 A type utility that extracts the Type if available,
 otherwise it returns string

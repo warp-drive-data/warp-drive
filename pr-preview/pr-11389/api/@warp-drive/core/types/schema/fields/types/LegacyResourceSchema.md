@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/schema/fields/types/LegacyResourceSchema.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/schema/fields/types/LegacyResourceSchema.md
 description: >-
   Schema describing a LegacyMode resource type, marked `legacy: true`, with its
   identity field, fields, traits, and optional extensions.
@@ -19,7 +18,7 @@ interface LegacyResourceSchema {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:2361](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L2361)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:2405](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L2405)
 
 Represents a schema for a primary resource in LegacyMode
 
@@ -38,7 +37,7 @@ response documents.
 fields: LegacyModeFieldSchema[];
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:2405](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L2405)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:2449](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L2449)
 
 The fields that make up the shape of the resource
 
@@ -50,7 +49,7 @@ The fields that make up the shape of the resource
 identity: IdentityField;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:2378](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L2378)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:2422](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L2422)
 
 This should be an IdentityField.
 
@@ -66,7 +65,7 @@ for records in legacy mode, but this is not required.
 legacy: true;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:2367](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L2367)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:2411](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L2411)
 
 A flag indicating that this is a legacy resource schema
 
@@ -75,10 +74,10 @@ A flag indicating that this is a legacy resource schema
 ### objectExtensions?
 
 ```ts
-optional objectExtensions?: string[];
+objectExtensions?: string[];
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:2432](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L2432)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:2476](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L2476)
 
 ::: warning ⚠️ Dangerous Feature Ahead
 :::
@@ -86,7 +85,7 @@ Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:2432](https://g
 Configures which extensions this resource should use.
 
 Extensions are registered with the store's schema service
-via [SchemaService.CAUTION\_MEGA\_DANGER\_ZONE\_registerExtension](../../schema-service/types/SchemaService.md#caution_mega_danger_zone_registerextension)
+via [SchemaService.CAUTION_MEGA_DANGER_ZONE_registerExtension](../../schema-service/types/SchemaService.md#caution_mega_danger_zone_registerextension)
 
 Extensions should only be used for temporary enhancements
 to objects to support migrating away from deprecated patterns
@@ -97,10 +96,10 @@ like custom getters, computeds, and methods
 ### traits?
 
 ```ts
-optional traits?: string[];
+traits?: string[];
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:2417](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L2417)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:2461](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L2461)
 
 A list of traits that this resource implements. The fields for these
 traits should still be defined in the fields array.
@@ -117,7 +116,7 @@ type that is never defined as a schema.
 type: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:2398](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L2398)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:2442](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L2442)
 
 The name of the schema
 

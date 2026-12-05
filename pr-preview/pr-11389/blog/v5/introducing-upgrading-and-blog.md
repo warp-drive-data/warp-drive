@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/blog/v5/introducing-upgrading-and-blog.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/blog/v5/introducing-upgrading-and-blog.md
 description: >-
   Learn why WarpDrive 5.10 added the permanent Upgrading and Blog sections to
   warp-drive.io and where the former /guides/migrating/ pages now live.
@@ -20,7 +19,7 @@ this:
 * **[Upgrading](/upgrading/)** — major-version upgrade guides, and eventually deprecation
   guidance and feature-specific migration guides, organized by major version.
 * **Blog** (this section) — release posts and other announcements, dual-published here so
-  that non-Ember consumers of ***Warp*Drive**\* don't have to go looking for them on
+  that non-Ember consumers of **_War&#x70;_&#x44;rive**\* don't have to go looking for them on
   [blog.emberjs.com](https://blog.emberjs.com/).
 
 Both sections share the same guarantee: **a published URL here is never renamed and never

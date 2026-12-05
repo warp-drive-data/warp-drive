@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/experiments.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/experiments.md
 description: >-
   Experimental WarpDrive features not yet through an RFC, one entry point each,
   including the SharedWorker-based `DataWorker` and `ImageWorker`, browser
@@ -11,7 +10,7 @@ description: >-
 
 :::danger ⚠️ Experimental, use at your own risk
 Everything in this package is an experiment we are developing for possible inclusion in
-***Warp*Drive**. Nothing here has been through an RFC, and any of it may change or be removed in
+**_War&#x70;_&#x44;rive**. Nothing here has been through an RFC, and any of it may change or be removed in
 a minor release. Read the [Experiments guide](/guides/the-manual/experiments/) before depending on
 any of it.
 :::

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core-types/symbols.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core-types/symbols.md
 description: >-
   Legacy alias re-exporting `@warp-drive/core/types/symbols`, the symbols that
   brand typed records with their store, type, and request signature; new code

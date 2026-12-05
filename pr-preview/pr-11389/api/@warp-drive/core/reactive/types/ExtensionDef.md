@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive/types/ExtensionDef.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive/types/ExtensionDef.md
 description: >-
   One normalized feature of a schema extension, tagged by kind as a method, a
   readonly or mutable value, or a getter/setter accessor.
@@ -37,7 +36,7 @@ type ExtensionDef =
 };
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:196](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L196)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:199](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L199)
 
 Describes one feature added to a resource by a schema extension, as
 classified by processExtension from the property descriptor it

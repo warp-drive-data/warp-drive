@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/serializer/json-api/classes/JSONAPISerializer.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/serializer/json-api/classes/JSONAPISerializer.md
 description: >-
   Legacy serializer that normalizes and serializes record payloads following the
   JSON:API spec.
@@ -10,7 +9,7 @@ description: >-
 
 # &#x20;JSONAPISerializer&#x20;
 
-Defined in: [warp-drive-packages/legacy/src/serializer/json-api.ts:148](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/legacy/src/serializer/json-api.ts#L148)
+Defined in: [warp-drive-packages/legacy/src/serializer/json-api.ts:148](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/legacy/src/serializer/json-api.ts#L148)
 
 :::danger
 ⚠️ This is LEGACY documentation for a feature that is no longer encouraged to be used.

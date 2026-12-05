@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/schema/concepts.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/schema/concepts.md
 description: >-
   Types for the functions schemas reference by name: `Transformation` to convert
   field values, `Derivation` for computed fields and `HashFn` for object

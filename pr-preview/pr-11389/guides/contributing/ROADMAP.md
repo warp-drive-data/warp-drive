@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/contributing/ROADMAP.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/contributing/ROADMAP.md
 description: >-
   Check which Polaris edition goals WarpDrive has shipped or still has open,
   what is planned beyond Polaris, and which features and deprecations land in

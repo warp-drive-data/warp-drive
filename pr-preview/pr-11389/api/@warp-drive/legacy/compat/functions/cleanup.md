@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/compat/functions/cleanup.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/compat/functions/cleanup.md
 description: >-
   Legacy store teardown hook that destroys every adapter and serializer instance
   the store has cached.
@@ -14,7 +13,7 @@ description: >-
 function cleanup(this: Store$1): void;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat.ts:398](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/legacy/src/compat.ts#L398)
+Defined in: [warp-drive-packages/legacy/src/compat.ts:398](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/legacy/src/compat.ts#L398)
 
 Destroys any adapters/serializers the legacy network layer has created
 for this store, invoked when the store itself is destroyed.

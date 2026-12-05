@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/request/functions/withReactiveResponse.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/request/functions/withReactiveResponse.md
 description: >-
   Types a request object so its response resolves as a `ReactiveDataDocument` of
   the given data and meta types; no runtime effect.
@@ -10,11 +9,11 @@ description: >-
 
 ```ts
 function withReactiveResponse<T, M extends ObjectValue | undefined = ObjectValue | undefined, E extends object = object, EM extends ObjectValue | undefined = M>(obj: RequestInfo): RequestInfo<ReactiveDataDocument<T, M, E, EM>> & {
-  ___(unique) Symbol(RequestSignature): ReactiveDataDocument<T, M, E, EM>;
+  "___(unique) Symbol(RequestSignature)": ReactiveDataDocument<T, M, E, EM>;
 };
 ```
 
-Defined in: [warp-drive-packages/core/src/request.ts:103](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/request.ts#L103)
+Defined in: [warp-drive-packages/core/src/request.ts:103](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/request.ts#L103)
 
 Brands the supplied object with the supplied response type
 wrapped in [ReactiveDataDocument](../../reactive/types/ReactiveDataDocument.md). This is a convenience for
@@ -77,3 +76,7 @@ result.content.meta?.total; // number | undefined
 [`RequestInfo`](../../types/request/types/RequestInfo.md)
 
 ## Returns
+
+[`RequestInfo`](../../types/request/types/RequestInfo.md)<[`ReactiveDataDocument`](../../reactive/types/ReactiveDataDocument.md)<`T`, `M`, `E`, `EM`>> & {
+`"___(unique) Symbol(RequestSignature)"`: [`ReactiveDataDocument`](../../reactive/types/ReactiveDataDocument.md)<`T`, `M`, `E`, `EM`>;
+}

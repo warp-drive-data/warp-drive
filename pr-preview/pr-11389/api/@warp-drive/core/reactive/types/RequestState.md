@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive/types/RequestState.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive/types/RequestState.md
 description: >-
   The reactive pending, fulfilled, rejected, or cancelled state of a request
   `Future`, as returned by `getRequestState`.
@@ -16,7 +15,7 @@ type RequestState<RT = unknown, E extends StructuredErrorDocument = StructuredEr
 | CancelledRequest<RT, E>;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-state.ts:644](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-state.ts#L644)
+Defined in: [warp-drive-packages/core/src/signals/request-state.ts:644](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-state.ts#L644)
 
 RequestState extends the concept of [PromiseState](PromiseState.md) to provide a reactive
 wrapper for a request [Future](../../request/types/Future.md) which allows you write declarative code

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/utilities/string/functions/camelize.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/utilities/string/functions/camelize.md
 description: >-
   Converts dashed, underscored, dotted, or spaced strings to lowerCamelCase,
   such as `action_name` to `actionName`.
@@ -12,7 +11,7 @@ description: >-
 function camelize(str: string): string;
 ```
 
-Defined in: [-private/string/transform.ts:62](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/utilities/src/-private/string/transform.ts#L62)
+Defined in: [-private/string/transform.ts:62](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/utilities/src/-private/string/transform.ts#L62)
 
 Returns the lowerCamelCase form of a string.
 

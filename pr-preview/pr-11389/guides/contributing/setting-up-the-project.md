@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/contributing/setting-up-the-project.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/contributing/setting-up-the-project.md
 description: >-
   Set up a WarpDrive contributor checkout: install mise, pnpm, and mkcert, run
   `pnpm install`, create holodeck certs, and use `pnpm start` plus `pnpm sync`
@@ -67,7 +66,7 @@ pnpm dlx @warp-drive/holodeck ensure-cert
 The project's packages will build whenever `pnpm install` is run. They can be rebuilt by running `pnpm prepare`.
 
 Both `install` and `prepare` will ensure turbo cache is ignored so that pnpm will automatically update "hardlinks" for
-the build output files in the node\_modules directory of the various other packages and test apps that depend upon the package.
+the build output files in the node_modules directory of the various other packages and test apps that depend upon the package.
 
 However, this is pretty slow for development, so a fast albeit slightly manual approach is available for development
 by running the below commands in order:

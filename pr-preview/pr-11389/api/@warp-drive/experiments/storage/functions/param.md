@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/experiments/storage/functions/param.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/experiments/storage/functions/param.md
 description: >-
   Experimental decorator that marks a storage resource field as a URL query
   parameter, recording how to serialize it for a router integration.
@@ -14,7 +13,7 @@ description: >-
 function param(config: ParamConfig): PropertyDecorator;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/storage/query-params.ts:121](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/experiments/src/storage/query-params.ts#L121)
+Defined in: [warp-drive-packages/experiments/src/storage/query-params.ts:121](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/experiments/src/storage/query-params.ts#L121)
 
 Decorator which marks a field as a query parameter.
 

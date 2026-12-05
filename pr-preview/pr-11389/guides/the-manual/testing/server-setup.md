@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/testing/server-setup.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/testing/server-setup.md
 ---
 
 # Server setup
@@ -31,9 +30,9 @@ choco install mkcert
 
 :::
 
-You also need Node 24.21 or newer, and an app already built with ***Warp*Drive**'s build
+You also need Node 24.21 or newer, and an app already built with **_War&#x70;_&#x44;rive**'s build
 configuration. Holodeck's browser build reads the same build-time flags as the rest of
-***Warp*Drive**, so the pipeline that builds your tests has to supply them.
+**_War&#x70;_&#x44;rive**, so the pipeline that builds your tests has to supply them.
 
 ## Install the package
 
@@ -144,7 +143,7 @@ To serve the mock from the test suite's own origin, see [Common setups](./common
 Testem's `proxies` option cannot do it: holodeck accepts only HTTP/2, and `proxies` speaks
 HTTP/1.1 to its target.
 
-***Warp*Drive**'s own test apps use Diagnostic, so that is the path with test coverage behind it.
+**_War&#x70;_&#x44;rive**'s own test apps use Diagnostic, so that is the path with test coverage behind it.
 
 ## The port convention
 

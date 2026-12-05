@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/cookbook/paginating-post-queries.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/cookbook/paginating-post-queries.md
 description: >-
   Write a request handler that generates `next` links for a query sent as a
   `POST` or `QUERY`, so `next()` and the pagination primitives work when the

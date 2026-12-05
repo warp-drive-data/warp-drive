@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/utilities/types/UrlOptions.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/utilities/types/UrlOptions.md
 description: >-
   Any of the option shapes `buildBaseURL` accepts, one per request `op` plus a
   generic `resourcePath` form.
@@ -21,7 +20,7 @@ type UrlOptions =
   | GenericUrlOptions;
 ```
 
-Defined in: [index.ts:446](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/utilities/src/index.ts#L446)
+Defined in: [index.ts:446](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/utilities/src/index.ts#L446)
 
 The union of all `op`-specific option shapes accepted by [buildBaseURL](../functions/buildBaseURL.md), one of:
 

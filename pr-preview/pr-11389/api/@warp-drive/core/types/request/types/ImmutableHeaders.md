@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/request/types/ImmutableHeaders.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/request/types/ImmutableHeaders.md
 description: >-
   Read-only `Headers` that handlers see on a request, adding `toJSON` to
   serialize them as `[key, value]` pairs and an optional mutable `clone`.
@@ -26,7 +25,7 @@ interface ImmutableHeaders extends Headers {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:650](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/request.ts#L650)
+Defined in: [warp-drive-packages/core/src/types/request.ts:650](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/request.ts#L650)
 
 A read-only [Headers](https://developer.mozilla.org/docs/Web/API/Headers) instance, as passed to [Handlers](../../../request/types/Handler.md)
 via [ImmutableRequestInfo.headers](FindRecordRequestOptions.md#headers).
@@ -40,7 +39,7 @@ via [ImmutableRequestInfo.headers](FindRecordRequestOptions.md#headers).
 ### \[iterator]\()
 
 ```ts
-iterator: HeadersIterator<[string, string]>;
+[iterator](): HeadersIterator<[string, string]>;
 ```
 
 #### Returns
@@ -49,9 +48,7 @@ iterator: HeadersIterator<[string, string]>;
 
 #### Inherited from
 
-```ts
-Headers.[iterator]
-```
+`Headers.[iterator]`
 
 ***
 
@@ -81,19 +78,17 @@ The **`append()`** method of the Headers interface appends a new value onto an e
 
 #### Inherited from
 
-```ts
-Headers.append
-```
+`Headers.append`
 
 ***
 
 ### clone()?
 
 ```ts
-optional clone(): Headers;
+clone?(): Headers;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:654](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/request.ts#L654)
+Defined in: [warp-drive-packages/core/src/types/request.ts:654](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/request.ts#L654)
 
 Returns a mutable clone of these headers, if supported by the implementation.
 
@@ -125,9 +120,7 @@ The **`delete()`** method of the Headers interface deletes a header from the cur
 
 #### Inherited from
 
-```ts
-Headers.delete
-```
+`Headers.delete`
 
 ***
 
@@ -145,9 +138,7 @@ Returns an iterator allowing to go through all key/value pairs contained in this
 
 #### Inherited from
 
-```ts
-Headers.entries
-```
+`Headers.entries`
 
 ***
 
@@ -173,9 +164,7 @@ forEach(callbackfn: (value: string, key: string, parent: Headers) => void, thisA
 
 #### Inherited from
 
-```ts
-Headers.forEach
-```
+`Headers.forEach`
 
 ***
 
@@ -201,9 +190,7 @@ The **`get()`** method of the Headers interface returns a byte string of all the
 
 #### Inherited from
 
-```ts
-Headers.get
-```
+`Headers.get`
 
 ***
 
@@ -223,9 +210,7 @@ The **`getSetCookie()`** method of the Headers interface returns an array contai
 
 #### Inherited from
 
-```ts
-Headers.getSetCookie
-```
+`Headers.getSetCookie`
 
 ***
 
@@ -251,9 +236,7 @@ The **`has()`** method of the Headers interface returns a boolean stating whethe
 
 #### Inherited from
 
-```ts
-Headers.has
-```
+`Headers.has`
 
 ***
 
@@ -271,9 +254,7 @@ Returns an iterator allowing to go through all keys of the key/value pairs conta
 
 #### Inherited from
 
-```ts
-Headers.keys
-```
+`Headers.keys`
 
 ***
 
@@ -303,9 +284,7 @@ The **`set()`** method of the Headers interface sets a new value for an existing
 
 #### Inherited from
 
-```ts
-Headers.set
-```
+`Headers.set`
 
 ***
 
@@ -315,7 +294,7 @@ Headers.set
 toJSON(): [string, string][];
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:658](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/request.ts#L658)
+Defined in: [warp-drive-packages/core/src/types/request.ts:658](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/request.ts#L658)
 
 Returns the headers as an array of `[key, value]` pairs.
 
@@ -339,6 +318,4 @@ Returns an iterator allowing to go through all values of the key/value pairs con
 
 #### Inherited from
 
-```ts
-Headers.values
-```
+`Headers.values`

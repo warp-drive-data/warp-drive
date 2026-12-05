@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/alien-signals/install/types/ComposingSignalHooks.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/alien-signals/install/types/ComposingSignalHooks.md
 description: >-
   The signal hooks backed by the alien-signals graph, which other signals
   implementations register with.
@@ -14,7 +13,7 @@ interface ComposingSignalHooks extends Omit<SignalHooks<SignalNode>, "register">
 }
 ```
 
-Defined in: [install.ts:125](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/alien-signals/src/install.ts#L125)
+Defined in: [install.ts:125](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/alien-signals/src/install.ts#L125)
 
 The [SignalHooks](../../../core/configure/types/SignalHooks.md) that [buildSignalConfig](../functions/buildSignalConfig.md) returns, whose `register` hook accepts a
 [SignalIntegration](SignalIntegration.md).
@@ -31,7 +30,7 @@ The [SignalHooks](../../../core/configure/types/SignalHooks.md) that [buildSigna
 register: <K>(buildConfig: (options: HooksOptions) => SignalIntegration<K>) => void;
 ```
 
-Defined in: [install.ts:129](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/alien-signals/src/install.ts#L129)
+Defined in: [install.ts:129](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/alien-signals/src/install.ts#L129)
 
 Adds the [SignalIntegration](SignalIntegration.md) that `buildConfig` returns to the graph.
 

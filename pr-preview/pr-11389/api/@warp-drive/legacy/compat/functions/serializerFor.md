@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/compat/functions/serializerFor.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/compat/functions/serializerFor.md
 description: >-
   Legacy store method that returns the cached serializer for a model type,
   falling back to the `application` serializer, or `null` if neither exists.
@@ -16,7 +15,7 @@ function serializerFor(this: Store$1, modelName: string):
   | null;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat.ts:209](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/legacy/src/compat.ts#L209)
+Defined in: [warp-drive-packages/legacy/src/compat.ts:209](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/legacy/src/compat.ts#L209)
 
 Returns an instance of the serializer for a given type. For
 example, `serializerFor('person')` will return an instance of

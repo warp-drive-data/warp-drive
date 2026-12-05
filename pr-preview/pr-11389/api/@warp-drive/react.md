@@ -6,7 +6,7 @@ description: >-
 ---
 
 This package provides a React-specific reactivity integration, components and hooks for
-***Warp*Drive**. The [Guides](#guides) at the end of this page cover installing and using it.
+**_War&#x70;_&#x44;rive**. The [Guides](#guides) at the end of this page cover installing and using it.
 
 ## The Basics
 
@@ -145,9 +145,9 @@ for the full setup.
 ::: tip Derivations only track WarpDrive's signals
 With `@warp-drive/alien-signals/install`, memoized values such as
 [derived fields](/guides/the-manual/schemas/derivations.md) only recompute when a signal
-***Warp*Drive** manages changes. If a derivation reads state that only a framework tracks, such
+**_War&#x70;_&#x44;rive** manages changes. If a derivation reads state that only a framework tracks, such
 as an Ember `@tracked` property or a React `useState` value, it keeps returning its cached value
-when that state changes. Keep the state a derivation reads in ***Warp*Drive**, for instance as a
+when that state changes. Keep the state a derivation reads in **_War&#x70;_&#x44;rive**, for instance as a
 field on the resource it derives from.
 :::
 
@@ -223,7 +223,7 @@ By moving the access inside of `MyApp`, our reactive state is now a dependency o
 * [Configuration](/guides/configuration/): configure the build plugin and create a Store.
 * [Setup - React](/guides/configuration/react): provide the store to your components with
   `<StoreProvider />` and read it with `useStore`.
-* [Reactivity](/guides/the-manual/reactivity/): how ***Warp*Drive** uses signals to notify your UI.
+* [Reactivity](/guides/the-manual/reactivity/): how **_War&#x70;_&#x44;rive** uses signals to notify your UI.
 * [Making Requests](/guides/the-manual/requests/): make a request with `<Request />`, or with
   `getRequestState` inside a `<ReactiveContext />`.
 * [Reactive Control Flow](/guides/the-manual/reactivity/control-flow.md): render a request's

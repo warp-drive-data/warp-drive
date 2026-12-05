@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/skills/contributors/start-in-a-fresh-worktree.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/skills/contributors/start-in-a-fresh-worktree.md
 ---
 # Start In A Fresh Worktree
 

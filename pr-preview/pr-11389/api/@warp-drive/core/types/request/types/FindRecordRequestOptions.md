@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/request/types/FindRecordRequestOptions.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/request/types/FindRecordRequestOptions.md
 description: >-
   Shape of the `GET` request object that `findRecord` builders return for
   `store.request`, carrying the url, headers, and requested resource identifier.
@@ -19,7 +18,7 @@ type FindRecordRequestOptions<RT = unknown, T = unknown> = {
 };
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:140](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/request.ts#L140)
+Defined in: [warp-drive-packages/core/src/types/request.ts:140](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/request.ts#L140)
 
 The request shape produced by the `findRecord` request builders, for
 use with [Store.request](../../../classes/Store.md#request).
@@ -39,10 +38,10 @@ use with [Store.request](../../../classes/Store.md#request).
 ### cacheOptions?
 
 ```ts
-optional cacheOptions?: CacheOptions;
+cacheOptions?: CacheOptions;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:156](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/request.ts#L156)
+Defined in: [warp-drive-packages/core/src/types/request.ts:156](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/request.ts#L156)
 
 see [CacheOptions](CacheOptions.md)
 
@@ -54,7 +53,7 @@ see [CacheOptions](CacheOptions.md)
 headers: Headers;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:152](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/request.ts#L152)
+Defined in: [warp-drive-packages/core/src/types/request.ts:152](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/request.ts#L152)
 
 the headers to send with the request
 
@@ -66,7 +65,7 @@ the headers to send with the request
 method: "GET";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:148](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/request.ts#L148)
+Defined in: [warp-drive-packages/core/src/types/request.ts:148](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/request.ts#L148)
 
 the HTTP method to use
 
@@ -78,7 +77,7 @@ the HTTP method to use
 op: "findRecord";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:160](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/request.ts#L160)
+Defined in: [warp-drive-packages/core/src/types/request.ts:160](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/request.ts#L160)
 
 the name of the request operation
 
@@ -90,7 +89,7 @@ the name of the request operation
 records: [ResourceIdentifierObject<TypeFromInstanceOrString<T>>];
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:164](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/request.ts#L164)
+Defined in: [warp-drive-packages/core/src/types/request.ts:164](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/request.ts#L164)
 
 the resource being requested
 
@@ -102,6 +101,6 @@ the resource being requested
 url: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:144](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/request.ts#L144)
+Defined in: [warp-drive-packages/core/src/types/request.ts:144](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/request.ts#L144)
 
 the url to request

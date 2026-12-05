@@ -14,7 +14,7 @@ description: >-
 For an app still on these packages, see [Legacy Package Setup](/guides/configuration/legacy-package-setup/).
 :::
 
-Historically, this package configured ***Warp*Drive** to use EmberJS's reactivity system.
+Historically, this package configured **_War&#x70;_&#x44;rive** to use EmberJS's reactivity system.
 
 ## Migration Guide
 

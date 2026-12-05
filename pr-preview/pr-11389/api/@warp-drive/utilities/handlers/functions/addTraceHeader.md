@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/utilities/handlers/functions/addTraceHeader.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/utilities/handlers/functions/addTraceHeader.md
 description: >-
   Sets an `X-Amzn-Trace-Id` header carrying a per-request id and the tab id, so
   requests can be traced to their browser tab.
@@ -12,12 +11,12 @@ description: >-
 function addTraceHeader(headers: Headers): Headers;
 ```
 
-Defined in: [-private/handlers/utils.ts:60](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/utilities/src/-private/handlers/utils.ts#L60)
+Defined in: [-private/handlers/utils.ts:60](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/utilities/src/-private/handlers/utils.ts#L60)
 
 Adds the `X-Amzn-Trace-Id` header to support observability
 tooling around request routing.
 
-This makes use of the [TAB\_ID](../variables/TAB_ID.md) and [TAB\_ASSIGNED](../variables/TAB_ASSIGNED.md)
+This makes use of the [TAB_ID](../variables/TAB_ID.md) and [TAB_ASSIGNED](../variables/TAB_ASSIGNED.md)
 to enable tracking the browser tab of origin across multiple requests.
 
 Follows the template: `Root=1-${now}-${uuidv4};TabId=1-${epochSeconds}-${tab-uuid}`

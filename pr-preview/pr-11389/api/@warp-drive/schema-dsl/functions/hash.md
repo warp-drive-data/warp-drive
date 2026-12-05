@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/schema-dsl/functions/hash.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/schema-dsl/functions/hash.md
 description: >-
   Property decorator that compiles to the hash field an object schema uses as
   its identity, computed by a registered hash function.
@@ -12,7 +11,7 @@ description: >-
 function hash(options: HashOptions): (target: object, key: string) => void;
 ```
 
-Defined in: [fields/hash.ts:56](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/schema-dsl/src/fields/hash.ts#L56)
+Defined in: [fields/hash.ts:56](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/schema-dsl/src/fields/hash.ts#L56)
 
 **`Decorator`**
 

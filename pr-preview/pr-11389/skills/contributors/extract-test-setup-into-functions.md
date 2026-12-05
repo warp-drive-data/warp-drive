@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/skills/contributors/extract-test-setup-into-functions.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/skills/contributors/extract-test-setup-into-functions.md
 ---
 # Extract Test Setup Into Functions
 

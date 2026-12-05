@@ -8,7 +8,7 @@ description: >-
 
 &#x20;
 
-A TypeScript decorator DSL for authoring ***Warp*Drive** resource, object, and
+A TypeScript decorator DSL for authoring **_War&#x70;_&#x44;rive** resource, object, and
 trait schemas using familiar class syntax, compiled to plain `JSON` schemas
 at build time.
 

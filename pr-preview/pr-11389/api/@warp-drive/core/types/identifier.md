@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/identifier.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/identifier.md
 description: >-
   Types for the stable keys that reference cached data, `ResourceKey` for
   resources and `RequestKey` for request documents, plus their deprecated

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/utilities/handlers/classes/Gate.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/utilities/handlers/classes/Gate.md
 description: >-
   Request handler that wraps another handler and runs it only when a check
   function returns true for the request.
@@ -8,7 +7,7 @@ description: >-
 
 # &#x20;Gate
 
-Defined in: [-private/handlers/gated.ts:17](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/utilities/src/-private/handlers/gated.ts#L17)
+Defined in: [-private/handlers/gated.ts:17](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/utilities/src/-private/handlers/gated.ts#L17)
 
 ## Implements
 
@@ -22,7 +21,7 @@ Defined in: [-private/handlers/gated.ts:17](https://github.com/warp-drive-data/w
 new Gate(handler: Handler, checkFn: CheckFn): Gate;
 ```
 
-Defined in: [-private/handlers/gated.ts:27](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/utilities/src/-private/handlers/gated.ts#L27)
+Defined in: [-private/handlers/gated.ts:27](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/utilities/src/-private/handlers/gated.ts#L27)
 
 #### Parameters
 
@@ -48,7 +47,7 @@ request<T = unknown>(context: RequestContext, next: NextFn<T>):
 | Future<T>;
 ```
 
-Defined in: [-private/handlers/gated.ts:32](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/utilities/src/-private/handlers/gated.ts#L32)
+Defined in: [-private/handlers/gated.ts:32](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/utilities/src/-private/handlers/gated.ts#L32)
 
 Method to implement to handle requests. Receives the request
 context and a nextFn to call to pass-along the request to
@@ -77,9 +76,7 @@ other handlers.
 
 #### Implementation of
 
-```ts
-Handler.request
-```
+`Handler.request`
 
 ## Properties
 
@@ -89,7 +86,7 @@ Handler.request
 checkFn: CheckFn;
 ```
 
-Defined in: [-private/handlers/gated.ts:25](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/utilities/src/-private/handlers/gated.ts#L25)
+Defined in: [-private/handlers/gated.ts:25](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/utilities/src/-private/handlers/gated.ts#L25)
 
 The predicate used to decide whether [handler](#handler) should run for a given request.
 
@@ -101,6 +98,6 @@ The predicate used to decide whether [handler](#handler) should run for a given 
 handler: Handler;
 ```
 
-Defined in: [-private/handlers/gated.ts:21](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/utilities/src/-private/handlers/gated.ts#L21)
+Defined in: [-private/handlers/gated.ts:21](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/utilities/src/-private/handlers/gated.ts#L21)
 
 The wrapped handler to invoke when [checkFn](#checkfn) returns `true`.

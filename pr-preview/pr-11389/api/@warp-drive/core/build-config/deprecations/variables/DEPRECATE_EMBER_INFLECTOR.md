@@ -1,18 +1,17 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/build-config/deprecations/variables/DEPRECATE_EMBER_INFLECTOR.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/build-config/deprecations/variables/DEPRECATE_EMBER_INFLECTOR.md
 description: >-
   Deprecation flag for using ember-inflector for pluralization and
   singularization instead of the `@ember-data/request-utils/string` utilities.
 ---
 
-# &#x20;DEPRECATE\_EMBER\_INFLECTOR&#x20;
+# &#x20;DEPRECATE_EMBER_INFLECTOR&#x20;
 
 ```ts
 const DEPRECATE_EMBER_INFLECTOR: boolean;
 ```
 
-Defined in: [warp-drive-packages/build-config/src/deprecations.ts:497](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/build-config/src/deprecations.ts#L497)
+Defined in: [warp-drive-packages/build-config/src/deprecations.ts:497](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/build-config/src/deprecations.ts#L497)
 
 Deprecates the use of ember-inflector for pluralization and singularization in favor
 of the `@ember-data/request-utils` package.

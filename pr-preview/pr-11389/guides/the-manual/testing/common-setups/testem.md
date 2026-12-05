@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/testing/common-setups/testem.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/testing/common-setups/testem.md
 description: >-
   Forward holodeck's requests through testem's own server with its middleware
   option, so the suite pnpm test runs has one origin.

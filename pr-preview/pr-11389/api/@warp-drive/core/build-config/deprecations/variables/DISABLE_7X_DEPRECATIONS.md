@@ -1,21 +1,20 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/build-config/deprecations/variables/DISABLE_7X_DEPRECATIONS.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/build-config/deprecations/variables/DISABLE_7X_DEPRECATIONS.md
 description: >-
   Opt-in flag: set it to `false` to make deprecations backported from 6.x print
   and become resolvable; by default they stay silent and unresolvable.
 ---
 
-# &#x20;DISABLE\_7X\_DEPRECATIONS&#x20;
+# &#x20;DISABLE_7X_DEPRECATIONS&#x20;
 
 ```ts
 const DISABLE_7X_DEPRECATIONS: boolean;
 ```
 
-Defined in: [warp-drive-packages/build-config/src/deprecations.ts:571](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/build-config/src/deprecations.ts#L571)
+Defined in: [warp-drive-packages/build-config/src/deprecations.ts:571](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/build-config/src/deprecations.ts#L571)
 
 This is a special flag that can be used to opt-in early to receiving deprecations introduced in 6.x
-which have had their infra backported to 5.x versions of ***Warp*Drive**.
+which have had their infra backported to 5.x versions of **_War&#x70;_&#x44;rive**.
 
 When this flag is not present or set to `true`, the deprecations from the 6.x branch
 will not print their messages and the deprecation cannot be resolved.

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/cache/operations/types/AddToResourceRelationshipOperation.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/cache/operations/types/AddToResourceRelationshipOperation.md
 description: >-
   Cache operation passed to `cache.patch` that adds resources to a
   relationship's remote state, optionally at an index.
@@ -20,7 +19,7 @@ interface AddToResourceRelationshipOperation extends Op {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:204](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/cache/operations.ts#L204)
+Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:204](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/cache/operations.ts#L204)
 
 Adds the specified ResourceKeys to a relationship
 
@@ -36,7 +35,7 @@ Adds the specified ResourceKeys to a relationship
 field: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:213](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/cache/operations.ts#L213)
+Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:213](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/cache/operations.ts#L213)
 
 The name of the relationship to add to
 
@@ -45,10 +44,10 @@ The name of the relationship to add to
 ### index?
 
 ```ts
-optional index?: number;
+index?: number;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:221](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/cache/operations.ts#L221)
+Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:221](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/cache/operations.ts#L221)
 
 The index at which to insert the resource(s), if applicable
 
@@ -60,7 +59,7 @@ The index at which to insert the resource(s), if applicable
 op: "add";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:205](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/cache/operations.ts#L205)
+Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:205](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/cache/operations.ts#L205)
 
 The name of the [operation](Op.md)
 
@@ -76,7 +75,7 @@ The name of the [operation](Op.md)
 record: PersistedResourceKey;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:209](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/cache/operations.ts#L209)
+Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:209](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/cache/operations.ts#L209)
 
 The cache key for the resource whose relationship is being updated
 
@@ -90,6 +89,6 @@ value:
   | PersistedResourceKey<string>[];
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:217](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/cache/operations.ts#L217)
+Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:217](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/cache/operations.ts#L217)
 
 The resource(s) to add to the relationship

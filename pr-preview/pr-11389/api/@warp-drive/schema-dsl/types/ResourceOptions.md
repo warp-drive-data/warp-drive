@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/schema-dsl/types/ResourceOptions.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/schema-dsl/types/ResourceOptions.md
 description: >-
   Options for the `Resource` class decorator that select legacy-mode compilation
   and name the primary key property when no property uses `@id`.
@@ -15,7 +14,7 @@ interface ResourceOptions {
 }
 ```
 
-Defined in: [entities/resource.ts:19](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/schema-dsl/src/entities/resource.ts#L19)
+Defined in: [entities/resource.ts:19](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/schema-dsl/src/entities/resource.ts#L19)
 
 Options accepted by the [Resource](../functions/Resource.md) decorator.
 
@@ -24,10 +23,10 @@ Options accepted by the [Resource](../functions/Resource.md) decorator.
 ### identityField?
 
 ```ts
-optional identityField?: string;
+identityField?: string;
 ```
 
-Defined in: [entities/resource.ts:41](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/schema-dsl/src/entities/resource.ts#L41)
+Defined in: [entities/resource.ts:41](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/schema-dsl/src/entities/resource.ts#L41)
 
 The name of the property that serves as this resource's primary key,
 used only when no property on the class is decorated with [id](../functions/id.md).
@@ -41,10 +40,10 @@ omitted (and no [id](../functions/id.md) is present), the identity defaults to
 ### legacy?
 
 ```ts
-optional legacy?: boolean;
+legacy?: boolean;
 ```
 
-Defined in: [entities/resource.ts:29](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/schema-dsl/src/entities/resource.ts#L29)
+Defined in: [entities/resource.ts:29](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/schema-dsl/src/entities/resource.ts#L29)
 
 Compiles the class to a [LegacyResourceSchema](../../core/types/schema/fields/types/LegacyResourceSchema.md) for use with
 `@warp-drive/legacy/model` instead of a [PolarisResourceSchema](../../core/types/schema/fields/types/PolarisResourceSchema.md).

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/model-fragments.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/model-fragments.md
 description: >-
   Legacy helpers for migrating ember-data-model-fragments to WarpDrive schemas,
   including `withLegacy`, `withFragmentDefaults` and the `Fragment` and

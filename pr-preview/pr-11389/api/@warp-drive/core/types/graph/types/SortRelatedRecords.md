@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/graph/types/SortRelatedRecords.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/graph/types/SortRelatedRecords.md
 description: Graph operation that reorders the members of a to-many relationship.
 ---
 
@@ -15,7 +14,7 @@ interface SortRelatedRecords {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/graph.ts:139](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/graph.ts#L139)
+Defined in: [warp-drive-packages/core/src/types/graph.ts:139](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/graph.ts#L139)
 
 Reorders the state of a `to-many` relationship on the Graph.
 
@@ -27,7 +26,7 @@ Reorders the state of a `to-many` relationship on the Graph.
 field: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/graph.ts:151](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/graph.ts#L151)
+Defined in: [warp-drive-packages/core/src/types/graph.ts:151](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/graph.ts#L151)
 
 The name of the relationship to reorder
 
@@ -39,7 +38,7 @@ The name of the relationship to reorder
 op: "sortRelatedRecords";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/graph.ts:143](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/graph.ts#L143)
+Defined in: [warp-drive-packages/core/src/types/graph.ts:143](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/graph.ts#L143)
 
 The name of the operation
 
@@ -51,7 +50,7 @@ The name of the operation
 record: ResourceKey;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/graph.ts:147](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/graph.ts#L147)
+Defined in: [warp-drive-packages/core/src/types/graph.ts:147](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/graph.ts#L147)
 
 The cache key for the resource whose relationship is being reordered
 
@@ -63,6 +62,6 @@ The cache key for the resource whose relationship is being reordered
 value: ResourceKey[];
 ```
 
-Defined in: [warp-drive-packages/core/src/types/graph.ts:155](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/graph.ts#L155)
+Defined in: [warp-drive-packages/core/src/types/graph.ts:155](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/graph.ts#L155)
 
 The relationship's members in their new order

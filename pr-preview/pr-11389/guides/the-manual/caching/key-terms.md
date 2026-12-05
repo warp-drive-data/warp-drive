@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/caching/key-terms.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/caching/key-terms.md
 description: >-
   Learn the difference between StructuredDocument, ResourceDocument, and
   ReactiveDocument, and what ResourceType, ResourceKey, ResourceSchema, and
@@ -10,7 +9,7 @@ description: >-
 # Key Terminology
 
 The hardest part about learning a new tool or technology is often building a correct
-understanding of the terminology the project uses. In this ***Warp*Drive** is like all
+understanding of the terminology the project uses. In this **_War&#x70;_&#x44;rive** is like all
 other projects.
 
 As much as possible, we've tried to name things in ways we hope you will find intuitive, or at
@@ -23,7 +22,7 @@ be successful: [Documents](#documents) and [Resources](#resources).
 
 ## Documents
 
-***Warp*Drive** calls a few *tightly related* concepts "documents".
+**_War&#x70;_&#x44;rive** calls a few *tightly related* concepts "documents".
 
 1. [StructuredDocument](/api/@warp-drive/core/types/request/types/StructuredDocument), which is the resolved result of making a request with
    the `{ request, response, content }` signature.
@@ -40,7 +39,7 @@ For requests that don't use the cache, this is about as much as you need to know
 
 ## Resources
 
-Resources are ***Warp*Drive**'s term for discretely identifiable data.
+Resources are **_War&#x70;_&#x44;rive**'s term for discretely identifiable data.
 
 The most common example of a resource would be data matching a row in a database table. The table
 name would typically be it's `ResourceType` and it would have a `PrimaryKey`. For instance a "user"
@@ -51,7 +50,7 @@ discretely identifiable.
 
 But resources need not map to rows in a database - any named concept with a unique key value meaningful to your app's domain logic can be a resource.
 
-***Warp*Drive** distinguishes between documents and resources both because responses can contain zero, one, or many resources and because the same resource may be present in more than one response
+**_War&#x70;_&#x44;rive** distinguishes between documents and resources both because responses can contain zero, one, or many resources and because the same resource may be present in more than one response
 document.
 
 A `Resource` has a `ResourceType` (its name, a string), [`ResourceKey`](/api/@warp-drive/core/types/identifier/types/ResourceKey) (see [caching](./index.md)), a [`ResourceSchema`](/api/@warp-drive/core/types/schema/fields/types/ResourceSchema) (defining it's [fields](../schemas/index.md)), and its reactive wrapper - a [`ReactiveResource`](/api/@warp-drive/core/reactive/types/ReactiveResource).

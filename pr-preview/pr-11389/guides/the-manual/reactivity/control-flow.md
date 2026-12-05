@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/reactivity/control-flow.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/reactivity/control-flow.md
 description: >-
   Render request states declaratively with the Request component or
   getRequestState in Ember and React, handling loading, error, and retry without
@@ -9,7 +8,7 @@ description: >-
 
 # Reactive Control Flow
 
-***Warp*Drive** offers both a JavaScript API and a Component API for working with
+**_War&#x70;_&#x44;rive** offers both a JavaScript API and a Component API for working with
 requests. Both APIs offer a clean way of working with asynchronous data via reactive
 values and states instead of needing to switch into imperative code or async/await. This
 approach enables automatic cleanup when components dismount, unlocking [Intelligent Lifecycle Management]()

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/holodeck/mock/functions/GET.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/holodeck/mock/functions/GET.md
 description: >-
   Mocks a GET request to a url on the Holodeck server, returning a generated
   response with a default 200 status.
@@ -19,7 +18,7 @@ function GET(
 ): Promise<void>;
 ```
 
-Defined in: [mock.ts:74](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/packages/holodeck/src/mock.ts#L74)
+Defined in: [mock.ts:74](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/packages/holodeck/src/mock.ts#L74)
 
 Sets up Mocking for a GET request on the mock server
 for the supplied url.

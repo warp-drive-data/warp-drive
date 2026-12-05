@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/serializer.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/serializer.md
 description: >-
   Legacy serializer layer that converts data between an API's format and
   JSON:API for the adapter-based request flow.
@@ -44,7 +43,7 @@ The Serializer pattern was designed to transform data between your API's format 
 ### Modern Alternative
 
 Use [Handlers](/api/@warp-drive/core/request/types/Handler) with the [RequestManager](../../core/classes/RequestManager.md).
-Modern ***Warp*Drive**:
+Modern **_War&#x70;_&#x44;rive**:
 
 * normalizes a payload inside a handler when it needs transforming, using plain functions
   and helpers such as `dasherize` and `singularize` from `@warp-drive/utilities/string`

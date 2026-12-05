@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/cache/operations/types/RemoveResourceOperation.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/cache/operations/types/RemoveResourceOperation.md
 description: >-
   Cache operation passed to `cache.patch` that removes a resource as if deleted
   remotely, eliminating all references to it.
@@ -15,7 +14,7 @@ interface RemoveResourceOperation extends Op {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:88](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/cache/operations.ts#L88)
+Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:88](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/cache/operations.ts#L88)
 
 Removes a resource from the cache. This is treated
 as if a remote deletion has occurred, and all references
@@ -33,7 +32,7 @@ to the resource should be eliminated.
 op: "remove";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:89](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/cache/operations.ts#L89)
+Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:89](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/cache/operations.ts#L89)
 
 The name of the [operation](Op.md)
 
@@ -49,6 +48,6 @@ The name of the [operation](Op.md)
 record: PersistedResourceKey;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:93](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/cache/operations.ts#L93)
+Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:93](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/cache/operations.ts#L93)
 
 The cache key for the resource

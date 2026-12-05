@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core-types/request.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core-types/request.md
 description: >-
   Legacy alias re-exporting `@warp-drive/core/types/request`, the request
   option, cache option, and structured document types; new code should import

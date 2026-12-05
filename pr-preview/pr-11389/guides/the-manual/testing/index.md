@@ -5,7 +5,7 @@ url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/testing.
 # Testing with Holodeck
 
 [`@warp-drive/holodeck`](https://github.com/warp-drive-data/warp-drive/tree/main/packages/holodeck)
-is the HTTP mock server ***Warp*Drive** uses for its own test suites. It records the responses a
+is the HTTP mock server **_War&#x70;_&#x44;rive** uses for its own test suites. It records the responses a
 test needs on the first run, writes them to disk, and replays them from disk on every run after
 that.
 
@@ -32,8 +32,8 @@ It also costs you two things, and both are setup rather than test code. The serv
 trusted TLS certificate, and it needs a port of its own. [Server setup](./server-setup.md) covers
 both.
 
-Running the mock inside ***Warp*Drive** rather than beside it is the other half of the argument.
-***Warp*Drive** already knows your schemas and your request builders, so a mock library that shares
+Running the mock inside **_War&#x70;_&#x44;rive** rather than beside it is the other half of the argument.
+**_War&#x70;_&#x44;rive** already knows your schemas and your request builders, so a mock library that shares
 them can scope every request to a test, skip work in replay, and keep using the same builders your
 application code uses.
 

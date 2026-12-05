@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/utilities/types/GenericUrlOptions.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/utilities/types/GenericUrlOptions.md
 description: >-
   Options passed to `buildBaseURL` to build a URL from an explicit
   `resourcePath` with no request `op`.
@@ -16,7 +15,7 @@ interface GenericUrlOptions {
 }
 ```
 
-Defined in: [index.ts:415](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/utilities/src/index.ts#L415)
+Defined in: [index.ts:415](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/utilities/src/index.ts#L415)
 
 [buildBaseURL](../functions/buildBaseURL.md) options for building a URL directly from a `resourcePath`
 without an associated request operation.
@@ -26,10 +25,10 @@ without an associated request operation.
 ### host?
 
 ```ts
-optional host?: string;
+host?: string;
 ```
 
-Defined in: [index.ts:423](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/utilities/src/index.ts#L423)
+Defined in: [index.ts:423](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/utilities/src/index.ts#L423)
 
 Overrides the globally configured host for this call only.
 
@@ -38,10 +37,10 @@ Overrides the globally configured host for this call only.
 ### namespace?
 
 ```ts
-optional namespace?: string;
+namespace?: string;
 ```
 
-Defined in: [index.ts:427](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/utilities/src/index.ts#L427)
+Defined in: [index.ts:427](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/utilities/src/index.ts#L427)
 
 Overrides the globally configured namespace for this call only.
 
@@ -53,6 +52,6 @@ Overrides the globally configured namespace for this call only.
 resourcePath: string;
 ```
 
-Defined in: [index.ts:419](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/utilities/src/index.ts#L419)
+Defined in: [index.ts:419](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/utilities/src/index.ts#L419)
 
 The path segment for the resource.

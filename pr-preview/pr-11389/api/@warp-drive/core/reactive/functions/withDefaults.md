@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive/functions/withDefaults.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive/functions/withDefaults.md
 description: >-
   Adds the default `id` identity plus `$key`, `$type`, and `constructor` derived
   fields to a PolarisMode resource schema.
@@ -12,7 +11,7 @@ description: >-
 function withDefaults(schema: WithPartial<PolarisResourceSchema, "identity">): PolarisResourceSchema;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:449](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L449)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:452](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L452)
 
 Utility for constructing a ResourceSchema with the recommended
 fields for the PolarisMode experience.

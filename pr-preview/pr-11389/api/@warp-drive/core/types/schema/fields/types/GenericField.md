@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/schema/fields/types/GenericField.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/schema/fields/types/GenericField.md
 description: >-
   Field schema of kind `field` for a primitive value, optionally converted by a
   registered `Transformation`; objects and arrays in it are not deep-tracked.
@@ -18,7 +17,7 @@ interface GenericField {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:51](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L51)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:51](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L51)
 
 A generic "field" that can be used to define
 primitive value fields.
@@ -44,7 +43,7 @@ that a record implmentation *must* use.
 kind: "field";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:57](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L57)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:57](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L57)
 
 The kind of field this is.
 
@@ -56,7 +55,7 @@ The kind of field this is.
 name: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:64](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L64)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:64](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L64)
 
 The name of the field.
 
@@ -65,10 +64,10 @@ The name of the field.
 ### options?
 
 ```ts
-optional options?: ObjectValue;
+options?: ObjectValue;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:105](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L105)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:105](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L105)
 
 Options to pass to the transform, if any
 
@@ -80,10 +79,10 @@ schema.
 ### sourceKey?
 
 ```ts
-optional sourceKey?: string;
+sourceKey?: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:88](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L88)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:88](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L88)
 
 The name of the field as returned by the API
 and inserted into the [Cache](../../../cache/types/Cache.md) if it differs
@@ -111,9 +110,9 @@ This option is only needed when the value differs from name.
 ### type?
 
 ```ts
-optional type?: string;
+type?: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:95](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L95)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:95](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L95)
 
 the name of the Transformation to use, if any

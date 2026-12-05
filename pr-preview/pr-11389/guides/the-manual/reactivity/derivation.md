@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/reactivity/derivation.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/reactivity/derivation.md
 description: >-
   Replace tracked loading, error, and value properties with getPromiseState and
   the Await component so a component stores a promise and derives pending,

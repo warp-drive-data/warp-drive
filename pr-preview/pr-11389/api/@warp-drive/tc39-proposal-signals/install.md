@@ -1,12 +1,11 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/tc39-proposal-signals/install.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/tc39-proposal-signals/install.md
 description: >-
   Side-effect import that configures WarpDrive to use the TC39 Signals polyfill,
   `signal-polyfill`, for reactivity.
 ---
 
-Importing this entry point configures ***Warp*Drive** to use the
+Importing this entry point configures **_War&#x70;_&#x44;rive** to use the
 [TC39 Signals polyfill](https://github.com/proposal-signals/signal-polyfill) for reactivity:
 on import it calls `registerSignals` with [buildSignalConfig](functions/buildSignalConfig.md).
 

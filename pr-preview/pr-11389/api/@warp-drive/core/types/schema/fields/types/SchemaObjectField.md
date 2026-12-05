@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/schema/fields/types/SchemaObjectField.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/schema/fields/types/SchemaObjectField.md
 description: >-
   Field schema of kind `schema-object` for a nested object whose shape is
   described by an `ObjectSchema`, with optional polymorphism.
@@ -18,7 +17,7 @@ interface SchemaObjectField {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:599](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L599)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:599](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L599)
 
 Represents a field whose value is an object
 with a well-defined structure described by
@@ -40,7 +39,7 @@ By default, a SchemaObject within
 kind: "schema-object";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:605](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L605)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:605](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L605)
 
 The kind of field this is.
 
@@ -52,7 +51,7 @@ The kind of field this is.
 name: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:612](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L612)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:612](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L612)
 
 The name of the field.
 
@@ -61,7 +60,7 @@ The name of the field.
 ### options?
 
 ```ts
-optional options?: {
+options?: {
   defaultValue?: boolean;
   objectExtensions?: string[];
   polymorphic?: boolean;
@@ -69,7 +68,7 @@ optional options?: {
 };
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:662](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L662)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:662](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L662)
 
 Options for configuring the behavior of the
 SchemaObject.
@@ -80,7 +79,7 @@ SchemaObject.
 #### defaultValue?
 
 ```ts
-optional defaultValue?: boolean;
+defaultValue?: boolean;
 ```
 
 If true, if no value for this field exists in the cache,
@@ -93,7 +92,7 @@ If `polymorphic` is `true`, defaultValue will be considered `false`.
 #### objectExtensions?
 
 ```ts
-optional objectExtensions?: string[];
+objectExtensions?: string[];
 ```
 
 ::: warning ⚠️ Dangerous Feature Ahead
@@ -102,7 +101,7 @@ optional objectExtensions?: string[];
 Configures which extensions this object should use.
 
 Extensions are registered with the store's schema service
-via [SchemaService.CAUTION\_MEGA\_DANGER\_ZONE\_registerExtension](../../schema-service/types/SchemaService.md#caution_mega_danger_zone_registerextension)
+via [SchemaService.CAUTION_MEGA_DANGER_ZONE_registerExtension](../../schema-service/types/SchemaService.md#caution_mega_danger_zone_registerextension)
 
 Extensions should only be used for temporary enhancements
 to objects to support migrating away from deprecated patterns
@@ -111,7 +110,7 @@ like custom getters, computeds, and methods
 #### polymorphic?
 
 ```ts
-optional polymorphic?: boolean;
+polymorphic?: boolean;
 ```
 
 Whether this SchemaObject is Polymorphic.
@@ -121,7 +120,7 @@ If the SchemaObject is polymorphic, `options.type` must also be supplied.
 #### type?
 
 ```ts
-optional type?: string;
+type?: string;
 ```
 
 If the SchemaObject is Polymorphic, the key on the raw cache data to use
@@ -142,10 +141,10 @@ Valid options are:
 ### sourceKey?
 
 ```ts
-optional sourceKey?: string;
+sourceKey?: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:636](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L636)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:636](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L636)
 
 The name of the field as returned by the API
 and inserted into the [Cache](../../../cache/types/Cache.md) if it differs
@@ -176,7 +175,7 @@ This option is only needed when the value differs from name.
 type: string | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:651](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L651)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:651](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L651)
 
 If the field is not polymorphic:
 

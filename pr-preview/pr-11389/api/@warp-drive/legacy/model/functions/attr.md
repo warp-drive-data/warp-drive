@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/model/functions/attr.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/model/functions/attr.md
 description: >-
   Legacy `Model` decorator that declares an attribute field, optionally
   converted by a named transform and given a `defaultValue`.
@@ -33,7 +32,7 @@ function attr(
 function attr(): DataDecorator;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/model/-private/attr.ts:295](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/legacy/src/model/-private/attr.ts#L295)
+Defined in: [warp-drive-packages/legacy/src/model/-private/attr.ts:295](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/legacy/src/model/-private/attr.ts#L295)
 
 `attr` defines an attribute on a [Model](../classes/Model.md).
 By default, attributes are passed through as-is, however you can specify an
@@ -126,7 +125,7 @@ export default class TextTransform {
 function attr<T>(type: TypeFromInstance<T>): DataDecorator;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/model/-private/attr.ts:296](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/legacy/src/model/-private/attr.ts#L296)
+Defined in: [warp-drive-packages/legacy/src/model/-private/attr.ts:296](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/legacy/src/model/-private/attr.ts#L296)
 
 `attr` defines an attribute on a [Model](../classes/Model.md).
 By default, attributes are passed through as-is, however you can specify an
@@ -233,7 +232,7 @@ the attribute type
 function attr(type: string): DataDecorator;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/model/-private/attr.ts:297](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/legacy/src/model/-private/attr.ts#L297)
+Defined in: [warp-drive-packages/legacy/src/model/-private/attr.ts:297](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/legacy/src/model/-private/attr.ts#L297)
 
 `attr` defines an attribute on a [Model](../classes/Model.md).
 By default, attributes are passed through as-is, however you can specify an
@@ -334,7 +333,7 @@ the attribute type
 function attr(options: AttrOptions): DataDecorator;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/model/-private/attr.ts:298](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/legacy/src/model/-private/attr.ts#L298)
+Defined in: [warp-drive-packages/legacy/src/model/-private/attr.ts:298](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/legacy/src/model/-private/attr.ts#L298)
 
 `attr` defines an attribute on a [Model](../classes/Model.md).
 By default, attributes are passed through as-is, however you can specify an
@@ -435,7 +434,7 @@ a hash of options
 function attr<T>(type: TypeFromInstance<T>, options?: OptionsFromInstance<T>): DataDecorator;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/model/-private/attr.ts:299](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/legacy/src/model/-private/attr.ts#L299)
+Defined in: [warp-drive-packages/legacy/src/model/-private/attr.ts:299](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/legacy/src/model/-private/attr.ts#L299)
 
 `attr` defines an attribute on a [Model](../classes/Model.md).
 By default, attributes are passed through as-is, however you can specify an
@@ -551,7 +550,7 @@ function attr(type: string, options?: AttrOptions<
   | PrimitiveValue> & object): DataDecorator;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/model/-private/attr.ts:300](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/legacy/src/model/-private/attr.ts#L300)
+Defined in: [warp-drive-packages/legacy/src/model/-private/attr.ts:300](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/legacy/src/model/-private/attr.ts#L300)
 
 `attr` defines an attribute on a [Model](../classes/Model.md).
 By default, attributes are passed through as-is, however you can specify an
@@ -665,7 +664,7 @@ function attr(
 ): void;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/model/-private/attr.ts:301](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/legacy/src/model/-private/attr.ts#L301)
+Defined in: [warp-drive-packages/legacy/src/model/-private/attr.ts:301](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/legacy/src/model/-private/attr.ts#L301)
 
 `attr` defines an attribute on a [Model](../classes/Model.md).
 By default, attributes are passed through as-is, however you can specify an

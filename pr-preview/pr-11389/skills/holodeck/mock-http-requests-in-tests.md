@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/skills/holodeck/mock-http-requests-in-tests.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/skills/holodeck/mock-http-requests-in-tests.md
 ---
 # Mock HTTP Requests in Tests
 

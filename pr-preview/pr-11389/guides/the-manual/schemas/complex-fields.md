@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/schemas/complex-fields.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/schemas/complex-fields.md
 description: >-
   Embed nested objects and lists inside a resource with `schema-object` and
   `schema-array` fields backed by an identity-less ObjectSchema, keeping every

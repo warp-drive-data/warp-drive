@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive.md
 description: >-
   Schema-driven reactive records, arrays, and documents the store builds from
   cached data, plus the `SchemaService` and schema types that define them.
@@ -300,7 +299,7 @@ store.schema.registerResources([
 ## Types
 
 * [CancelledRequest](types/CancelledRequest.md)
-* [CAUTION\_MEGA\_DANGER\_ZONE\_Extension](types/CAUTION_MEGA_DANGER_ZONE_Extension.md)
+* [CAUTION_MEGA_DANGER_ZONE_Extension](types/CAUTION_MEGA_DANGER_ZONE_Extension.md)
 * [ContentFeatures](types/ContentFeatures.md)
 * [LegacyLiveArray](types/LegacyLiveArray.md)
 * [LegacyManyArray](types/LegacyManyArray.md)

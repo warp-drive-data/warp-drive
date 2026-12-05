@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/skills/docs/read-the-docs-as-markdown.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/skills/docs/read-the-docs-as-markdown.md
 ---
 # Read the Docs as Markdown
 

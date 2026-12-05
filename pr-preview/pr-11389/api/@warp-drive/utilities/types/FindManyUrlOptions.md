@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/utilities/types/FindManyUrlOptions.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/utilities/types/FindManyUrlOptions.md
 description: >-
   Options passed to `buildBaseURL` to build the URL for fetching several
   resources, pathed by the first identifier's type.
@@ -21,7 +20,7 @@ interface FindManyUrlOptions {
 }
 ```
 
-Defined in: [index.ts:181](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/utilities/src/index.ts#L181)
+Defined in: [index.ts:181](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/utilities/src/index.ts#L181)
 
 [buildBaseURL](../functions/buildBaseURL.md) options for a `findMany` request.
 
@@ -30,10 +29,10 @@ Defined in: [index.ts:181](https://github.com/warp-drive-data/warp-drive/blob/80
 ### host?
 
 ```ts
-optional host?: string;
+host?: string;
 ```
 
-Defined in: [index.ts:206](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/utilities/src/index.ts#L206)
+Defined in: [index.ts:206](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/utilities/src/index.ts#L206)
 
 Overrides the globally configured host for this call only.
 
@@ -48,7 +47,7 @@ identifiers: {
 }[];
 ```
 
-Defined in: [index.ts:189](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/utilities/src/index.ts#L189)
+Defined in: [index.ts:189](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/utilities/src/index.ts#L189)
 
 The type and id of each record to find.
 
@@ -73,10 +72,10 @@ The resource type.
 ### namespace?
 
 ```ts
-optional namespace?: string;
+namespace?: string;
 ```
 
-Defined in: [index.ts:210](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/utilities/src/index.ts#L210)
+Defined in: [index.ts:210](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/utilities/src/index.ts#L210)
 
 Overrides the globally configured namespace for this call only.
 
@@ -88,7 +87,7 @@ Overrides the globally configured namespace for this call only.
 op: "findMany";
 ```
 
-Defined in: [index.ts:185](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/utilities/src/index.ts#L185)
+Defined in: [index.ts:185](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/utilities/src/index.ts#L185)
 
 The request operation this URL is for.
 
@@ -97,9 +96,9 @@ The request operation this URL is for.
 ### resourcePath?
 
 ```ts
-optional resourcePath?: string;
+resourcePath?: string;
 ```
 
-Defined in: [index.ts:202](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/utilities/src/index.ts#L202)
+Defined in: [index.ts:202](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/utilities/src/index.ts#L202)
 
 The path segment for the resource, defaults to the first identifier's `type` if not provided.

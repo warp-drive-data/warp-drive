@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/relational-data/configuration/one-to-one.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/relational-data/configuration/one-to-one.md
 description: >-
   Define a bidirectional one-to-one relationship with belongsTo on both sides
   and managed inverses, or split it into two one-to-none relationships, via

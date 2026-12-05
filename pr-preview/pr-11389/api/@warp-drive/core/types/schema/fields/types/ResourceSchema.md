@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/schema/fields/types/ResourceSchema.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/schema/fields/types/ResourceSchema.md
 description: >-
   Union of the PolarisMode and LegacyMode schema definitions for a primary
   resource type, as registered with the schema service.
@@ -14,7 +13,7 @@ type ResourceSchema =
   | LegacyResourceSchema;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:2451](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L2451)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:2495](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L2495)
 
 A type which represents a valid JSON schema
 definition for either a PolarisMode or a

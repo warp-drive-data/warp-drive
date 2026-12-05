@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/schema/schema-service/types/SchemaService.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/schema/schema-service/types/SchemaService.md
 description: >-
   The contract a store's schema service implements to answer which resource
   types, traits, fields, transformations, and derivations exist.
@@ -81,7 +80,7 @@ interface SchemaService {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:108](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/schema-service.ts#L108)
+Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:108](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/schema-service.ts#L108)
 
 The SchemaService provides the ability to query for information about the structure
 of any resource type.
@@ -139,12 +138,12 @@ export default class extends Component {
 ### ~~attributesDefinitionFor()?~~&#x20;
 
 ```ts
-optional attributesDefinitionFor(key: 
+attributesDefinitionFor?(key: 
   | ResourceKey
   | ObjectWithStringTypeProperty): AttributesSchema;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:316](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/schema-service.ts#L316)
+Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:316](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/schema-service.ts#L316)
 
 DEPRECATED - use `fields` instead
 
@@ -203,7 +202,7 @@ Would be returned as:
 ### cacheFields()?
 
 ```ts
-optional cacheFields(resource: 
+cacheFields?(resource: 
   | ResourceKey
   | ObjectWithStringTypeProperty): Map<string, 
   | GenericField
@@ -220,7 +219,7 @@ optional cacheFields(resource:
 | LinksModeHasManyField>;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:156](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/schema-service.ts#L156)
+Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:156](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/schema-service.ts#L156)
 
 Queries for the fields of a given resource type or resource identity.
 
@@ -251,15 +250,15 @@ Should error if the resource type is not recognized.
 
 ***
 
-### CAUTION\_MEGA\_DANGER\_ZONE\_arrayExtensions()?
+### CAUTION_MEGA_DANGER_ZONE_arrayExtensions()?
 
 ```ts
-optional CAUTION_MEGA_DANGER_ZONE_arrayExtensions(field: ExtensibleField): 
+CAUTION_MEGA_DANGER_ZONE_arrayExtensions?(field: ExtensibleField): 
   | Map<string | symbol, ExtensionDef>
   | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:438](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/schema-service.ts#L438)
+Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:438](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/schema-service.ts#L438)
 
 Retrieve the extension map for an array field
 
@@ -276,16 +275,16 @@ Retrieve the extension map for an array field
 
 ***
 
-### CAUTION\_MEGA\_DANGER\_ZONE\_hasExtension()?
+### CAUTION_MEGA_DANGER_ZONE_hasExtension()?
 
 ```ts
-optional CAUTION_MEGA_DANGER_ZONE_hasExtension(ext: {
+CAUTION_MEGA_DANGER_ZONE_hasExtension?(ext: {
   kind: "object" | "array";
   name: string;
 }): boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:445](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/schema-service.ts#L445)
+Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:445](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/schema-service.ts#L445)
 
 Check if a specific extension has been registered previously
 
@@ -307,15 +306,15 @@ Check if a specific extension has been registered previously
 
 ***
 
-### CAUTION\_MEGA\_DANGER\_ZONE\_objectExtensions()?
+### CAUTION_MEGA_DANGER_ZONE_objectExtensions()?
 
 ```ts
-optional CAUTION_MEGA_DANGER_ZONE_objectExtensions(field: ExtensibleField, resolvedType: string | null): 
+CAUTION_MEGA_DANGER_ZONE_objectExtensions?(field: ExtensibleField, resolvedType: string | null): 
   | Map<string | symbol, ExtensionDef>
   | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:428](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/schema-service.ts#L428)
+Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:428](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/schema-service.ts#L428)
 
 Retrieve the extension map for an object field
 
@@ -336,17 +335,17 @@ Retrieve the extension map for an object field
 
 ***
 
-### CAUTION\_MEGA\_DANGER\_ZONE\_registerExtension()?
+### CAUTION_MEGA_DANGER_ZONE_registerExtension()?
 
 ```ts
-optional CAUTION_MEGA_DANGER_ZONE_registerExtension(extension: CAUTION_MEGA_DANGER_ZONE_Extension): void;
+CAUTION_MEGA_DANGER_ZONE_registerExtension?(extension: CAUTION_MEGA_DANGER_ZONE_Extension): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:412](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/schema-service.ts#L412)
+Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:412](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/schema-service.ts#L412)
 
 Register an extension for either objects or arrays
 
-See also [CAUTION\_MEGA\_DANGER\_ZONE\_Extension](../../../../reactive/types/CAUTION_MEGA_DANGER_ZONE_Extension.md)
+See also [CAUTION_MEGA_DANGER_ZONE_Extension](../../../../reactive/types/CAUTION_MEGA_DANGER_ZONE_Extension.md)
 
 #### Parameters
 
@@ -360,10 +359,10 @@ See also [CAUTION\_MEGA\_DANGER\_ZONE\_Extension](../../../../reactive/types/CAU
 
 ***
 
-### CAUTION\_MEGA\_DANGER\_ZONE\_resourceExtensions()?
+### CAUTION_MEGA_DANGER_ZONE_resourceExtensions()?
 
 ```ts
-optional CAUTION_MEGA_DANGER_ZONE_resourceExtensions(resource: 
+CAUTION_MEGA_DANGER_ZONE_resourceExtensions?(resource: 
   | ResourceKey
   | {
   type: string;
@@ -372,7 +371,7 @@ optional CAUTION_MEGA_DANGER_ZONE_resourceExtensions(resource:
   | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:419](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/schema-service.ts#L419)
+Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:419](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/schema-service.ts#L419)
 
 Retrieve the extension map for a resource
 
@@ -400,7 +399,7 @@ derivation(field:
   | ObjectWithStringTypeProperty): Derivation;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:182](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/schema-service.ts#L182)
+Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:182](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/schema-service.ts#L182)
 
 Returns the derivation registered with the name provided
 by `field.type`. Validates that the field is a valid DerivedField.
@@ -421,10 +420,10 @@ by `field.type`. Validates that the field is a valid DerivedField.
 ### ~~doesTypeExist()?~~&#x20;
 
 ```ts
-optional doesTypeExist(type: string): boolean;
+doesTypeExist?(type: string): boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:117](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/schema-service.ts#L117)
+Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:117](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/schema-service.ts#L117)
 
 DEPRECATED - use `hasResource` instead
 
@@ -454,7 +453,7 @@ fields(resource:
 | ObjectWithStringTypeProperty): Map<string, FieldSchema>;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:147](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/schema-service.ts#L147)
+Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:147](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/schema-service.ts#L147)
 
 Queries for the fields of a given resource type or resource identity.
 
@@ -481,7 +480,7 @@ hashFn(field:
   | HashField): HashFn;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:174](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/schema-service.ts#L174)
+Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:174](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/schema-service.ts#L174)
 
 Returns the hash function registered with the name provided
 by `field.type`. Validates that the field is a valid HashField.
@@ -507,7 +506,7 @@ hasResource(resource:
   | ObjectWithStringTypeProperty): boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:124](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/schema-service.ts#L124)
+Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:124](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/schema-service.ts#L124)
 
 Queries whether the SchemaService recognizes `type` as a resource type
 
@@ -530,7 +529,7 @@ Queries whether the SchemaService recognizes `type` as a resource type
 hasTrait(type: string): boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:131](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/schema-service.ts#L131)
+Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:131](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/schema-service.ts#L131)
 
 Queries whether the SchemaService recognizes `type` as a resource trait
 
@@ -552,7 +551,7 @@ Queries whether the SchemaService recognizes `type` as a resource trait
 registerDerivation<R, T, FM extends ObjectValue | null>(derivation: Derivation<R, T, FM>): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:233](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/schema-service.ts#L233)
+Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:233](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/schema-service.ts#L233)
 
 Enables registration of a derivation.
 
@@ -591,7 +590,7 @@ attached to it's `[Type]` property.
 registerHashFn(hashFn: HashFn): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:243](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/schema-service.ts#L243)
+Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:243](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/schema-service.ts#L243)
 
 Enables registration of a hashing function
 
@@ -616,7 +615,7 @@ attached to it's `[Type]` property.
 registerResource(schema: Schema): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:213](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/schema-service.ts#L213)
+Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:213](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/schema-service.ts#L213)
 
 Enables registration of a single Schema representing either
 a resource in PolarisMode or LegacyMode or an ObjectSchema
@@ -644,7 +643,7 @@ or other sources just-in-time.
 registerResources(schemas: Schema[]): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:200](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/schema-service.ts#L200)
+Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:200](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/schema-service.ts#L200)
 
 Enables registration of multiple Schemas at once.
 
@@ -667,10 +666,10 @@ or other sources just-in-time.
 ### registerTrait()?
 
 ```ts
-optional registerTrait(trait: Trait): void;
+registerTrait?(trait: Trait): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:273](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/schema-service.ts#L273)
+Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:273](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/schema-service.ts#L273)
 
 Registers a [Trait](../../fields/types/Trait.md) for use by resource schemas.
 
@@ -715,7 +714,7 @@ resource's fields always being applied last and winning out.
 registerTransformation(transform: Transformation): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:223](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/schema-service.ts#L223)
+Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:223](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/schema-service.ts#L223)
 
 Enables registration of a transformation.
 
@@ -737,12 +736,12 @@ attached to it's `[Type]` property.
 ### ~~relationshipsDefinitionFor()?~~&#x20;
 
 ```ts
-optional relationshipsDefinitionFor(key: 
+relationshipsDefinitionFor?(key: 
   | ResourceKey
   | ObjectWithStringTypeProperty): RelationshipsSchema;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:396](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/schema-service.ts#L396)
+Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:396](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/schema-service.ts#L396)
 
 DEPRECATED - use `fields` instead
 
@@ -847,7 +846,7 @@ resource(resource:
   | ObjectWithStringTypeProperty): Schema;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:189](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/schema-service.ts#L189)
+Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:189](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/schema-service.ts#L189)
 
 Returns the schema for the provided resource type.
 
@@ -872,7 +871,7 @@ resourceHasTrait(resource:
   | ObjectWithStringTypeProperty, trait: string): boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:138](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/schema-service.ts#L138)
+Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:138](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/schema-service.ts#L138)
 
 Queries whether the given resource has the given trait
 
@@ -899,7 +898,7 @@ Queries whether the given resource has the given trait
 resourceTypes(): readonly string[];
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:403](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/schema-service.ts#L403)
+Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:403](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/schema-service.ts#L403)
 
 Returns all known resource types
 
@@ -919,7 +918,7 @@ transformation(field:
   | ObjectWithStringTypeProperty): Transformation;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:166](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/schema-service.ts#L166)
+Defined in: [warp-drive-packages/core/src/types/schema/schema-service.ts:166](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/schema-service.ts#L166)
 
 Returns the transformation registered with the name provided
 by `field.type`. Validates that the field is a valid transformable.

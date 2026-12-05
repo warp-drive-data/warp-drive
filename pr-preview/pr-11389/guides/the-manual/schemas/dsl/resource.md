@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/schemas/dsl/resource.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/schemas/dsl/resource.md
 description: >-
   Define a resource schema as a class with `@Resource`, `@field`, and `@id`,
   wire the `@warp-drive/schema-dsl` Vite plugin, and register the compiled

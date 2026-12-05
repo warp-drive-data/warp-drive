@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/experiments/pagination/types/PaginationContentFeaturesFor.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/experiments/pagination/types/PaginationContentFeaturesFor.md
 description: >-
   Experimental: resolves a pagination mode to the content features `<Paginate
   />` yields, the infinite set for `'infinite'` and the paged set otherwise.
@@ -14,7 +13,7 @@ description: >-
 type PaginationContentFeaturesFor<RT = unknown, M extends PaginateMode = "paged"> = M extends "infinite" ? InfinitePaginationContentFeatures<RT> : PagedPaginationContentFeatures<RT>;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-subscription.ts:82](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-subscription.ts#L82)
+Defined in: [warp-drive-packages/core/src/signals/pagination-subscription.ts:82](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-subscription.ts#L82)
 
 Resolves a [PaginateMode](PaginateMode.md) to the content features it exposes. Mirror of
 [PaginationStateFor](PaginationStateFor.md).

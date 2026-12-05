@@ -1,18 +1,17 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/build-config/deprecations/variables/DEPRECATE_COMPUTED_CHAINS.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/build-config/deprecations/variables/DEPRECATE_COMPUTED_CHAINS.md
 description: >-
   Planned deprecation flag, with no deprecation ID yet, guarding support for
   observer and computed chains on WarpDrive record arrays and ManyArrays.
 ---
 
-# &#x20;DEPRECATE\_COMPUTED\_CHAINS&#x20;
+# &#x20;DEPRECATE_COMPUTED_CHAINS&#x20;
 
 ```ts
 const DEPRECATE_COMPUTED_CHAINS: boolean;
 ```
 
-Defined in: [warp-drive-packages/build-config/src/deprecations.ts:133](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/build-config/src/deprecations.ts#L133)
+Defined in: [warp-drive-packages/build-config/src/deprecations.ts:133](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/build-config/src/deprecations.ts#L133)
 
 This is a planned deprecation which will trigger when observer or computed
 chains are used to watch for changes on any WarpDrive LiveArray, CollectionRecordArray,

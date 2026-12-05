@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/experiments/storage-resources.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/experiments/storage-resources.md
 description: >-
   Persist reactive class fields to localStorage or sessionStorage with the
   experimental `LocalResource`, `SessionResource`, `field`, `effect`, and

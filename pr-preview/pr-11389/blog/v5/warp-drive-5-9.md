@@ -6,13 +6,13 @@ description: >-
   and why to install 5.9.1 rather than 5.9.0.
 ---
 
-# ***Warp*Drive** 5.9
+# **_War&#x70;_&#x44;rive** 5.9
 
 &#x20;  2026-09-05
 
-***Warp*Drive** 5.9 is out, and this post is for apps already on 5.x deciding whether and how
+**_War&#x70;_&#x44;rive** 5.9 is out, and this post is for apps already on 5.x deciding whether and how
 to upgrade. The headline changes are experimental reactive pagination, a codemod that turns
-EmberData models into schemas, and a new package of ***Warp*Drive** knowledge for AI coding
+EmberData models into schemas, and a new package of **_War&#x70;_&#x44;rive** knowledge for AI coding
 agents. Before upgrading, read
 [Changes That May Need Attention](#changes-that-may-need-attention): most apps won't hit any of
 them, but the two most likely to are that published types are now rolled up per entry point and
@@ -27,7 +27,7 @@ goes with 5.9.0. Version 5.9.1, released the same day, fixes the release tooling
 ([#11023](https://github.com/warp-drive-data/warp-drive/pull/11023)). It contains no other
 changes.
 
-Install 5.9.1 for every ***Warp*Drive** package you use. If you already installed 5.9.0, move
+Install 5.9.1 for every **_War&#x70;_&#x44;rive** package you use. If you already installed 5.9.0, move
 to 5.9.1; there is nothing else to do.
 
 Starting with 5.9.1, `@warp-drive/experiments` is versioned with the rest of the 5.x packages
@@ -87,7 +87,7 @@ classes at the default paths
 ### Reactive pagination (experimental)
 
 `getPaginationState(request)` from `@warp-drive/experiments/pagination` returns a reactive
-pagination state for a request, built on the pagination links in ***Warp*Drive** response
+pagination state for a request, built on the pagination links in **_War&#x70;_&#x44;rive** response
 documents ([#10014](https://github.com/warp-drive-data/warp-drive/pull/10014)). It comes in two
 flavors: paged (`activePage`, `totalPages`, `loadPage(url)`) and infinite (`data`, `hasNext`,
 `loadNext()`, `loadPrev()`). Loaded pages are cached per collection, so every component
@@ -110,12 +110,12 @@ to install [5.9.1](#install-5-9-1-not-5-9-0).
 ### Migrate models to schemas with a codemod
 
 `@ember-data/codemods` adds `migrate-to-schema`, which turns EmberData models and mixins into
-***Warp*Drive** schemas: a `LegacyResourceSchema` built with `withDefaults`, a TypeScript type, an
+**_War&#x70;_&#x44;rive** schemas: a `LegacyResourceSchema` built with `withDefaults`, a TypeScript type, an
 extension for computed properties and methods, and traits for mixins and intermediate base classes
 ([#10466](https://github.com/warp-drive-data/warp-drive/pull/10466)). It handles JavaScript and
 TypeScript models, leaves the original files in place, writes to `app/data/` by default, and logs
 each file it skips and why. A JSON config covers custom transform types, base classes, monorepo
-sources, and where your app imports ***Warp*Drive** APIs from (`warpDriveImports`).
+sources, and where your app imports **_War&#x70;_&#x44;rive** APIs from (`warpDriveImports`).
 
 ```sh
 npx @ember-data/codemods apply migrate-to-schema --project-name my-app
@@ -124,9 +124,9 @@ npx @ember-data/codemods apply migrate-to-schema --project-name my-app
 The CLI now ships as a portable Node bundle that runs on macOS, Linux and Windows via `npx`,
 `pnpm dlx` or `bunx`. See [Using Codemods](/upgrading/v5/codemods.md).
 
-### Memory Alpha: ***Warp*Drive** knowledge for AI agents
+### Memory Alpha: **_War&#x70;_&#x44;rive** knowledge for AI agents
 
-`@warp-drive/memory-alpha` is a new package of ***Warp*Drive** knowledge for AI coding agents such
+`@warp-drive/memory-alpha` is a new package of **_War&#x70;_&#x44;rive** knowledge for AI coding agents such
 as Claude Code, Codex, Copilot, Cursor and Gemini
 ([#10665](https://github.com/warp-drive-data/warp-drive/pull/10665)). It has no code: it ships a
 `skills/` directory of small, task-focused markdown files, starting with defining a resource schema
@@ -249,7 +249,7 @@ out to keep the old behavior.
 
 ## Notable Fixes
 
-* ***Warp*Drive** no longer crashes in environments without full browser globals, like React
+* **_War&#x70;_&#x44;rive** no longer crashes in environments without full browser globals, like React
   Native. Without `window.addEventListener` and `document`, the online/visibility listeners that
   drive `<Request />` auto-refresh are skipped, and abort errors fall back to a plain `Error` with
   the same `name` ([#10612](https://github.com/warp-drive-data/warp-drive/pull/10612)).
@@ -269,7 +269,7 @@ out to keep the old behavior.
 The Manual is reorganized into topic sections, and several pages that were placeholders in 5.8 are
 now written ([#10519](https://github.com/warp-drive-data/warp-drive/pull/10519)):
 
-* [Reactivity](/guides/the-manual/reactivity/index.md) explains how ***Warp*Drive** uses signals
+* [Reactivity](/guides/the-manual/reactivity/index.md) explains how **_War&#x70;_&#x44;rive** uses signals
   as "gates" next to the cache rather than as storage, with new pages on
   [Reactive Control Flow](/guides/the-manual/reactivity/control-flow.md) and
   [Async as Reactive State](/guides/the-manual/reactivity/derivation.md).

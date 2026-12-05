@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/model.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/model.md
 description: >-
   Legacy `Model` base class and `attr`, `belongsTo`, and `hasMany` decorators
   that define resource schemas as classes and present records.
@@ -34,7 +33,7 @@ The `Model` pattern uses class inheritance and decorators to define your data sc
 
 ### Modern Alternative
 
-Use **schemas** with `@warp-drive/core`. Modern ***Warp*Drive**:
+Use **schemas** with `@warp-drive/core`. Modern **_War&#x70;_&#x44;rive**:
 
 * defines each resource's schema as a plain object, a `ResourceSchema`, registered with the
   store's SchemaService, with no class or decorators
@@ -45,7 +44,7 @@ Use **schemas** with `@warp-drive/core`. Modern ***Warp*Drive**:
   memoized read-only fields with [derivations](/guides/the-manual/schemas/derivations) and
   value conversions with [transformations](/guides/the-manual/schemas/transformations),
   instead of inheritance
-* works in any framework ***Warp*Drive** supports, since `@warp-drive/core` has no runtime
+* works in any framework **_War&#x70;_&#x44;rive** supports, since `@warp-drive/core` has no runtime
   dependency on Ember (see [Installation](/guides/installation/))
 
 For guidance on migrating from Model classes to schemas, see the

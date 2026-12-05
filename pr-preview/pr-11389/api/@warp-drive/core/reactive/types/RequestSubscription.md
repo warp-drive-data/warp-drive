@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive/types/RequestSubscription.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive/types/RequestSubscription.md
 description: >-
   Reactive subscription that monitors a request or query, tracking online,
   visibility and refresh state and handling autorefresh, reload and retry.
@@ -29,7 +28,7 @@ interface RequestSubscription<RT, E> {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:208](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L208)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:208](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L208)
 
 **`Hideconstructor`**
 
@@ -50,10 +49,10 @@ A reactive class
 ### (symbol) dispose()
 
 ```ts
-(symbol) dispose(): void;
+"(symbol) dispose"(): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:213](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L213)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:213](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L213)
 
 The method to call when the component this subscription is attached to
 unmounts.
@@ -70,7 +69,7 @@ unmounts.
 refresh(): Promise<void>;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:728](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L728)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:737](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L737)
 
 Refresh the request, updating it in the background.
 
@@ -86,7 +85,7 @@ Refresh the request, updating it in the background.
 retry(): Promise<void>;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:720](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L720)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:729](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L729)
 
 Retry the request, reloading it from the server.
 
@@ -102,7 +101,7 @@ Retry the request, reloading it from the server.
 isHidden: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:232](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L232)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:232](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L232)
 
 Whether the browser reports that the tab is hidden.
 
@@ -114,7 +113,7 @@ Whether the browser reports that the tab is hidden.
 isOnline: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:227](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L227)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:227](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L227)
 
 Whether the browser reports that the network is online.
 
@@ -126,7 +125,7 @@ Whether the browser reports that the network is online.
 isRefreshing: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:237](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L237)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:237](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L237)
 
 Whether the component is currently refreshing the request.
 
@@ -140,7 +139,7 @@ store:
   | RequestManager;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:319](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L319)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:319](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L319)
 
 The Store this subscription subscribes to or the RequestManager
 which issues this request.
@@ -153,7 +152,7 @@ which issues this request.
 get autorefreshTypes(): Set<AutorefreshBehaviorType>;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:381](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L381)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:390](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L390)
 
 The set of [AutorefreshBehaviorType](AutorefreshBehaviorType.md)s this subscription is
 configured to autorefresh for, derived from [SubscriptionArgs.autorefresh](SubscriptionArgs.md#autorefresh).
@@ -172,7 +171,7 @@ configured to autorefresh for, derived from [SubscriptionArgs.autorefresh](Subsc
 get contentFeatures(): ContentFeatures<RT>;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:749](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L749)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:758](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L758)
 
 features to yield to the content slot of a component
 
@@ -190,7 +189,7 @@ features to yield to the content slot of a component
 get errorFeatures(): RecoveryFeatures;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:737](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L737)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:746](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L746)
 
 features to yield to the error slot of a component
 
@@ -208,7 +207,7 @@ features to yield to the error slot of a component
 get isIdle(): boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:370](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L370)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:379](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L379)
 
 Whether neither a `request` nor a `query` arg was provided, and so
 this subscription has nothing to fetch or monitor.
@@ -227,7 +226,7 @@ this subscription has nothing to fetch or monitor.
 get reqState(): RequestState<RT, StructuredErrorDocument<E>>;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:819](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L819)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:828](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L828)
 
 The [RequestState](RequestState.md) for [request](#request).
 
@@ -245,7 +244,7 @@ The [RequestState](RequestState.md) for [request](#request).
 get request(): Future<RT>;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:798](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L798)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:807](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L807)
 
 The [Future](../../request/types/Future.md) this subscription is currently monitoring, and
 (re-)subscribes to notifications for as a side effect of access.
@@ -264,7 +263,7 @@ The [Future](../../request/types/Future.md) this subscription is currently monit
 get result(): RT;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:826](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L826)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:835](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L835)
 
 The resolved content of the request, once it has succeeded.
 

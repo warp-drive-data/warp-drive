@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/configuration/advanced.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/configuration/advanced.md
 description: >-
   Build a Store class by hand, adding RequestManager, SchemaService,
   JSONAPICache, instantiateRecord, and DefaultCachePolicy step by step, with
@@ -9,11 +8,11 @@ description: >-
 
 # Advanced Store Configuration
 
-***Warp*Drive** is designed as a series of small packages and primitives with
+**_War&#x70;_&#x44;rive** is designed as a series of small packages and primitives with
 clear interface-driven boundaries between each other and brought together by
 configuration.
 
-The [`Store`](/api/@warp-drive/core/classes/Store) is the central piece of the ***Warp*Drive** experience, linking
+The [`Store`](/api/@warp-drive/core/classes/Store) is the central piece of the **_War&#x70;_&#x44;rive** experience, linking
 together how we handle requests, the schemas for what our data looks like,
 how to cache it, and what sort of reactive objects to create for that data.
 
@@ -235,10 +234,10 @@ export default class AppStore extends Store {
 
 ## Start With A Store
 
-The store is the central piece of the ***Warp*Drive** experience. It functions as a coordinator,
+The store is the central piece of the **_War&#x70;_&#x44;rive** experience. It functions as a coordinator,
 linking together requests for data with schemas, caching and reactivity.
 
-While it's easy to use ***just*** ***Warp*Drive**'s request management, most apps will find they
+While it's easy to use ***just*** **_War&#x70;_&#x44;rive**'s request management, most apps will find they
 require far more than basic fetch management. For this reason it's often best to start with a Store even when you aren't sure yet.
 
 ```ts [services/store.ts]
@@ -268,7 +267,7 @@ export default class AppStore extends Store {
 
 ## Add a Source for Schema for your Data
 
-***Warp*Drive** uses simple JSON schemas to define the shape
+**_War&#x70;_&#x44;rive** uses simple JSON schemas to define the shape
 and features of reactive objects. Schemas may seem simple, but
 they come packed with features that will help you build incredible
 applications.
@@ -376,14 +375,14 @@ export default class AppStore extends Store {
 ## Add a Cache
 
 Do you really need a cache? Are sunsets beautiful? Caching is what powers features like
-immutability, mutation management, and allows ***Warp*Drive** to understand your relational
+immutability, mutation management, and allows **_War&#x70;_&#x44;rive** to understand your relational
 data.
 
-Some caches are simple request/response maps. ***Warp*Drive**'s is not. The Cache deeply
+Some caches are simple request/response maps. **_War&#x70;_&#x44;rive**'s is not. The Cache deeply
 understands the structure of your data, ensuring your data remains consistent both within
 and across requests.
 
-Out of the box, ***Warp*Drive** provides a Cache that expects the [{json:api}](https://jsonapi.org) format. This format excels at simiplifying common complex problems around cache consistency and information density. Most APIs can be quickly adapted to work with it, but if a cache built to understand another format would do better it just needs to follow the same interface.
+Out of the box, **_War&#x70;_&#x44;rive** provides a Cache that expects the [{json:api}](https://jsonapi.org) format. This format excels at simiplifying common complex problems around cache consistency and information density. Most APIs can be quickly adapted to work with it, but if a cache built to understand another format would do better it just needs to follow the same interface.
 
 ```ts [services/store.ts]
 import { CacheHandler, Fetch, RequestManager, Store } from '@warp-drive/core'; // [!code focus:1]
@@ -416,7 +415,7 @@ export default class AppStore extends Store {
 
 ## Setup Your Data to be Reactive
 
-While it is possible to use ***Warp*Drive** to store and retrieve raw json, you'd
+While it is possible to use **_War&#x70;_&#x44;rive** to store and retrieve raw json, you'd
 be missing out on the best part. Reactive objects transform raw cached data into rich,
 reactive data. The resulting objects are immutable, always displaying the latest state
 in the cache while preventing accidental or unsafe mutation in your app.
@@ -590,7 +589,7 @@ export default class AppStore extends Store {
 
 And of course, what's a great cache without an eviction policy?
 
-***Warp*Drive** provides an interface for creating Cache Policies. Whenever
+**_War&#x70;_&#x44;rive** provides an interface for creating Cache Policies. Whenever
 a request is made, the policy is checked to determine if the current cached
 representation is still valid.
 
@@ -599,7 +598,7 @@ notifications. The `<Request />` component subscribes to these notifications and
 trigger a reload if necessary if an invalidated request is in active use, letting you
 craft advanced policies that meet your product's needs.
 
-***Warp*Drive** provides a basic [CachePolicy](/api/@warp-drive/core/types/CachePolicy), [`DefaultCachePolicy`](/api/@warp-drive/core/store/classes/DefaultCachePolicy), with a number of great defaults that
+**_War&#x70;_&#x44;rive** provides a basic [CachePolicy](/api/@warp-drive/core/types/CachePolicy), [`DefaultCachePolicy`](/api/@warp-drive/core/store/classes/DefaultCachePolicy), with a number of great defaults that
 is a great starting point for most applications. We configure this basic policy
 below.
 

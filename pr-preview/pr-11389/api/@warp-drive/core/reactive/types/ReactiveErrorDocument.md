@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive/types/ReactiveErrorDocument.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive/types/ReactiveErrorDocument.md
 description: >-
   The shape of a reactive response document that carries `errors` and no primary
   `data`, such as the result of a failed request.
@@ -15,17 +14,35 @@ type ReactiveErrorDocument<T, EM extends Meta | undefined = Meta | undefined, E 
 };
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/document.ts:160](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/document.ts#L160)
+Defined in: [warp-drive-packages/core/src/reactive/-private/document.ts:160](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/document.ts#L160)
 
 The variant of [ReactiveDocument](ReactiveDocument.md) returned for a request whose
 response contained no primary data, e.g. an error response.
+
+## Type Parameters
+
+### T
+
+`T`
+
+### EM
+
+`EM` *extends* [`Meta`](../../types/spec/json-api-raw/types/Meta.md) | `undefined` = [`Meta`](../../types/spec/json-api-raw/types/Meta.md) | `undefined`
+
+### E
+
+`E` *extends* `object` = `object`
+
+### M
+
+`M` *extends* [`Meta`](../../types/spec/json-api-raw/types/Meta.md) | `undefined` = `EM`
 
 ## Type Declaration
 
 ### data?
 
 ```ts
-readonly optional data?: undefined;
+readonly data?: undefined;
 ```
 
 The primary data for this document, if any.
@@ -47,21 +64,3 @@ The errors returned by the API for this request, if any
 The cache stores whatever the API sent without validating it, so by
 default this is `object` — no shape is promised. Requests that know what
 their endpoint returns may narrow it by supplying the `E` type param.
-
-## Type Parameters
-
-### T
-
-`T`
-
-### EM
-
-`EM` *extends* [`Meta`](../../types/spec/json-api-raw/types/Meta.md) | `undefined` = [`Meta`](../../types/spec/json-api-raw/types/Meta.md) | `undefined`
-
-### E
-
-`E` *extends* `object` = `object`
-
-### M
-
-`M` *extends* [`Meta`](../../types/spec/json-api-raw/types/Meta.md) | `undefined` = `EM`

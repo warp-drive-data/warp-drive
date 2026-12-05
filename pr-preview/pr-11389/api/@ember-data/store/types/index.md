@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@ember-data/store/types.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@ember-data/store/types.md
 description: >-
   Legacy alias that re-exports the store public types (schema service, finder
   options, model schema, and more) from `@warp-drive/core/types`.

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core-types/cache.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core-types/cache.md
 description: >-
   Legacy alias re-exporting `@warp-drive/core/types/cache`, the Cache interface
   and its change types; new code should import from there.

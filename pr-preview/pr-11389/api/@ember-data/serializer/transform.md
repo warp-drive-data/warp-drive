@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@ember-data/serializer/transform.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@ember-data/serializer/transform.md
 description: >-
   Legacy alias that re-exports the base `Transform` and the boolean, string,
   number, and date attribute transforms from

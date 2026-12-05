@@ -9,13 +9,13 @@ description: >-
 &#x20;
 
 :::warning ⚠️ **CAUTION**
-This package provides support for older ***Warp*Drive** features that have been
+This package provides support for older **_War&#x70;_&#x44;rive** features that have been
 deprecated and removed from [@warp-drive/core](/api/@warp-drive/core/).
 
 **Projects using these features should refactor away from them with urgency**
 :::
 
-You've probably heard old code patterns referred to as "legacy code" before. In ***Warp*Drive**, Legacy refers to older features to which we are giving a second, extended life. When features are deprecated in [@warp-drive/core](/api/@warp-drive/core/), they are added to `@warp-drive/legacy` in a way that allows apps to opt-in to bring them back.
+You've probably heard old code patterns referred to as "legacy code" before. In **_War&#x70;_&#x44;rive**, Legacy refers to older features to which we are giving a second, extended life. When features are deprecated in [@warp-drive/core](/api/@warp-drive/core/), they are added to `@warp-drive/legacy` in a way that allows apps to opt-in to bring them back.
 
 Legacy features will not live forever, but they will receive a second deprecation
 cycle before being deleted. Notably, **the decision to deprecate a legacy feature
@@ -41,7 +41,7 @@ Our policy is to always attempt to provide restoration of a deprecated feature v
   using `withDefaults` and `registerDerivations` from this package.
 * [Relationships](/guides/the-manual/relational-data/): the relationship configuration pages show
   each relationship defined with `@warp-drive/legacy/model` as well as with schemas.
-* [Typing Models & Transforms](/guides/the-manual/typescript/typing-models.md): type `Model`
+* [Typing Models & Transforms](/guides/the-manual/schemas/narrowing-types-legacy.md): type `Model`
   classes, their fields and their transforms.
 * [Migrating 4.x to 5.x](/upgrading/v5/index.md): move an EmberData 4.x app to 5.x with
   `useLegacyStore`.

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/request/types/CacheOptions.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/request/types/CacheOptions.md
 description: >-
   Per-request settings on `cacheOptions` that control the cache key, forced or
   background reloads, invalidation by resource type, and cache bypass.
@@ -18,7 +17,7 @@ interface CacheOptions {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:84](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/request.ts#L84)
+Defined in: [warp-drive-packages/core/src/types/request.ts:84](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/request.ts#L84)
 
 Use these options to adjust [CacheHandler](../../../variables/CacheHandler.md) behavior for a request
 via [RequestInfo.cacheOptions](RequestInfo.md#cacheoptions).
@@ -28,10 +27,10 @@ via [RequestInfo.cacheOptions](RequestInfo.md#cacheoptions).
 ### \_\_\_(unique) Symbol(SkipCache)?
 
 ```ts
-optional ___(unique) Symbol(SkipCache)?: boolean;
+"___(unique) Symbol(SkipCache)"?: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:131](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/request.ts#L131)
+Defined in: [warp-drive-packages/core/src/types/request.ts:131](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/request.ts#L131)
 
 If true, the request will never be handled by the cache-manager and thus
 will never resolve from cache nor update the cache.
@@ -44,10 +43,10 @@ updates in a non-standard way via the LegacyNetworkHandler.
 ### backgroundReload?
 
 ```ts
-optional backgroundReload?: boolean;
+backgroundReload?: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:102](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/request.ts#L102)
+Defined in: [warp-drive-packages/core/src/types/request.ts:102](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/request.ts#L102)
 
 If true, and a cached response is present and not expired, the request
 will be made in the background and the cached response will be returned.
@@ -57,10 +56,10 @@ will be made in the background and the cached response will be returned.
 ### key?
 
 ```ts
-optional key?: string;
+key?: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:90](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/request.ts#L90)
+Defined in: [warp-drive-packages/core/src/types/request.ts:90](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/request.ts#L90)
 
 A key that uniquely identifies this request. If not present, the url wil be used
 as the key for any GET request, while all other requests will not be cached.
@@ -70,10 +69,10 @@ as the key for any GET request, while all other requests will not be cached.
 ### reload?
 
 ```ts
-optional reload?: boolean;
+reload?: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:96](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/request.ts#L96)
+Defined in: [warp-drive-packages/core/src/types/request.ts:96](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/request.ts#L96)
 
 If true, the request will be made even if a cached response is present
 and not expired.
@@ -83,10 +82,10 @@ and not expired.
 ### types?
 
 ```ts
-optional types?: string[];
+types?: string[];
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:121](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/request.ts#L121)
+Defined in: [warp-drive-packages/core/src/types/request.ts:121](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/request.ts#L121)
 
 Useful for metadata around when to invalidate the cache. Typically used
 by strategies that invalidate requests by resource type when a new resource

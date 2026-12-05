@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/requests/using-the-response.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/requests/using-the-response.md
 description: >-
   Read the Future a request returns, use its lid, getStream, and abort, handle
   FetchError rejections, and know when content is a ReactiveDocument.

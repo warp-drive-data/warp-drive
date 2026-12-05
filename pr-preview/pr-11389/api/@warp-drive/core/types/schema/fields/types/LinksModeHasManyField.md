@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/schema/fields/types/LinksModeHasManyField.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/schema/fields/types/LinksModeHasManyField.md
 description: >-
   Legacy field schema of kind `hasMany` in LinksMode: a sync reference to many
   related resources, loaded via links without adapters, usable in PolarisMode.
@@ -18,7 +17,7 @@ interface LinksModeHasManyField {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1943](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L1943)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1987](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L1987)
 
 > \[!CAUTION]
 > This Field is LEGACY
@@ -36,7 +35,7 @@ This is the legacy version of the `CollectionField`.
 kind: "hasMany";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1949](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L1949)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1993](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L1993)
 
 The kind of field this is.
 
@@ -48,7 +47,7 @@ The kind of field this is.
 name: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1956](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L1956)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:2000](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L2000)
 
 The name of the field.
 
@@ -67,14 +66,14 @@ options: {
 };
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1997](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L1997)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:2041](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L2041)
 
 Options for hasMany are mandatory.
 
 #### arrayExtensions?
 
 ```ts
-optional arrayExtensions?: string[];
+arrayExtensions?: string[];
 ```
 
 ::: warning ⚠️ Dangerous Feature Ahead
@@ -82,7 +81,7 @@ optional arrayExtensions?: string[];
 
 Configures which extensions this array is allowed to use.
 Extensions are registered with the store's schema service
-via [SchemaService.CAUTION\_MEGA\_DANGER\_ZONE\_registerExtension](../../schema-service/types/SchemaService.md#caution_mega_danger_zone_registerextension)
+via [SchemaService.CAUTION_MEGA_DANGER_ZONE_registerExtension](../../schema-service/types/SchemaService.md#caution_mega_danger_zone_registerextension)
 
 Extensions should only be used for temporary enhancements
 to arrays to support migrating away from deprecated behaviors
@@ -91,7 +90,7 @@ such as Ember's "ArrayLike" and FragmentArray from ember-data-model-fragments
 #### as?
 
 ```ts
-optional as?: string;
+as?: string;
 ```
 
 If this field is satisfying a polymorphic
@@ -199,7 +198,7 @@ time the remote data for this field was updated.
 #### polymorphic?
 
 ```ts
-optional polymorphic?: boolean;
+polymorphic?: boolean;
 ```
 
 Whether this field is a polymorphic relationship,
@@ -212,10 +211,10 @@ or abstract type specified in `type`.
 ### sourceKey?
 
 ```ts
-optional sourceKey?: string;
+sourceKey?: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1980](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L1980)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:2024](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L2024)
 
 The name of the field as returned by the API
 and inserted into the [Cache](../../../cache/types/Cache.md) if it differs
@@ -246,7 +245,7 @@ This option is only needed when the value differs from name.
 type: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1990](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/schema/fields.ts#L1990)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:2034](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/schema/fields.ts#L2034)
 
 the name of the resource that this field
 refers to. In the case of a polymorphic

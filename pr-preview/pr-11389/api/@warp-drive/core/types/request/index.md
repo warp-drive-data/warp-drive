@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/request.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/request.md
 description: >-
   Types for requests and responses: `RequestInfo`, the request shapes builders
   return, cache options, the handler context and the documents a request's

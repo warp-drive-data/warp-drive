@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/build-config.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/build-config.md
 description: >-
   (Legacy) Home of the `setConfig` build plugin that configures WarpDrive
   deprecations, optional features and debug logging; new apps should use

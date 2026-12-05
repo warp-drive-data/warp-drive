@@ -6,7 +6,7 @@ description: >-
   `useRecommendedStore` for app setup.
 ---
 
-***Warp*Drive** is the lightweight data library for web apps: universal, typed, reactive, and
+**_War&#x70;_&#x44;rive** is the lightweight data library for web apps: universal, typed, reactive, and
 ready to scale. This package is its core: the [Store](classes/Store.md) that holds
 your data, the [RequestManager](classes/RequestManager.md) that fetches it through a
 chain of handlers (each a function or object that can fulfill, modify, or pass along a request),
@@ -65,7 +65,7 @@ export const AppStore = useRecommendedStore({
 
 `AppStore` is a class. The [Setup guide](/guides/configuration/) shows how each framework
 instantiates it and makes it available to components, and how to configure the
-[build plugin](/api/@warp-drive/core/build-config/) every ***Warp*Drive** app needs. Schemas
+[build plugin](/api/@warp-drive/core/build-config/) every **_War&#x70;_&#x44;rive** app needs. Schemas
 describe the shape of your resources; the [Schemas guide](/guides/the-manual/schemas/) covers
 writing them.
 
@@ -80,11 +80,11 @@ writing them.
 * [`@warp-drive/core/store`](/api/@warp-drive/core/store/): the pieces for customizing a Store
   beyond the recommended defaults, such as the cache policy that decides when cached data is stale.
 * [`@warp-drive/core/types`](/api/@warp-drive/core/types/): the types, type utilities, symbols and
-  constants shared across the ***Warp*Drive** ecosystem, including the Cache interface.
+  constants shared across the **_War&#x70;_&#x44;rive** ecosystem, including the Cache interface.
 * [`@warp-drive/core/build-config`](/api/@warp-drive/core/build-config/): the build plugin that
   configures deprecations, optional features, and debug logging.
 * [`@warp-drive/core/configure`](/api/@warp-drive/core/configure/): the API for telling
-  ***Warp*Drive** which framework's reactivity system to use.
+  **_War&#x70;_&#x44;rive** which framework's reactivity system to use.
 
 ## Guides
 
@@ -124,7 +124,7 @@ writing them.
   to fetch and what to keep.
 * [Key Terminology](/guides/the-manual/caching/key-terms.md): documents, resources and the names
   of their types.
-* [Reactivity](/guides/the-manual/reactivity/): how ***Warp*Drive** uses signals to notify your UI.
+* [Reactivity](/guides/the-manual/reactivity/): how **_War&#x70;_&#x44;rive** uses signals to notify your UI.
 * [Reactive Control Flow](/guides/the-manual/reactivity/control-flow.md): render a request's
   states with `getRequestState`.
 * [Async as Reactive State](/guides/the-manual/reactivity/derivation.md): derive a promise's state
@@ -132,8 +132,8 @@ writing them.
 * [Relationships](/guides/the-manual/relational-data/): configure each kind of relationship.
 * [Debugging](/guides/the-manual/debugging/): turn on debug logging at runtime or in the build
   config.
-* [TypeScript](/guides/the-manual/typescript/): opt in to the alpha types, then follow the setup
-  pages in order.
+* [Narrowing Types From One Source](/guides/the-manual/schemas/narrowing-types.md): write one type
+  per resource and derive the narrower types each context needs.
 
 ## Classes
 

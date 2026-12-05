@@ -1,18 +1,17 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/utilities/handlers/variables/MAX_URL_LENGTH.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/utilities/handlers/variables/MAX_URL_LENGTH.md
 description: >-
   The 8192-byte URL length limit, taken from AWS CloudFront, that
   `assertInvalidUrlLength` checks against.
 ---
 
-# &#x20;MAX\_URL\_LENGTH
+# &#x20;MAX_URL_LENGTH
 
 ```ts
 const MAX_URL_LENGTH: 8192 = 8192;
 ```
 
-Defined in: [-private/handlers/utils.ts:74](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/utilities/src/-private/handlers/utils.ts#L74)
+Defined in: [-private/handlers/utils.ts:74](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/utilities/src/-private/handlers/utils.ts#L74)
 
 Source: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-limits.html
 As of 2024-12-05 the maximum URL length is 8192 bytes.

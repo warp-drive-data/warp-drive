@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/types/CacheCapabilitiesManager.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/types/CacheCapabilitiesManager.md
 description: >-
   The narrow slice of Store API handed to a Cache via `createCache`, for key
   lookup, schema access, record id updates, and change notifications.
@@ -13,15 +12,21 @@ type CacheCapabilitiesManager = {
   cacheKeyManager: CacheKeyManager;
   identifierCache: CacheKeyManager;
   schema: SchemaService;
-  disconnectRecord: void;
-  getSchemaDefinitionService: SchemaService;
-  hasRecord: boolean;
-  notifyChange: void;
-  setRecordId: void;
+  disconnectRecord(identifier: ResourceKey): void;
+  getSchemaDefinitionService(): SchemaService;
+  hasRecord(identifier: ResourceKey): boolean;
+  notifyChange(identifier: ResourceKey, namespace: "added" | "removed", key: null): void;
+  notifyChange(identifier: RequestKey, namespace: "added" | "removed" | "updated", key: null): void;
+  notifyChange(identifier: ResourceKey, namespace: "attributes", key: string | NotifyKeys | null, channel?: NotificationChannel): void;
+  notifyChange(identifier: ResourceKey, namespace: NotificationType, key: string | null, channel?: NotificationChannel): void;
+  notifyChange(identifier: 
+     | RequestKey
+    | ResourceKey, namespace: NotificationType, key: string | NotifyKeys | null, channel?: NotificationChannel): void;
+  setRecordId(identifier: ResourceKey, id: string): void;
 };
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts:23](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts#L23)
+Defined in: [warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts:23](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts#L23)
 
 CacheCapabilitiesManager provides encapsulated API access to the minimal
 subset of the Store's functionality that Cache implementations
@@ -39,7 +44,7 @@ This class cannot be directly instantiated.
 disconnectRecord(identifier: ResourceKey): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts:80](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts#L80)
+Defined in: [warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts:80](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts#L80)
 
 Signal to the store that the specified record may be considered fully
 removed from the cache. Generally this means that not only does no
@@ -64,7 +69,7 @@ point to it either.
 getSchemaDefinitionService(): SchemaService;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts:50](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts#L50)
+Defined in: [warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts:50](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts#L50)
 
 DEPRECATED - use the schema property
 
@@ -90,7 +95,7 @@ use [CacheCapabilitiesManager.schema](#schema)
 hasRecord(identifier: ResourceKey): boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts:88](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts#L88)
+Defined in: [warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts:88](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts#L88)
 
 Use this method to determine if the Store has an instantiated record associated
 with an identifier.
@@ -152,7 +157,7 @@ notifyChange(
 ): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts:98](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts#L98)
+Defined in: [warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts:98](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts#L98)
 
 Notify subscribers of the NotificationManager that cache state has changed.
 
@@ -187,7 +192,7 @@ notifyChange(
 ): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts:106](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts#L106)
+Defined in: [warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts:106](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts#L106)
 
 Notify subscribers that a request (as identified by a [RequestKey](../identifier/types/RequestKey.md))
 has been added, updated, or removed from the cache. `key` is always
@@ -222,7 +227,7 @@ notifyChange(
 ): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts:128](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts#L128)
+Defined in: [warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts:128](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts#L128)
 
 Notify subscribers that one or more attributes on a resource have
 changed. `key` may be a single attribute name, or - since 5.9.0 - a
@@ -274,7 +279,7 @@ notifyChange(
 ): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts:155](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts#L155)
+Defined in: [warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts:155](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts#L155)
 
 Notify subscribers of a change to a resource for any other
 [NotificationType](../NotificationType.md). `attributes` and `relationships` do not
@@ -329,7 +334,7 @@ notifyChange(
 ): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts:167](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts#L167)
+Defined in: [warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts:167](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts#L167)
 
 Implementation signature for [CacheCapabilitiesManager.notifyChange](#notifychange)
 covering all supported combinations of identifier, namespace, and key.
@@ -365,7 +370,7 @@ covering all supported combinations of identifier, namespace, and key.
 setRecordId(identifier: ResourceKey, id: string): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts:70](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts#L70)
+Defined in: [warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts:70](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts#L70)
 
 Update the `id` for the record corresponding to the identifier
 This operation can only be done for records whose `id` is `null`.
@@ -392,7 +397,7 @@ This operation can only be done for records whose `id` is `null`.
 cacheKeyManager: CacheKeyManager;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts:33](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts#L33)
+Defined in: [warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts:33](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts#L33)
 
 Provides access to the CacheKeyManager instance
 for this Store instance.
@@ -408,7 +413,7 @@ retrieve a stable unique identifier for any resource.
 identifierCache: CacheKeyManager;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts:36](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts#L36)
+Defined in: [warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts:36](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts#L36)
 
 #### Deprecated
 
@@ -422,7 +427,7 @@ use [CacheCapabilitiesManager.cacheKeyManager](#cachekeymanager)
 schema: SchemaService;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts:62](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts#L62)
+Defined in: [warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts:62](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/store/-types/q/cache-capabilities-manager.ts#L62)
 
 Provides access to the SchemaService instance
 for this Store instance.

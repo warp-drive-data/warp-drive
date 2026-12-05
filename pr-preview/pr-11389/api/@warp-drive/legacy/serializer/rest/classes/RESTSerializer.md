@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/serializer/rest/classes/RESTSerializer.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/serializer/rest/classes/RESTSerializer.md
 description: >-
   Legacy serializer for REST payloads that key records by model type name at the
   root, with hooks for normalizing keys and payloads. RESTSerializer
@@ -10,7 +9,7 @@ description: >-
 
 # &#x20;RESTSerializer
 
-Defined in: [warp-drive-packages/legacy/src/serializer/rest.ts:85](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/legacy/src/serializer/rest.ts#L85)
+Defined in: [warp-drive-packages/legacy/src/serializer/rest.ts:85](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/legacy/src/serializer/rest.ts#L85)
 
 :::danger
 ⚠️ **This is LEGACY documentation** for a feature that is no longer encouraged to be used.

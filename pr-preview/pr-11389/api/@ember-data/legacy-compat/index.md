@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@ember-data/legacy-compat.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@ember-data/legacy-compat.md
 description: >-
   (Legacy) Shims such as `LegacyNetworkHandler`, `adapterFor` and
   `serializerFor` that keep Adapters and Serializers working with the

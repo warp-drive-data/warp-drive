@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/tc39-proposal-signals/install/functions/buildSignalConfig.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/tc39-proposal-signals/install/functions/buildSignalConfig.md
 description: >-
   Builds the signal hooks that back WarpDrive reactivity with `Signal.State` and
   `Signal.Computed` from the TC39 Signals polyfill.
@@ -12,9 +11,9 @@ description: >-
 function buildSignalConfig(_options: HooksOptions): SignalHooks<State<unknown>>;
 ```
 
-Defined in: [install.ts:54](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/tc39-proposal-signals/src/install.ts#L54)
+Defined in: [install.ts:54](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/tc39-proposal-signals/src/install.ts#L54)
 
-Builds the [SignalHooks](../../../core/configure/types/SignalHooks.md) that back ***Warp*Drive**'s reactivity with the
+Builds the [SignalHooks](../../../core/configure/types/SignalHooks.md) that back **_War&#x70;_&#x44;rive**'s reactivity with the
 [TC39 Signals polyfill](https://github.com/proposal-signals/signal-polyfill). Each signal is a
 `Signal.State` whose `equals` always returns `false`, so every notification counts as a change,
 and each memo is a `Signal.Computed`. `willSyncFlushWatchers` always returns `false`, and there

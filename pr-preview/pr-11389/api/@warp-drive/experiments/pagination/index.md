@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/experiments/pagination.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/experiments/pagination.md
 description: >-
   Experimental reactive pagination primitives for tracking page state, links,
   and caches across paginated requests.

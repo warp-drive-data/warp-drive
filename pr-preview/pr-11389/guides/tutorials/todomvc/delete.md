@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/tutorials/todomvc/delete.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/tutorials/todomvc/delete.md
 description: Delete a todo with one request, and let the cache drop it from every list.
 ---
 

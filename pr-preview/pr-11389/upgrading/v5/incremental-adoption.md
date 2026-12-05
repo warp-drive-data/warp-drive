@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/upgrading/v5/incremental-adoption.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/upgrading/v5/incremental-adoption.md
 description: >-
   Move an existing 4.12 EmberData app still on adapters and serializers onto
   RequestManager, LegacyNetworkHandler, and request builders one step at a time.

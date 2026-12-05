@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive/types/ReactiveResourceArray.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive/types/ReactiveResourceArray.md
 description: >-
   Native-Array-compatible reactive list of records backed by cache keys,
   returned for collection responses and underlying relationship and legacy
@@ -68,7 +67,7 @@ interface ReactiveResourceArray<T = unknown> extends Omit<T[], "[]"> {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/resource-array.ts:127](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/store/-private/record-arrays/resource-array.ts#L127)
+Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/resource-array.ts:127](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/store/-private/record-arrays/resource-array.ts#L127)
 
 A reactive Array of records, backed by a [ResourceKey](../../types/identifier/types/ResourceKey.md) array in the
 cache. Returned by [Store.request](../../classes/Store.md#request) for collection responses and used
@@ -107,7 +106,7 @@ reactively as the underlying [ResourceKey](../../types/identifier/types/Resource
 ### \[iterator]\()
 
 ```ts
-iterator: ArrayIterator<T>;
+[iterator](): ArrayIterator<T>;
 ```
 
 Iterator
@@ -118,9 +117,7 @@ Iterator
 
 #### Inherited from
 
-```ts
-Omit.[iterator]
-```
+`Omit.[iterator]`
 
 ***
 
@@ -146,9 +143,7 @@ The zero-based index of the desired code unit. A negative index will count back 
 
 #### Inherited from
 
-```ts
-Omit.at
-```
+`Omit.at`
 
 ***
 
@@ -182,9 +177,7 @@ Additional arrays and/or items to add to the end of the array.
 
 ##### Inherited from
 
-```ts
-Omit.concat
-```
+`Omit.concat`
 
 #### Call Signature
 
@@ -209,9 +202,7 @@ Additional arrays and/or items to add to the end of the array.
 
 ##### Inherited from
 
-```ts
-Omit.concat
-```
+`Omit.concat`
 
 ***
 
@@ -256,9 +247,7 @@ If not specified, length of the this object is used as its default value.
 
 #### Inherited from
 
-```ts
-Omit.copyWithin
-```
+`Omit.copyWithin`
 
 ***
 
@@ -276,9 +265,7 @@ Returns an iterable of key, value pairs for every entry in the array
 
 #### Inherited from
 
-```ts
-Omit.entries
-```
+`Omit.entries`
 
 ***
 
@@ -326,9 +313,7 @@ If thisArg is omitted, undefined is used as the this value.
 
 ##### Inherited from
 
-```ts
-Omit.every
-```
+`Omit.every`
 
 #### Call Signature
 
@@ -361,9 +346,7 @@ If thisArg is omitted, undefined is used as the this value.
 
 ##### Inherited from
 
-```ts
-Omit.every
-```
+`Omit.every`
 
 ***
 
@@ -407,9 +390,7 @@ length+end.
 
 #### Inherited from
 
-```ts
-Omit.fill
-```
+`Omit.fill`
 
 ***
 
@@ -454,9 +435,7 @@ An object to which the this keyword can refer in the predicate function. If this
 
 ##### Inherited from
 
-```ts
-Omit.filter
-```
+`Omit.filter`
 
 #### Call Signature
 
@@ -486,9 +465,7 @@ An object to which the this keyword can refer in the predicate function. If this
 
 ##### Inherited from
 
-```ts
-Omit.filter
-```
+`Omit.filter`
 
 ***
 
@@ -537,9 +514,7 @@ predicate. If it is not provided, undefined is used instead.
 
 ##### Inherited from
 
-```ts
-Omit.find
-```
+`Omit.find`
 
 #### Call Signature
 
@@ -563,9 +538,7 @@ find(predicate: (value: T, index: number, obj: T[]) => unknown, thisArg?: any): 
 
 ##### Inherited from
 
-```ts
-Omit.find
-```
+`Omit.find`
 
 ***
 
@@ -601,9 +574,7 @@ predicate. If it is not provided, undefined is used instead.
 
 #### Inherited from
 
-```ts
-Omit.findIndex
-```
+`Omit.findIndex`
 
 ***
 
@@ -652,9 +623,7 @@ predicate. If it is not provided, undefined is used instead.
 
 ##### Inherited from
 
-```ts
-Omit.findLast
-```
+`Omit.findLast`
 
 #### Call Signature
 
@@ -678,9 +647,7 @@ findLast(predicate: (value: T, index: number, array: T[]) => unknown, thisArg?: 
 
 ##### Inherited from
 
-```ts
-Omit.findLast
-```
+`Omit.findLast`
 
 ***
 
@@ -716,9 +683,7 @@ predicate. If it is not provided, undefined is used instead.
 
 #### Inherited from
 
-```ts
-Omit.findLastIndex
-```
+`Omit.findLastIndex`
 
 ***
 
@@ -759,9 +724,7 @@ The maximum recursion depth
 
 #### Inherited from
 
-```ts
-Omit.flat
-```
+`Omit.flat`
 
 ***
 
@@ -807,9 +770,7 @@ thisArg is omitted, undefined is used as the this value.
 
 #### Inherited from
 
-```ts
-Omit.flatMap
-```
+`Omit.flatMap`
 
 ***
 
@@ -841,9 +802,7 @@ An object to which the this keyword can refer in the callbackfn function. If thi
 
 #### Inherited from
 
-```ts
-Omit.forEach
-```
+`Omit.forEach`
 
 ***
 
@@ -875,9 +834,7 @@ The position in this array at which to begin searching for searchElement.
 
 #### Inherited from
 
-```ts
-Omit.includes
-```
+`Omit.includes`
 
 ***
 
@@ -909,9 +866,7 @@ The array index at which to begin the search. If fromIndex is omitted, the searc
 
 #### Inherited from
 
-```ts
-Omit.indexOf
-```
+`Omit.indexOf`
 
 ***
 
@@ -937,9 +892,7 @@ A string used to separate one element of the array from the next in the resultin
 
 #### Inherited from
 
-```ts
-Omit.join
-```
+`Omit.join`
 
 ***
 
@@ -957,9 +910,7 @@ Returns an iterable of keys in the array
 
 #### Inherited from
 
-```ts
-Omit.keys
-```
+`Omit.keys`
 
 ***
 
@@ -991,9 +942,7 @@ The array index at which to begin searching backward. If fromIndex is omitted, t
 
 #### Inherited from
 
-```ts
-Omit.lastIndexOf
-```
+`Omit.lastIndexOf`
 
 ***
 
@@ -1031,9 +980,7 @@ An object to which the this keyword can refer in the callbackfn function. If thi
 
 #### Inherited from
 
-```ts
-Omit.map
-```
+`Omit.map`
 
 ***
 
@@ -1052,9 +999,7 @@ If the array is empty, undefined is returned and the array is not modified.
 
 #### Inherited from
 
-```ts
-Omit.pop
-```
+`Omit.pop`
 
 ***
 
@@ -1080,9 +1025,7 @@ New elements to add to the array.
 
 #### Inherited from
 
-```ts
-Omit.push
-```
+`Omit.push`
 
 ***
 
@@ -1116,9 +1059,7 @@ A function that accepts up to four arguments. The reduce method calls the callba
 
 ##### Inherited from
 
-```ts
-Omit.reduce
-```
+`Omit.reduce`
 
 #### Call Signature
 
@@ -1142,9 +1083,7 @@ reduce(callbackfn: (previousValue: T, currentValue: T, currentIndex: number, arr
 
 ##### Inherited from
 
-```ts
-Omit.reduce
-```
+`Omit.reduce`
 
 #### Call Signature
 
@@ -1180,9 +1119,7 @@ If initialValue is specified, it is used as the initial value to start the accum
 
 ##### Inherited from
 
-```ts
-Omit.reduce
-```
+`Omit.reduce`
 
 ***
 
@@ -1216,9 +1153,7 @@ A function that accepts up to four arguments. The reduceRight method calls the c
 
 ##### Inherited from
 
-```ts
-Omit.reduceRight
-```
+`Omit.reduceRight`
 
 #### Call Signature
 
@@ -1242,9 +1177,7 @@ reduceRight(callbackfn: (previousValue: T, currentValue: T, currentIndex: number
 
 ##### Inherited from
 
-```ts
-Omit.reduceRight
-```
+`Omit.reduceRight`
 
 #### Call Signature
 
@@ -1280,9 +1213,7 @@ If initialValue is specified, it is used as the initial value to start the accum
 
 ##### Inherited from
 
-```ts
-Omit.reduceRight
-```
+`Omit.reduceRight`
 
 ***
 
@@ -1301,9 +1232,7 @@ This method mutates the array and returns a reference to the same array.
 
 #### Inherited from
 
-```ts
-Omit.reverse
-```
+`Omit.reverse`
 
 ***
 
@@ -1322,9 +1251,7 @@ If the array is empty, undefined is returned and the array is not modified.
 
 #### Inherited from
 
-```ts
-Omit.shift
-```
+`Omit.shift`
 
 ***
 
@@ -1360,9 +1287,7 @@ If end is undefined, then the slice extends to the end of the array.
 
 #### Inherited from
 
-```ts
-Omit.slice
-```
+`Omit.slice`
 
 ***
 
@@ -1397,9 +1322,7 @@ If thisArg is omitted, undefined is used as the this value.
 
 #### Inherited from
 
-```ts
-Omit.some
-```
+`Omit.some`
 
 ***
 
@@ -1432,9 +1355,7 @@ value otherwise. If omitted, the elements are sorted in ascending, UTF-16 code u
 
 #### Inherited from
 
-```ts
-Omit.sort
-```
+`Omit.sort`
 
 ***
 
@@ -1481,9 +1402,7 @@ An array containing the elements that were deleted.
 
 ##### Inherited from
 
-```ts
-Omit.splice
-```
+`Omit.splice`
 
 #### Call Signature
 
@@ -1527,9 +1446,7 @@ An array containing the elements that were deleted.
 
 ##### Inherited from
 
-```ts
-Omit.splice
-```
+`Omit.splice`
 
 ***
 
@@ -1554,9 +1471,7 @@ Returns a string representation of an array. The elements are converted to strin
 
 ##### Inherited from
 
-```ts
-Omit.toLocaleString
-```
+`Omit.toLocaleString`
 
 #### Call Signature
 
@@ -1580,9 +1495,7 @@ toLocaleString(locales: string | string[], options?: NumberFormatOptions & DateT
 
 ##### Inherited from
 
-```ts
-Omit.toLocaleString
-```
+`Omit.toLocaleString`
 
 ***
 
@@ -1600,9 +1513,7 @@ Returns a copy of an array with its elements reversed.
 
 #### Inherited from
 
-```ts
-Omit.toReversed
-```
+`Omit.toReversed`
 
 ***
 
@@ -1634,9 +1545,7 @@ value otherwise. If omitted, the elements are sorted in ascending, UTF-16 code u
 
 #### Inherited from
 
-```ts
-Omit.toSorted
-```
+`Omit.toSorted`
 
 ***
 
@@ -1691,9 +1600,7 @@ The copied array.
 
 ##### Inherited from
 
-```ts
-Omit.toSpliced
-```
+`Omit.toSpliced`
 
 #### Call Signature
 
@@ -1725,9 +1632,7 @@ A copy of the original array with the remaining elements.
 
 ##### Inherited from
 
-```ts
-Omit.toSpliced
-```
+`Omit.toSpliced`
 
 ***
 
@@ -1745,9 +1650,7 @@ Returns a string representation of an array.
 
 #### Inherited from
 
-```ts
-Omit.toString
-```
+`Omit.toString`
 
 ***
 
@@ -1773,9 +1676,7 @@ Elements to insert at the start of the array.
 
 #### Inherited from
 
-```ts
-Omit.unshift
-```
+`Omit.unshift`
 
 ***
 
@@ -1793,9 +1694,7 @@ Returns an iterable of values in the array
 
 #### Inherited from
 
-```ts
-Omit.values
-```
+`Omit.values`
 
 ***
 
@@ -1832,9 +1731,7 @@ The copied array with the updated value.
 
 #### Inherited from
 
-```ts
-Omit.with
-```
+`Omit.with`
 
 ## Properties
 
@@ -1899,13 +1796,13 @@ when they will be absent when used in a 'with' statement.
 #### \[iterator]?
 
 ```ts
-optional [iterator]?: boolean;
+[iterator]?: boolean;
 ```
 
 #### \[unscopables]?
 
 ```ts
-readonly optional [unscopables]?: boolean;
+readonly [unscopables]?: boolean;
 ```
 
 Is an object whose properties have the value 'true'
@@ -1914,121 +1811,121 @@ when they will be absent when used in a 'with' statement.
 #### at?
 
 ```ts
-optional at?: boolean;
+at?: boolean;
 ```
 
 #### concat?
 
 ```ts
-optional concat?: boolean;
+concat?: boolean;
 ```
 
 #### copyWithin?
 
 ```ts
-optional copyWithin?: boolean;
+copyWithin?: boolean;
 ```
 
 #### entries?
 
 ```ts
-optional entries?: boolean;
+entries?: boolean;
 ```
 
 #### every?
 
 ```ts
-optional every?: boolean;
+every?: boolean;
 ```
 
 #### fill?
 
 ```ts
-optional fill?: boolean;
+fill?: boolean;
 ```
 
 #### filter?
 
 ```ts
-optional filter?: boolean;
+filter?: boolean;
 ```
 
 #### find?
 
 ```ts
-optional find?: boolean;
+find?: boolean;
 ```
 
 #### findIndex?
 
 ```ts
-optional findIndex?: boolean;
+findIndex?: boolean;
 ```
 
 #### findLast?
 
 ```ts
-optional findLast?: boolean;
+findLast?: boolean;
 ```
 
 #### findLastIndex?
 
 ```ts
-optional findLastIndex?: boolean;
+findLastIndex?: boolean;
 ```
 
 #### flat?
 
 ```ts
-optional flat?: boolean;
+flat?: boolean;
 ```
 
 #### flatMap?
 
 ```ts
-optional flatMap?: boolean;
+flatMap?: boolean;
 ```
 
 #### forEach?
 
 ```ts
-optional forEach?: boolean;
+forEach?: boolean;
 ```
 
 #### includes?
 
 ```ts
-optional includes?: boolean;
+includes?: boolean;
 ```
 
 #### indexOf?
 
 ```ts
-optional indexOf?: boolean;
+indexOf?: boolean;
 ```
 
 #### join?
 
 ```ts
-optional join?: boolean;
+join?: boolean;
 ```
 
 #### keys?
 
 ```ts
-optional keys?: boolean;
+keys?: boolean;
 ```
 
 #### lastIndexOf?
 
 ```ts
-optional lastIndexOf?: boolean;
+lastIndexOf?: boolean;
 ```
 
 #### length?
 
 ```ts
-optional length?: boolean;
+length?: boolean;
 ```
 
 Gets or sets the length of the array. This is a number one higher than the highest index in the array.
@@ -2036,122 +1933,120 @@ Gets or sets the length of the array. This is a number one higher than the highe
 #### map?
 
 ```ts
-optional map?: boolean;
+map?: boolean;
 ```
 
 #### pop?
 
 ```ts
-optional pop?: boolean;
+pop?: boolean;
 ```
 
 #### push?
 
 ```ts
-optional push?: boolean;
+push?: boolean;
 ```
 
 #### reduce?
 
 ```ts
-optional reduce?: boolean;
+reduce?: boolean;
 ```
 
 #### reduceRight?
 
 ```ts
-optional reduceRight?: boolean;
+reduceRight?: boolean;
 ```
 
 #### reverse?
 
 ```ts
-optional reverse?: boolean;
+reverse?: boolean;
 ```
 
 #### shift?
 
 ```ts
-optional shift?: boolean;
+shift?: boolean;
 ```
 
 #### slice?
 
 ```ts
-optional slice?: boolean;
+slice?: boolean;
 ```
 
 #### some?
 
 ```ts
-optional some?: boolean;
+some?: boolean;
 ```
 
 #### sort?
 
 ```ts
-optional sort?: boolean;
+sort?: boolean;
 ```
 
 #### splice?
 
 ```ts
-optional splice?: boolean;
+splice?: boolean;
 ```
 
 #### toLocaleString?
 
 ```ts
-optional toLocaleString?: boolean;
+toLocaleString?: boolean;
 ```
 
 #### toReversed?
 
 ```ts
-optional toReversed?: boolean;
+toReversed?: boolean;
 ```
 
 #### toSorted?
 
 ```ts
-optional toSorted?: boolean;
+toSorted?: boolean;
 ```
 
 #### toSpliced?
 
 ```ts
-optional toSpliced?: boolean;
+toSpliced?: boolean;
 ```
 
 #### toString?
 
 ```ts
-optional toString?: boolean;
+toString?: boolean;
 ```
 
 #### unshift?
 
 ```ts
-optional unshift?: boolean;
+unshift?: boolean;
 ```
 
 #### values?
 
 ```ts
-optional values?: boolean;
+values?: boolean;
 ```
 
 #### with?
 
 ```ts
-optional with?: boolean;
+with?: boolean;
 ```
 
 #### Inherited from
 
-```ts
-Omit.[unscopables]
-```
+`Omit.[unscopables]`
 
 ***
 
@@ -2165,6 +2060,4 @@ Gets or sets the length of the array. This is a number one higher than the highe
 
 #### Inherited from
 
-```ts
-Omit.length
-```
+`Omit.length`

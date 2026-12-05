@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/eslint-plugin-warp-drive/rules/no-test-module-hooks.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/eslint-plugin-warp-drive/rules/no-test-module-hooks.md
 description: >-
   Lint rule that disallows `hooks.beforeEach` and `hooks.afterEach` in tests in
   favor of setup functions each test calls explicitly.

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/utilities/handlers.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/utilities/handlers.md
 description: >-
   Ready-made request handlers for body compression, conditional handling, and
   meta-only responses, plus tracing helpers.
@@ -17,10 +16,10 @@ request scenarios.
 
 ## Constants
 
-* [MAX\_URL\_LENGTH](variables/MAX_URL_LENGTH.md)
+* [MAX_URL_LENGTH](variables/MAX_URL_LENGTH.md)
 * [SupportsRequestStreams](variables/SupportsRequestStreams.md)
-* [TAB\_ASSIGNED](variables/TAB_ASSIGNED.md)
-* [TAB\_ID](variables/TAB_ID.md)
+* [TAB_ASSIGNED](variables/TAB_ASSIGNED.md)
+* [TAB_ID](variables/TAB_ID.md)
 
 ## Utility Functions
 

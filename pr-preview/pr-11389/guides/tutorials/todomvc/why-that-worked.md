@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/tutorials/todomvc/why-that-worked.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/tutorials/todomvc/why-that-worked.md
 description: >-
   The four ideas WarpDrive is built on: requests instead of models, one path for
   every request, one cached copy of each thing, and read-only records.
@@ -9,7 +8,7 @@ description: >-
 # Why that worked
 
 Chapter 1 took a few small edits, and you got loading states, a cache and live
-records. That isn't magic. It comes from four ideas ***Warp*Drive** is built
+records. That isn't magic. It comes from four ideas **_War&#x70;_&#x44;rive** is built
 on, and the rest of the tutorial puts each one to work. Let's find them in the
 code you just ran.
 

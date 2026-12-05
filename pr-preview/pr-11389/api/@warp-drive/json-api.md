@@ -14,12 +14,12 @@ This package provides an in-memory [{json:api}](https://jsonapi.org/) document a
 `{json:api}` excels at simplifying common complex problems around cache consistency
 and information density, especially in regards to relational or polymorphic data.
 
-Because most API responses can be quickly transformed into the `{json:api}` format without losing any information, ***Warp*Drive** recommends that **most-if-not-all apps should use this Cache implementation**.
+Because most API responses can be quickly transformed into the `{json:api}` format without losing any information, **_War&#x70;_&#x44;rive** recommends that **most-if-not-all apps should use this Cache implementation**.
 
 Do you really need a cache? Caching does more than allow you to replay requests.
-Caching is what powers features like immutability, mutation management, and allows ***Warp*Drive** to understand your relational data.
+Caching is what powers features like immutability, mutation management, and allows **_War&#x70;_&#x44;rive** to understand your relational data.
 
-Some caches are simple request/response maps. ***Warp*Drive**'s is not. The Cache deeply understands the structure of your data, ensuring your data remains consistent both within and across requests.
+Some caches are simple request/response maps. **_War&#x70;_&#x44;rive**'s is not. The Cache deeply understands the structure of your data, ensuring your data remains consistent both within and across requests.
 
 ## Simple Setup
 

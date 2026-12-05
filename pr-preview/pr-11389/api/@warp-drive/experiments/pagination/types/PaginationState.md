@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/experiments/pagination/types/PaginationState.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/experiments/pagination/types/PaginationState.md
 description: >-
   Experimental: one component's pagination state over a shared collection,
   tracking the active page and the loaded run and providing paged and infinite
@@ -31,7 +30,7 @@ interface PaginationState<RT = unknown, E = unknown> {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:128](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-state.ts#L128)
+Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:128](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-state.ts#L128)
 
 **`Hideconstructor`**
 
@@ -81,7 +80,7 @@ activePage:
   | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:150](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-state.ts#L150)
+Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:150](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-state.ts#L150)
 
 The page the paged surface is currently showing. Starts at the page this
 component first loaded and moves whenever [loadPage](#loadpage) runs (for
@@ -89,9 +88,7 @@ example a numbered link is clicked).
 
 #### Implementation of
 
-```ts
-PagedPaginationState.activePage
-```
+`PagedPaginationState.activePage`
 
 ***
 
@@ -101,7 +98,7 @@ PagedPaginationState.activePage
 adoptPage: (request: Future<RT>) => Promise<RT | null>;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:539](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-state.ts#L539)
+Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:539](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-state.ts#L539)
 
 Adopts an externally-issued request into this pagination, making its page
 the [activePage](#activepage) — the programmatic entry point for route-driven
@@ -159,9 +156,7 @@ It is a stable reference, so it is safe to pass around as an "action" or
 
 #### Implementation of
 
-```ts
-PagedPaginationState.adoptPage
-```
+`PagedPaginationState.adoptPage`
 
 ***
 
@@ -171,7 +166,7 @@ PagedPaginationState.adoptPage
 loadNext: () => Promise<RT | null>;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:611](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-state.ts#L611)
+Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:611](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-state.ts#L611)
 
 Extends the forward frontier by one page, appending it to [data](#data).
 Mirror of [loadPrev](#loadprev).
@@ -190,9 +185,7 @@ In templates it is also available as the `loadNext` content feature
 
 #### Implementation of
 
-```ts
-InfinitePaginationState.loadNext
-```
+`InfinitePaginationState.loadNext`
 
 ***
 
@@ -202,7 +195,7 @@ InfinitePaginationState.loadNext
 loadPage: (url: string) => Promise<RT | null>;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:686](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-state.ts#L686)
+Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:686](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-state.ts#L686)
 
 Loads a specific page by its URL and makes it the [activePage](#activepage),
 requesting it first if it is not already loaded. This is the paged surface's
@@ -243,9 +236,7 @@ contradicts the collection's page numbers rejects instead (see
 
 #### Implementation of
 
-```ts
-PagedPaginationState.loadPage
-```
+`PagedPaginationState.loadPage`
 
 ***
 
@@ -255,7 +246,7 @@ PagedPaginationState.loadPage
 loadPrev: () => Promise<RT | null>;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:595](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-state.ts#L595)
+Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:595](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-state.ts#L595)
 
 Extends the backward frontier by one page, prepending it to [data](#data).
 The frontier advances only once the page has loaded, so
@@ -280,9 +271,7 @@ It is a stable reference, so it is safe to pass around as an "action" or
 
 #### Implementation of
 
-```ts
-InfinitePaginationState.loadPrev
-```
+`InfinitePaginationState.loadPrev`
 
 ### activePageRequest
 
@@ -292,7 +281,7 @@ InfinitePaginationState.loadPrev
 get activePageRequest(): Future<RT> | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:225](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-state.ts#L225)
+Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:225](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-state.ts#L225)
 
 The request for the [activePage](#activepage), for the paged surface to render. This
 is what a single-page view wraps in a `<Request>` to show the active page's
@@ -316,9 +305,7 @@ loading, error, and content states:
 
 #### Implementation of
 
-```ts
-PagedPaginationState.activePageRequest
-```
+`PagedPaginationState.activePageRequest`
 
 ***
 
@@ -330,7 +317,7 @@ PagedPaginationState.activePageRequest
 get data(): Iterable<ContentItem<RT>>;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:323](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-state.ts#L323)
+Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:323](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-state.ts#L323)
 
 The accumulated items across the loaded run, from the backward frontier to
 the forward frontier inclusive — the single set an infinite collection renders.
@@ -359,9 +346,7 @@ items of every loaded page in the whole collection, see
 
 #### Implementation of
 
-```ts
-InfinitePaginationState.data
-```
+`InfinitePaginationState.data`
 
 ***
 
@@ -373,7 +358,7 @@ InfinitePaginationState.data
 get hasNext(): boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:345](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-state.ts#L345)
+Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:345](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-state.ts#L345)
 
 Whether a page exists after the forward frontier — i.e. there is more to load
 going forward. Use to hide the trailing load-more sentinel at end-of-list:
@@ -390,9 +375,7 @@ going forward. Use to hide the trailing load-more sentinel at end-of-list:
 
 #### Implementation of
 
-```ts
-InfinitePaginationState.hasNext
-```
+`InfinitePaginationState.hasNext`
 
 ***
 
@@ -404,7 +387,7 @@ InfinitePaginationState.hasNext
 get hasPrevious(): boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:353](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-state.ts#L353)
+Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:353](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-state.ts#L353)
 
 Whether a page exists before the backward frontier.
 
@@ -414,9 +397,7 @@ Whether a page exists before the backward frontier.
 
 #### Implementation of
 
-```ts
-InfinitePaginationState.hasPrevious
-```
+`InfinitePaginationState.hasPrevious`
 
 ***
 
@@ -428,7 +409,7 @@ InfinitePaginationState.hasPrevious
 get nextRequest(): Future<RT> | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:376](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-state.ts#L376)
+Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:376](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-state.ts#L376)
 
 The request for the page just after the forward frontier, for the infinite
 surface. `null` until [loadNext](#loadnext) fires it (so a `<Request>` wrapping it
@@ -453,9 +434,7 @@ without a request of its own.
 
 #### Implementation of
 
-```ts
-InfinitePaginationState.nextRequest
-```
+`InfinitePaginationState.nextRequest`
 
 ***
 
@@ -467,7 +446,7 @@ InfinitePaginationState.nextRequest
 get pages(): Iterable<Readonly<PageCache<RT, E>>>;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:263](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-state.ts#L263)
+Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:263](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-state.ts#L263)
 
 The pages of the run this component is viewing, from the backward frontier
 to the forward frontier inclusive, in order. Part of the infinite surface:
@@ -494,9 +473,7 @@ that page joins this run only through [loadNext](#loadnext).
 
 #### Implementation of
 
-```ts
-InfinitePaginationState.pages
-```
+`InfinitePaginationState.pages`
 
 ***
 
@@ -508,7 +485,7 @@ InfinitePaginationState.pages
 get previousRequest(): Future<RT> | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:389](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-state.ts#L389)
+Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:389](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-state.ts#L389)
 
 The request for the page just before the backward frontier. Mirror of
 [nextRequest](#nextrequest) for [loadPrev](#loadprev).
@@ -519,9 +496,7 @@ The request for the page just before the backward frontier. Mirror of
 
 #### Implementation of
 
-```ts
-InfinitePaginationState.previousRequest
-```
+`InfinitePaginationState.previousRequest`
 
 ***
 
@@ -533,7 +508,7 @@ InfinitePaginationState.previousRequest
 get totalPages(): number;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:238](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-state.ts#L238)
+Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:238](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-state.ts#L238)
 
 The total number of pages in the collection, or `0` when it is unknown (for
 example a cursor-based collection that reports no total).

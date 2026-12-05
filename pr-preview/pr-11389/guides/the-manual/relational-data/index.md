@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/relational-data.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/relational-data.md
 description: >-
   Start here to configure relationships in WarpDrive; links each cardinality
   page from one-to-none through many-to-many plus the inverses, LinksMode, and

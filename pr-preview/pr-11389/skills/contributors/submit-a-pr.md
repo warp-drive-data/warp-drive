@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/skills/contributors/submit-a-pr.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/skills/contributors/submit-a-pr.md
 ---
 # Submit a PR
 

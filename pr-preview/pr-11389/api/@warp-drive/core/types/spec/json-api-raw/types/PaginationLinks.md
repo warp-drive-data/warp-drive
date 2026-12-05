@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/spec/json-api-raw/types/PaginationLinks.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/spec/json-api-raw/types/PaginationLinks.md
 description: >-
   A {json:api} `links` member that adds `first`, `last`, `prev`, and `next`
   pagination links to `self` and `related`.
@@ -19,7 +18,7 @@ interface PaginationLinks extends Links {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:83](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L83)
+Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:83](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L83)
 
 The `links` member of a {json:api} document that supports pagination.
 
@@ -34,10 +33,10 @@ The `links` member of a {json:api} document that supports pagination.
 ### first?
 
 ```ts
-optional first?: Link | null;
+first?: Link | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:87](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L87)
+Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:87](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L87)
 
 a link to the first page of data
 
@@ -46,10 +45,10 @@ a link to the first page of data
 ### last?
 
 ```ts
-optional last?: Link | null;
+last?: Link | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:91](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L91)
+Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:91](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L91)
 
 a link to the last page of data
 
@@ -58,10 +57,10 @@ a link to the last page of data
 ### next?
 
 ```ts
-optional next?: Link | null;
+next?: Link | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:99](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L99)
+Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:99](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L99)
 
 a link to the next page of data
 
@@ -70,10 +69,10 @@ a link to the next page of data
 ### prev?
 
 ```ts
-optional prev?: Link | null;
+prev?: Link | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:95](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L95)
+Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:95](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L95)
 
 a link to the previous page of data
 
@@ -82,10 +81,10 @@ a link to the previous page of data
 ### related?
 
 ```ts
-optional related?: Link | null;
+related?: Link | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:68](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L68)
+Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:68](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L68)
 
 a link for retrieving the related resource(s)
 
@@ -98,10 +97,10 @@ a link for retrieving the related resource(s)
 ### self?
 
 ```ts
-optional self?: Link | null;
+self?: Link | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:72](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L72)
+Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:72](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L72)
 
 a link for retrieving the resource or document itself
 

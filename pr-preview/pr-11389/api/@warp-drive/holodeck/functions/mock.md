@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/holodeck/functions/mock.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/holodeck/functions/mock.md
 description: >-
   Registers a mock response with the Holodeck server for the current test,
   recording it as a fixture when recording and only counting it when replaying.
@@ -18,7 +17,7 @@ function mock(
 ): Promise<void>;
 ```
 
-Defined in: [index.ts:467](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/packages/holodeck/src/index.ts#L467)
+Defined in: [index.ts:467](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/packages/holodeck/src/index.ts#L467)
 
 Mock a request by sending the scaffold to the mock server.
 

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive/types/Transformation.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive/types/Transformation.md
 description: >-
   A registered converter between a field's raw cache value and the value exposed
   on the record, with optional default.
@@ -10,14 +9,20 @@ description: >-
 
 ```ts
 type Transformation<T extends Value = Value, PT = unknown> = {
-  ___(unique) Symbol($type): string;
-  defaultValue?: T;
-  hydrate: PT;
-  serialize: T;
+  "___(unique) Symbol($type)": string;
+  defaultValue?(options: 
+     | Record<string, unknown>
+    | null, identifier: ResourceKey): T;
+  hydrate(value: T | undefined, options: 
+     | Record<string, unknown>
+    | null, record: ReactiveResource): PT;
+  serialize(value: PT, options: 
+     | Record<string, unknown>
+    | null, record: ReactiveResource): T;
 };
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:657](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L657)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:670](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L670)
 
 Defines how to convert a `GenericField`, `ObjectField`, or `ArrayField`
 between the raw value `T` stored in the cache and the presentation value
@@ -38,12 +43,12 @@ between the raw value `T` stored in the cache and the presentation value
 ### defaultValue()?
 
 ```ts
-optional defaultValue(options: 
+defaultValue?(options: 
   | Record<string, unknown>
   | null, identifier: ResourceKey): T;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:663](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L663)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:676](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L676)
 
 Computes the value to use when the cache has no value for the field.
 
@@ -76,7 +81,7 @@ hydrate(
 ): PT;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:661](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L661)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:674](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L674)
 
 Converts the raw cache value into its presentation value.
 
@@ -113,7 +118,7 @@ serialize(
 ): T;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:659](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L659)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:672](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L672)
 
 Converts the presentation value into the raw value to store in the cache.
 
@@ -141,9 +146,9 @@ Converts the presentation value into the raw value to store in the cache.
 ### \_\_\_(unique) Symbol($type)
 
 ```ts
-___(unique) Symbol($type): string;
+"___(unique) Symbol($type)": string;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:665](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L665)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:678](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L678)
 
 The name under which this transformation is registered and looked up.

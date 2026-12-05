@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/symbols/variables/Type.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/symbols/variables/Type.md
 description: >-
   Symbol key that brands a record with its resource type for TypeScript, and
   names a derivation or transformation when it is registered.
@@ -12,7 +11,7 @@ description: >-
 const Type: "___(unique) Symbol($type)";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/symbols.ts:60](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/symbols.ts#L60)
+Defined in: [warp-drive-packages/core/src/types/symbols.ts:60](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/symbols.ts#L60)
 
 Symbol for the name of a resource, transformation
 or derivation.

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/build-config/types/WarpDriveConfig.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/build-config/types/WarpDriveConfig.md
 description: >-
   The options passed to `setConfig` or `babelPlugin` to control WarpDrive
   logging, deprecation code stripping, canary features, and optional features.
@@ -11,7 +10,7 @@ description: >-
 ```ts
 interface WarpDriveConfig {
   compatWith?:  ${number}.${number} ;
-  debug?: Partial<*typeof* t>;
+  debug?: Partial<*typeof* debugging_d_exports>;
   deprecations?: Partial<{
   DEPRECATE_CATCH_ALL: boolean;
   DEPRECATE_COMPUTED_CHAINS: boolean;
@@ -38,7 +37,7 @@ interface WarpDriveConfig {
 }
 ```
 
-Defined in: [warp-drive-packages/build-config/src/index.ts:85](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/build-config/src/index.ts#L85)
+Defined in: [warp-drive-packages/build-config/src/index.ts:85](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/build-config/src/index.ts#L85)
 
 Build Configuration options for WarpDrive that
 allow adjusting logging, deprecations, canary features
@@ -49,10 +48,10 @@ and optional features.
 ### compatWith?
 
 ```ts
-optional compatWith?: `${number}.${number}`;
+compatWith?: `${number}.${number}`;
 ```
 
-Defined in: [warp-drive-packages/build-config/src/index.ts:140](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/build-config/src/index.ts#L140)
+Defined in: [warp-drive-packages/build-config/src/index.ts:140](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/build-config/src/index.ts#L140)
 
 The most recent version of the library from which all
 deprecations have been resolved.
@@ -76,10 +75,10 @@ See DEPRECATIONS | deprecations for more details.
 ### debug?
 
 ```ts
-optional debug?: Partial<typeof t>;
+debug?: Partial<typeof debugging_d_exports>;
 ```
 
-Defined in: [warp-drive-packages/build-config/src/index.ts:99](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/build-config/src/index.ts#L99)
+Defined in: [warp-drive-packages/build-config/src/index.ts:99](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/build-config/src/index.ts#L99)
 
 An object of key/value pairs of logging flags
 
@@ -96,7 +95,7 @@ see LOGGING | debugging for the available flags.
 ### deprecations?
 
 ```ts
-optional deprecations?: Partial<{
+deprecations?: Partial<{
   DEPRECATE_CATCH_ALL: boolean;
   DEPRECATE_COMPUTED_CHAINS: boolean;
   DEPRECATE_EMBER_INFLECTOR: boolean;
@@ -114,7 +113,7 @@ optional deprecations?: Partial<{
 }>;
 ```
 
-Defined in: [warp-drive-packages/build-config/src/index.ts:155](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/build-config/src/index.ts#L155)
+Defined in: [warp-drive-packages/build-config/src/index.ts:155](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/build-config/src/index.ts#L155)
 
 An object of key/value pairs of logging flags
 
@@ -131,14 +130,14 @@ see DEPRECATIONS | deprecations for the available flags.
 ### features?
 
 ```ts
-optional features?: Partial<{
+features?: Partial<{
   ENFORCE_STRICT_RESOURCE_FINALIZATION: boolean;
   JSON_API_CACHE_VALIDATION_ERRORS: boolean;
   SAMPLE_FEATURE_FLAG: boolean;
 }>;
 ```
 
-Defined in: [warp-drive-packages/build-config/src/index.ts:172](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/build-config/src/index.ts#L172)
+Defined in: [warp-drive-packages/build-config/src/index.ts:172](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/build-config/src/index.ts#L172)
 
 An object of key/value pairs of canary feature flags
 for use when testing new features gated behind a flag
@@ -157,10 +156,10 @@ see FEATURES | features for the available flags.
 ### includeDataAdapterInProduction?
 
 ```ts
-optional includeDataAdapterInProduction?: boolean;
+includeDataAdapterInProduction?: boolean;
 ```
 
-Defined in: [warp-drive-packages/build-config/src/index.ts:120](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/build-config/src/index.ts#L120)
+Defined in: [warp-drive-packages/build-config/src/index.ts:120](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/build-config/src/index.ts#L120)
 
 By default, the integration required to support the ember-inspector
 browser extension is included in production builds only when using
@@ -174,10 +173,10 @@ enable/disable it in production builds.
 ### polyfillUUID?
 
 ```ts
-optional polyfillUUID?: boolean;
+polyfillUUID?: boolean;
 ```
 
-Defined in: [warp-drive-packages/build-config/src/index.ts:108](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/build-config/src/index.ts#L108)
+Defined in: [warp-drive-packages/build-config/src/index.ts:108](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/build-config/src/index.ts#L108)
 
 If you are using the library in an environment that does not
 support `window.crypto.randomUUID` you can enable a polyfill

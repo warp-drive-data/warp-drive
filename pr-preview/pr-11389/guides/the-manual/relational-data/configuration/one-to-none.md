@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/relational-data/configuration/one-to-none.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/relational-data/configuration/one-to-none.md
 description: >-
   Define a unidirectional one-to-none belongsTo relationship with inverse null
   and learn how WarpDrive tracks its implicit inverse, via Model, JSON schema,

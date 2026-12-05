@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/adapter/json-api.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/adapter/json-api.md
 description: >-
   Legacy `JSONAPIAdapter`, which turns store requests into HTTP requests
   following JSON:API URL, verb and header conventions.

@@ -62,7 +62,7 @@ Read on to understand what this means.
 When a response has a CacheKey, the Cache stores it using that CacheKey. If an entry was already present for that CacheKey, it is entirely overwritten.
 
 The same CacheKey applies to a request, its response, and its parsed content. We refer to
-this as a [`RequestKey`](/api/@warp-drive/core/types/identifier/types/RequestKey). In ***Warp*Drive** CacheKeys are objects with a string `lid`
+this as a [`RequestKey`](/api/@warp-drive/core/types/identifier/types/RequestKey). In **_War&#x70;_&#x44;rive** CacheKeys are objects with a string `lid`
 property and either the object or the string can be used as a unique key (the store's `cacheKeyManager` is what provides cache keys and guarantees these properties).
 
 ::: code-group

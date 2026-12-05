@@ -27,7 +27,7 @@ wants to paste a page into a chat.
 * The **Copy page** button above every page title does the same without the URL juggling: copy the
   Markdown, open it in a new tab, or hand the page to Claude.
 
-Agents working in an app that depends on ***Warp*Drive** get these rules from the
+Agents working in an app that depends on **_War&#x70;_&#x44;rive** get these rules from the
 [Read the Docs as Markdown](/skills/docs/read-the-docs-as-markdown.md) skill in
 [`@warp-drive/memory-alpha`](https://www.npmjs.com/package/@warp-drive/memory-alpha), including
 how to read the site's `:::tip` callouts and `:::tabs` blocks in their raw form.

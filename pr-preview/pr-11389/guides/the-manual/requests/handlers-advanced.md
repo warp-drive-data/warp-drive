@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/requests/handlers-advanced.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/requests/handlers-advanced.md
 description: >-
   Write Handler objects that use RequestContext, setStream, setResponse, and
   next to retry errors, handle aborts, and curry streams down the chain; draft

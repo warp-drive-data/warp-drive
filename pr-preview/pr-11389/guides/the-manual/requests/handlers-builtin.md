@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/requests/handlers-builtin.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/requests/handlers-builtin.md
 description: >-
   Learn when to reach for a Handler, how to compose and type handlers, and which
   handlers WarpDrive ships built in; this page is a draft outline.

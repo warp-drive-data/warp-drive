@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/experiments/pagination/types/PaginateMode.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/experiments/pagination/types/PaginateMode.md
 description: >-
   Experimental: the `@mode` value of `<Paginate />`, either `'paged'` for a
   single-page view or `'infinite'` for an accumulated view, which selects the
@@ -15,7 +14,7 @@ description: >-
 type PaginateMode = "paged" | "infinite";
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:22](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-state.ts#L22)
+Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:22](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-state.ts#L22)
 
 The two navigation surfaces a `<Paginate />` component can drive. Selecting
 one (via the component's `@mode` arg) narrows the yielded state so the two

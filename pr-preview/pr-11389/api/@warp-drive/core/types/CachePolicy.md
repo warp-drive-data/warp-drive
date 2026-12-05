@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/CachePolicy.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/CachePolicy.md
 description: >-
   The interface a store's `lifetimes` service implements to decide when cached
   requests are hard or soft expired and should be refetched.
@@ -20,7 +19,7 @@ interface CachePolicy {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/cache-handler/types.ts:24](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/store/-private/cache-handler/types.ts#L24)
+Defined in: [warp-drive-packages/core/src/store/-private/cache-handler/types.ts:24](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/store/-private/cache-handler/types.ts#L24)
 
 A service which an application may provide to the store via
 the store's `lifetimes` property to configure the behavior
@@ -41,7 +40,7 @@ when a request should be considered expired.
 ### didRequest()?
 
 ```ts
-optional didRequest(
+didRequest?(
    request: ImmutableRequestInfo, 
    response: 
   | Response
@@ -52,7 +51,7 @@ optional didRequest(
 ): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/cache-handler/types.ts:92](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/store/-private/cache-handler/types.ts#L92)
+Defined in: [warp-drive-packages/core/src/store/-private/cache-handler/types.ts:92](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/store/-private/cache-handler/types.ts#L92)
 
 Invoked when a request has been fulfilled from the configured request handlers.
 This is invoked for both foreground and background requests once the cache has
@@ -111,7 +110,7 @@ store.notifications.subscribe(identifier, (_, type) => {
 isHardExpired(identifier: RequestKey, store: Store): boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/cache-handler/types.ts:38](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/store/-private/cache-handler/types.ts#L38)
+Defined in: [warp-drive-packages/core/src/store/-private/cache-handler/types.ts:38](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/store/-private/cache-handler/types.ts#L38)
 
 Invoked to determine if the request may be fulfilled from cache
 if possible.
@@ -146,7 +145,7 @@ true if the request is considered hard expired
 isSoftExpired(identifier: RequestKey, store: Store): boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/cache-handler/types.ts:51](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/store/-private/cache-handler/types.ts#L51)
+Defined in: [warp-drive-packages/core/src/store/-private/cache-handler/types.ts:51](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/store/-private/cache-handler/types.ts#L51)
 
 Invoked if `isHardExpired` is false to determine if the request
 should be update behind the scenes if cache data is already available.
@@ -177,14 +176,14 @@ true if the request is considered soft expired
 ### willRequest()?
 
 ```ts
-optional willRequest(
+willRequest?(
    request: ImmutableRequestInfo, 
    identifier: RequestKey | null, 
    store: Store
 ): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/cache-handler/types.ts:61](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/store/-private/cache-handler/types.ts#L61)
+Defined in: [warp-drive-packages/core/src/store/-private/cache-handler/types.ts:61](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/store/-private/cache-handler/types.ts#L61)
 
 Invoked when a request will be sent to the configured request handlers.
 This is invoked for both foreground and background requests.

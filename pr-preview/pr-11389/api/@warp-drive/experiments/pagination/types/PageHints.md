@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/experiments/pagination/types/PageHints.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/experiments/pagination/types/PageHints.md
 description: >-
   Experimental: a function you pass to `<Paginate />` that reads `currentPage`
   and `totalPages` from a loaded document when they are not in the default
@@ -15,7 +14,7 @@ description: >-
 interface PageHints {}
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-cache.ts:31](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-cache.ts#L31)
+Defined in: [warp-drive-packages/core/src/signals/pagination-cache.ts:31](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-cache.ts#L31)
 
 A hint function for extracting the `currentPage` and `totalPages` from a loaded
 document, for when the response does not expose these values through the
@@ -38,7 +37,7 @@ PageHints(document: ReactiveDocument<unknown>): {
 };
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-cache.ts:32](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-cache.ts#L32)
+Defined in: [warp-drive-packages/core/src/signals/pagination-cache.ts:32](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-cache.ts#L32)
 
 A hint function for extracting the `currentPage` and `totalPages` from a loaded
 document, for when the response does not expose these values through the

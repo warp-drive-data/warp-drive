@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive/types/ProcessedExtension.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive/types/ProcessedExtension.md
 description: >-
   A registered schema extension normalized into its kind, name, and a map of its
   features keyed by property name.
@@ -16,10 +15,10 @@ interface ProcessedExtension {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:245](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L245)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:248](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L248)
 
 The result of processExtension normalizing a
-[CAUTION\_MEGA\_DANGER\_ZONE\_Extension](CAUTION_MEGA_DANGER_ZONE_Extension.md) into a lookup of its features
+[CAUTION_MEGA_DANGER_ZONE_Extension](CAUTION_MEGA_DANGER_ZONE_Extension.md) into a lookup of its features
 by name.
 
 ## Properties
@@ -30,7 +29,7 @@ by name.
 features: Map<string | symbol, ExtensionDef>;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:251](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L251)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:254](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L254)
 
 Each feature the extension exposes, keyed by its property name.
 
@@ -42,7 +41,7 @@ Each feature the extension exposes, keyed by its property name.
 kind: "object" | "array";
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:247](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L247)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:250](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L250)
 
 Whether this extension applies to objects/resources or to arrays.
 
@@ -54,6 +53,6 @@ Whether this extension applies to objects/resources or to arrays.
 name: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:249](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L249)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:252](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L252)
 
 The name the extension was registered under.

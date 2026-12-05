@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/contributing/writing-documentation.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/contributing/writing-documentation.md
 description: >-
   Which type of doc to write for a change, who each type is for, how the docs
   site is built from the repo, and the checks to run before opening the PR.
@@ -10,9 +9,9 @@ description: >-
 
 ## Know Your Audience
 
-***Warp*Drive**'s documentation has to balance appealing to many different audiences:
+**_War&#x70;_&#x44;rive**'s documentation has to balance appealing to many different audiences:
 
-* **Decision makers**: VPs and Directors who hear about ***Warp*Drive** at a conference and feel
+* **Decision makers**: VPs and Directors who hear about **_War&#x70;_&#x44;rive** at a conference and feel
   their team should evaluate whether it solves their business problems.
 * **Technical evaluators**: Tech Leads, Senior ICs, and Architects who want to decide if it
   solves their tech needs.
@@ -21,12 +20,12 @@ description: >-
   uses.
 * **Existing users** who want to find the documentation for something, learn the project deeper,
   or need to know how to upgrade from one version to the next.
-* **LLMs and coding agents** answering questions about ***Warp*Drive** or writing code against
+* **LLMs and coding agents** answering questions about **_War&#x70;_&#x44;rive** or writing code against
   it, whether from the published site, the TSDoc in the source, or the agent skills. They read
   one page at a time with no memory of the rest. The heading, naming, and self-contained-page
   guidelines below exist for them as much as for anyone.
 
-Default to assuming the reader either does not use ***Warp*Drive** yet or is just getting started.
+Default to assuming the reader either does not use **_War&#x70;_&#x44;rive** yet or is just getting started.
 The guide for each type of doc narrows that default to its own readers, but a few guidelines apply
 everywhere:
 

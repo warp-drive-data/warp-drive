@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/faq/polaris-mode-with-ember-and-react.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/faq/polaris-mode-with-ember-and-react.md
 description: >-
   Learn why an app rendering Ember and React on the same page can share a
   WarpDrive store in LegacyMode, and which Model fields won't re-render React
@@ -26,13 +25,13 @@ on top of it.
 ## Watch Out For `@computed` and `@tracked` on Models
 
 The fields WarpDrive defines for a Model, such as `@attr`, `@belongsTo` and `@hasMany`, use
-***Warp*Drive**'s own signals, so React components that read them re-render when they change.
+**_War&#x70;_&#x44;rive**'s own signals, so React components that read them re-render when they change.
 Properties you add to a Model yourself with Ember's `@computed` or `@tracked` don't use those
 signals. Ember templates still update when they change, but React components that read them
 won't re-render.
 
 :::tip 🔭 Coming Soon
-***Warp*Drive** uses signal decorators internally to define reactive fields. Watch the
+**_War&#x70;_&#x44;rive** uses signal decorators internally to define reactive fields. Watch the
 [RFCs](/rfcs/index.md) for an upcoming proposal to make them public, so apps can define
 properties that re-render in any framework.
 :::

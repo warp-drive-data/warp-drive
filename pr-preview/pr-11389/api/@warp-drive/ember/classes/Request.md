@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/ember/classes/Request.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/ember/classes/Request.md
 description: >-
   Component that monitors a request and renders a block for its idle, loading,
   error, cancelled or content state, with controls to retry, refresh or reload
@@ -9,7 +8,7 @@ description: >-
 
 # &#x20;Request\<RT, E>
 
-Defined in: [warp-drive-packages/ember/src/-private/request.gts:434](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/ember/src/-private/request.gts#L434)
+Defined in: [warp-drive-packages/ember/src/-private/request.gts:434](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/ember/src/-private/request.gts#L434)
 
 The `<Request />` component is a powerful tool for managing data fetching and
 state in your Ember application. It provides a declarative approach to reactive
@@ -278,9 +277,7 @@ new Request<RT, E>(owner: Owner, args: EmberRequestArgs<RT>): Request<RT, E>;
 
 #### Inherited from
 
-```ts
-Component<RequestSignature<RT, E>>.constructor
-```
+`Component<RequestSignature<RT, E>>.constructor`
 
 ## Methods
 
@@ -290,7 +287,7 @@ Component<RequestSignature<RT, E>>.constructor
 willDestroy(): void;
 ```
 
-Defined in: [warp-drive-packages/ember/src/-private/request.gts:499](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/ember/src/-private/request.gts#L499)
+Defined in: [warp-drive-packages/ember/src/-private/request.gts:499](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/ember/src/-private/request.gts#L499)
 
 Called before the component has been removed from the DOM.
 
@@ -300,9 +297,7 @@ Called before the component has been removed from the DOM.
 
 #### Overrides
 
-```ts
-Component.willDestroy
-```
+`Component.willDestroy`
 
 ## Properties
 
@@ -314,7 +309,7 @@ Component.willDestroy
 get state(): RequestSubscription<RT, E>;
 ```
 
-Defined in: [warp-drive-packages/ember/src/-private/request.gts:466](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/ember/src/-private/request.gts#L466)
+Defined in: [warp-drive-packages/ember/src/-private/request.gts:466](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/ember/src/-private/request.gts#L466)
 
 The active RequestSubscription for this component's request,
 created lazily and recreated if the store changes or a `@subscription` is provided.
@@ -333,7 +328,7 @@ created lazily and recreated if the store changes or a `@subscription` is provid
 get store(): Store$1 | RequestManager;
 ```
 
-Defined in: [warp-drive-packages/ember/src/-private/request.gts:447](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/ember/src/-private/request.gts#L447)
+Defined in: [warp-drive-packages/ember/src/-private/request.gts:447](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/ember/src/-private/request.gts#L447)
 
 The store or request manager used to make the request, resolved from
 either the `@store` arg or the consumed context/service.

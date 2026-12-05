@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/eslint-plugin-warp-drive/rules/no-legacy-imports.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/eslint-plugin-warp-drive/rules/no-legacy-imports.md
 description: >-
   Lint rule, with autofix, that rewrites imports written against an older
   EmberData or WarpDrive release to the modules that hold those exports in a

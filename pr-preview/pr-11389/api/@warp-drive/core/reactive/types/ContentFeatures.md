@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive/types/ContentFeatures.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive/types/ContentFeatures.md
 description: >-
   The online, visibility, and refreshing state plus `refresh`, `reload`, and
   `abort` functions a request subscription exposes alongside successful content.
@@ -20,7 +19,7 @@ interface ContentFeatures<RT> {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:77](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L77)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:77](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L77)
 
 Utilities for keeping the request fresh
 
@@ -35,10 +34,10 @@ Utilities for keeping the request fresh
 ### abort?
 
 ```ts
-optional abort?: () => void;
+abort?: () => void;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:101](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L101)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:101](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L101)
 
 Aborts the in-flight refresh/reload request, if any.
 
@@ -54,7 +53,7 @@ Aborts the in-flight refresh/reload request, if any.
 isHidden: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:85](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L85)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:85](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L85)
 
 Whether the browser reports that the tab is hidden.
 
@@ -66,7 +65,7 @@ Whether the browser reports that the tab is hidden.
 isOnline: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:81](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L81)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:81](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L81)
 
 Whether the browser reports that the network is online.
 
@@ -78,7 +77,7 @@ Whether the browser reports that the network is online.
 isRefreshing: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:89](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L89)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:89](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L89)
 
 Whether the subscription is currently refreshing the request.
 
@@ -87,10 +86,10 @@ Whether the subscription is currently refreshing the request.
 ### latestRequest?
 
 ```ts
-optional latestRequest?: Future<RT>;
+latestRequest?: Future<RT>;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:105](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L105)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:105](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L105)
 
 The most recent refresh/reload request that was made, if any.
 
@@ -102,7 +101,7 @@ The most recent refresh/reload request that was made, if any.
 refresh: () => Promise<void>;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:93](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L93)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:93](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L93)
 
 Refreshes the request, updating it in the background.
 
@@ -118,7 +117,7 @@ Refreshes the request, updating it in the background.
 reload: () => Promise<void>;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:97](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L97)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:97](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L97)
 
 Retries the request, reloading it from the server.
 

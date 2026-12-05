@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/testing/common-setups/caddy.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/testing/common-setups/caddy.md
 description: >-
   Put Caddy in front of the Vite dev server and holodeck, so the test page is
   served over HTTPS on one origin with the certificate holodeck already has.

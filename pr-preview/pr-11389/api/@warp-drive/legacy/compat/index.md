@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/compat.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/compat.md
 description: >-
   Legacy store support for adapters and serializers: the `LegacyNetworkHandler`
   plus store methods such as `adapterFor`, `serializerFor`, `normalize` and
@@ -9,7 +8,7 @@ description: >-
 
 &#x20;
 
-Helps an app migrate incrementally from legacy EmberData patterns to modern ***Warp*Drive**.
+Helps an app migrate incrementally from legacy EmberData patterns to modern **_War&#x70;_&#x44;rive**.
 
 ## Why it exists
 
@@ -36,7 +35,7 @@ not here.
 
 ## When to use it
 
-Only during a migration from legacy EmberData to modern ***Warp*Drive**. It lets you adopt
+Only during a migration from legacy EmberData to modern **_War&#x70;_&#x44;rive**. It lets you adopt
 modern patterns incrementally while your existing Adapters and Serializers keep working. For
 incremental migration strategies, see the [Migration Guide](/upgrading/v5/) and the
 [Two Store Migration Strategy](/upgrading/v5/two-store-migration).

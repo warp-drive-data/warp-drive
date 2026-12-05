@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/testing/common-setups.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/testing/common-setups.md
 description: >-
   Serve the test page and the holodeck mock server from one origin, so mocked
   requests need no CORS and no preflight, with the forwarder that Vite, testem,
@@ -138,5 +137,5 @@ Fixtures are unaffected. Holodeck names them from the request path alone, so a f
 cross-origin replays through a forwarder, and the other way round. A forwarded run records like
 any other local run; see [Record and replay](../record-and-replay.md).
 
-***Warp*Drive**'s own test apps use `@warp-drive/diagnostic` and run cross-origin. None of this
+**_War&#x70;_&#x44;rive**'s own test apps use `@warp-drive/diagnostic` and run cross-origin. None of this
 applies to them.

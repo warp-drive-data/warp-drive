@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/identifier/types/RequestKey.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/identifier/types/RequestKey.md
 description: >-
   Stable object with a unique `lid` that references a cached request document,
   letting that request's result be retrieved or replayed.
@@ -15,7 +14,7 @@ interface RequestKey {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/identifier.ts:56](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/identifier.ts#L56)
+Defined in: [warp-drive-packages/core/src/types/identifier.ts:56](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/identifier.ts#L56)
 
 A referentially stable object with a unique string (lid) that can be used
 as a reference to request data in the cache.
@@ -34,7 +33,7 @@ the documents it identifies.
 lid: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/identifier.ts:60](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/identifier.ts#L60)
+Defined in: [warp-drive-packages/core/src/types/identifier.ts:60](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/identifier.ts#L60)
 
 A string representing a unique identity.
 
@@ -46,6 +45,6 @@ A string representing a unique identity.
 type: "@document";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/identifier.ts:64](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/identifier.ts#L64)
+Defined in: [warp-drive-packages/core/src/types/identifier.ts:64](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/identifier.ts#L64)
 
 Discriminates a RequestKey from a [ResourceKey](ResourceKey.md).

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/ember/types/EmberRequestArgs.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/ember/types/EmberRequestArgs.md
 description: >-
   The args of the Ember `<Request />` component: the request or query to run,
   store, subscription, autorefresh options, and chrome.
@@ -22,7 +21,7 @@ interface EmberRequestArgs<RT, E> extends RequestArgs<RT, E> {
 }
 ```
 
-Defined in: [warp-drive-packages/ember/src/-private/request.gts:87](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/ember/src/-private/request.gts#L87)
+Defined in: [warp-drive-packages/ember/src/-private/request.gts:87](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/ember/src/-private/request.gts#L87)
 
 The args accepted by the [\`\<Request />\`](../classes/Request.md) component.
 
@@ -82,7 +81,7 @@ import { findRecord } from '@warp-drive/utilities/json-api';
 ### chrome?
 
 ```ts
-optional chrome?: ComponentLike<{
+chrome?: ComponentLike<{
   Args: {
      features: ContentFeatures<RT>;
      state: RequestState | null;
@@ -93,7 +92,7 @@ optional chrome?: ComponentLike<{
 }>;
 ```
 
-Defined in: [warp-drive-packages/ember/src/-private/request.gts:110](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/ember/src/-private/request.gts#L110)
+Defined in: [warp-drive-packages/ember/src/-private/request.gts:110](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/ember/src/-private/request.gts#L110)
 
 A component that wraps whichever block is rendered, so shared UI such as
 a layout or a refresh indicator stays mounted as the request moves

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/react/install/functions/settled.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/react/install/functions/settled.md
 description: >-
   Resolves once all requests tracked by the React signal integration have
   settled, for use in tests; a no-op unless `TESTING` is enabled.
@@ -12,7 +11,7 @@ description: >-
 function settled(): Promise<void>;
 ```
 
-Defined in: [install.ts:66](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/react/src/install.ts#L66)
+Defined in: [install.ts:66](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/react/src/install.ts#L66)
 
 Resolves once all pending requests started via WarpDrive's React signal
 integration have settled. Only tracks requests while `TESTING` is enabled;

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@ember-data/serializer/json-api.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@ember-data/serializer/json-api.md
 description: >-
   Legacy alias that re-exports `JSONAPISerializer` from
   `@warp-drive/legacy/serializer/json-api` so `@ember-data/serializer/json-api`

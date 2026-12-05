@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/symbols/variables/TransformName.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/symbols/variables/TransformName.md
 description: >-
   Alias of the `Type` symbol that a legacy transform can declare so
   `attr<Transform>('name')` checks the transform name at the type level.
@@ -12,7 +11,7 @@ description: >-
 const TransformName: "___(unique) Symbol($type)" = Type;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/symbols.ts:97](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/symbols.ts#L97)
+Defined in: [warp-drive-packages/core/src/types/symbols.ts:97](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/symbols.ts#L97)
 
 Symbol for the name of a transform.
 

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/schemas/resources/polaris-mode.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/schemas/resources/polaris-mode.md
 description: >-
   Decide whether to try preview PolarisMode by weighing its immutable records
   and explicit editing against its current relationship and state-property

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/alien-signals/primitives/types/SignalNode.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/alien-signals/primitives/types/SignalNode.md
 description: >-
   The opaque node returned by `createSignal`, which tracks the memos and
   watchers that consumed it.
@@ -12,7 +11,7 @@ description: >-
 interface SignalNode extends ReactiveNode {}
 ```
 
-Defined in: [primitives.ts:55](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/alien-signals/src/primitives.ts#L55)
+Defined in: [primitives.ts:55](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/alien-signals/src/primitives.ts#L55)
 
 A signal created by [createSignal](../functions/createSignal.md). It carries no value: it only records which memos and
 watchers depend on it, so that [notifySignal](../functions/notifySignal.md) can tell them the value it guards changed.

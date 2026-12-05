@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/spec/json-api-raw/types/NewResourceObject.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/types/spec/json-api-raw/types/NewResourceObject.md
 description: >-
   A raw {json:api} resource object for a client-created resource not yet
   persisted, identified by `type` and `lid` with an `id` that may be `null`.
@@ -17,17 +16,23 @@ type NewResourceObject<T extends string = string> = NewResourceIdentifierObject<
 };
 ```
 
-Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:345](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L345)
+Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:345](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L345)
 
 Represents a new resource that has not yet been persisted, as it would
 appear in a {json:api} document (for instance, the body of a `POST` request).
+
+## Type Parameters
+
+### T
+
+`T` *extends* `string` = `string`
 
 ## Type Declaration
 
 ### attributes?
 
 ```ts
-optional attributes?: ObjectValue;
+attributes?: ObjectValue;
 ```
 
 the resource's attributes
@@ -35,7 +40,7 @@ the resource's attributes
 ### links?
 
 ```ts
-optional links?: Links;
+links?: Links;
 ```
 
 links related to the resource
@@ -43,7 +48,7 @@ links related to the resource
 ### meta?
 
 ```ts
-optional meta?: Meta;
+meta?: Meta;
 ```
 
 meta information about the resource
@@ -51,16 +56,10 @@ meta information about the resource
 ### relationships?
 
 ```ts
-optional relationships?: ResourceRelationshipsObject;
+relationships?: ResourceRelationshipsObject;
 ```
 
 the resource's relationships to other resources
-
-## Type Parameters
-
-### T
-
-`T` *extends* `string` = `string`
 
 ## Example
 

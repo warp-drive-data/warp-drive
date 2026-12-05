@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/testing/holo-programs.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/testing/holo-programs.md
 ---
 
 # HoloPrograms

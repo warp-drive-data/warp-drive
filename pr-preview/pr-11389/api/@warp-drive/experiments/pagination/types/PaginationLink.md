@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/experiments/pagination/types/PaginationLink.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/experiments/pagination/types/PaginationLink.md
 description: >-
   Experimental: an entry in the numbered pagination links list, either a
   navigable numbered link or a placeholder for a gap, told apart by `isReal`.
@@ -16,7 +15,7 @@ type PaginationLink =
   | PlaceholderPaginationLink;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:211](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-links.ts#L211)
+Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:211](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-links.ts#L211)
 
 A member of [PaginationLinks.links](PaginationLinks.md#links): either a numbered
 [RealPaginationLink](RealPaginationLink.md) or a [PlaceholderPaginationLink](PlaceholderPaginationLink.md) standing in

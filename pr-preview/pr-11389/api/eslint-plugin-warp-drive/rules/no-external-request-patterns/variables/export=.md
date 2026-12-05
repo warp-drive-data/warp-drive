@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/eslint-plugin-warp-drive/rules/no-external-request-patterns/variables/export=.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/eslint-plugin-warp-drive/rules/no-external-request-patterns/variables/export=.md
 description: >-
   ESLint rule object that reports `fetch`, jQuery, ajax-service, and
   `XMLHttpRequest` requests in favor of `store.request()`.
@@ -9,7 +8,7 @@ description: >-
 # &#x20;export=
 
 ```ts
-export=: RuleModule;
+"export=": RuleModule;
 ```
 
-Defined in: [rules/no-external-request-patterns.js:41](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/packages/eslint-plugin-warp-drive/src/rules/no-external-request-patterns.js#L41)
+Defined in: [rules/no-external-request-patterns.js:41](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/packages/eslint-plugin-warp-drive/src/rules/no-external-request-patterns.js#L41)

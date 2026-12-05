@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive/types/AutorefreshBehaviorType.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive/types/AutorefreshBehaviorType.md
 description: >-
   One autorefresh trigger for a request subscription: on reconnecting
   (`online`), on a timer (`interval`), or on store invalidation (`invalid`).
@@ -12,7 +11,7 @@ description: >-
 type AutorefreshBehaviorType = "online" | "interval" | "invalid";
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:31](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L31)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:31](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L31)
 
 The individual autorefresh strategies a [RequestSubscription](RequestSubscription.md)
 may combine, see [AutorefreshBehaviorCombos](AutorefreshBehaviorCombos.md).

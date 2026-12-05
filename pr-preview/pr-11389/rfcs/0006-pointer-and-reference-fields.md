@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/rfcs/0006-pointer-and-reference-fields.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/rfcs/0006-pointer-and-reference-fields.md
 description: >-
   Proposes four PolarisMode relationship field kinds (pointer, pointer-array,
   reference, reference-array) for relationships WarpDrive never fetches or

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/serializer/transform/classes/DateTransform.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/serializer/transform/classes/DateTransform.md
 description: >-
   Legacy transform for `attr('date')` that converts ISO 8601 strings or epoch
   numbers to `Date` objects and serializes them back to ISO 8601 strings.
@@ -10,7 +9,7 @@ description: >-
 
 # &#x20;DateTransform
 
-Defined in: [warp-drive-packages/legacy/src/serializer/-private/transforms/date.ts:6](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/legacy/src/serializer/-private/transforms/date.ts#L6)
+Defined in: [warp-drive-packages/legacy/src/serializer/-private/transforms/date.ts:6](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/legacy/src/serializer/-private/transforms/date.ts#L6)
 
 The `DateTransform` class is used to serialize and deserialize
 date attributes on Ember Data record objects. This transform is used
@@ -50,7 +49,7 @@ deserialize(serialized: string | number | null, _options?: Record<string, unknow
   | null;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/serializer/-private/transforms/date.ts:39](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/legacy/src/serializer/-private/transforms/date.ts#L39)
+Defined in: [warp-drive-packages/legacy/src/serializer/-private/transforms/date.ts:39](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/legacy/src/serializer/-private/transforms/date.ts#L39)
 
 Converts a serialized (raw payload) `ISO 8601` string, epoch number,
 or nullish value into a `Date` (or `null`/`undefined`).
@@ -78,7 +77,7 @@ or nullish value into a `Date` (or `null`/`undefined`).
 serialize(date: Date, _options?: Record<string, unknown>): string | null;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/serializer/-private/transforms/date.ts:63](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/legacy/src/serializer/-private/transforms/date.ts#L63)
+Defined in: [warp-drive-packages/legacy/src/serializer/-private/transforms/date.ts:63](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/legacy/src/serializer/-private/transforms/date.ts#L63)
 
 Converts a `Date` attribute value into an `ISO 8601` string, or `null`
 if the value is not a valid `Date`.
@@ -105,7 +104,7 @@ if the value is not a valid `Date`.
 static create(): DateTransform;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/serializer/-private/transforms/date.ts:75](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/legacy/src/serializer/-private/transforms/date.ts#L75)
+Defined in: [warp-drive-packages/legacy/src/serializer/-private/transforms/date.ts:75](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/legacy/src/serializer/-private/transforms/date.ts#L75)
 
 Creates a new instance of this transform.
 
@@ -118,9 +117,9 @@ Creates a new instance of this transform.
 ### \_\_\_(unique) Symbol($type)
 
 ```ts
-___(unique) Symbol($type): "date";
+"___(unique) Symbol($type)": "date";
 ```
 
-Defined in: [warp-drive-packages/legacy/src/serializer/-private/transforms/date.ts:10](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/legacy/src/serializer/-private/transforms/date.ts#L10)
+Defined in: [warp-drive-packages/legacy/src/serializer/-private/transforms/date.ts:10](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/legacy/src/serializer/-private/transforms/date.ts#L10)
 
 see [TransformName](../../../../core/types/symbols/variables/TransformName.md)

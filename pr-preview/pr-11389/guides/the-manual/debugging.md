@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/debugging.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/debugging.md
 description: >-
   Enable WarpDrive's regionalized debug logging with `setWarpDriveLogging` at
   runtime or via build config, using flags such as LOG_REQUESTS, LOG_CACHE, and

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/skills/holodeck/using-record.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/skills/holodeck/using-record.md
 ---
 # Use RECORD in Holodeck Mocks
 

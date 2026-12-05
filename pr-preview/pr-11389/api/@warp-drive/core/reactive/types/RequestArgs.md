@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive/types/RequestArgs.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive/types/RequestArgs.md
 description: >-
   The arguments of the `<Request />` component: the request or query to run,
   autorefresh options, and an optional store or subscription.
@@ -22,7 +21,7 @@ interface RequestArgs<RT, E> extends SubscriptionArgs<RT, E> {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:114](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L114)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:114](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L114)
 
 The args accepted by the `<Request />` component.
 
@@ -45,10 +44,10 @@ The args accepted by the `<Request />` component.
 ### autorefresh?
 
 ```ts
-optional autorefresh?: AutorefreshBehaviorCombos;
+autorefresh?: AutorefreshBehaviorCombos;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:166](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L166)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:166](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L166)
 
 The autorefresh behavior for the request. This can be a boolean, or any
 combination of the following values: `'online'`, `'interval'`, `'invalid'`.
@@ -70,10 +69,10 @@ Defaults to `false`.
 ### autorefreshBehavior?
 
 ```ts
-optional autorefreshBehavior?: "reload" | "refresh" | "policy";
+autorefreshBehavior?: "reload" | "refresh" | "policy";
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:192](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L192)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:192](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L192)
 
 The behavior of the request initiated by autorefresh. This can be one of
 the following values:
@@ -94,10 +93,10 @@ Defaults to `'policy'`.
 ### autorefreshThreshold?
 
 ```ts
-optional autorefreshThreshold?: number;
+autorefreshThreshold?: number;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:178](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L178)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:178](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L178)
 
 The number of milliseconds to wait before refreshing the request when the
 browser comes back online or the network becomes available.
@@ -116,10 +115,10 @@ Defaults to `30_000` (30 seconds).
 ### query?
 
 ```ts
-optional query?: StoreRequestInput<RT> | null;
+query?: StoreRequestInput<RT> | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:151](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L151)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:151](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L151)
 
 A query to use for the request. This should be an object that can be
 passed to `store.request`. Use this in place of `@request` if you would
@@ -134,10 +133,10 @@ like the component to also initiate the request.
 ### request?
 
 ```ts
-optional request?: Future<RT> | null;
+request?: Future<RT> | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:143](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L143)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:143](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L143)
 
 The request to monitor. This should be a `Future` instance returned
 by either the `store.request` or `store.requestManager.request` methods.
@@ -151,12 +150,12 @@ by either the `store.request` or `store.requestManager.request` methods.
 ### store?
 
 ```ts
-optional store?: 
+store?: 
   | Store
   | RequestManager;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:128](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L128)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:128](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L128)
 
 The store instance to use for making requests. If contexts are available,
 the component will default to using the `store` on the context.
@@ -169,9 +168,9 @@ different from the store provided via context.
 ### subscription?
 
 ```ts
-optional subscription?: RequestSubscription<RT, E>;
+subscription?: RequestSubscription<RT, E>;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:118](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/request-subscription.ts#L118)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:118](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/request-subscription.ts#L118)
 
 The [RequestSubscription](RequestSubscription.md) instance backing the component, if any.

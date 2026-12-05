@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/schemas/traits.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/schemas/traits.md
 description: >-
   Group reusable fields such as timestamps into a Trait, register it with
   `registerTrait`, and merge it into any ResourceSchema by listing its name in

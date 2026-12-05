@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/tutorials/todomvc/create.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/tutorials/todomvc/create.md
 description: >-
   Create a todo with one request, and let cache invalidation refetch every todo
   list for you.

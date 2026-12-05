@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/compat/types/MinimumSerializerInterface.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/legacy/compat/types/MinimumSerializerInterface.md
 description: >-
   Legacy contract for serializers: `normalizeResponse` to turn adapter payloads
   into JSON:API, plus `serialize` and other optional methods.
@@ -31,7 +30,7 @@ interface MinimumSerializerInterface {
 }
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-serializer-interface.ts:54](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-serializer-interface.ts#L54)
+Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-serializer-interface.ts:54](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-serializer-interface.ts#L54)
 
 :::danger
 ⚠️ **This is LEGACY documentation** for a feature that is no longer encouraged to be used.
@@ -50,10 +49,10 @@ Methods that are not required are marked as **optional**.
 ### destroy()?
 
 ```ts
-optional destroy(): void;
+destroy?(): void;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-serializer-interface.ts:261](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-serializer-interface.ts#L261)
+Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-serializer-interface.ts:261](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-serializer-interface.ts#L261)
 
 **`Optional`**
 
@@ -71,14 +70,14 @@ If not implemented, the store does not inform the serializer of destruction.
 ### normalize()?
 
 ```ts
-optional normalize(
+normalize?(
    schema: ModelSchema, 
    rawPayload: ObjectValue, 
    prop?: string
 ): SingleResourceDocument;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-serializer-interface.ts:169](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-serializer-interface.ts#L169)
+Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-serializer-interface.ts:169](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-serializer-interface.ts#L169)
 
 **`Optional`**
 
@@ -176,7 +175,7 @@ normalizeResponse(
 ): JsonApiDocument;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-serializer-interface.ts:83](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-serializer-interface.ts#L83)
+Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-serializer-interface.ts:83](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-serializer-interface.ts#L83)
 
 This method is responsible for normalizing the value resolved from the promise returned
 by an Adapter request into the format expected by the `Store`.
@@ -248,10 +247,10 @@ a document following the structure of a [{json:api} Document](https://jsonapi.or
 ### pushPayload()?
 
 ```ts
-optional pushPayload(store: Store$1, rawPayload: ObjectValue): void;
+pushPayload?(store: Store$1, rawPayload: ObjectValue): void;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-serializer-interface.ts:250](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-serializer-interface.ts#L250)
+Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-serializer-interface.ts:250](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-serializer-interface.ts#L250)
 
 **`Optional`**
 
@@ -315,7 +314,7 @@ This JSON should be in the API format expected by the serializer.
 serialize(snapshot: Snapshot, options?: SerializerOptions): ObjectValue;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-serializer-interface.ts:116](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-serializer-interface.ts#L116)
+Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-serializer-interface.ts:116](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-serializer-interface.ts#L116)
 
 This method is responsible for serializing an individual record
 via a Snapshot into the format expected by the API.
@@ -349,7 +348,7 @@ A Snapshot for the record to serialize
 ### serializeIntoHash()?
 
 ```ts
-optional serializeIntoHash(
+serializeIntoHash?(
    hash: object, 
    schema: ModelSchema, 
    snapshot: Snapshot, 
@@ -357,7 +356,7 @@ optional serializeIntoHash(
 ): void;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-serializer-interface.ts:208](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-serializer-interface.ts#L208)
+Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-serializer-interface.ts:208](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-serializer-interface.ts#L208)
 
 **`Optional`**
 

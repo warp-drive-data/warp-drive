@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core-types/cache/change.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core-types/cache/change.md
 description: >-
   Legacy alias re-exporting `@warp-drive/core/types/cache/change`, the type for
   resource and document changes the cache records; new code should import from

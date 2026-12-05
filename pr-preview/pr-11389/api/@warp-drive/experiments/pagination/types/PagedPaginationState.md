@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/experiments/pagination/types/PagedPaginationState.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/experiments/pagination/types/PagedPaginationState.md
 description: >-
   Experimental: the pagination state `<Paginate />` yields in paged mode,
   exposing the active page, its request, and `loadPage` for navigating to a page
@@ -23,7 +22,7 @@ interface PagedPaginationState<RT = unknown, E = unknown> extends SharedPaginati
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:52](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-state.ts#L52)
+Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:52](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-state.ts#L52)
 
 The paged (single-page view) surface of a [PaginationState](PaginationState.md): render
 [activePageRequest](PaginationState.md#activepagerequest), navigate with
@@ -52,7 +51,7 @@ component yields in `'paged'` mode (the default).
 adoptPage(request: Future<RT>): Promise<RT | null>;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:34](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-state.ts#L34)
+Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:34](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-state.ts#L34)
 
 See [PaginationState.adoptPage](PaginationState.md#adoptpage).
 
@@ -80,7 +79,7 @@ readonly activePage:
   | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:54](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-state.ts#L54)
+Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:54](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-state.ts#L54)
 
 See [PaginationState.activePage](PaginationState.md#activepage).
 
@@ -92,7 +91,7 @@ See [PaginationState.activePage](PaginationState.md#activepage).
 readonly activePageRequest: Future<RT> | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:56](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-state.ts#L56)
+Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:56](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-state.ts#L56)
 
 See [PaginationState.activePageRequest](PaginationState.md#activepagerequest).
 
@@ -104,7 +103,7 @@ See [PaginationState.activePageRequest](PaginationState.md#activepagerequest).
 loadPage: (url: string) => Promise<RT | null>;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:58](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-state.ts#L58)
+Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:58](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-state.ts#L58)
 
 See [PaginationState.loadPage](PaginationState.md#loadpage).
 
@@ -126,7 +125,7 @@ See [PaginationState.loadPage](PaginationState.md#loadpage).
 readonly totalPages: number;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:32](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-state.ts#L32)
+Defined in: [warp-drive-packages/core/src/signals/pagination-state.ts:32](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-state.ts#L32)
 
 See [PaginationState.totalPages](PaginationState.md#totalpages).
 

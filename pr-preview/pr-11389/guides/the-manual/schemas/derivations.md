@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/schemas/derivations.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/schemas/derivations.md
 description: >-
   Define memoized read-only `derived` fields, register the derivation function
   by its `Type` key on the store, and spot when relational or optional data

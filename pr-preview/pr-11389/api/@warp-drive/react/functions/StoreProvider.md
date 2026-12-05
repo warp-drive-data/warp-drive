@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/react/functions/StoreProvider.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/react/functions/StoreProvider.md
 description: >-
   Component that provides a Store to its children, either the instance passed in
   or a new instance of the Store class passed in.
@@ -12,7 +11,7 @@ description: >-
 function StoreProvider($props: StoreProviderProps): Element;
 ```
 
-Defined in: [-private/store-provider.tsx:129](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/react/src/-private/store-provider.tsx#L129)
+Defined in: [-private/store-provider.tsx:129](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/react/src/-private/store-provider.tsx#L129)
 
 Provides a Store to its children, which read it with [useStore](useStore.md).
 `<Request />` uses it when no `store` prop is given.

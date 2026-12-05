@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core-types/params.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core-types/params.md
 description: >-
   Legacy alias re-exporting `@warp-drive/core/types/params`, the types for
   serializable query params; new code should import from there.

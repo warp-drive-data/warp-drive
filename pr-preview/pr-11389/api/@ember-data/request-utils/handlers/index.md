@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@ember-data/request-utils/handlers.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@ember-data/request-utils/handlers.md
 description: >-
   Re-exports prebuilt request handlers such as `Gate`, `AutoCompress`, and
   `MetaDocHandler`, plus header and URL-length helpers, from

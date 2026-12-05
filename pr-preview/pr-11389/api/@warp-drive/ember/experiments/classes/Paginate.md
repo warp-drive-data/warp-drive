@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/ember/experiments/classes/Paginate.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/ember/experiments/classes/Paginate.md
 description: >-
   Component that monitors the request for a paginated collection and yields its
   pages, in paged or infinite mode, for navigating and rendering them.
@@ -8,7 +7,7 @@ description: >-
 
 # &#x20;\<Paginate />&#x20;
 
-Defined in: [warp-drive-packages/ember/src/-private/paginate.gts:254](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/ember/src/-private/paginate.gts#L254)
+Defined in: [warp-drive-packages/ember/src/-private/paginate.gts:254](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/ember/src/-private/paginate.gts#L254)
 
 The `<Paginate />` component provides declarative, reactive control-flow for
 rendering a paginated collection: it monitors the request that loads the
@@ -183,9 +182,7 @@ new Paginate<RT, E, M extends PaginateMode = "paged">(owner: Owner, args: EmberP
 
 #### Inherited from
 
-```ts
-Component<PaginateSignature<RT, E, M>>.constructor
-```
+`Component<PaginateSignature<RT, E, M>>.constructor`
 
 ## Methods
 
@@ -195,7 +192,7 @@ Component<PaginateSignature<RT, E, M>>.constructor
 willDestroy(): void;
 ```
 
-Defined in: [warp-drive-packages/ember/src/-private/paginate.gts:334](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/ember/src/-private/paginate.gts#L334)
+Defined in: [warp-drive-packages/ember/src/-private/paginate.gts:334](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/ember/src/-private/paginate.gts#L334)
 
 Called before the component has been removed from the DOM.
 
@@ -205,6 +202,4 @@ Called before the component has been removed from the DOM.
 
 #### Overrides
 
-```ts
-Component.willDestroy
-```
+`Component.willDestroy`

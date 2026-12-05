@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/misc/terminology.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/misc/terminology.md
 description: >-
   Look up the meaning of resource, resource type, abstract versus concrete type,
   and relationship terms such as inverse, reflexive, circular, and polymorphic.

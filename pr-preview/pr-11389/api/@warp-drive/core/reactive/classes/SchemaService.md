@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive/classes/SchemaService.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/core/reactive/classes/SchemaService.md
 description: >-
   The default schema service, which stores resource and object schemas, traits,
   derivations, transformations, hash functions and extensions registered at
@@ -9,7 +8,7 @@ description: >-
 
 # &#x20;SchemaService
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:704](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L704)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:717](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L717)
 
 A SchemaService designed to work with dynamically registered schemas.
 
@@ -29,7 +28,7 @@ shows how to give a store one.
 new SchemaService(): SchemaService;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:765](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L765)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:778](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L778)
 
 #### Returns
 
@@ -45,7 +44,7 @@ attributesDefinitionFor(identifier: {
 }): Record<string, LegacyAttributeField>;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:706](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L706)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:719](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L719)
 
 DEPRECATED - use `fields` instead
 
@@ -122,7 +121,7 @@ cacheFields(__namedParameters: {
 | LinksModeHasManyField>;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:1137](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L1137)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:1158](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L1158)
 
 Queries for the fields of a given resource type or resource identity.
 
@@ -154,7 +153,7 @@ Should error if the resource type is not recognized.
 
 ***
 
-### CAUTION\_MEGA\_DANGER\_ZONE\_arrayExtensions()
+### CAUTION_MEGA_DANGER_ZONE_arrayExtensions()
 
 ```ts
 CAUTION_MEGA_DANGER_ZONE_arrayExtensions(field: ExtensibleField): 
@@ -162,7 +161,7 @@ CAUTION_MEGA_DANGER_ZONE_arrayExtensions(field: ExtensibleField):
   | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:1074](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L1074)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:1095](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L1095)
 
 Retrieve the extension map for an array field
 
@@ -179,7 +178,7 @@ Retrieve the extension map for an array field
 
 ***
 
-### CAUTION\_MEGA\_DANGER\_ZONE\_hasExtension()
+### CAUTION_MEGA_DANGER_ZONE_hasExtension()
 
 ```ts
 CAUTION_MEGA_DANGER_ZONE_hasExtension(ext: {
@@ -188,7 +187,7 @@ CAUTION_MEGA_DANGER_ZONE_hasExtension(ext: {
 }): boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:1078](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L1078)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:1099](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L1099)
 
 Check if a specific extension has been registered previously
 
@@ -210,7 +209,7 @@ Check if a specific extension has been registered previously
 
 ***
 
-### CAUTION\_MEGA\_DANGER\_ZONE\_objectExtensions()
+### CAUTION_MEGA_DANGER_ZONE_objectExtensions()
 
 ```ts
 CAUTION_MEGA_DANGER_ZONE_objectExtensions(field: ExtensibleField, resolvedType: string | null): 
@@ -218,7 +217,7 @@ CAUTION_MEGA_DANGER_ZONE_objectExtensions(field: ExtensibleField, resolvedType: 
   | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:1067](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L1067)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:1088](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L1088)
 
 Retrieve the extension map for an object field
 
@@ -239,17 +238,17 @@ Retrieve the extension map for an object field
 
 ***
 
-### CAUTION\_MEGA\_DANGER\_ZONE\_registerExtension()
+### CAUTION_MEGA_DANGER_ZONE_registerExtension()
 
 ```ts
 CAUTION_MEGA_DANGER_ZONE_registerExtension(extension: CAUTION_MEGA_DANGER_ZONE_Extension): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:1052](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L1052)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:1073](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L1073)
 
 Register an extension for either objects or arrays
 
-See also [CAUTION\_MEGA\_DANGER\_ZONE\_Extension](../types/CAUTION_MEGA_DANGER_ZONE_Extension.md)
+See also [CAUTION_MEGA_DANGER_ZONE_Extension](../types/CAUTION_MEGA_DANGER_ZONE_Extension.md)
 
 #### Parameters
 
@@ -263,7 +262,7 @@ See also [CAUTION\_MEGA\_DANGER\_ZONE\_Extension](../types/CAUTION_MEGA_DANGER_Z
 
 ***
 
-### CAUTION\_MEGA\_DANGER\_ZONE\_resourceExtensions()
+### CAUTION_MEGA_DANGER_ZONE_resourceExtensions()
 
 ```ts
 CAUTION_MEGA_DANGER_ZONE_resourceExtensions(resource: 
@@ -275,7 +274,7 @@ CAUTION_MEGA_DANGER_ZONE_resourceExtensions(resource:
   | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:1060](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L1060)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:1081](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L1081)
 
 Retrieve the extension map for a resource
 
@@ -305,7 +304,7 @@ derivation(field:
 }): Derivation;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:810](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L810)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:823](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L823)
 
 Returns the derivation registered with the name provided
 by `field.type`. Validates that the field is a valid DerivedField.
@@ -331,7 +330,7 @@ by `field.type`. Validates that the field is a valid DerivedField.
 doesTypeExist(type: string): boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:705](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L705)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:718](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L718)
 
 DEPRECATED - use `hasResource` instead
 
@@ -361,7 +360,7 @@ fields(__namedParameters: {
 }): Map<string, FieldSchema>;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:1126](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L1126)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:1147](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L1147)
 
 Queries for the fields of a given resource type or resource identity.
 
@@ -391,7 +390,7 @@ hashFn(field:
 }): HashFn;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:827](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L827)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:840](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L840)
 
 Returns the hash function registered with the name provided
 by `field.type`. Validates that the field is a valid HashField.
@@ -419,7 +418,7 @@ hasResource(resource: {
 }): boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:1148](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L1148)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:1169](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L1169)
 
 Queries whether the SchemaService recognizes `type` as a resource type
 
@@ -443,7 +442,7 @@ Queries whether the SchemaService recognizes `type` as a resource type
 hasTrait(type: string): boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:787](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L787)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:800](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L800)
 
 Queries whether the SchemaService recognizes `type` as a resource trait
 
@@ -465,7 +464,7 @@ Queries whether the SchemaService recognizes `type` as a resource trait
 registerDerivation<R, T, FM extends ObjectValue | null>(derivation: Derivation<R, T, FM>): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:1048](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L1048)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:1069](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L1069)
 
 Enables registration of a derivation.
 
@@ -504,7 +503,7 @@ attached to it's `[Type]` property.
 registerHashFn<T extends object>(hashFn: HashFn<T>): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:1122](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L1122)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:1143](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L1143)
 
 Registers a [HashFn](../../types/schema/concepts/types/HashFn.md) for use with a [HashField](../../types/schema/fields/types/HashField.md) for
 either [ObjectSchema](../../types/schema/fields/types/ObjectSchema.md) identity or polymorphic type calculation.
@@ -535,7 +534,7 @@ registerResource(schema:
   | ResourceSchema): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:853](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L853)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:866](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L866)
 
 Enables registration of a single Schema representing either
 a resource in PolarisMode or LegacyMode or an ObjectSchema
@@ -566,7 +565,7 @@ registerResources(schemas: (
   | ResourceSchema)[]): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:848](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L848)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:861](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L861)
 
 Enables registration of multiple Schemas at once.
 
@@ -594,7 +593,7 @@ or other sources just-in-time.
 registerTrait(trait: Trait): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:1036](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L1036)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:1057](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L1057)
 
 Registers a [Trait](../../types/schema/fields/types/Trait.md) for use by resource schemas.
 
@@ -639,7 +638,7 @@ resource's fields always being applied last and winning out.
 registerTransformation<T extends Value = string, PT = unknown>(transformation: Transformation<T, PT>): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:1044](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L1044)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:1065](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L1065)
 
 Enables registration of a transformation.
 
@@ -676,7 +675,7 @@ relationshipsDefinitionFor(identifier: {
 }): Record<string, LegacyRelationshipField>;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:707](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L707)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:720](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L720)
 
 DEPRECATED - use `fields` instead
 
@@ -786,7 +785,7 @@ resource(resource:
   | ResourceSchema;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:844](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L844)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:857](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L857)
 
 Returns the schema for the provided resource type.
 
@@ -816,7 +815,7 @@ resourceHasTrait(resource:
 }, trait: string): boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:790](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L790)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:803](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L803)
 
 Queries whether the given resource has the given trait
 
@@ -845,7 +844,7 @@ Queries whether the given resource has the given trait
 resourceTypes(): readonly string[];
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:783](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L783)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:796](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L796)
 
 Returns all known resource types
 
@@ -867,7 +866,7 @@ transformation(field:
 }): Transformation;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:793](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/reactive/-private/schema.ts#L793)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:806](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/reactive/-private/schema.ts#L806)
 
 Returns the transformation registered with the name provided
 by `field.type`. Validates that the field is a valid transformable.

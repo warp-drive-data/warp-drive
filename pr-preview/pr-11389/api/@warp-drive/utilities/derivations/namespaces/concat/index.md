@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/utilities/derivations/namespaces/concat.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/utilities/derivations/namespaces/concat.md
 description: >-
   Derivation registered as `concat` that joins a record's listed `fields` into
   one string with an optional `separator`.

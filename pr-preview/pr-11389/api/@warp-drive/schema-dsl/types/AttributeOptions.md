@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/schema-dsl/types/AttributeOptions.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/schema-dsl/types/AttributeOptions.md
 description: >-
   Options for the legacy `@attribute` decorator that set the compiled attribute
   field's `sourceKey` and legacy transform `type`.
@@ -15,7 +14,7 @@ interface AttributeOptions {
 }
 ```
 
-Defined in: [fields/attribute.ts:12](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/schema-dsl/src/fields/attribute.ts#L12)
+Defined in: [fields/attribute.ts:12](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/schema-dsl/src/fields/attribute.ts#L12)
 
 Options accepted by the [attribute](../functions/attribute.md) decorator.
 
@@ -24,10 +23,10 @@ Options accepted by the [attribute](../functions/attribute.md) decorator.
 ### sourceKey?
 
 ```ts
-optional sourceKey?: string;
+sourceKey?: string;
 ```
 
-Defined in: [fields/attribute.ts:20](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/schema-dsl/src/fields/attribute.ts#L20)
+Defined in: [fields/attribute.ts:20](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/schema-dsl/src/fields/attribute.ts#L20)
 
 The name of the field as returned by the API, if it differs from the
 decorated property's name. Compiles onto the
@@ -38,9 +37,9 @@ decorated property's name. Compiles onto the
 ### type?
 
 ```ts
-optional type?: string;
+type?: string;
 ```
 
-Defined in: [fields/attribute.ts:27](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/schema-dsl/src/fields/attribute.ts#L27)
+Defined in: [fields/attribute.ts:27](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/schema-dsl/src/fields/attribute.ts#L27)
 
 The name of a legacy transform to compile onto the field's `type`.

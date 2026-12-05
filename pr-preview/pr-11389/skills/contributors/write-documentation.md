@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/skills/contributors/write-documentation.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/skills/contributors/write-documentation.md
 ---
 # Write Documentation
 
@@ -68,7 +67,7 @@ last two bullets: the checks and the label.
      [Know Your Audience](/guides/contributing/writing-documentation/index.md#know-your-audience),
      and say what that reader already knows and does not: an existing user reading API docs knows
      the project's vocabulary but not the concept behind the thing this page documents; a hobbyist
-     reading a tutorial knows their own stack and nothing about ***Warp*Drive**. Without this the
+     reading a tutorial knows their own stack and nothing about **_War&#x70;_&#x44;rive**. Without this the
      agent judges every unexplained term as a gap, or none of them, and either answer is noise.
    * Give it three to five questions that reader would bring to the text. For API docs, a
      package's `src/index.md` landing page included, the question is always some form of "how do

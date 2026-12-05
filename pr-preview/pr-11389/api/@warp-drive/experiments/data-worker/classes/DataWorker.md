@@ -1,13 +1,12 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/experiments/data-worker/classes/DataWorker.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/experiments/data-worker/classes/DataWorker.md
 ---
 
 &#x20;
 
 # &#x20;DataWorker
 
-Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:10](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/experiments/src/data-worker/worker.ts#L10)
+Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:10](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/experiments/src/data-worker/worker.ts#L10)
 
 ## Constructors
 
@@ -20,7 +19,7 @@ new DataWorker(UserStore: typeof Store$1, options?: {
 }): DataWorker;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:18](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/experiments/src/data-worker/worker.ts#L18)
+Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:18](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/experiments/src/data-worker/worker.ts#L18)
 
 #### Parameters
 
@@ -50,7 +49,7 @@ Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:18](https
 abortRequest(event: AbortEventData): void;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:86](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/experiments/src/data-worker/worker.ts#L86)
+Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:86](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/experiments/src/data-worker/worker.ts#L86)
 
 #### Parameters
 
@@ -70,7 +69,7 @@ Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:86](https
 initialize(): void;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:31](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/experiments/src/data-worker/worker.ts#L31)
+Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:31](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/experiments/src/data-worker/worker.ts#L31)
 
 #### Returns
 
@@ -84,7 +83,7 @@ Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:31](https
 request(event: RequestEventData): Promise<void>;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:96](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/experiments/src/data-worker/worker.ts#L96)
+Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:96](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/experiments/src/data-worker/worker.ts#L96)
 
 #### Parameters
 
@@ -104,7 +103,7 @@ Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:96](https
 setupThread(thread: string, port: MessagePort): void;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:65](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/experiments/src/data-worker/worker.ts#L65)
+Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:65](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/experiments/src/data-worker/worker.ts#L65)
 
 #### Parameters
 
@@ -128,7 +127,7 @@ Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:65](https
 isSharedWorker: boolean;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:14](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/experiments/src/data-worker/worker.ts#L14)
+Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:14](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/experiments/src/data-worker/worker.ts#L14)
 
 ***
 
@@ -141,7 +140,7 @@ options: {
 };
 ```
 
-Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:15](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/experiments/src/data-worker/worker.ts#L15)
+Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:15](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/experiments/src/data-worker/worker.ts#L15)
 
 #### persisted
 
@@ -152,7 +151,7 @@ persisted: boolean;
 #### scope?
 
 ```ts
-optional scope?: string;
+scope?: string;
 ```
 
 ***
@@ -163,7 +162,7 @@ optional scope?: string;
 pending: Map<string, Map<number, Future<unknown>>>;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:13](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/experiments/src/data-worker/worker.ts#L13)
+Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:13](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/experiments/src/data-worker/worker.ts#L13)
 
 ***
 
@@ -173,7 +172,7 @@ Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:13](https
 storage: DocumentStorage;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:16](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/experiments/src/data-worker/worker.ts#L16)
+Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:16](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/experiments/src/data-worker/worker.ts#L16)
 
 ***
 
@@ -183,7 +182,7 @@ Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:16](https
 store: Store$1;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:11](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/experiments/src/data-worker/worker.ts#L11)
+Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:11](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/experiments/src/data-worker/worker.ts#L11)
 
 ***
 
@@ -193,4 +192,4 @@ Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:11](https
 threads: Map<string, MessagePort>;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:12](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/experiments/src/data-worker/worker.ts#L12)
+Defined in: [warp-drive-packages/experiments/src/data-worker/worker.ts:12](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/experiments/src/data-worker/worker.ts#L12)

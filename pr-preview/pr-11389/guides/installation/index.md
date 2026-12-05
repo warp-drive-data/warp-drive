@@ -17,12 +17,12 @@ exploration.
 
 # Installation
 
-::: tip 💡 ***Warp*Drive** simplifies distribution using npm channel tags
+::: tip 💡 **_War&#x70;_&#x44;rive** simplifies distribution using npm channel tags
 
 * `@lts` | `@latest` | `@beta` | `@canary`
   :::
 
-To use ***Warp*Drive**, you will install `@warp-drive/core`, a cache\[^1], and a reactivity system such as [emberjs](#ember), [TC39 Signals](#tc39-signals) or even [react](#react).
+To use **_War&#x70;_&#x44;rive**, you will install `@warp-drive/core`, a cache\[^1], and a reactivity system such as [emberjs](#ember), [TC39 Signals](#tc39-signals) or even [react](#react).
 
 \[^1]: We recommend using `@warp-drive/json-api` as your cache even if your API is not [{json:api}](https://jsonapi.org).
 
@@ -125,17 +125,17 @@ Don't see your framework listed yet? Reactive frameworks can typically be implem
 ## Lockstep Versioning
 
 :::tip 💡 **TIP** Use Exact Versions in package.json
-We find its best to use exact versions instead of ranges as all ***Warp*Drive** packages should be upgraded together at once.
+We find its best to use exact versions instead of ranges as all **_War&#x70;_&#x44;rive** packages should be upgraded together at once.
 :::
 
-***Warp*Drive** packages follow a lockstep versioning approach: all dependencies and peer-dependencies between the project's own packages are version-locked at the time of publish.
+**_War&#x70;_&#x44;rive** packages follow a lockstep versioning approach: all dependencies and peer-dependencies between the project's own packages are version-locked at the time of publish.
 
 For instance, `@warp-drive/utilities@5.6.0` has a peer-dependency on `@warp-drive/core@5.6.0`. If any other
 version were present (even a differing patch version such as `5.6.1`) it would create a conflict. All of the installation commands listed in this guide pin the version for this reason.
 
 ## Other Packages
 
-***Warp*Drive** offers additional packages for features that don't quite meet the bar for being included
+**_War&#x70;_&#x44;rive** offers additional packages for features that don't quite meet the bar for being included
 in core, or have been deprecated and removed from the core experience.
 
 * `@warp-drive/utilities` provides commonly needed request builder, handler and string utils.
@@ -378,7 +378,7 @@ import '@warp-drive/ember/install';
 
 :::
 
-Addons that make use of ***Warp*Drive** should only do the above installation in their tests (including test apps)
+Addons that make use of **_War&#x70;_&#x44;rive** should only do the above installation in their tests (including test apps)
 but not in any published library code.
 
 ## React
@@ -467,7 +467,7 @@ bun add --exact @warp-drive/react@canary
 
 :::
 
-Even though React does not natively understand signals, ***Warp*Drive** provides a solution that
+Even though React does not natively understand signals, **_War&#x70;_&#x44;rive** provides a solution that
 enables React to understand when reactive data used by a component has changed enabling it
 to properly rerender. We'll cover this more in the [@warp-drive/react documentation](/api/@warp-drive/react/)
 
@@ -487,7 +487,7 @@ import '@warp-drive/react/install';
 
 :::
 
-Only apps need to do the installation above, libraries providing React components that make use of ***Warp*Drive**
+Only apps need to do the installation above, libraries providing React components that make use of **_War&#x70;_&#x44;rive**
 should only do the above installation in their tests but not in any published library code.
 
 ::: tip React alongside another framework
@@ -495,7 +495,7 @@ If React components share a page and a store with another framework, such as an 
 renders some React components, import `@warp-drive/alien-signals/install` before both frameworks'
 `install` imports. Memoized values such as
 [derived fields](/guides/the-manual/schemas/derivations.md) then only recompute when a signal
-***Warp*Drive** manages changes, not when state that only a framework tracks, such as an Ember
+**_War&#x70;_&#x44;rive** manages changes, not when state that only a framework tracks, such as an Ember
 `@tracked` property, changes. See
 [Using Ember and React on the Same Page](/guides/the-manual/cookbook/multiple-frameworks-on-one-page.md).
 :::
@@ -602,7 +602,7 @@ import '@warp-drive/svelte/install';
 
 :::
 
-Only apps need to do the installation above, libraries providing Svelte components that make use of ***Warp*Drive**
+Only apps need to do the installation above, libraries providing Svelte components that make use of **_War&#x70;_&#x44;rive**
 should only do the above installation in their tests but not in any published library code.
 
 ## Vue (🚧 Coming Soon) {#vue}
@@ -707,7 +707,7 @@ import '@warp-drive/vue/install';
 
 :::
 
-Only apps need to do the installation above, libraries providing Vue components that make use of ***Warp*Drive**
+Only apps need to do the installation above, libraries providing Vue components that make use of **_War&#x70;_&#x44;rive**
 should only do the above installation in their tests but not in any published library code.
 
 ## TC39-signals {#tc39-signals}
@@ -812,5 +812,5 @@ import '@warp-drive/tc39-proposal-signals/install';
 
 :::
 
-Only apps need to do the installation above, libraries providing code that makes use of ***Warp*Drive**
+Only apps need to do the installation above, libraries providing code that makes use of **_War&#x70;_&#x44;rive**
 should only do the above installation in their tests but not in any published library code.

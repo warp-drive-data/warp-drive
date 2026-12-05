@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@ember-data/active-record.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@ember-data/active-record.md
 description: >-
   (Legacy) ActiveRecord request builders such as `findRecord` and `query` that
   produce underscored, pluralized URLs; new apps should use

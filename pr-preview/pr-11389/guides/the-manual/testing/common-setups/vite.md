@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/testing/common-setups/vite.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/the-manual/testing/common-setups/vite.md
 description: >-
   Forward holodeck's requests through the Vite dev server with a five-line
   plugin, so the suite you open at /tests runs on one origin.

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/experiments/pagination/types/RealPaginationLink.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/experiments/pagination/types/RealPaginationLink.md
 description: >-
   Experimental: a numbered page link with its page number, whether it is
   current, its distance from the active page, and `setActive` to load and show
@@ -23,7 +22,7 @@ interface RealPaginationLink {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:31](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-links.ts#L31)
+Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:31](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-links.ts#L31)
 
 **`Hideconstructor`**
 
@@ -52,7 +51,7 @@ from the current page.
 readonly distanceFromActiveIndex: number;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:37](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-links.ts#L37)
+Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:37](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-links.ts#L37)
 
 ***
 
@@ -62,7 +61,7 @@ Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:37](https:
 readonly index: number;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:35](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-links.ts#L35)
+Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:35](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-links.ts#L35)
 
 ***
 
@@ -72,7 +71,7 @@ Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:35](https:
 readonly isCurrent: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:36](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-links.ts#L36)
+Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:36](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-links.ts#L36)
 
 ***
 
@@ -82,7 +81,7 @@ Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:36](https:
 readonly isReal: true;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:32](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-links.ts#L32)
+Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:32](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-links.ts#L32)
 
 ***
 
@@ -92,7 +91,7 @@ Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:32](https:
 setActive: () => Promise<unknown>;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:62](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-links.ts#L62)
+Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:62](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-links.ts#L62)
 
 Loads this link's page and makes it the active page on the associated
 [PaginationState](PaginationState.md). It is a stable reference, so it is safe to pass
@@ -114,7 +113,7 @@ around as an "action" or "event" handler:
 readonly url: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:34](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-links.ts#L34)
+Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:34](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-links.ts#L34)
 
 ### text
 
@@ -124,7 +123,7 @@ Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:34](https:
 get text(): string;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:49](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/core/src/signals/pagination-links.ts#L49)
+Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:49](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/core/src/signals/pagination-links.ts#L49)
 
 ##### Returns
 

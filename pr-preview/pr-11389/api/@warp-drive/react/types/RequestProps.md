@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/react/types/RequestProps.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/api/@warp-drive/react/types/RequestProps.md
 description: >-
   The props of the React `<Request />` component: the state components, the
   request or query to run, store, subscription, autorefresh options, and chrome.
@@ -15,7 +14,7 @@ interface RequestProps<RT, E> extends RequestArgs<RT, E> {
 }
 ```
 
-Defined in: [-private/request.tsx:123](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/react/src/-private/request.tsx#L123)
+Defined in: [-private/request.tsx:123](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/react/src/-private/request.tsx#L123)
 
 The props accepted by the [\`\<Request />\`](../functions/Request.md) component.
 
@@ -79,10 +78,10 @@ export function UserName({ id }: { id: string }) {
 ### chrome?
 
 ```ts
-optional chrome?: FC<ChromeComponentProps<RT>>;
+chrome?: FC<ChromeComponentProps<RT>>;
 ```
 
-Defined in: [-private/request.tsx:138](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/react/src/-private/request.tsx#L138)
+Defined in: [-private/request.tsx:138](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/react/src/-private/request.tsx#L138)
 
 A component that wraps whichever state component is rendered, so shared
 UI such as a layout or a refresh indicator stays mounted as the request
@@ -105,7 +104,7 @@ function Chrome({ children, features }: ChromeComponentProps<User>) {
 states: RequestStates<RT, E>;
 ```
 
-Defined in: [-private/request.tsx:144](https://github.com/warp-drive-data/warp-drive/blob/80c0358b68e59bf240519e2eda8ddab711f3c5fd/warp-drive-packages/react/src/-private/request.tsx#L144)
+Defined in: [-private/request.tsx:144](https://github.com/warp-drive-data/warp-drive/blob/d1a07e92c046e4ccb27d3bb8638f15653e0d6034/warp-drive-packages/react/src/-private/request.tsx#L144)
 
 The components to render for each state of the request, see
 [RequestStates](RequestStates.md).

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-11389/guides/tutorials/todomvc/request-builders.md
+url: https://canary.warp-drive.io/pr-preview/pr-11389/guides/tutorials/todomvc/request-builders.md
 description: >-
   Write each request once, as a builder, and give every request the JSON:API
   headers with a handler.
