@@ -4,8 +4,8 @@ import type { Type } from '@warp-drive/core/types/symbols';
 import { module, test } from '@warp-drive/diagnostic';
 import { getIsRecording, MockServerHandler, setTestId } from '@warp-drive/holodeck';
 import { GET, PATCH } from '@warp-drive/holodeck/mock';
-import type { Program, RouteHandler, SeedResource } from '@warp-drive/holodeck/program';
-import { createProgram, Router, startProgram, updateProgram } from '@warp-drive/holodeck/program';
+import type { Program, RouteHandler, Seed, SeedResource } from '@warp-drive/holodeck/program';
+import { createProgram, Router, serializeCache, startProgram, updateProgram } from '@warp-drive/holodeck/program';
 import { buildBaseURL } from '@warp-drive/utilities';
 
 import { router } from '../../programs/router';
@@ -532,6 +532,40 @@ module('Integration | holodeck | programs', function () {
     assert.equal(first.response?.status, 201, 'a POST with a body has status 201');
     assert.equal(first.content.data.id, '3', 'the seed has pets 1 and 2, so the first new id is 3');
     assert.equal(second.content.data.id, '4', 'the id of a removed resource is not used again');
+  });
+
+  test('serializeCache turns created records into a seed, with the same ids each time', async function (assert) {
+    function build(): Promise<Seed> {
+      const store = createStore();
+      const rey = store.createRecord('pet', { id: '1', name: 'Rey' });
+      const pixel = store.createRecord('pet', { name: 'Pixel' });
+      store.createRecord('user', { id: '1', firstName: 'Chris', pets: [rey, pixel] });
+      return serializeCache(store);
+    }
+    const first = await build();
+    const second = await build();
+
+    assert.deepEqual(first, second, 'two runs of the seed function give the same seed');
+    assert.deepEqual(
+      first.map((resource) => `${resource.type}:${resource.id}`),
+      ['user:1', 'pet:1', 'pet:pet-1'],
+      'the record with no id gets a minted id'
+    );
+    assert.deepEqual(
+      first[0].relationships?.pets?.data,
+      [
+        { type: 'pet', id: '1' },
+        { type: 'pet', id: 'pet-1' },
+      ],
+      'a relationship names the record by its minted id'
+    );
+
+    startProgram(this, createProgram({ name: 'created', store: () => createStore(), seed: build, router }));
+    const manager = setupManager(this);
+    const pet = await manager.request<{ data: SeedResource }>({ url: urlFor('api/pet/pet-1'), method: 'GET' });
+
+    assert.equal(pet.content.data.attributes?.name, 'Pixel', 'the program serves the record by its minted id');
+    assert.deepEqual(pet.content.data.relationships?.owner?.data, { type: 'user', id: '1' }, 'with its owner');
   });
 
   test('a QUERY request with a body records and replays', async function (assert) {
