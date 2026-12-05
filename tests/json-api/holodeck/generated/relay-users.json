@@ -1,0 +1,41 @@
+{
+  "seed": [
+    {
+      "type": "user",
+      "id": "1",
+      "attributes": {
+        "firstName": "Chris",
+        "lastName": "Thoburn"
+      }
+    },
+    {
+      "type": "user",
+      "id": "2",
+      "attributes": {
+        "firstName": "Wesley",
+        "lastName": "Thoburn"
+      }
+    }
+  ],
+  "behaviors": [
+    {
+      "method": "POST",
+      "route": "/api/users",
+      "each": [
+        {
+          "id": "3",
+          "patch": [
+            {
+              "type": "user",
+              "id": "3",
+              "attributes": {
+                "firstName": "Rey",
+                "lastName": "Skybarker"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

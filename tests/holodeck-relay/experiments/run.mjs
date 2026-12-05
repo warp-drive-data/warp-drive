@@ -6,7 +6,9 @@
  * The fixtures an experiment records hold the upstream's unsanitized data on
  * purpose. Each experiment reads its fixtures and removes them.
  */
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 import { createTest, program, readCommittedText, readFixtures, relay, removeFixtures } from '../harness/holodeck.mjs';
 import { REAL } from '../harness/upstream.mjs';
@@ -176,6 +178,176 @@ ${table(
 }
 
 // ---------------------------------------------------------------------------
+// Decision 3. The format of the generated program.
+// ---------------------------------------------------------------------------
+{
+  const { router: programRouter } = await import('../harness/program-routes.mjs');
+  const { createStore } = await import('../harness/store.mjs');
+  const { createProgram, startProgram } = program;
+  const { fromCapture } = relay;
+  const generated = (file) => new URL(`../holodeck/generated/${file}`, import.meta.url);
+  const SCENE = [
+    { url: '/api/users/1' },
+    { url: '/api/users/2' },
+    {
+      url: '/api/users',
+      method: 'POST',
+      body: JSON.stringify({
+        data: { type: 'user', attributes: { firstName: 'Rey', lastName: 'Skybarker', email: 'rey@real-company.example' } },
+      }),
+    },
+  ];
+  const formatted = (file) =>
+    spawnSync('node', ['../../node_modules/oxfmt/bin/oxfmt', '--check', fileURLToPath(generated(file))], { encoding: 'utf8' })
+      .status === 0;
+
+  /** Captures the scene in one format. Returns the fixtures and what the console received. */
+  async function captureScene(format) {
+    const world = await startWorld({ allowMutations: true });
+    const testId = `experiment-capture-${format}`;
+    removeFixtures(testId);
+    const printed = [];
+    const log = console.log;
+    console.log = (...args) => printed.push(args.join(' '));
+    const t = createTest(world.holodeck, testId);
+    startRelay(t.context, {
+      router: programRouter,
+      capture: { name: 'experiment-format', store: createStore },
+      __experiment: { captureFormat: format },
+    });
+    try {
+      for (const request of SCENE) {
+        await t.request(request);
+      }
+    } finally {
+      console.log = log;
+      t.end();
+      await world.close();
+    }
+    const fixtures = readFixtures(testId);
+    removeFixtures(testId);
+    return { fixtures, printed };
+  }
+
+  /** Starts a program from a capture on a server with no relay. Returns the count of bodies that differ. */
+  async function roundTrip(definition, recorded, { recording = true } = {}) {
+    const offline = await startWorld(null);
+    const testId = 'experiment-capture-program';
+    if (recording) {
+      removeFixtures(testId);
+    }
+    const t = createTest(offline.holodeck, testId, { recording });
+    startProgram(t.context, definition);
+    try {
+      for (const request of SCENE) {
+        await t.request(request);
+      }
+    } finally {
+      t.end();
+      await offline.close();
+    }
+    const bodies = readFixtures(testId).map((fixture) => fixture.bodyText);
+    return recorded.filter((fixture, index) => fixture.bodyText !== bodies[index]).length;
+  }
+
+  const rows = [];
+
+  // A. one JSON file and `fromCapture`
+  {
+    const { fixtures } = await captureScene('json');
+    let loads = 0;
+    const load = () => {
+      loads++;
+      return import(generated('experiment-format.json'), { with: { type: 'json' } });
+    };
+    const definition = () => createProgram({ name: 'scene', store: createStore, router: programRouter, ...fromCapture(load) });
+    const different = await roundTrip(definition(), fixtures);
+    const loadsWhileRecording = loads;
+    await roundTrip(definition(), fixtures, { recording: false });
+    rows.push([
+      'A. One JSON file, loaded by `fromCapture`',
+      '`holodeck/generated/experiment-format.json`',
+      `${different} of ${fixtures.length}`,
+      mark(formatted('experiment-format.json')),
+      `${loads - loadsWhileRecording} (${loadsWhileRecording} while recording)`,
+      'none',
+    ]);
+  }
+
+  // B. one generated TypeScript module
+  {
+    const { fixtures } = await captureScene('module');
+    // Node removes the types of the module when it imports it
+    const module = await import(generated('experiment-format.ts'));
+    const definition = createProgram({
+      name: 'scene',
+      store: createStore,
+      router: programRouter,
+      seed: () => module.seed,
+      behaviors: module.behaviors,
+    });
+    const different = await roundTrip(definition, fixtures);
+    rows.push([
+      'B. One generated TypeScript module',
+      '`holodeck/generated/experiment-format.ts`',
+      `${different} of ${fixtures.length}`,
+      mark(formatted('experiment-format.ts')),
+      'each time the test file loads, because `behaviors` is synchronous and the import is static',
+      'none',
+    ]);
+  }
+
+  // C. the console
+  {
+    const { printed } = await captureScene('console');
+    const last = printed.filter((line) => line.startsWith('Holodeck capture')).at(-1) ?? '';
+    rows.push([
+      'C. The console',
+      'none',
+      'not measured: no file exists to start a program from',
+      '-',
+      '-',
+      `the author copies ${last.split('\n').length} lines from the log of the test runner, which printed the capture ${printed.length} times`,
+    ]);
+  }
+
+  sections.push(`## Decision 3. The format of the generated program
+
+A dynamic relay captures two reads and one create against the upstream, in each format. A second
+test then starts a program from the capture, on a holodeck server that has no relay, and issues the
+same three requests.
+
+${table(
+  [
+    'Format',
+    'File written',
+    'Response bodies that differ from the recording',
+    '\`oxfmt --check\` passes',
+    'Loads of the capture in replay',
+    'Manual steps',
+  ],
+  rows
+)}
+
+The capture in format A:
+
+\`\`\`json
+${fs.readFileSync(generated('experiment-format.json'), 'utf8').trimEnd()}
+\`\`\`
+
+The capture in format B:
+
+\`\`\`ts
+${fs.readFileSync(generated('experiment-format.ts'), 'utf8').trimEnd()}
+\`\`\`
+`);
+  // the repository formatter checks each file, and the generated module does not pass
+  fs.rmSync(generated('experiment-format.json'));
+  fs.rmSync(generated('experiment-format.ts'));
+  removeFixtures('experiment-capture-program');
+}
+
+// ---------------------------------------------------------------------------
 // Decision 4. The request text.
 // ---------------------------------------------------------------------------
 {
@@ -229,6 +401,109 @@ The test sends \`PATCH /api/users/2\` with a body that holds a password. A fixtu
 on the text of its body, in the name of the fixture file.
 
 ${table(['Option', 'Fixture written', 'Password in fixture', 'Replay finds the fixture'], rows)}
+`);
+}
+
+// ---------------------------------------------------------------------------
+// Decision 5. What a dynamic relay records.
+// ---------------------------------------------------------------------------
+{
+  const v = await import('valibot');
+  const { createStore } = await import('../harness/store.mjs');
+  const { createProgram, startProgram } = program;
+  const { fromCapture } = relay;
+  const generated = new URL('../holodeck/generated/experiment-records.json', import.meta.url);
+
+  // The upstream answers the list with `meta.total`. This schema keeps it.
+  // The handler does not build it: a store holds resources, not the `meta` of a document.
+  const list = {
+    request: (ctx) => ({ body: { data: ctx.findAll('user') } }),
+    protocols: protocol({
+      response: v.object({
+        data: v.array(
+          v.object({
+            type: v.literal('user'),
+            id: v.string(),
+            attributes: v.object({ firstName: v.string(), lastName: v.string(), email: v.string() }),
+          })
+        ),
+        meta: v.optional(v.object({ total: v.number() })),
+      }),
+      sanitize(body) {
+        for (const user of body.data) {
+          user.attributes.email = `user-${user.id}@example.com`;
+        }
+        return body;
+      },
+    }),
+  };
+  const listRouter = new Router((r) => r.GET('/api/users', () => list));
+  const rows = [];
+
+  for (const [label, captureRecords] of [
+    ['A. The response that the route handler builds from the capture store', 'handler'],
+    ['B. The sanitized response of the upstream', 'upstream'],
+  ]) {
+    const world = await startWorld();
+    removeFixtures('experiment-records');
+    const capturing = createTest(world.holodeck, 'experiment-records');
+    startRelay(capturing.context, {
+      router: listRouter,
+      capture: { name: 'experiment-records', store: createStore },
+      __experiment: { captureRecords },
+    });
+    const captured = (await capturing.request({ url: '/api/users' })).content;
+    capturing.end();
+    await world.close();
+    const [recorded] = readFixtures('experiment-records');
+
+    const offline = await startWorld(null);
+    removeFixtures('experiment-records-program');
+    const serving = createTest(offline.holodeck, 'experiment-records-program');
+    startProgram(
+      serving.context,
+      createProgram({
+        name: 'scene',
+        store: createStore,
+        router: listRouter,
+        ...fromCapture(() => import(generated, { with: { type: 'json' } })),
+      })
+    );
+    const served = (await serving.request({ url: '/api/users' })).content;
+    serving.end();
+    await offline.close();
+    const [fromProgram] = readFixtures('experiment-records-program');
+
+    rows.push([
+      label,
+      mark(captured.meta?.total === 2),
+      mark(served.meta?.total === 2),
+      mark(recorded.bodyText === fromProgram.bodyText),
+      captured.meta?.total === 2
+        ? 'after the change to `startProgram`, when the upstream is not in use any more'
+        : 'in the capture run, while the upstream is there to compare with',
+    ]);
+    removeFixtures('experiment-records');
+    removeFixtures('experiment-records-program');
+  }
+  fs.rmSync(generated, { force: true });
+
+  sections.push(`## Decision 5. What a dynamic relay records
+
+The upstream answers \`GET /api/users\` with a \`meta.total\` member, and the safety protocol keeps
+it. The route handler returns \`{ data: ctx.findAll('user') }\`, with no \`meta\`. A test captures
+the request with a dynamic relay. A second test starts the program from the capture.
+
+${table(
+  [
+    'The dynamic relay records',
+    '`meta.total` in the capture run',
+    '`meta.total` from the program',
+    'Program records the same body',
+    'A test that reads `meta.total` fails',
+  ],
+  rows
+)}
 `);
 }
 

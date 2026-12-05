@@ -4,7 +4,8 @@
  * file. It never runs.
  */
 import type { StandardSchemaV1 as Spec } from '@standard-schema/spec';
-import type { InferOutput, RouteHandler, SafetyProtocols, StandardSchemaV1 } from '@warp-drive/holodeck/relay';
+import type { RouteHandler } from '@warp-drive/holodeck/program';
+import type { InferOutput, SafetyProtocols, StandardSchemaV1 } from '@warp-drive/holodeck/relay';
 import { protocol } from '@warp-drive/holodeck/relay';
 import { type } from 'arktype';
 import * as v from 'valibot';

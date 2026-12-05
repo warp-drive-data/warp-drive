@@ -3,7 +3,8 @@ import { buildBaseURL } from '@ember-data/request-utils';
 import Fetch from '@ember-data/request/fetch';
 import { module, test } from '@warp-drive/diagnostic';
 import { getIsRecording, MockServerHandler } from '@warp-drive/holodeck';
-import { protocol, Router, startRelay } from '@warp-drive/holodeck/relay';
+import { Router } from '@warp-drive/holodeck/program';
+import { protocol, startRelay } from '@warp-drive/holodeck/relay';
 import * as v from 'valibot';
 
 // Proof of concept for the RFC "Recording Holodeck Mocks Against a Real API".

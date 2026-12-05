@@ -575,7 +575,7 @@ export class ProgramRun implements StartedProgram {
       const known = routes.map((candidate) => `${candidate.method} ${candidate.pattern}`);
       throw new Error(
         `Holodeck: ${who} has no route for ${method} ${key} (request #${number}). ` +
-          `Add the route to the Router, or declare an override for this request with ` +
+          `Add the route to ${this.feed ? 'the Router' : "the program's Router"}, or declare an override for this request with ` +
           `${method}(this, '${key}', ...). ` +
           (known.length ? `The router defines: ${known.join(', ')}.` : `The router defines no route.`)
       );

@@ -1,16 +1,29 @@
 {
-  "include": ["types/**/*"],
+  "include": [
+    "types/**/*"
+  ],
   "compilerOptions": {
     "target": "ESNext",
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "lib": ["ESNext", "DOM"],
-    "types": ["node"],
+    "lib": [
+      "ESNext",
+      "DOM"
+    ],
+    "types": [
+      "node"
+    ],
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
     "paths": {
-      "@warp-drive/holodeck/relay": ["../../packages/holodeck/dist/relay.d.ts"]
-    }
+      "@warp-drive/holodeck/relay": [
+        "../../packages/holodeck/dist/relay.d.ts"
+      ],
+      "@warp-drive/holodeck/program": [
+        "../../packages/holodeck/dist/program.d.ts"
+      ]
+    },
+    "resolveJsonModule": true
   }
 }

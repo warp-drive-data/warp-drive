@@ -346,7 +346,8 @@ module('Integration | holodeck | programs', function () {
     assert.equal((missing as Error & { status?: number })?.status, 404, 'a later read of the pet is a 404');
   });
 
-  test('a handler that declares a reserved member fails while recording', async function (assert) {
+  // This branch adds safety protocols, so the three members are not reserved any more.
+  test('a handler with named protocols and no selector fails while recording', async function (assert) {
     const router = new Router((r) => {
       r.GET(
         '/api/user/:id',
@@ -354,7 +355,7 @@ module('Integration | holodeck | programs', function () {
           ({
             request: () => ({ body: { data: null } }),
             protocols: {},
-          }) as never
+          })
       );
     });
     startProgram(this, createProgram({ name: 'reserved', store: () => createStore(), seed: () => [], router }));
@@ -365,10 +366,9 @@ module('Integration | holodeck | programs', function () {
     if (getIsRecording()) {
       assert.equal(
         error?.message,
-        'Holodeck: the route handler for GET /api/user/:id declares "protocols". The members protocols, ' +
-          'requestProtocol, and responseProtocol are reserved for safety protocols, which this version of holodeck ' +
-          'does not run. Remove them.',
-        'recording rejects the reserved member'
+        'Holodeck: the route handler for GET /api/user/:id declares named protocols without `responseProtocol`. ' +
+          'Add `responseProtocol(request, response)` and return the name of the protocol for that response.',
+        'recording rejects the protocols'
       );
     } else {
       assert.true(error!.message.includes('This test started program "reserved".'), 'replay has no fixture to serve');
