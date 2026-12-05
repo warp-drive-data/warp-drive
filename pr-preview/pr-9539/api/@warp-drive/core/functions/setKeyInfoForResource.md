@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/functions/setKeyInfoForResource.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/functions/setKeyInfoForResource.md
 description: >-
   Overrides how the store derives the `type` and `id` of a new `ResourceKey`
   from resource data; must be set before the store is created.
@@ -12,7 +11,7 @@ description: >-
 function setKeyInfoForResource(method: KeyInfoMethod | null): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/managers/cache-key-manager.ts:364](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/managers/cache-key-manager.ts#L364)
+Defined in: [warp-drive-packages/core/src/store/-private/managers/cache-key-manager.ts:364](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/managers/cache-key-manager.ts#L364)
 
 Configure a callback for when the identifier cache is generating a new
 ResourceKey for a resource.

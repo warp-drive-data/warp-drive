@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/string/functions/capitalize.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/string/functions/capitalize.md
 description: >-
   Uppercases the first letter of a string, and of each `/`-separated path
   segment, leaving the rest unchanged.
@@ -12,7 +11,7 @@ description: >-
 function capitalize(str: string): string;
 ```
 
-Defined in: [-private/string/transform.ts:104](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/-private/string/transform.ts#L104)
+Defined in: [-private/string/transform.ts:104](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/-private/string/transform.ts#L104)
 
 Returns the Capitalized form of a string
 

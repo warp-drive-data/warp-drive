@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/schema-dsl/functions/optional.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/schema-dsl/functions/optional.md
 description: >-
   Reserved property decorator for marking a field optional in future generated
   create types; currently a no-op with no effect on the compiled schema.
@@ -12,7 +11,7 @@ description: >-
 function optional(target: object, key: string): void;
 ```
 
-Defined in: [fields/optional.ts:14](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/schema-dsl/src/fields/optional.ts#L14)
+Defined in: [fields/optional.ts:14](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/schema-dsl/src/fields/optional.ts#L14)
 
 **`Decorator`**
 

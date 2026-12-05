@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/identifier/types/PersistedResourceKey.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/identifier/types/PersistedResourceKey.md
 description: >-
   Resource key whose `id` is a known string, the form keys for server-loaded
   resources take.
@@ -16,7 +15,7 @@ interface PersistedResourceKey<T extends string = string> extends ResourceKeyBas
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/identifier.ts:112](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/identifier.ts#L112)
+Defined in: [warp-drive-packages/core/src/types/identifier.ts:112](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/identifier.ts#L112)
 
 Used when a ResourceKey was not created locally as part
 of a call to store.createRecord
@@ -43,7 +42,7 @@ at runtime, so anything with an ID typically narrows to this.
 id: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/identifier.ts:118](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/identifier.ts#L118)
+Defined in: [warp-drive-packages/core/src/types/identifier.ts:118](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/identifier.ts#L118)
 
 the PrimaryKey for the resource this ResourceKey represents.
 
@@ -55,15 +54,13 @@ the PrimaryKey for the resource this ResourceKey represents.
 lid: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/identifier.ts:84](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/identifier.ts#L84)
+Defined in: [warp-drive-packages/core/src/types/identifier.ts:84](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/identifier.ts#L84)
 
 A string representing a unique identity.
 
 #### Inherited from
 
-```ts
-ResourceKeyBase.lid
-```
+`ResourceKeyBase.lid`
 
 ***
 
@@ -73,12 +70,10 @@ ResourceKeyBase.lid
 type: T;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/identifier.ts:91](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/identifier.ts#L91)
+Defined in: [warp-drive-packages/core/src/types/identifier.ts:91](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/identifier.ts#L91)
 
 the primary `ResourceType` or "model name" this ResourceKey belongs to.
 
 #### Inherited from
 
-```ts
-ResourceKeyBase.type
-```
+`ResourceKeyBase.type`

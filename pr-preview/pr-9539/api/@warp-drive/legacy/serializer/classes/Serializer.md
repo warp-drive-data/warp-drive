@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/legacy/serializer/classes/Serializer.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/legacy/serializer/classes/Serializer.md
 description: >-
   Legacy abstract base class for serializers that normalize API responses into
   JSON:API and serialize records into the API's request format. Serializer
@@ -10,7 +9,7 @@ description: >-
 
 # &#x20;Serializer
 
-Defined in: [warp-drive-packages/legacy/src/serializer.ts:184](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/serializer.ts#L184)
+Defined in: [warp-drive-packages/legacy/src/serializer.ts:184](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/serializer.ts#L184)
 
 > ⚠️ CAUTION you likely want the docs for [MinimumSerializerInterface](../../compat/types/MinimumSerializerInterface.md)
 > as extending this abstract class is unnecessary.
@@ -52,9 +51,7 @@ new Serializer(owner?: Owner): Serializer;
 
 #### Inherited from
 
-```ts
-EmberObject.constructor
-```
+`EmberObject.constructor`
 
 ## Methods
 
@@ -66,7 +63,7 @@ normalize(_typeClass: ModelSchema, hash: Record<string, unknown>):
   | SingleResourceDocument;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/serializer.ts:308](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/serializer.ts#L308)
+Defined in: [warp-drive-packages/legacy/src/serializer.ts:308](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/serializer.ts#L308)
 
 The `normalize` method is used to convert a payload received from your
 external data source into the normalized form `store.push()` expects. You
@@ -117,7 +114,7 @@ the normalized resource document
 store: Store$1;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/serializer.ts:204](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/serializer.ts#L204)
+Defined in: [warp-drive-packages/legacy/src/serializer.ts:204](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/serializer.ts#L204)
 
 The `store` property is the application's `store` that contains
 all records. It can be used to look up serializers for other model

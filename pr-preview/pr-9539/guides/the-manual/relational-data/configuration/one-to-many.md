@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/relational-data/configuration/one-to-many.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/relational-data/configuration/one-to-many.md
 description: >-
   Define a bidirectional one-to-many relationship pairing belongsTo with hasMany
   and managed inverses, or split it into one-to-none plus many-to-none, via

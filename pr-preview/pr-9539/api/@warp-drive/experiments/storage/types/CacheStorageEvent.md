@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/experiments/storage/types/CacheStorageEvent.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/experiments/storage/types/CacheStorageEvent.md
 ---
 
 &#x20;
@@ -16,7 +15,7 @@ interface CacheStorageEvent {
 }
 ```
 
-Defined in: [warp-drive-packages/experiments/src/storage/cache.ts:14](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/experiments/src/storage/cache.ts#L14)
+Defined in: [warp-drive-packages/experiments/src/storage/cache.ts:14](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/experiments/src/storage/cache.ts#L14)
 
 ## Properties
 
@@ -26,7 +25,7 @@ Defined in: [warp-drive-packages/experiments/src/storage/cache.ts:14](https://gi
 key: string | null;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/storage/cache.ts:16](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/experiments/src/storage/cache.ts#L16)
+Defined in: [warp-drive-packages/experiments/src/storage/cache.ts:16](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/experiments/src/storage/cache.ts#L16)
 
 ***
 
@@ -36,7 +35,7 @@ Defined in: [warp-drive-packages/experiments/src/storage/cache.ts:16](https://gi
 newValue: string | null;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/storage/cache.ts:18](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/experiments/src/storage/cache.ts#L18)
+Defined in: [warp-drive-packages/experiments/src/storage/cache.ts:18](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/experiments/src/storage/cache.ts#L18)
 
 ***
 
@@ -46,7 +45,7 @@ Defined in: [warp-drive-packages/experiments/src/storage/cache.ts:18](https://gi
 oldValue: string | null;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/storage/cache.ts:17](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/experiments/src/storage/cache.ts#L17)
+Defined in: [warp-drive-packages/experiments/src/storage/cache.ts:17](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/experiments/src/storage/cache.ts#L17)
 
 ***
 
@@ -56,4 +55,4 @@ Defined in: [warp-drive-packages/experiments/src/storage/cache.ts:17](https://gi
 storageArea: CacheStorage;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/storage/cache.ts:15](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/experiments/src/storage/cache.ts#L15)
+Defined in: [warp-drive-packages/experiments/src/storage/cache.ts:15](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/experiments/src/storage/cache.ts#L15)

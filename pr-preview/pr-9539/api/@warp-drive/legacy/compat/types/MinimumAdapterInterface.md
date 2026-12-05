@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/legacy/compat/types/MinimumAdapterInterface.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/legacy/compat/types/MinimumAdapterInterface.md
 description: >-
   Legacy contract for adapters: the `findRecord`, `query`, `createRecord`, and
   other methods the store calls to load and save data, and which are optional.
@@ -34,7 +33,7 @@ interface MinimumAdapterInterface {
 }
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:47](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L47)
+Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:47](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L47)
 
 :::danger
 ⚠️ **This is LEGACY documentation** for a feature that is no longer encouraged to be used.
@@ -60,7 +59,7 @@ createRecord(
 ): Promise<AdapterPayload>;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:229](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L229)
+Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:229](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L229)
 
 `adapter.createRecord` takes a request to create a resource of a given `type` and should
 return a `Promise` which fulfills with data for the newly created resource.
@@ -141,7 +140,7 @@ deleteRecord(
 ): Promise<AdapterPayload>;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:307](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L307)
+Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:307](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L307)
 
 `adapter.deleteRecord` takes a request to delete a resource of a given `type` and
 should return a `Promise` which resolves when that deletion is complete.
@@ -190,10 +189,10 @@ A Snapshot containing the record's current data
 ### destroy()?
 
 ```ts
-optional destroy(): void;
+destroy?(): void;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:583](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L583)
+Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:583](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L583)
 
 **`Optional`**
 
@@ -219,7 +218,7 @@ findAll(
 ): Promise<AdapterPayload>;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:105](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L105)
+Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:105](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L105)
 
 `adapter.findAll` takes a request for resources of a given `type` and should return
 a `Promise` which fulfills with a collection of resource data matching that `type`.
@@ -279,7 +278,7 @@ a promise resolving with resource data to feed to the associated serializer
 ### findBelongsTo()?
 
 ```ts
-optional findBelongsTo(
+findBelongsTo?(
    store: Store$1, 
    snapshot: Snapshot, 
    relatedLink: string, 
@@ -287,7 +286,7 @@ optional findBelongsTo(
 ): Promise<AdapterPayload>;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:338](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L338)
+Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:338](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L338)
 
 **`Optional`**
 
@@ -346,7 +345,7 @@ a promise resolving with resource data to feed to the associated serializer
 ### findHasMany()?
 
 ```ts
-optional findHasMany(
+findHasMany?(
    store: Store$1, 
    snapshot: Snapshot, 
    relatedLink: string, 
@@ -354,7 +353,7 @@ optional findHasMany(
 ): Promise<AdapterPayload>;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:375](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L375)
+Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:375](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L375)
 
 **`Optional`**
 
@@ -414,7 +413,7 @@ a promise resolving with resource data to feed to the associated serializer
 ### findMany()?
 
 ```ts
-optional findMany(
+findMany?(
    store: Store$1, 
    schema: ModelSchema, 
    ids: string[], 
@@ -422,7 +421,7 @@ optional findMany(
 ): Promise<AdapterPayload>;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:410](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L410)
+Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:410](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L410)
 
 **`Optional`**
 
@@ -490,7 +489,7 @@ findRecord(
 ): Promise<AdapterPayload>;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:74](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L74)
+Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:74](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L74)
 
 `adapter.findRecord` takes a request for a resource of a given `type` and `id` combination
 and should return a `Promise` which fulfills with data for a single resource matching that
@@ -543,14 +542,14 @@ a promise resolving with resource data to feed to the associated serializer
 ### generateIdForRecord()?
 
 ```ts
-optional generateIdForRecord(
+generateIdForRecord?(
    store: Store$1, 
    type: string, 
    properties: unknown
 ): string;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:430](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L430)
+Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:430](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L430)
 
 **`Optional`**
 
@@ -595,10 +594,10 @@ a string ID that should be unique (no other models of `type` in the cache should
 ### groupRecordsForFindMany()?
 
 ```ts
-optional groupRecordsForFindMany(store: Store$1, snapshots: Snapshot<unknown>[]): Group[];
+groupRecordsForFindMany?(store: Store$1, snapshots: Snapshot<unknown>[]): Group[];
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:472](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L472)
+Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:472](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L472)
 
 **`Optional`**
 
@@ -652,7 +651,7 @@ query(
 ): Promise<AdapterPayload>;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:142](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L142)
+Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:142](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L142)
 
 `adapter.query` takes a request for resources of a given `type` and should return
 a `Promise` which fulfills with a collection of resource data matching that `type`.
@@ -724,7 +723,7 @@ queryRecord(
 ): Promise<AdapterPayload>;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:172](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L172)
+Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:172](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L172)
 
 `adapter.queryRecord` takes a request for resource of a given `type` and should return
 a `Promise` which fulfills with data for a single resource matching that `type`.
@@ -775,10 +774,10 @@ a promise resolving with resource data to feed to the associated serializer
 ### shouldBackgroundReloadAll()?
 
 ```ts
-optional shouldBackgroundReloadAll(store: Store$1, snapshotArray: SnapshotRecordArray): boolean;
+shouldBackgroundReloadAll?(store: Store$1, snapshotArray: SnapshotRecordArray): boolean;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:572](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L572)
+Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:572](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L572)
 
 **`Optional`**
 
@@ -819,10 +818,10 @@ true if the a new request for all records of the type in SnapshotRecordArray sho
 ### shouldBackgroundReloadRecord()?
 
 ```ts
-optional shouldBackgroundReloadRecord(store: Store$1, snapshot: Snapshot): boolean;
+shouldBackgroundReloadRecord?(store: Store$1, snapshot: Snapshot): boolean;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:549](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L549)
+Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:549](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L549)
 
 **`Optional`**
 
@@ -868,10 +867,10 @@ true if the record should be reloaded in the background, false otherwise
 ### shouldReloadAll()?
 
 ```ts
-optional shouldReloadAll(store: Store$1, snapshotArray: SnapshotRecordArray): boolean;
+shouldReloadAll?(store: Store$1, snapshotArray: SnapshotRecordArray): boolean;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:523](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L523)
+Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:523](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L523)
 
 **`Optional`**
 
@@ -915,10 +914,10 @@ true if the a new request for all records of the type in SnapshotRecordArray sho
 ### shouldReloadRecord()?
 
 ```ts
-optional shouldReloadRecord(store: Store$1, snapshot: Snapshot): boolean;
+shouldReloadRecord?(store: Store$1, snapshot: Snapshot): boolean;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:497](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L497)
+Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:497](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L497)
 
 **`Optional`**
 
@@ -970,7 +969,7 @@ updateRecord(
 ): Promise<AdapterPayload>;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:280](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L280)
+Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:280](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L280)
 
 `adapter.updateRecord` takes a request to update a resource of a given `type` and should
 return a `Promise` which fulfills with the updated data for the resource.
@@ -1042,10 +1041,10 @@ the type, attributes and relationships of the primary type associated with the r
 ### coalesceFindRequests?
 
 ```ts
-optional coalesceFindRequests?: boolean;
+coalesceFindRequests?: boolean;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:449](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L449)
+Defined in: [warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts:449](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/compat/legacy-network-handler/minimum-adapter-interface.ts#L449)
 
 **`Optional`**
 

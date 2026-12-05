@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/schema/concepts/types/HashFn.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/schema/concepts/types/HashFn.md
 description: >-
   A registered function that computes a stable string identity from an object's
   cache data, used for `@hash` fields and polymorphic schema-object types.
@@ -10,11 +9,11 @@ description: >-
 
 ```ts
 type HashFn<T extends object = object> = {
-  ___(unique) Symbol($type): string;
-} & (data: T, options: ObjectValue | null, prop: string | null) => string;
+  "___(unique) Symbol($type)": string;
+} & ((data: T, options: ObjectValue | null, prop: string | null) => string);
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/concepts.ts:89](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/concepts.ts#L89)
+Defined in: [warp-drive-packages/core/src/types/schema/concepts.ts:89](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/concepts.ts#L89)
 
 A HashFn computes a stable string identity for an object from its
 cache data, without access to a record instance.
@@ -27,18 +26,18 @@ HashFns must be registered with the SchemaService via
 `schema.registerHashFn(hashFn)` before use, keyed by the name
 assigned to their [Type](../../../symbols/variables/Type.md) property.
 
-## Type Declaration
-
-### \_\_\_(unique) Symbol($type)
-
-```ts
-___(unique) Symbol($type): string;
-```
-
-The unique name this hash function is registered under.
-
 ## Type Parameters
 
 ### T
 
 `T` *extends* `object` = `object`
+
+## Type Declaration
+
+### \_\_\_(unique) Symbol($type)
+
+```ts
+"___(unique) Symbol($type)": string;
+```
+
+The unique name this hash function is registered under.

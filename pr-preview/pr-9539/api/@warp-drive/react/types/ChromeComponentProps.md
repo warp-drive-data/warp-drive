@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/react/types/ChromeComponentProps.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/react/types/ChromeComponentProps.md
 description: >-
   The props the React `<Request />` component passes to its `chrome` component:
   the rendered state, the request state, and the content features.
@@ -16,7 +15,7 @@ interface ChromeComponentProps<RT> {
 }
 ```
 
-Defined in: [-private/request.tsx:57](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/react/src/-private/request.tsx#L57)
+Defined in: [-private/request.tsx:57](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/react/src/-private/request.tsx#L57)
 
 The props passed to the component given as the `chrome` prop of
 [\`\<Request />\`](../functions/Request.md).
@@ -45,7 +44,7 @@ function Chrome({ children, features }: ChromeComponentProps<unknown>) {
 children: ReactNode;
 ```
 
-Defined in: [-private/request.tsx:61](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/react/src/-private/request.tsx#L61)
+Defined in: [-private/request.tsx:61](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/react/src/-private/request.tsx#L61)
 
 Whichever state component `<Request />` is rendering.
 
@@ -57,7 +56,7 @@ Whichever state component `<Request />` is rendering.
 features: ContentFeatures<RT>;
 ```
 
-Defined in: [-private/request.tsx:69](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/react/src/-private/request.tsx#L69)
+Defined in: [-private/request.tsx:69](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/react/src/-private/request.tsx#L69)
 
 The ContentFeatures used to refresh, reload, or abort the request.
 
@@ -69,6 +68,6 @@ The ContentFeatures used to refresh, reload, or abort the request.
 state: RequestState | null;
 ```
 
-Defined in: [-private/request.tsx:65](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/react/src/-private/request.tsx#L65)
+Defined in: [-private/request.tsx:65](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/react/src/-private/request.tsx#L65)
 
 The RequestState of the request, or `null` while idle.

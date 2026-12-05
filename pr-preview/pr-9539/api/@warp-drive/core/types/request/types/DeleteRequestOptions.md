@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/request/types/DeleteRequestOptions.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/request/types/DeleteRequestOptions.md
 description: >-
   Shape of the `DELETE` request object that `deleteRecord` builders return for
   `store.request`, identifying the resource being deleted.
@@ -24,7 +23,7 @@ type DeleteRequestOptions<RT = unknown, T = unknown> = {
 };
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:256](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L256)
+Defined in: [warp-drive-packages/core/src/types/request.ts:256](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L256)
 
 The request shape produced by the `deleteRecord` request builders, for
 use with [Store.request](../../../classes/Store.md#request).
@@ -44,13 +43,13 @@ use with [Store.request](../../../classes/Store.md#request).
 ### body?
 
 ```ts
-optional body?: 
+body?: 
   | string
   | BodyInit
   | FormData;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:276](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L276)
+Defined in: [warp-drive-packages/core/src/types/request.ts:276](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L276)
 
 the body to send with the request
 
@@ -64,7 +63,7 @@ data: {
 };
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:280](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L280)
+Defined in: [warp-drive-packages/core/src/types/request.ts:280](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L280)
 
 data for handlers to convert into the request body
 
@@ -84,7 +83,7 @@ the resource being deleted
 headers: Headers;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:268](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L268)
+Defined in: [warp-drive-packages/core/src/types/request.ts:268](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L268)
 
 the headers to send with the request
 
@@ -96,7 +95,7 @@ the headers to send with the request
 method: "DELETE";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:264](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L264)
+Defined in: [warp-drive-packages/core/src/types/request.ts:264](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L264)
 
 the HTTP method to use
 
@@ -108,7 +107,7 @@ the HTTP method to use
 op: "deleteRecord";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:272](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L272)
+Defined in: [warp-drive-packages/core/src/types/request.ts:272](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L272)
 
 the name of the request operation
 
@@ -120,7 +119,7 @@ the name of the request operation
 records: [ResourceIdentifierObject<TypeFromInstanceOrString<T>>];
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:289](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L289)
+Defined in: [warp-drive-packages/core/src/types/request.ts:289](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L289)
 
 the resource being deleted
 
@@ -132,6 +131,6 @@ the resource being deleted
 url: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:260](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L260)
+Defined in: [warp-drive-packages/core/src/types/request.ts:260](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L260)
 
 the url to request

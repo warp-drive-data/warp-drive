@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/experiments/pagination/types/PaginationLinks.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/experiments/pagination/types/PaginationLinks.md
 description: >-
   Experimental: the reactive navigation links for a pagination state, with
   numbered links and gap placeholders plus `first`, `prev`, `next`, and `last`
@@ -21,7 +20,7 @@ interface PaginationLinks<RT = unknown, E = unknown> {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:247](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/signals/pagination-links.ts#L247)
+Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:247](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/signals/pagination-links.ts#L247)
 
 **`Hideconstructor`**
 
@@ -73,7 +72,7 @@ See also:
 get first(): RelationalPaginationLink | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:263](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/signals/pagination-links.ts#L263)
+Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:263](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/signals/pagination-links.ts#L263)
 
 The relational `first` link of the collection, or `null` when the active
 page's response did not expose one. Unlike [prev](#prev)/[next](#next) it is
@@ -95,7 +94,7 @@ link's [isCurrent](RelationalPaginationLink.md#iscurrent) is `true`
 get last(): RelationalPaginationLink | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:303](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/signals/pagination-links.ts#L303)
+Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:303](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/signals/pagination-links.ts#L303)
 
 The relational `last` link of the collection, or `null` when the active
 page's response did not expose one. Mirror of [first](#first) for the end of
@@ -115,7 +114,7 @@ the collection.
 get links(): PaginationLink[];
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:319](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/signals/pagination-links.ts#L319)
+Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:319](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/signals/pagination-links.ts#L319)
 
 The numbered links and placeholders, derived from the shared page graph.
 
@@ -137,7 +136,7 @@ Cursor-based collections have no page numbers, so this is empty — use
 get next(): RelationalPaginationLink | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:289](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/signals/pagination-links.ts#L289)
+Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:289](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/signals/pagination-links.ts#L289)
 
 The relational `next` link for the active page, or `null` at the end of the
 collection. Available in both numbered and cursor pagination.
@@ -156,7 +155,7 @@ collection. Available in both numbered and cursor pagination.
 get prev(): RelationalPaginationLink | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:276](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/signals/pagination-links.ts#L276)
+Defined in: [warp-drive-packages/core/src/signals/pagination-links.ts:276](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/signals/pagination-links.ts#L276)
 
 The relational `prev` link for the active page, or `null` at the start of the
 collection. Available in both numbered and cursor pagination.

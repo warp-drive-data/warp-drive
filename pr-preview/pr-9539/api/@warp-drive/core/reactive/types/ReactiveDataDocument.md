@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/reactive/types/ReactiveDataDocument.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/reactive/types/ReactiveDataDocument.md
 description: >-
   The shape of a reactive response document whose `data` holds the request's
   primary records, with no `errors`.
@@ -15,10 +14,28 @@ type ReactiveDataDocument<T, M extends Meta | undefined = Meta | undefined, E ex
 };
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/document.ts:200](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/reactive/-private/document.ts#L200)
+Defined in: [warp-drive-packages/core/src/reactive/-private/document.ts:200](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/reactive/-private/document.ts#L200)
 
 The variant of [ReactiveDocument](ReactiveDocument.md) returned for a request whose
 response contained primary data.
+
+## Type Parameters
+
+### T
+
+`T`
+
+### M
+
+`M` *extends* [`Meta`](../../types/spec/json-api-raw/types/Meta.md) | `undefined` = [`Meta`](../../types/spec/json-api-raw/types/Meta.md) | `undefined`
+
+### E
+
+`E` *extends* `object` = `object`
+
+### EM
+
+`EM` *extends* [`Meta`](../../types/spec/json-api-raw/types/Meta.md) | `undefined` = `M`
 
 ## Type Declaration
 
@@ -39,25 +56,7 @@ for single resource requests it will be a single record instance or null.
 ### errors?
 
 ```ts
-readonly optional errors?: undefined;
+readonly errors?: undefined;
 ```
 
 The errors returned by the API for this request, if any
-
-## Type Parameters
-
-### T
-
-`T`
-
-### M
-
-`M` *extends* [`Meta`](../../types/spec/json-api-raw/types/Meta.md) | `undefined` = [`Meta`](../../types/spec/json-api-raw/types/Meta.md) | `undefined`
-
-### E
-
-`E` *extends* `object` = `object`
-
-### EM
-
-`EM` *extends* [`Meta`](../../types/spec/json-api-raw/types/Meta.md) | `undefined` = `M`

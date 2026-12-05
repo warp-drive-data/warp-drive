@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/schema-record.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/schema-record.md
 description: >-
   (Legacy) Re-export of the reactive-resource API such as `SchemaService`,
   `instantiateRecord` and `withDefaults`; new code should import these from

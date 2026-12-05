@@ -1,18 +1,17 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/build-config/deprecations/variables/DEPRECATE_LEGACY_IMPORTS.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/build-config/deprecations/variables/DEPRECATE_LEGACY_IMPORTS.md
 description: >-
   Deprecation flag for importing from the legacy `ember-data/*` paths instead of
   `@ember-data/*`, except `ember-data/store`.
 ---
 
-# &#x20;DEPRECATE\_LEGACY\_IMPORTS&#x20;
+# &#x20;DEPRECATE_LEGACY_IMPORTS&#x20;
 
 ```ts
 const DEPRECATE_LEGACY_IMPORTS: boolean;
 ```
 
-Defined in: [warp-drive-packages/build-config/src/deprecations.ts:213](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/build-config/src/deprecations.ts#L213)
+Defined in: [warp-drive-packages/build-config/src/deprecations.ts:213](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/build-config/src/deprecations.ts#L213)
 
 Deprecates when importing from `ember-data/*` instead of `@ember-data/*`
 in order to prepare for the eventual removal of the legacy `ember-data/*`

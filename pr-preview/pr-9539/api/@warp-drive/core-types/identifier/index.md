@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core-types/identifier.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core-types/identifier.md
 description: >-
   Legacy alias re-exporting `@warp-drive/core/types/identifier`, the resource
   and request cache key types; new code should import from there.

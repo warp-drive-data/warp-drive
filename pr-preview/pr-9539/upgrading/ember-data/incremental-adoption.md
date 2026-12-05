@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/upgrading/ember-data/incremental-adoption.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/upgrading/ember-data/incremental-adoption.md
 description: >-
   Stay on ember-data 4.12 and adopt its request APIs in the store you already
   have, adding a store service, your own request handlers, and

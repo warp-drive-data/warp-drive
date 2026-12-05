@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/experiments/pagination/functions/createPaginationLinksSubscription.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/experiments/pagination/functions/createPaginationLinksSubscription.md
 description: >-
   Experimental: creates the subscription a pagination links component such as
   `<EachLink />` uses to derive navigation links from a paged pagination state.
@@ -14,7 +13,7 @@ description: >-
 function createPaginationLinksSubscription<RT, E>(args: PaginationLinksSubscriptionArgs<RT, E>): PaginationLinksSubscription<RT, E>;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-links-subscription.ts:85](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/signals/pagination-links-subscription.ts#L85)
+Defined in: [warp-drive-packages/core/src/signals/pagination-links-subscription.ts:85](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/signals/pagination-links-subscription.ts#L85)
 
 Creates the [PaginationLinksSubscription](../types/PaginationLinksSubscription.md) a links component (such as
 `<EachLink />`) uses to derive its links from a [PagedPaginationState](../types/PagedPaginationState.md).

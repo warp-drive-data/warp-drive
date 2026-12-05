@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/schema/fields/types/LinksModeBelongsToField.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/schema/fields/types/LinksModeBelongsToField.md
 description: >-
   Legacy field schema of kind `belongsTo` in LinksMode: a sync reference to one
   related resource, loaded via links without adapters, usable in PolarisMode.
@@ -18,7 +17,7 @@ interface LinksModeBelongsToField {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1574](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L1574)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1618](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L1618)
 
 > \[!CAUTION]
 > This Field is LEGACY
@@ -36,7 +35,7 @@ This is the legacy version of the `ResourceField`.
 kind: "belongsTo";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1580](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L1580)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1624](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L1624)
 
 The kind of field this is.
 
@@ -48,7 +47,7 @@ The kind of field this is.
 name: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1587](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L1587)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1631](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L1631)
 
 The name of the field.
 
@@ -66,14 +65,14 @@ options: {
 };
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1628](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L1628)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1672](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L1672)
 
 Options for belongsTo are mandatory.
 
 #### as?
 
 ```ts
-optional as?: string;
+as?: string;
 ```
 
 If this field is satisfying a polymorphic
@@ -166,7 +165,7 @@ time the remote data for this field was updated.
 #### polymorphic?
 
 ```ts
-optional polymorphic?: boolean;
+polymorphic?: boolean;
 ```
 
 Whether this field is a polymorphic relationship,
@@ -179,10 +178,10 @@ or abstract type specified in `type`.
 ### sourceKey?
 
 ```ts
-optional sourceKey?: string;
+sourceKey?: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1611](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L1611)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1655](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L1655)
 
 The name of the field as returned by the API
 and inserted into the [Cache](../../../cache/types/Cache.md) if it differs
@@ -213,7 +212,7 @@ This option is only needed when the value differs from name.
 type: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1621](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L1621)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1665](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L1665)
 
 The name of the resource that this field
 refers to. In the case of a polymorphic

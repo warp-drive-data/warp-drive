@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/json-api/types/JsonApiResourcePatch.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/json-api/types/JsonApiResourcePatch.md
 description: >-
   A JSON:API resource object holding only a record's changed attributes and
   relationships, as produced by `serializePatch`.
@@ -25,7 +24,7 @@ type JsonApiResourcePatch =
 };
 ```
 
-Defined in: [-private/json-api/serialize.ts:17](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/-private/json-api/serialize.ts#L17)
+Defined in: [-private/json-api/serialize.ts:17](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/-private/json-api/serialize.ts#L17)
 
 The resource object [serializePatch](../functions/serializePatch.md) produces: the resource's `type` and `id` (or `lid`
 for a new record) with only its changed attributes and relationships.

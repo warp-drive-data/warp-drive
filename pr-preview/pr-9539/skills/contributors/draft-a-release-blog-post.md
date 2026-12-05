@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/skills/contributors/draft-a-release-blog-post.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/skills/contributors/draft-a-release-blog-post.md
 ---
 # Draft a Release Blog Post
 

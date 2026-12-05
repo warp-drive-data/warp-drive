@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/types/FindRelatedResourceUrlOptions.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/types/FindRelatedResourceUrlOptions.md
 description: >-
   Options passed to `buildBaseURL` to build the URL for a record's belongs-to
   relationship, ending in the field name.
@@ -19,7 +18,7 @@ interface FindRelatedResourceUrlOptions {
 }
 ```
 
-Defined in: [index.ts:262](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/index.ts#L262)
+Defined in: [index.ts:262](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/index.ts#L262)
 
 [buildBaseURL](../functions/buildBaseURL.md) options for a `findRelatedRecord` request.
 
@@ -31,7 +30,7 @@ Defined in: [index.ts:262](https://github.com/warp-drive-data/warp-drive/blob/51
 fieldPath: string;
 ```
 
-Defined in: [index.ts:283](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/index.ts#L283)
+Defined in: [index.ts:283](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/index.ts#L283)
 
 The relationship field name, appended to the resource path.
 
@@ -40,10 +39,10 @@ The relationship field name, appended to the resource path.
 ### host?
 
 ```ts
-optional host?: string;
+host?: string;
 ```
 
-Defined in: [index.ts:291](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/index.ts#L291)
+Defined in: [index.ts:291](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/index.ts#L291)
 
 Overrides the globally configured host for this call only.
 
@@ -58,7 +57,7 @@ identifier: {
 };
 ```
 
-Defined in: [index.ts:270](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/index.ts#L270)
+Defined in: [index.ts:270](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/index.ts#L270)
 
 The type and id of the record whose relationship is being fetched.
 
@@ -83,10 +82,10 @@ The resource type.
 ### namespace?
 
 ```ts
-optional namespace?: string;
+namespace?: string;
 ```
 
-Defined in: [index.ts:295](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/index.ts#L295)
+Defined in: [index.ts:295](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/index.ts#L295)
 
 Overrides the globally configured namespace for this call only.
 
@@ -98,7 +97,7 @@ Overrides the globally configured namespace for this call only.
 op: "findRelatedRecord";
 ```
 
-Defined in: [index.ts:266](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/index.ts#L266)
+Defined in: [index.ts:266](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/index.ts#L266)
 
 The request operation this URL is for.
 
@@ -107,9 +106,9 @@ The request operation this URL is for.
 ### resourcePath?
 
 ```ts
-optional resourcePath?: string;
+resourcePath?: string;
 ```
 
-Defined in: [index.ts:287](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/index.ts#L287)
+Defined in: [index.ts:287](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/index.ts#L287)
 
 The path segment for the resource, defaults to `identifier.type` if not provided.

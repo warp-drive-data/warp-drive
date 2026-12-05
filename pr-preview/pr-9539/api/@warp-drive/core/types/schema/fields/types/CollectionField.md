@@ -1,9 +1,8 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/schema/fields/types/CollectionField.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/schema/fields/types/CollectionField.md
 description: >-
-  Field schema of kind `collection` for a possibly paginated reference to other
-  resources; not yet implemented by `ReactiveResource`.
+  Field schema of kind `collection` for a reference to other resources, whose
+  value is a `ReactiveRelationshipDocument`.
 ---
 
 # &#x20;CollectionField
@@ -18,17 +17,37 @@ interface CollectionField {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1190](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L1190)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1233](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L1233)
 
 Represents a field that is a reference to
-a collection of other resources, potentially
-paginate.
+a collection of other resources.
 
-SUPPORT FOR THIS FEATURE IS NOT YET IMPLEMENTED
-BY ReactiveResource. It is not yet part of
-[PolarisModeFieldSchema](PolarisModeFieldSchema.md) or [LegacyModeFieldSchema](LegacyModeFieldSchema.md),
-and reading or setting the field fails an assertion
-in development builds.
+The value of a `collection` field on a ReactiveResource is a
+`ReactiveRelationshipDocument` whose `data` is a reactive array
+of the related resources, and whose `links` and `meta` mirror the
+relationship payload received from the API.
+
+```ts
+const user = store.peekRecord<User>('user', '1');
+user.friends.data; // User[] | undefined
+user.friends.links; // { related: '/users/1/friends' }
+```
+
+The relationship payload for this field is expected to have the
+shape `{ data?: { type, id }[], links?: Links, meta?: Meta }`.
+When `data` is omitted from the payload `doc.data` is `undefined`
+and `doc.fetch()` may be used to load the related resources via
+the `related` link.
+
+Collection relationships are not paginated: pagination links present
+on the relationship are surfaced on `doc.links` but are never merged
+into the relationship's membership. Large, sortable, filterable or
+paginated lists should be loaded with a top-level request instead.
+
+In LegacyMode the relationship is mutable via `doc.data.push(record)`
+(and the other array mutation methods) or `doc.data = [records]`.
+In PolarisMode it is immutable unless the parent resource has been
+checked out for editing.
 
 ## Properties
 
@@ -38,7 +57,7 @@ in development builds.
 kind: "collection";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1196](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L1196)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1239](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L1239)
 
 The kind of field this is.
 
@@ -50,7 +69,7 @@ The kind of field this is.
 name: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1203](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L1203)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1246](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L1246)
 
 The name of the field.
 
@@ -59,7 +78,7 @@ The name of the field.
 ### options?
 
 ```ts
-optional options?: {
+options?: {
   as?: string;
   async?: boolean;
   inverse?: string | null;
@@ -67,7 +86,7 @@ optional options?: {
 };
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1246](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L1246)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1289](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L1289)
 
 Options for resources are optional. If
 not present, all options are presumed
@@ -76,7 +95,7 @@ to be falsey
 #### as?
 
 ```ts
-optional as?: string;
+as?: string;
 ```
 
 If this field is satisfying a polymorphic
@@ -87,31 +106,32 @@ that this resource implements.
 #### async?
 
 ```ts
-optional async?: boolean;
+async?: boolean;
 ```
 
-Whether the relationship is async
+Whether the relationship is async.
 
-If true, it is expected that the cache
-data for this field will contain links
-that can be used to fetch the related
-resources when needed.
+For `collection` fields `async` describes what the API
+sends for the relationship (see the Relationship
+Specification in the manual):
 
-When false, it is expected that all related
-resources are loaded together with this resource,
-and that the cache data for this field will
-contain the full list of pointers.
+* `true`: every payload for the relationship MUST carry a
+  `links` object with a `related` link. `data` may be
+  omitted; when present, every referenced resource MUST be
+  included in the payload.
+* `false` (default): whenever the relationship is present
+  in a payload its `data` member MUST be present (an array,
+  possibly empty) and every referenced resource MUST be
+  included in the payload. The relationship SHOULD NOT
+  carry `links`.
 
-When true, it is expected that the relationship
-is paginated. If the relationship is not paginated,
-then the cache data for "page 1" would contain the
-full list of pointers, and loading "page 1" would
-load all related resources.
+Related resources are never fetched automatically. Use
+`doc.fetch()` or a top-level request to load them.
 
 #### inverse?
 
 ```ts
-optional inverse?: string | null;
+inverse?: string | null;
 ```
 
 The name of the inverse field on the
@@ -124,7 +144,7 @@ If null, the relationship is unidirectional.
 #### polymorphic?
 
 ```ts
-optional polymorphic?: boolean;
+polymorphic?: boolean;
 ```
 
 Whether this field is a polymorphic relationship,
@@ -137,10 +157,10 @@ or abstract type specified in `type`.
 ### sourceKey?
 
 ```ts
-optional sourceKey?: string;
+sourceKey?: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1227](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L1227)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1270](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L1270)
 
 The name of the field as returned by the API
 and inserted into the [Cache](../../../cache/types/Cache.md) if it differs
@@ -171,7 +191,7 @@ This option is only needed when the value differs from name.
 type: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1237](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L1237)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1280](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L1280)
 
 The name of the resource that this field
 refers to. In the case of a polymorphic

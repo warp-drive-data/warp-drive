@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@ember-data/adapter/json-api.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@ember-data/adapter/json-api.md
 description: >-
   Legacy alias that re-exports `JSONAPIAdapter` from
   `@warp-drive/legacy/adapter/json-api` so `@ember-data/adapter/json-api`

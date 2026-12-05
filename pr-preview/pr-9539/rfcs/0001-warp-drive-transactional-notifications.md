@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/rfcs/0001-warp-drive-transactional-notifications.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/rfcs/0001-warp-drive-transactional-notifications.md
 description: >-
   Proposes delivering all WarpDrive cache notifications in one synchronous batch
   at transaction close and rebuilding request state as signals-backed data.

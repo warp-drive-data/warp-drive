@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@ember-data/adapter/rest.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@ember-data/adapter/rest.md
 description: >-
   Legacy alias that re-exports `RESTAdapter`, `fetchOptions`, and their request
   types from `@warp-drive/legacy/adapter/rest` so `@ember-data/adapter/rest`

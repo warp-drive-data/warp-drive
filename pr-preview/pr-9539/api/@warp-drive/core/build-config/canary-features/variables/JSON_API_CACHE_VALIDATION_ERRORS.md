@@ -1,18 +1,17 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/build-config/canary-features/variables/JSON_API_CACHE_VALIDATION_ERRORS.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/build-config/canary-features/variables/JSON_API_CACHE_VALIDATION_ERRORS.md
 description: >-
   Canary feature flag that makes the JSON:API cache validate payloads given to
   `cache.put` against registered schemas and the JSON:API spec.
 ---
 
-# &#x20;JSON\_API\_CACHE\_VALIDATION\_ERRORS&#x20;
+# &#x20;JSON_API_CACHE_VALIDATION_ERRORS&#x20;
 
 ```ts
 const JSON_API_CACHE_VALIDATION_ERRORS: boolean | null;
 ```
 
-Defined in: [warp-drive-packages/build-config/src/canary-features.ts:142](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/build-config/src/canary-features.ts#L142)
+Defined in: [warp-drive-packages/build-config/src/canary-features.ts:142](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/build-config/src/canary-features.ts#L142)
 
 This upcoming feature adds a validation step to payloads received
 by the JSONAPICache implementation.

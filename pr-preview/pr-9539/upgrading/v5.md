@@ -249,8 +249,8 @@ const user = store.push<User>({ // [!code ++]
 **Additional Resources**
 
 * [Typing Requests](/guides/the-manual/requests/typing-requests)
-* [Typing Models](/guides/the-manual/typescript/typing-models)
-* [Why Brands](/guides/the-manual/typescript/why-brands)
+* [Typing Models](/guides/the-manual/schemas/narrowing-types-legacy)
+* [Why Brands](/guides/the-manual/schemas/narrowing-types#why-types-are-branded)
 
 ### Step 6 - fix other type issues that arise
 
@@ -467,8 +467,8 @@ Key concepts:
 * [LegacyModeFieldSchema](/api/@warp-drive/core/types/schema/fields/types/LegacyModeFieldSchema)
 * [registerTrait](/api/@warp-drive/core/types/schema/schema-service/types/SchemaService#registertrait)
 * [LegacyTrait](/api/@warp-drive/core/types/schema/fields/types/LegacyTrait)
-* [CAUTION\_MEGA\_DANGER\_ZONE\_registerExtension()](/api/@warp-drive/core/types/schema/schema-service/types/SchemaService#caution-mega-danger-zone-registerextension)
-* [CAUTION\_MEGA\_DANGER\_ZONE\_Extension](/api/@warp-drive/core/reactive/types/CAUTION_MEGA_DANGER_ZONE_Extension)
+* [CAUTION_MEGA_DANGER_ZONE_registerExtension()](/api/@warp-drive/core/types/schema/schema-service/types/SchemaService#caution-mega-danger-zone-registerextension)
+* [CAUTION_MEGA_DANGER_ZONE_Extension](/api/@warp-drive/core/reactive/types/CAUTION_MEGA_DANGER_ZONE_Extension)
 
 ***
 

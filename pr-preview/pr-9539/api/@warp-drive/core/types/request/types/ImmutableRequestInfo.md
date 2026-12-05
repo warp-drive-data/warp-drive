@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/request/types/ImmutableRequestInfo.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/request/types/ImmutableRequestInfo.md
 description: >-
   Read-only form of a request as handlers receive it, with frozen headers, data,
   options, and cache options and no `controller`.
@@ -18,16 +17,22 @@ type ImmutableRequestInfo<RT = unknown> = Readonly<Omit<RequestInfo<RT>, "contro
 };
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:774](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L774)
+Defined in: [warp-drive-packages/core/src/types/request.ts:774](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L774)
 
 Immutable version of [RequestInfo](RequestInfo.md). This is what is passed to handlers.
+
+## Type Parameters
+
+### RT
+
+`RT` = `unknown`
 
 ## Type Declaration
 
 ### bodyUsed?
 
 ```ts
-readonly optional bodyUsed?: boolean;
+readonly bodyUsed?: boolean;
 ```
 
 Whether the request body has been read.
@@ -35,7 +40,7 @@ Whether the request body has been read.
 ### cacheOptions?
 
 ```ts
-readonly optional cacheOptions?: Readonly<CacheOptions>;
+readonly cacheOptions?: Readonly<CacheOptions>;
 ```
 
 see [CacheOptions](CacheOptions.md)
@@ -43,7 +48,7 @@ see [CacheOptions](CacheOptions.md)
 ### data?
 
 ```ts
-readonly optional data?: Readonly<Record<string, unknown>>;
+readonly data?: Readonly<Record<string, unknown>>;
 ```
 
 see [RequestInfo.data](RequestInfo.md#data)
@@ -51,7 +56,7 @@ see [RequestInfo.data](RequestInfo.md#data)
 ### headers?
 
 ```ts
-readonly optional headers?: ImmutableHeaders;
+readonly headers?: ImmutableHeaders;
 ```
 
 see [ImmutableHeaders](ImmutableHeaders.md)
@@ -59,13 +64,7 @@ see [ImmutableHeaders](ImmutableHeaders.md)
 ### options?
 
 ```ts
-readonly optional options?: Readonly<Record<string, unknown>>;
+readonly options?: Readonly<Record<string, unknown>>;
 ```
 
 see [RequestInfo.options](RequestInfo.md#options)
-
-## Type Parameters
-
-### RT
-
-`RT` = `unknown`

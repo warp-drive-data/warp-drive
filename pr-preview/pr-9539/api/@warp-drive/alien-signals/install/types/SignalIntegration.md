@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/alien-signals/install/types/SignalIntegration.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/alien-signals/install/types/SignalIntegration.md
 description: >-
   The hooks a signals implementation or framework integration registers with the
   alien-signals graph.
@@ -22,7 +21,7 @@ interface SignalIntegration<T =
 }
 ```
 
-Defined in: [install.ts:76](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/alien-signals/src/install.ts#L76)
+Defined in: [install.ts:76](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/alien-signals/src/install.ts#L76)
 
 Hooks that add another signals implementation, or a framework integration built on
 [`@warp-drive/alien-signals/primitives`](/api/@warp-drive/alien-signals/primitives/), to the
@@ -61,10 +60,10 @@ Memos always come from the graph, so a `createMemo` hook is ignored. This means 
 ### consumeSignal?
 
 ```ts
-optional consumeSignal?: (signal: T) => void;
+consumeSignal?: (signal: T) => void;
 ```
 
-Defined in: [install.ts:88](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/alien-signals/src/install.ts#L88)
+Defined in: [install.ts:88](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/alien-signals/src/install.ts#L88)
 
 Called when a signal is consumed. For an integration with its own signals, it is also called
 with the integration's signal for a memo each time that memo is read. For an integration that
@@ -85,10 +84,10 @@ observes the graph, it is also called with each memo just before the memo is rea
 ### createMemo?
 
 ```ts
-optional createMemo?: unknown;
+createMemo?: unknown;
 ```
 
-Defined in: [install.ts:114](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/alien-signals/src/install.ts#L114)
+Defined in: [install.ts:114](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/alien-signals/src/install.ts#L114)
 
 Ignored: memos always come from the graph.
 
@@ -97,10 +96,10 @@ Ignored: memos always come from the graph.
 ### createSignal?
 
 ```ts
-optional createSignal?: (obj: object, key: string | symbol) => T;
+createSignal?: (obj: object, key: string | symbol) => T;
 ```
 
-Defined in: [install.ts:82](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/alien-signals/src/install.ts#L82)
+Defined in: [install.ts:82](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/alien-signals/src/install.ts#L82)
 
 Creates this integration's own signal for `key` on `obj`, paired with the graph signal created
 for the same key. Omit it to receive the graph's own nodes in `consumeSignal` and
@@ -125,10 +124,10 @@ for the same key. Omit it to receive the graph's own nodes in `consumeSignal` an
 ### isTracking?
 
 ```ts
-optional isTracking?: () => boolean;
+isTracking?: () => boolean;
 ```
 
-Defined in: [install.ts:100](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/alien-signals/src/install.ts#L100)
+Defined in: [install.ts:100](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/alien-signals/src/install.ts#L100)
 
 For an integration with its own signals: whether a signal consumed now would be tracked. When
 this returns `false`, reading a memo neither consumes the integration's signal for it nor
@@ -143,10 +142,10 @@ subscribes that signal to the memo's changes. Omit it to treat every read as tra
 ### notifySignal?
 
 ```ts
-optional notifySignal?: (signal: T) => void;
+notifySignal?: (signal: T) => void;
 ```
 
-Defined in: [install.ts:94](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/alien-signals/src/install.ts#L94)
+Defined in: [install.ts:94](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/alien-signals/src/install.ts#L94)
 
 Called when a signal is notified, after the graph has been notified. For an integration with
 its own signals, it is also called with the integration's signal for a memo once something the
@@ -167,10 +166,10 @@ memo depends on changes.
 ### waitFor?
 
 ```ts
-optional waitFor?: <K>(promise: Promise<K>) => Promise<K>;
+waitFor?: <K>(promise: Promise<K>) => Promise<K>;
 ```
 
-Defined in: [install.ts:110](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/alien-signals/src/install.ts#L110)
+Defined in: [install.ts:110](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/alien-signals/src/install.ts#L110)
 
 See [SignalHooks.waitFor](../../../core/configure/types/SignalHooks.md#waitfor). The graph passes each promise through every integration's
 `waitFor`, in the order they were registered.
@@ -196,10 +195,10 @@ See [SignalHooks.waitFor](../../../core/configure/types/SignalHooks.md#waitfor).
 ### willSyncFlushWatchers?
 
 ```ts
-optional willSyncFlushWatchers?: () => boolean;
+willSyncFlushWatchers?: () => boolean;
 ```
 
-Defined in: [install.ts:105](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/alien-signals/src/install.ts#L105)
+Defined in: [install.ts:105](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/alien-signals/src/install.ts#L105)
 
 See [SignalHooks.willSyncFlushWatchers](../../../core/configure/types/SignalHooks.md#willsyncflushwatchers). The graph's `willSyncFlushWatchers` returns
 `true` if any integration's does.

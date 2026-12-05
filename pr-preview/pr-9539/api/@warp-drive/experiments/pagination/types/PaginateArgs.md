@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/experiments/pagination/types/PaginateArgs.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/experiments/pagination/types/PaginateArgs.md
 ---
 
 &#x20;
@@ -21,7 +20,7 @@ interface PaginateArgs<RT, E> extends PaginationSubscriptionArgs<RT, E> {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-subscription.ts:95](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/signals/pagination-subscription.ts#L95)
+Defined in: [warp-drive-packages/core/src/signals/pagination-subscription.ts:95](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/signals/pagination-subscription.ts#L95)
 
 ## Extends
 
@@ -42,10 +41,10 @@ Defined in: [warp-drive-packages/core/src/signals/pagination-subscription.ts:95]
 ### autorefresh?
 
 ```ts
-optional autorefresh?: AutorefreshBehaviorCombos;
+autorefresh?: AutorefreshBehaviorCombos;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:166](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/signals/request-subscription.ts#L166)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:166](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/signals/request-subscription.ts#L166)
 
 The autorefresh behavior for the request. This can be a boolean, or any
 combination of the following values: `'online'`, `'interval'`, `'invalid'`.
@@ -60,19 +59,17 @@ Defaults to `false`.
 
 #### Inherited from
 
-```ts
-PaginationSubscriptionArgs.autorefresh
-```
+`PaginationSubscriptionArgs.autorefresh`
 
 ***
 
 ### autorefreshBehavior?
 
 ```ts
-optional autorefreshBehavior?: "reload" | "refresh" | "policy";
+autorefreshBehavior?: "reload" | "refresh" | "policy";
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:192](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/signals/request-subscription.ts#L192)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:192](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/signals/request-subscription.ts#L192)
 
 The behavior of the request initiated by autorefresh. This can be one of
 the following values:
@@ -86,19 +83,17 @@ Defaults to `'policy'`.
 
 #### Inherited from
 
-```ts
-PaginationSubscriptionArgs.autorefreshBehavior
-```
+`PaginationSubscriptionArgs.autorefreshBehavior`
 
 ***
 
 ### autorefreshThreshold?
 
 ```ts
-optional autorefreshThreshold?: number;
+autorefreshThreshold?: number;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:178](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/signals/request-subscription.ts#L178)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:178](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/signals/request-subscription.ts#L178)
 
 The number of milliseconds to wait before refreshing the request when the
 browser comes back online or the network becomes available.
@@ -110,19 +105,17 @@ Defaults to `30_000` (30 seconds).
 
 #### Inherited from
 
-```ts
-PaginationSubscriptionArgs.autorefreshThreshold
-```
+`PaginationSubscriptionArgs.autorefreshThreshold`
 
 ***
 
 ### mode?
 
 ```ts
-optional mode?: PaginateMode;
+mode?: PaginateMode;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-subscription.ts:101](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/signals/pagination-subscription.ts#L101)
+Defined in: [warp-drive-packages/core/src/signals/pagination-subscription.ts:101](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/signals/pagination-subscription.ts#L101)
 
 Which navigation surface the component yields: `'paged'` (the default) or
 `'infinite'`. Type-only — it narrows the yielded state and features so the
@@ -133,10 +126,10 @@ two surfaces cannot be mixed, and is never read at runtime.
 ### pageHints?
 
 ```ts
-optional pageHints?: PageHints;
+pageHints?: PageHints;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-subscription.ts:92](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/signals/pagination-subscription.ts#L92)
+Defined in: [warp-drive-packages/core/src/signals/pagination-subscription.ts:92](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/signals/pagination-subscription.ts#L92)
 
 A function to extract the `currentPage` and `totalPages` from a loaded document
 when they are not available in the default `meta` locations. Must be the same
@@ -144,19 +137,17 @@ reference across all `<Paginate />` components sharing a collection.
 
 #### Inherited from
 
-```ts
-PaginationSubscriptionArgs.pageHints
-```
+`PaginationSubscriptionArgs.pageHints`
 
 ***
 
 ### query?
 
 ```ts
-optional query?: StoreRequestInput<RT> | null;
+query?: StoreRequestInput<RT> | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:151](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/signals/request-subscription.ts#L151)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:151](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/signals/request-subscription.ts#L151)
 
 A query to use for the request. This should be an object that can be
 passed to `store.request`. Use this in place of `@request` if you would
@@ -164,38 +155,34 @@ like the component to also initiate the request.
 
 #### Inherited from
 
-```ts
-PaginationSubscriptionArgs.query
-```
+`PaginationSubscriptionArgs.query`
 
 ***
 
 ### request?
 
 ```ts
-optional request?: Future<RT> | null;
+request?: Future<RT> | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:143](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/signals/request-subscription.ts#L143)
+Defined in: [warp-drive-packages/core/src/signals/request-subscription.ts:143](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/signals/request-subscription.ts#L143)
 
 The request to monitor. This should be a `Future` instance returned
 by either the `store.request` or `store.requestManager.request` methods.
 
 #### Inherited from
 
-```ts
-PaginationSubscriptionArgs.request
-```
+`PaginationSubscriptionArgs.request`
 
 ***
 
 ### store?
 
 ```ts
-optional store?: Store$1 | RequestManager;
+store?: Store$1 | RequestManager;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-subscription.ts:113](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/signals/pagination-subscription.ts#L113)
+Defined in: [warp-drive-packages/core/src/signals/pagination-subscription.ts:113](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/signals/pagination-subscription.ts#L113)
 
 The store instance to use for making requests. If contexts are available,
 the component will default to using the `store` on the context.
@@ -208,7 +195,7 @@ different from the store provided via context.
 ### subscription?
 
 ```ts
-optional subscription?: PaginationSubscription<RT, E>;
+subscription?: PaginationSubscription<RT, E>;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/pagination-subscription.ts:103](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/signals/pagination-subscription.ts#L103)
+Defined in: [warp-drive-packages/core/src/signals/pagination-subscription.ts:103](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/signals/pagination-subscription.ts#L103)

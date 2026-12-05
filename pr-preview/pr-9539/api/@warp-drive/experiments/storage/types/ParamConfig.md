@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/experiments/storage/types/ParamConfig.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/experiments/storage/types/ParamConfig.md
 description: >-
   Experimental config passed to the `param` decorator that describes how a field
   is serialized to and parsed from a URL query parameter.
@@ -18,7 +17,7 @@ interface ParamConfig {
 }
 ```
 
-Defined in: [warp-drive-packages/experiments/src/storage/query-params.ts:12](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/experiments/src/storage/query-params.ts#L12)
+Defined in: [warp-drive-packages/experiments/src/storage/query-params.ts:12](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/experiments/src/storage/query-params.ts#L12)
 
 Configuration options for fields that are also query parameters
 
@@ -30,7 +29,7 @@ Configuration options for fields that are also query parameters
 deserialize: (urlValue: string, instance: any) => unknown;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/storage/query-params.ts:22](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/experiments/src/storage/query-params.ts#L22)
+Defined in: [warp-drive-packages/experiments/src/storage/query-params.ts:22](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/experiments/src/storage/query-params.ts#L22)
 
 Convert a string value from the URL back into
 its original type
@@ -54,10 +53,10 @@ its original type
 ### getDefault?
 
 ```ts
-optional getDefault?: (instance: any) => unknown;
+getDefault?: (instance: any) => unknown;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/storage/query-params.ts:32](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/experiments/src/storage/query-params.ts#L32)
+Defined in: [warp-drive-packages/experiments/src/storage/query-params.ts:32](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/experiments/src/storage/query-params.ts#L32)
 
 Get the default value for this param from the given instance.
 
@@ -85,7 +84,7 @@ not the serialized URL form.
 serialize: (value: unknown, instance: any) => string | null;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/storage/query-params.ts:17](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/experiments/src/storage/query-params.ts#L17)
+Defined in: [warp-drive-packages/experiments/src/storage/query-params.ts:17](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/experiments/src/storage/query-params.ts#L17)
 
 Convert a value into a string for storage in the URL.
 `null` indicates the value should be omitted from the URL.

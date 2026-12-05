@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/rfcs/0003-warp-drive-devtools-extension.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/rfcs/0003-warp-drive-devtools-extension.md
 description: >-
   Proposes a Chrome and Firefox devtools extension for inspecting WarpDrive
   requests, cache, and schemas, attached via a production-strippable hook in

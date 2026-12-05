@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/schema/concepts/types/Derivation.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/schema/concepts/types/Derivation.md
 description: >-
   A registered function that computes a memoized, read-only field value from a
   record's other fields, backing `derived` fields.
@@ -10,11 +9,11 @@ description: >-
 
 ```ts
 type Derivation<R = unknown, T = unknown, FM extends ObjectValue | null = ObjectValue | null> = {
-  ___(unique) Symbol($type): string;
-} & (record: R, options: FM, prop: string) => T;
+  "___(unique) Symbol($type)": string;
+} & ((record: R, options: FM, prop: string) => T);
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/concepts.ts:67](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/concepts.ts#L67)
+Defined in: [warp-drive-packages/core/src/types/schema/concepts.ts:67](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/concepts.ts#L67)
 
 A Derivation computes a read-only field value from other fields
 (and options) on a record.
@@ -26,16 +25,6 @@ stored in the cache nor sent to the server.
 Derivations must be registered with the SchemaService via
 `schema.registerDerivation(derivation)` before use, keyed by the
 name assigned to their [Type](../../../symbols/variables/Type.md) property.
-
-## Type Declaration
-
-### \_\_\_(unique) Symbol($type)
-
-```ts
-___(unique) Symbol($type): string;
-```
-
-The unique name this derivation is registered under.
 
 ## Type Parameters
 
@@ -50,3 +39,13 @@ The unique name this derivation is registered under.
 ### FM
 
 `FM` *extends* [`ObjectValue`](../../../json/raw/types/ObjectValue.md) | `null` = [`ObjectValue`](../../../json/raw/types/ObjectValue.md) | `null`
+
+## Type Declaration
+
+### \_\_\_(unique) Symbol($type)
+
+```ts
+"___(unique) Symbol($type)": string;
+```
+
+The unique name this derivation is registered under.

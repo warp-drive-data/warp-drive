@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/configure/types/HooksOptions.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/configure/types/HooksOptions.md
 description: >-
   The options passed to the `setupSignals` callback, including the well-known
   key WarpDrive uses for an array's contents signal.
@@ -14,7 +13,7 @@ interface HooksOptions {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/reactivity/configure.ts:158](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/signals/reactivity/configure.ts#L158)
+Defined in: [warp-drive-packages/core/src/signals/reactivity/configure.ts:158](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/signals/reactivity/configure.ts#L158)
 
 Contains information a [SignalHooks](SignalHooks.md) implementation may want
 to use, such as the specialized key used for the signal
@@ -38,7 +37,7 @@ wellknown: {
 };
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/reactivity/configure.ts:164](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/signals/reactivity/configure.ts#L164)
+Defined in: [warp-drive-packages/core/src/signals/reactivity/configure.ts:164](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/signals/reactivity/configure.ts#L164)
 
 A list of specialized symbols/strings
 used by WarpDrive to encapsulate key

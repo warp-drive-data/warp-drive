@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/experiments.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/experiments.md
 description: >-
   Browse WarpDrive's experimental, pre-RFC features that may change or be
   removed, currently Storage Resources and Pagination, and pick which one to

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/experiments/data-worker/variables/CacheHandler.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/experiments/data-worker/variables/CacheHandler.md
 description: >-
   Experimental cache handler for a DataWorker that serves requests from the
   in-memory or persisted cache and returns documents hydrated with their
@@ -15,7 +14,7 @@ description: >-
 const CacheHandler: CacheHandlerType;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/data-worker/cache-handler.ts:31](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/experiments/src/data-worker/cache-handler.ts#L31)
+Defined in: [warp-drive-packages/experiments/src/data-worker/cache-handler.ts:31](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/experiments/src/data-worker/cache-handler.ts#L31)
 
 A simplified CacheHandler that hydrates ResourceDataDocuments from the cache
 with their referenced resources.

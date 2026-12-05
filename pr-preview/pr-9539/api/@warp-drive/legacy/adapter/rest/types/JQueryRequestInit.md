@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/legacy/adapter/rest/types/JQueryRequestInit.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/legacy/adapter/rest/types/JQueryRequestInit.md
 description: >-
   jQuery `$.ajax` settings plus `url`, `method`, and `type` that the legacy
   `RESTAdapter` builds when it sends a request through jQuery.
@@ -18,7 +17,7 @@ interface JQueryRequestInit extends JQueryAjaxSettings {
 }
 ```
 
-Defined in: [warp-drive-packages/legacy/src/adapter/rest.ts:96](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/adapter/rest.ts#L96)
+Defined in: [warp-drive-packages/legacy/src/adapter/rest.ts:96](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/adapter/rest.ts#L96)
 
 The options passed to jQuery's `$.ajax` by RESTAdapter.\_ajaxRequest | \_ajaxRequest.
 
@@ -34,15 +33,13 @@ The options passed to jQuery's `$.ajax` by RESTAdapter.\_ajaxRequest | \_ajaxReq
 method: HTTPMethod;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/adapter/rest.ts:104](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/adapter/rest.ts#L104)
+Defined in: [warp-drive-packages/legacy/src/adapter/rest.ts:104](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/adapter/rest.ts#L104)
 
 the HTTP method to use
 
 #### Overrides
 
-```ts
-JQueryAjaxSettings.method
-```
+`JQueryAjaxSettings.method`
 
 ***
 
@@ -52,15 +49,13 @@ JQueryAjaxSettings.method
 type: HTTPMethod;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/adapter/rest.ts:108](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/adapter/rest.ts#L108)
+Defined in: [warp-drive-packages/legacy/src/adapter/rest.ts:108](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/adapter/rest.ts#L108)
 
 the HTTP method to use, duplicated for jQuery/fetch option compatibility
 
 #### Overrides
 
-```ts
-JQueryAjaxSettings.type
-```
+`JQueryAjaxSettings.type`
 
 ***
 
@@ -70,12 +65,10 @@ JQueryAjaxSettings.type
 url: string;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/adapter/rest.ts:100](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/adapter/rest.ts#L100)
+Defined in: [warp-drive-packages/legacy/src/adapter/rest.ts:100](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/adapter/rest.ts#L100)
 
 the url to request
 
 #### Overrides
 
-```ts
-JQueryAjaxSettings.url
-```
+`JQueryAjaxSettings.url`

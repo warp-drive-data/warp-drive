@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/StoreRequestInput.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/StoreRequestInput.md
 description: >-
   The request object `store.request` accepts, either a full immutable request
   info or a looser form with plain `records` and `headers`.
@@ -14,10 +13,13 @@ type StoreRequestInput<RT = unknown> =
 | LooseStoreRequestInfo<RT>;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/cache-handler/handler.ts:50](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/cache-handler/handler.ts#L50)
+Defined in: [warp-drive-packages/core/src/store/-private/cache-handler/handler.ts:60](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/cache-handler/handler.ts#L60)
 
 The request shape accepted by [Store.request](../classes/Store.md#request), either a fully-formed
 [ImmutableRequestInfo](request/types/ImmutableRequestInfo.md) or the looser LooseStoreRequestInfo.
+
+Only the looser form accepts `controller`, so a request carrying one, including a builder's
+output spread together with a `controller`, resolves to LooseStoreRequestInfo.
 
 ## Type Parameters
 

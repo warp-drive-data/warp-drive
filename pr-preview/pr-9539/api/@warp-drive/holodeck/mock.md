@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/holodeck/mock.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/holodeck/mock.md
 description: >-
   Helpers `GET`, `POST`, `PUT`, `PATCH`, `DELETE` and `HEAD` that register a
   mocked request and its response with the Holodeck test server, plus the

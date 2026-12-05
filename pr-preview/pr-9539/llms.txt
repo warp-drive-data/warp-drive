@@ -44,6 +44,7 @@ Guides for legacy setups and API reference for `@warp-drive/legacy`, `@ember-dat
 
 - [Making Requests](https://canary.warp-drive.io/guides/the-manual/requests.md): Start here to make requests with store.request, the <Request /> component, and getRequestState, then set RequestInfo options and chain handlers in a RequestManager.
 - [Typing Requests](https://canary.warp-drive.io/guides/the-manual/requests/typing-requests.md): Type request responses in builders with withResponseType and withReactiveResponse, without casting, including the ReactiveDataDocument meta, errors, and error-meta type params.
+- [Typing Includes](https://canary.warp-drive.io/guides/the-manual/requests/typing-includes.md): Type relationship-path include strings with the `Includes` and `StringSatisfiesIncludes` utils and `createIncludeValidator` so typos in includes fail at compile time.
 - [Using The Response](https://canary.warp-drive.io/guides/the-manual/requests/using-the-response.md): Read the Future a request returns, use its lid, getStream, and abort, handle FetchError rejections, and know when content is a ReactiveDocument.
 - [Builders](https://canary.warp-drive.io/guides/the-manual/requests/builders.md): Write documented, well-named builder functions that form a typed, cross-framework SDK for your API, produce stable RequestKeys, and drive the Request component and your own components.
 - [Handlers](https://canary.warp-drive.io/guides/the-manual/requests/handlers.md): Write a Handler middleware that calls next and normalizes a REST response into a JSON:API document with dasherize and singularize so the cache can consume it.
@@ -59,6 +60,7 @@ Guides for legacy setups and API reference for `@warp-drive/legacy`, `@ember-dat
 - [Derivations](https://canary.warp-drive.io/guides/the-manual/schemas/derivations.md): Define memoized read-only `derived` fields, register the derivation function by its `Type` key on the store, and spot when relational or optional data makes it the wrong tool.
 - [Transformations](https://canary.warp-drive.io/guides/the-manual/schemas/transformations.md): Convert one field between its cache shape and app shape by writing a Transformation with `hydrate`, `serialize`, and `defaultValue`, then register it via `useRecommendedStore`.
 - [Extensions](https://canary.warp-drive.io/guides/the-manual/schemas/extensions.md): Placeholder for the guide to schema extensions, which add custom methods and properties to reactive arrays, objects, and resources during migration; no content yet.
+- [Narrowing Types From One Source](https://canary.warp-drive.io/guides/the-manual/schemas/narrowing-types.md): Write one source type per resource, then derive the narrower types each context needs, such as query previews, create and patch bodies, and editable copies, with native and WarpDrive type utilities so they can never drift from the source, and why WarpDrive brands types with `[Type]` to make that work.
 
 ##### Resources
 
@@ -95,12 +97,6 @@ Guides for legacy setups and API reference for `@warp-drive/legacy`, `@ember-dat
 - [Async as Reactive State](https://canary.warp-drive.io/guides/the-manual/reactivity/derivation.md): Replace tracked loading, error, and value properties with getPromiseState and the Await component so a component stores a promise and derives pending, error, and success state.
 - [Reactive Control Flow](https://canary.warp-drive.io/guides/the-manual/reactivity/control-flow.md): Render request states declaratively with the Request component or getRequestState in Ember and React, handling loading, error, and retry without imperative async/await.
 
-#### TypeScript
-
-- [Overview](https://canary.warp-drive.io/guides/the-manual/typescript.md): Start here to opt in to WarpDrive's alpha-stage TypeScript types, then follow the installation, configuration, brands, model typing, and includes typing pages in order.
-- [Typing Includes](https://canary.warp-drive.io/guides/the-manual/typescript/typing-includes.md): Type relationship-path include strings with the `Includes` and `StringSatisfiesIncludes` utils and `createIncludeValidator` so typos in includes fail at compile time.
-- [WarpDrive's Types Strategy](https://canary.warp-drive.io/guides/the-manual/typescript/why-brands.md): Understand why WarpDrive brands classes with a `Type` symbol and passes them as generics to `findRecord` instead of using type registries or class tokens.
-
 #### Debugging
 
 - [Overview](https://canary.warp-drive.io/guides/the-manual/debugging.md): Enable WarpDrive's regionalized debug logging with `setWarpDriveLogging` at runtime or via build config, using flags such as LOG_REQUESTS, LOG_CACHE, and LOG_GRAPH.
@@ -125,9 +121,13 @@ Guides for legacy setups and API reference for `@warp-drive/legacy`, `@ember-dat
 
 #### Mutations
 
-- [Overview](https://canary.warp-drive.io/guides/the-manual/mutations.md): Start here for how-to patterns on changing data in WarpDrive; routes to the Mutating State and Patching The Cache pages, both of which are still under construction.
+- [Overview](https://canary.warp-drive.io/guides/the-manual/mutations.md): Start here for how-to patterns on changing data in WarpDrive; routes to Mutating State, still under construction, and Patching The Cache, which applies operations to the cache directly.
 - [Mutations](https://canary.warp-drive.io/guides/the-manual/mutations/mutations.md): Placeholder for the Mutating State how-to on changing records and relationships through the Store; still under construction, with no content yet.
-- [Operations](https://canary.warp-drive.io/guides/the-manual/mutations/operations.md): Placeholder for the Patching The Cache how-to on applying operations directly to the cache; still under construction, with no content yet.
+- [Patching The Cache](https://canary.warp-drive.io/guides/the-manual/mutations/operations.md): Apply operations with cache.patch to add, update, or remove resources, relationship members, and request results in the cache's remote state without making a request.
+
+#### Real-time
+
+- [Overview](https://canary.warp-drive.io/guides/the-manual/realtime.md): Keep cached data live by turning WebSocket or server-sent event messages into cache operations or request invalidations, so every record and list on screen updates without a refetch.
 
 #### Experiments
 
@@ -319,10 +319,6 @@ Guides for legacy setups and API reference for `@warp-drive/legacy`, `@ember-dat
 - [LOG_REQUEST_STATUS](https://canary.warp-drive.io/api/@warp-drive/core/build-config/debugging/variables/LOG_REQUEST_STATUS.md): Debug logging flag meant to log status updates for requests the store sends to the network (adapter); it currently has no effect.
 - [LOG_REQUESTS](https://canary.warp-drive.io/api/@warp-drive/core/build-config/debugging/variables/LOG_REQUESTS.md): Debug logging flag that logs each request issued through the RequestManager.
 
-####### /Namespaces
-
-- [@warp-drive/core/build-config/debugging/t](https://canary.warp-drive.io/api/@warp-drive/core/build-config/debugging/namespaces/t.md)
-
 ###### /deprecations
 
 ####### exports
@@ -430,7 +426,10 @@ Guides for legacy setups and API reference for `@warp-drive/legacy`, `@ember-dat
 ######## exports
 
 - [isLegacyResourceSchema()](https://canary.warp-drive.io/api/@warp-drive/core/types/schema/fields/functions/isLegacyResourceSchema.md): Type guard that returns true when a schema is a LegacyMode resource schema, meaning it is a resource schema with `legacy: true`.
-- [isResourceSchema()](https://canary.warp-drive.io/api/@warp-drive/core/types/schema/fields/functions/isResourceSchema.md): Type guard that returns true when a schema is a resource schema, meaning its identity field is of kind `@id`.
+- [isManyKind()](https://canary.warp-drive.io/api/@warp-drive/core/types/schema/fields/functions/isManyKind.md)
+- [isRelationshipKind()](https://canary.warp-drive.io/api/@warp-drive/core/types/schema/fields/functions/isRelationshipKind.md)
+- [isResourceSchema()](https://canary.warp-drive.io/api/@warp-drive/core/types/schema/fields/functions/isResourceSchema.md)
+- [isSingleKind()](https://canary.warp-drive.io/api/@warp-drive/core/types/schema/fields/functions/isSingleKind.md)
 - [objectSchema()](https://canary.warp-drive.io/api/@warp-drive/core/types/schema/fields/functions/objectSchema.md): Returns the given object schema unchanged, typed so its definition is type-checked.
 - [resourceSchema()](https://canary.warp-drive.io/api/@warp-drive/core/types/schema/fields/functions/resourceSchema.md): Returns the given resource schema unchanged, typed so its definition is type-checked; relationship inverses and related types are not validated.
 
@@ -897,7 +896,7 @@ Guides for legacy setups and API reference for `@warp-drive/legacy`, `@ember-dat
 - [Change](https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/cache/change/types/Change.md): One upsert or removal of a resource or document recorded by the cache, with an optional patch, as returned by `cache.diff`.
 - [ChangedAttributesHash](https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/cache/types/ChangedAttributesHash.md): Map of attribute name to `[oldValue, newValue]` for a resource's uncommitted attribute changes, as returned by `cache.changedAttrs`.
 - [ChromeComponentProps](https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/react/types/ChromeComponentProps.md): The props the React `<Request />` component passes to its `chrome` component: the rendered state, the request state, and the content features.
-- [CollectionField](https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/schema/fields/types/CollectionField.md): Field schema of kind `collection` for a possibly paginated reference to other resources; not yet implemented by `ReactiveResource`.
+- [CollectionField](https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/schema/fields/types/CollectionField.md): Field schema of kind `collection` for a reference to other resources, whose value is a `ReactiveRelationshipDocument`.
 - [CollectionRelationship](https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/cache/relationship/types/CollectionRelationship.md): Cache-side state of a to-many relationship, with `data` as an array of `ResourceKey`s plus optional meta and pagination links.
 - [CollectionResourceDataDocument](https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/spec/document/types/CollectionResourceDataDocument.md): A raw {json:api} document whose `data` is an array of resources, as returned by a request and inserted into the cache.
 - [CollectionResourceDocument](https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/spec/json-api-raw/types/CollectionResourceDocument.md): A raw {json:api} document whose `data` is an array of existing resource objects, with optional `included`, `meta`, and `links`.
@@ -1009,8 +1008,8 @@ Guides for legacy setups and API reference for `@warp-drive/legacy`, `@ember-dat
 - [ObjectValue](https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/json/raw/types/ObjectValue.md): A plain JSON object whose property values are all JSON values.
 - [Op](https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/cache/operations/types/Op.md): Base shape of every cache operation, carrying the operation's name in `op`.
 - [OpaqueRecordInstance](https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/record/types/OpaqueRecordInstance.md): Type-erased (`unknown`) stand-in for a record instance where its specific type is unknown or irrelevant.
-- [Operation](https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/cache/operations/types/Operation.md): Union of the updates `cache.patch` applies to the cache's remote (clean) state, typically from server pushes such as WebSocket or SSE messages.
 - [Operation](https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/graph/types/Operation.md): Base shape of every relationship Graph operation, carrying the operation's name in `op`.
+- [Operation](https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/cache/operations/types/Operation.md): Union of the updates `cache.patch` applies to the cache's remote (clean) state, typically from server pushes such as WebSocket or SSE messages.
 - [PageCache](https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/experiments/pagination/types/PageCache.md): Experimental: one page of a paginated collection, exposing its request, loading and error status, data, and links to neighboring pages.
 - [PagedPaginationContentFeatures](https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/experiments/pagination/types/PagedPaginationContentFeatures.md): Experimental: the request controls `<Paginate />` yields to its content block in paged mode, adding `loadPage` to navigate to a page by URL.
 - [PagedPaginationState](https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/experiments/pagination/types/PagedPaginationState.md): Experimental: the pagination state `<Paginate />` yields in paged mode, exposing the active page, its request, and `loadPage` for navigating to a page by URL.
@@ -1088,7 +1087,7 @@ Guides for legacy setups and API reference for `@warp-drive/legacy`, `@ember-dat
 - [ResourceDataDocument](https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/spec/document/types/ResourceDataDocument.md): Either a single-resource or a collection raw {json:api} data document, as stored in and returned by the cache.
 - [ResourceDocument](https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/spec/document/types/ResourceDocument.md): Any raw {json:api} document the cache stores and returns: meta-only, single-resource, collection, or error.
 - [ResourceErrorDocument](https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/spec/document/types/ResourceErrorDocument.md): A raw {json:api} document carrying an `errors` array for a failed request, as stored in and returned by the cache.
-- [ResourceField](https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/schema/fields/types/ResourceField.md): Field schema of kind `resource` for a reference to another resource; not yet implemented by `ReactiveResource`.
+- [ResourceField](https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/schema/fields/types/ResourceField.md): Field schema of kind `resource` for a reference to another resource, whose value is a `ReactiveRelationshipDocument`.
 - [ResourceIdentifier](https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/spec/json-api-raw/types/ResourceIdentifier.md): A reference to a resource by its WarpDrive-assigned `lid` alone, accepted by the cache once the resource's identity is known.
 - [ResourceIdentifierObject](https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/spec/json-api-raw/types/ResourceIdentifierObject.md): A reference to a resource in any form the cache accepts: `lid` only, `type` plus `id`, or a new resource's `type` plus `lid`.
 - [ResourceKey](https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/identifier/types/ResourceKey.md): Stable object with a unique `lid` plus `type` and `id` that uniquely references one resource's data in the cache, loaded or not.

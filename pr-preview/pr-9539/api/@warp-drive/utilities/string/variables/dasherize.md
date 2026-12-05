@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/string/variables/dasherize.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/string/variables/dasherize.md
 description: >-
   Converts camelCase, underscored, or spaced strings to dasherized form, such as
   `innerHTML` to `inner-html`.
@@ -12,7 +11,7 @@ description: >-
 const dasherize: (str: string) => string = internalDasherize;
 ```
 
-Defined in: [-private/string/transform.ts:41](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/-private/string/transform.ts#L41)
+Defined in: [-private/string/transform.ts:41](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/-private/string/transform.ts#L41)
 
 Replaces underscores, spaces, or camelCase with dashes.
 

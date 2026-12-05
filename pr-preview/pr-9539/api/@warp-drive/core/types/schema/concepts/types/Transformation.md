@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/schema/concepts/types/Transformation.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/schema/concepts/types/Transformation.md
 description: >-
   A registered pair of `serialize` and `hydrate` functions that convert a
   field's raw cached value to and from the value exposed on a record.
@@ -10,14 +9,14 @@ description: >-
 
 ```ts
 type Transformation<T extends Value = Value, PT = unknown> = {
-  ___(unique) Symbol($type): string;
-  defaultValue?: T;
-  hydrate: PT;
-  serialize: T;
+  "___(unique) Symbol($type)": string;
+  defaultValue?(options: ObjectValue | null, identifier: ResourceKey): T;
+  hydrate(value: T | undefined, options: ObjectValue | null, record: unknown): PT;
+  serialize(value: PT, options: ObjectValue | null, record: unknown): T;
 };
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/concepts.ts:27](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/concepts.ts#L27)
+Defined in: [warp-drive-packages/core/src/types/schema/concepts.ts:27](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/concepts.ts#L27)
 
 A Transformation converts a cached primitive value into a richer
 "presentation" value exposed on a record, and back again.
@@ -45,10 +44,10 @@ name assigned to their [Type](../../../symbols/variables/Type.md) property.
 ### defaultValue()?
 
 ```ts
-optional defaultValue(options: ObjectValue | null, identifier: ResourceKey): T;
+defaultValue?(options: ObjectValue | null, identifier: ResourceKey): T;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/concepts.ts:44](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/concepts.ts#L44)
+Defined in: [warp-drive-packages/core/src/types/schema/concepts.ts:44](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/concepts.ts#L44)
 
 Computes the value to use when no value is present in the cache
 for the field.
@@ -79,7 +78,7 @@ hydrate(
 ): PT;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/concepts.ts:38](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/concepts.ts#L38)
+Defined in: [warp-drive-packages/core/src/types/schema/concepts.ts:38](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/concepts.ts#L38)
 
 Converts a value from its raw cached form into the presentation
 form exposed on a record.
@@ -114,7 +113,7 @@ serialize(
 ): T;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/concepts.ts:32](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/concepts.ts#L32)
+Defined in: [warp-drive-packages/core/src/types/schema/concepts.ts:32](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/concepts.ts#L32)
 
 Converts a value from its presentation form (as read from or written
 to a record) into the raw form to be stored in the cache.
@@ -142,9 +141,9 @@ to a record) into the raw form to be stored in the cache.
 ### \_\_\_(unique) Symbol($type)
 
 ```ts
-___(unique) Symbol($type): string;
+"___(unique) Symbol($type)": string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/concepts.ts:49](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/concepts.ts#L49)
+Defined in: [warp-drive-packages/core/src/types/schema/concepts.ts:49](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/concepts.ts#L49)
 
 The unique name this transformation is registered under.

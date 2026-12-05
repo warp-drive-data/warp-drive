@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/contributing/writing-documentation/writing-api-docs.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/contributing/writing-documentation/writing-api-docs.md
 description: >-
   How to write the TSDoc comments that become the API reference, including which
   tags to use, the @summary each API page needs, usage examples, and what stays
@@ -15,7 +14,7 @@ package's `src/index.md`. For where API docs fit alongside guides and other docu
 
 Of the [audiences](./index.md#know-your-audience) our documentation serves, API docs are read by
 existing users who already know what they want and need the details, and by readers who followed
-a link from a guide. Assume they use ***Warp*Drive**; do not assume they know the concept behind
+a link from a guide. Assume they use **_War&#x70;_&#x44;rive**; do not assume they know the concept behind
 the symbol, so link the guide that teaches it on first mention. LLMs and coding agents are the
 third reader, and they usually read the comment in the source rather than the rendered page, where
 the status badges and automatic MDN links described below do not exist. Write so the words alone
@@ -1015,7 +1014,7 @@ ones the shape is taken from; copy from them.
   The package's `logos/` directory is a synced copy of the repo-root `logos/synced/` (see the
   notice in `logos/synced/README.md`), so never edit it inside a package.
 * **Badges.** Five badges from shields.io: npm version, npm downloads, license, and the EmberJS
-  and ***Warp*Drive** Discord servers. Copy the block from another package of the same kind. A
+  and **_War&#x70;_&#x44;rive** Discord servers. Copy the block from another package of the same kind. A
   modern package's version and download badges name the package itself, URL-encoded
   (`%40warp-drive%2Fcore`), as `@warp-drive/core` does: non-Ember apps install it directly, and
   some modern packages version independently of the rest (`@warp-drive/holodeck`, `warp-drive`),
@@ -1027,7 +1026,7 @@ ones the shape is taken from; copy from them.
   the package wants its own release badges, add a **Tagged Releases** list between the H1 and the
   description (`@warp-drive/ember` has one).
 * **Package name as the H1**, `# @warp-drive/json-api`. `@warp-drive/core` is the exception: it
-  is the project's front door and uses the ***Warp*Drive** tagline instead.
+  is the project's front door and uses the **_War&#x70;_&#x44;rive** tagline instead.
 * **The introduction: what it is, who should use it, and why.** One paragraph is enough for a
   small package; `@warp-drive/json-api` says it is a `{json:api}` cache implementation and that
   most apps should use it. A few paragraphs and a diagram are fine when they help an evaluator

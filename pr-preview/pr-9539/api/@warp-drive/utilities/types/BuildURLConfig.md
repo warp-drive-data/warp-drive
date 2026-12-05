@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/types/BuildURLConfig.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/types/BuildURLConfig.md
 description: >-
   The global `host` and `namespace` that `buildBaseURL` prefixes onto URLs when
   a call does not pass its own.
@@ -15,7 +14,7 @@ interface BuildURLConfig {
 }
 ```
 
-Defined in: [index.ts:22](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/index.ts#L22)
+Defined in: [index.ts:22](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/index.ts#L22)
 
 The global configuration used by [buildBaseURL](../functions/buildBaseURL.md) when a call does
 not provide its own `host`/`namespace`. Set via [setBuildURLConfig](../functions/setBuildURLConfig.md).
@@ -32,7 +31,7 @@ not provide its own `host`/`namespace`. Set via [setBuildURLConfig](../functions
 host: string | null;
 ```
 
-Defined in: [index.ts:26](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/index.ts#L26)
+Defined in: [index.ts:26](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/index.ts#L26)
 
 The scheme, domain and port (if any) to prefix built URLs with, e.g. `'https://api.example.com'`.
 
@@ -44,6 +43,6 @@ The scheme, domain and port (if any) to prefix built URLs with, e.g. `'https://a
 namespace: string | null;
 ```
 
-Defined in: [index.ts:30](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/index.ts#L30)
+Defined in: [index.ts:30](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/index.ts#L30)
 
 The path segment to insert between `host` and the resource path, e.g. `'api/v1'`.

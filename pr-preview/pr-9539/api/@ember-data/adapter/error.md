@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@ember-data/adapter/error.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@ember-data/adapter/error.md
 description: >-
   Legacy alias that re-exports `AdapterError` and its subclasses (invalid,
   timeout, abort, 401, 403, 404, 409, 5xx) from

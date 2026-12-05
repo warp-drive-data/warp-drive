@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/cache/operations/types/UpdateResourceOperation.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/cache/operations/types/UpdateResourceOperation.md
 description: >-
   Cache operation passed to `cache.patch` that merges new remote state into a
   persisted resource.
@@ -16,7 +15,7 @@ interface UpdateResourceOperation extends Op {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:118](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/operations.ts#L118)
+Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:118](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/operations.ts#L118)
 
 Upserts (merges) new state for a resource
 
@@ -32,7 +31,7 @@ Upserts (merges) new state for a resource
 op: "update";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:119](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/operations.ts#L119)
+Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:119](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/operations.ts#L119)
 
 The name of the [operation](Op.md)
 
@@ -48,7 +47,7 @@ The name of the [operation](Op.md)
 record: PersistedResourceKey;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:123](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/operations.ts#L123)
+Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:123](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/operations.ts#L123)
 
 The cache key for the resource
 
@@ -60,6 +59,6 @@ The cache key for the resource
 value: ExistingResourceObject;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:127](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/operations.ts#L127)
+Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:127](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/operations.ts#L127)
 
 The new state to merge into the resource

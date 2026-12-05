@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/holodeck/mock/types/Scaffold.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/holodeck/mock/types/Scaffold.md
 description: >-
   Full description of a mocked request, its request body to match, and its
   response status, headers, and body, as sent to the Holodeck server to record a
@@ -24,7 +23,7 @@ interface Scaffold {
 }
 ```
 
-Defined in: [mock.ts:14](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/packages/holodeck/src/mock.ts#L14)
+Defined in: [mock.ts:14](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/packages/holodeck/src/mock.ts#L14)
 
 ## Properties
 
@@ -37,7 +36,7 @@ body:
   | null;
 ```
 
-Defined in: [mock.ts:18](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/packages/holodeck/src/mock.ts#L18)
+Defined in: [mock.ts:18](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/packages/holodeck/src/mock.ts#L18)
 
 ***
 
@@ -47,7 +46,7 @@ Defined in: [mock.ts:18](https://github.com/warp-drive-data/warp-drive/blob/5170
 headers: Record<string, string>;
 ```
 
-Defined in: [mock.ts:17](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/packages/holodeck/src/mock.ts#L17)
+Defined in: [mock.ts:17](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/packages/holodeck/src/mock.ts#L17)
 
 ***
 
@@ -57,7 +56,7 @@ Defined in: [mock.ts:17](https://github.com/warp-drive-data/warp-drive/blob/5170
 method: string;
 ```
 
-Defined in: [mock.ts:19](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/packages/holodeck/src/mock.ts#L19)
+Defined in: [mock.ts:19](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/packages/holodeck/src/mock.ts#L19)
 
 ***
 
@@ -67,7 +66,7 @@ Defined in: [mock.ts:19](https://github.com/warp-drive-data/warp-drive/blob/5170
 response: Record<string, unknown>;
 ```
 
-Defined in: [mock.ts:21](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/packages/holodeck/src/mock.ts#L21)
+Defined in: [mock.ts:21](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/packages/holodeck/src/mock.ts#L21)
 
 ***
 
@@ -77,17 +76,17 @@ Defined in: [mock.ts:21](https://github.com/warp-drive-data/warp-drive/blob/5170
 status: number;
 ```
 
-Defined in: [mock.ts:15](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/packages/holodeck/src/mock.ts#L15)
+Defined in: [mock.ts:15](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/packages/holodeck/src/mock.ts#L15)
 
 ***
 
 ### statusText?
 
 ```ts
-optional statusText?: string;
+statusText?: string;
 ```
 
-Defined in: [mock.ts:16](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/packages/holodeck/src/mock.ts#L16)
+Defined in: [mock.ts:16](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/packages/holodeck/src/mock.ts#L16)
 
 ***
 
@@ -97,4 +96,4 @@ Defined in: [mock.ts:16](https://github.com/warp-drive-data/warp-drive/blob/5170
 url: string;
 ```
 
-Defined in: [mock.ts:20](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/packages/holodeck/src/mock.ts#L20)
+Defined in: [mock.ts:20](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/packages/holodeck/src/mock.ts#L20)

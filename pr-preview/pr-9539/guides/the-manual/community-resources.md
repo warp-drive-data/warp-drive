@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/community-resources.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/community-resources.md
 description: >-
   Find conference talks, blog posts, and podcasts about WarpDrive and EmberData
   from 2019 onward, and learn how to add your own to the list via PR.
@@ -10,7 +9,7 @@ description: >-
 
 Wrote a blog post? Gave a talk? Published a book? Went on a podcast? Something else fellow explorers might need? We love it all!
 
-Please feel free to PR anything ***Warp*Drive** related to this list that others might find useful
+Please feel free to PR anything **_War&#x70;_&#x44;rive** related to this list that others might find useful
 
 ## 2025
 

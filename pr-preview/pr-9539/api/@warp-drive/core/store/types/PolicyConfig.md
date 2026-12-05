@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/store/types/PolicyConfig.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/store/types/PolicyConfig.md
 description: >-
   Options for `DefaultCachePolicy`: soft and hard expiration times, header-based
   expiration constraints, and test-mode behavior.
@@ -17,7 +16,7 @@ interface PolicyConfig {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:398](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L398)
+Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:398](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L398)
 
 The configuration options for the [DefaultCachePolicy](../classes/DefaultCachePolicy.md)
 
@@ -43,7 +42,7 @@ export default class AppStore extends Store {
 apiCacheHardExpires: number;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:426](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L426)
+Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:426](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L426)
 
 the number of milliseconds after which a request is considered
 expired and should be re-fetched. If a request is issued again
@@ -64,7 +63,7 @@ without a `date` header will be considered hard expired immediately.
 apiCacheSoftExpires: number;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:412](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L412)
+Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:412](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L412)
 
 the number of milliseconds after which a request is considered
 stale. If a request is issued again after this time, the request
@@ -82,10 +81,10 @@ without a `date` header will be considered stale immediately.
 ### constraints?
 
 ```ts
-optional constraints?: PolicyConfigConstraints;
+constraints?: PolicyConfigConstraints;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:473](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L473)
+Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:473](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L473)
 
 In addition to the simple time-based expiration strategy, CachePolicy
 supports various common server-supplied expiration strategies via
@@ -123,10 +122,10 @@ See PolicyConfigConstraints for configuration options.
 ### disableTestOptimization?
 
 ```ts
-optional disableTestOptimization?: boolean;
+disableTestOptimization?: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:439](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L439)
+Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:439](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L439)
 
 In Testing environments, the `apiCacheSoftExpires` will always be `false`
 and `apiCacheHardExpires` will use the `apiCacheSoftExpires` value.

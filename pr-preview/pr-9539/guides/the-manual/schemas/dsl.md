@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/schemas/dsl.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/schemas/dsl.md
 description: >-
   Author resource, object, and trait schemas as TypeScript classes with
   `@Resource`, `@Object`, `@Trait`, and field decorators that compile to JSON
@@ -9,7 +8,7 @@ description: >-
 
 # Schema DSL
 
-***Warp*Drive** offers a TypeScript based compile-time DSL for producing `JSON` resource schemas. Using `JSON` for the output ensures flexibility, composability, and interoperability, while using `TypeScript` for authoring syntax provides a convenient DX.
+**_War&#x70;_&#x44;rive** offers a TypeScript based compile-time DSL for producing `JSON` resource schemas. Using `JSON` for the output ensures flexibility, composability, and interoperability, while using `TypeScript` for authoring syntax provides a convenient DX.
 
 ::: info 💡Read More
 This blog post ([In Defense of Machine Formats](https://runspired.com/2025/05/25/in-defense-of-machine-formats.html)) covers the motivations behind using JSON in more depth.

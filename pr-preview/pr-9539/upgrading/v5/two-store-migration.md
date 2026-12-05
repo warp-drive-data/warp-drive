@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/upgrading/v5/two-store-migration.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/upgrading/v5/two-store-migration.md
 description: >-
   Run a second WarpDrive store built from the -mirror packages beside your
   existing 4.x store so parts of an app can adopt 5.x incrementally, with the
@@ -49,13 +48,13 @@ Its packages never overlap with `@warp-drive/*`, so you don't need the mirror pa
 
 ## TypeScript
 
-All mirror packages are also versions which ship their own types. To use those types, configure your `tsconfig.json` to be able to find them [as shown here](/guides/the-manual/typescript/configuration.md#using-native-types), adding the appropriate `-mirror` appendage to each package name (PS: you can have distinct types for both your older and your newer version!).
+All mirror packages are also versions which ship their own types. To use those types, configure your `tsconfig.json` to be able to find them [as shown here](/upgrading/v5/index.md#step-3-configure-tsconfig-json), adding the appropriate `-mirror` appendage to each package name (PS: you can have distinct types for both your older and your newer version!).
 
 ## Caveat Emptor
 
 Utilizing the two-store approach has a few tradeoffs:
 
-1. If you want compatible type signatures for use by your components, you should upgrade your app to make use of native types first, likely using the [types-package approach](/guides/the-manual/typescript/installation.md#using-types-packages).
+1. If you want compatible type signatures for use by your components, you should upgrade your app to make use of native types first, likely using the [types-package approach](/upgrading/v5/index.md#step-2-install-the-official-packages-using-the-latest-versions).
 
 WarpDrive's native types depend on Ember's native types, so an app still on the `@types/ember*` packages type-checks the v2 store only through local casts at the call sites that read a request's result. That is workable while the migration covers a few routes. Move to native types before the second store touches most of the app, or the casts become the type system.
 

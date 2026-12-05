@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/string/functions/underscore.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/string/functions/underscore.md
 description: >-
   Converts camelCase, dashed, or spaced strings to lowercase snake_case, such as
   `innerHTML` to `inner_html`.
@@ -12,9 +11,9 @@ description: >-
 function underscore(str: string): string;
 ```
 
-Defined in: [-private/string/transform.ts:83](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/-private/string/transform.ts#L83)
+Defined in: [-private/string/transform.ts:83](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/-private/string/transform.ts#L83)
 
-Returns the lower\_case\_and\_underscored form of a string.
+Returns the lower_case_and_underscored form of a string.
 
 ```js
 import { underscore } from '@warp-drive/utilities/string';

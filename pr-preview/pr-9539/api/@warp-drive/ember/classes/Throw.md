@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/ember/classes/Throw.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/ember/classes/Throw.md
 description: >-
   Component that throws its `@error` argument when rendered, for templates that
   should fail if they reach that point.
@@ -8,7 +7,7 @@ description: >-
 
 # &#x20;Throw\<T>
 
-Defined in: [warp-drive-packages/ember/src/-private/await.gts:30](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/ember/src/-private/await.gts#L30)
+Defined in: [warp-drive-packages/ember/src/-private/await.gts:30](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/ember/src/-private/await.gts#L30)
 
 The `<Throw />` component is used to throw an error in a template.
 
@@ -39,7 +38,7 @@ new Throw<T>(owner: Owner, args: {
 }): Throw<T>;
 ```
 
-Defined in: [warp-drive-packages/ember/src/-private/await.gts:31](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/ember/src/-private/await.gts#L31)
+Defined in: [warp-drive-packages/ember/src/-private/await.gts:31](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/ember/src/-private/await.gts#L31)
 
 #### Parameters
 
@@ -59,6 +58,4 @@ Defined in: [warp-drive-packages/ember/src/-private/await.gts:31](https://github
 
 #### Overrides
 
-```ts
-Component<ThrowSignature<T>>.constructor
-```
+`Component<ThrowSignature<T>>.constructor`

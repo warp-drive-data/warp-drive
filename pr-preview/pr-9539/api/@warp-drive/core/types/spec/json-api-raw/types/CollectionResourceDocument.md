@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/spec/json-api-raw/types/CollectionResourceDocument.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/spec/json-api-raw/types/CollectionResourceDocument.md
 description: >-
   A raw {json:api} document whose `data` is an array of existing resource
   objects, with optional `included`, `meta`, and `links`.
@@ -14,9 +13,15 @@ type CollectionResourceDocument<T extends string = string> = Document & {
 };
 ```
 
-Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:437](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L437)
+Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:437](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L437)
 
 Represents a {json:api} document containing a collection of resources.
+
+## Type Parameters
+
+### T
+
+`T` *extends* `string` = `string`
 
 ## Type Declaration
 
@@ -27,12 +32,6 @@ data: ExistingResourceObject<T>[];
 ```
 
 the resources the document represents
-
-## Type Parameters
-
-### T
-
-`T` *extends* `string` = `string`
 
 ## Example
 

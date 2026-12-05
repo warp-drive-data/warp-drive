@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/cookbook/multiple-frameworks-on-one-page.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/cookbook/multiple-frameworks-on-one-page.md
 description: >-
   Import @warp-drive/alien-signals/install before the Ember and React install
   entry points so one WarpDrive store re-renders both Ember and React components
@@ -11,7 +10,7 @@ description: >-
 
 ## In This Guide
 
-***Warp*Drive** doesn't wrap your data in any one framework's signals. Instead, it calls a set of
+**_War&#x70;_&#x44;rive** doesn't wrap your data in any one framework's signals. Instead, it calls a set of
 [SignalHooks](/api/@warp-drive/core/configure/types/SignalHooks) whenever data is read or
 changes, and each framework's `install` entry point provides the hooks for that framework. Ember
 only re-renders for Ember's tags, and React only re-renders for the signals its watchers subscribe
@@ -38,7 +37,7 @@ This guide assumes an Ember app that also renders React components, with both
 [Do I need PolarisMode to share state between Ember and React on the same page?](/guides/faq/polaris-mode-with-ember-and-react.md).
 
 Add `@warp-drive/alien-signals` to your app, pinned to the same version as your other
-***Warp*Drive** packages. `@warp-drive/react` already depends on it, but your app imports it
+**_War&#x70;_&#x44;rive** packages. `@warp-drive/react` already depends on it, but your app imports it
 directly, so it needs to be one of your app's own dependencies too.
 
 ```sh
@@ -67,7 +66,7 @@ import '@warp-drive/react/install';
 :::
 
 The order matters for Ember. On its own, `@warp-drive/ember/install` configures Ember's
-autotracking as ***Warp*Drive**'s only signals implementation. When
+autotracking as **_War&#x70;_&#x44;rive**'s only signals implementation. When
 `@warp-drive/alien-signals/install` has already run, Ember registers its tags with the
 alien-signals graph instead. Importing `@warp-drive/alien-signals/install` after
 `@warp-drive/ember/install` throws an error that says so.
@@ -85,13 +84,13 @@ replace the import of the module it lives in with the three imports above.
 
 You don't need any of this to use the setup above, but it explains why it works.
 
-* **Signals.** Each time ***Warp*Drive** creates a signal, the alien-signals graph creates an
+* **Signals.** Each time **_War&#x70;_&#x44;rive** creates a signal, the alien-signals graph creates an
   Ember tag to go with it. Reading or changing the data consumes or dirties both, so Ember's
   autotracking and the graph each see every read and change.
 * **React.** React's integration watches the graph directly. A signal read while a component
   renders inside a [`ReactiveContext`](/api/@warp-drive/react/functions/ReactiveContext) is added
   to that context's watcher.
-* **Memos.** Values ***Warp*Drive** memoizes, such as
+* **Memos.** Values **_War&#x70;_&#x44;rive** memoizes, such as
   [derived fields](/guides/the-manual/schemas/derivations.md) and some request and pagination
   state, are memos in the alien-signals graph; neither framework creates its own. A React
   component watches the memo itself, so it re-renders whenever anything the memo depends on
@@ -99,15 +98,15 @@ You don't need any of this to use the setup above, but it explains why it works.
   runs or returns a cached value, and the graph dirties it as soon as anything the memo depends on
   changes. Memoized values update in both frameworks, whichever one read them first.
 * **Test waiters.** Each framework's `waitFor` hook still runs, so `await settled()` from
-  `@ember/test-helpers` waits for ***Warp*Drive**'s requests in your Ember tests.
+  `@ember/test-helpers` waits for **_War&#x70;_&#x44;rive**'s requests in your Ember tests.
 
 Two behaviors differ from an Ember app that only imports `@warp-drive/ember/install`:
 
-* A memo only recomputes when a signal managed by ***Warp*Drive** changes. If a
+* A memo only recomputes when a signal managed by **_War&#x70;_&#x44;rive** changes. If a
   [derived field](/guides/the-manual/schemas/derivations.md) reads state that only a framework
   tracks, such as an Ember `@tracked` property or a React `useState` value, the memo keeps
   returning its cached value when that state changes. Keep the state a derivation reads in
-  ***Warp*Drive**, for instance as a field on the resource it derives from.
+  **_War&#x70;_&#x44;rive**, for instance as a field on the resource it derives from.
 * With the `DEPRECATE_COMPUTED_CHAINS` deprecation active, a classic computed property that
   depends on a memoized key may not recompute when that memo changes.
 
@@ -132,7 +131,7 @@ each framework's `install` entry point. An `install` entry point that calls
 `@warp-drive/ember/install` and `@warp-drive/tc39-proposal-signals/install` do, registers with the
 graph when alien-signals is installed, and configures that framework on its own when it isn't.
 
-To add a framework that doesn't have a ***Warp*Drive** package yet, pass its hooks to
+To add a framework that doesn't have a **_War&#x70;_&#x44;rive** package yet, pass its hooks to
 [`registerSignalIntegration`](/api/@warp-drive/alien-signals/install/functions/registerSignalIntegration).
 [SignalIntegration](/api/@warp-drive/alien-signals/install/types/SignalIntegration) describes the
 two shapes an integration can take: one that brings its own signals, like Ember, and one that

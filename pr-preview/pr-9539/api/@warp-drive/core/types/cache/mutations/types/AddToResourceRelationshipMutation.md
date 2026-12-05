@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/cache/mutations/types/AddToResourceRelationshipMutation.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/cache/mutations/types/AddToResourceRelationshipMutation.md
 description: >-
   Cache mutation passed to `cache.mutate` that adds one or more resources to a
   relationship's local state, optionally at an index.
@@ -20,7 +19,7 @@ interface AddToResourceRelationshipMutation {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/mutations.ts:20](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/mutations.ts#L20)
+Defined in: [warp-drive-packages/core/src/types/cache/mutations.ts:20](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/mutations.ts#L20)
 
 Adds the specified [ResourceKeys](../../../identifier/types/ResourceKey.md) to a relationship's
 local (uncommitted) state.
@@ -33,7 +32,7 @@ local (uncommitted) state.
 field: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/mutations.ts:32](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/mutations.ts#L32)
+Defined in: [warp-drive-packages/core/src/types/cache/mutations.ts:32](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/mutations.ts#L32)
 
 The name of the relationship to add to
 
@@ -42,10 +41,10 @@ The name of the relationship to add to
 ### index?
 
 ```ts
-optional index?: number;
+index?: number;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/mutations.ts:40](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/mutations.ts#L40)
+Defined in: [warp-drive-packages/core/src/types/cache/mutations.ts:40](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/mutations.ts#L40)
 
 The index at which to insert the resource(s), if applicable
 
@@ -57,7 +56,7 @@ The index at which to insert the resource(s), if applicable
 op: "add";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/mutations.ts:24](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/mutations.ts#L24)
+Defined in: [warp-drive-packages/core/src/types/cache/mutations.ts:24](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/mutations.ts#L24)
 
 The name of the mutation
 
@@ -69,7 +68,7 @@ The name of the mutation
 record: ResourceKey;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/mutations.ts:28](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/mutations.ts#L28)
+Defined in: [warp-drive-packages/core/src/types/cache/mutations.ts:28](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/mutations.ts#L28)
 
 The cache key for the resource whose relationship is being updated
 
@@ -83,6 +82,6 @@ value:
   | ResourceKey[];
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/mutations.ts:36](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/mutations.ts#L36)
+Defined in: [warp-drive-packages/core/src/types/cache/mutations.ts:36](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/mutations.ts#L36)
 
 The resource(s) to add to the relationship

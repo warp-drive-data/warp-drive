@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/contributing/project-architecture.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/contributing/project-architecture.md
 description: >-
   See how WarpDrive's packages and primitives fit together through
   interface-driven boundaries, via an architectural diagram for contributors to
@@ -11,4 +10,4 @@ description: >-
 
 ## Architectural Diagram
 
-***Warp*Drive** is designed as a series of small packages and primitives with clear interface-driven boundaries between each other and brought together by configuration.
+**_War&#x70;_&#x44;rive** is designed as a series of small packages and primitives with clear interface-driven boundaries between each other and brought together by configuration.

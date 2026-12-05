@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/schema/fields/types/LocalField.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/schema/fields/types/LocalField.md
 description: >-
   Field schema of kind `@local` for memoized, writable per-record state that is
   never cached or sent to the server; currently private to built-in fields.
@@ -17,7 +16,7 @@ interface LocalField {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:458](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L458)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:458](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L458)
 
 Represents a field whose value is a local
 value that is not stored in the cache, nor
@@ -53,7 +52,7 @@ Don't make us regret this decision.
 kind: "@local";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:464](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L464)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:464](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L464)
 
 The kind of field this is.
 
@@ -65,7 +64,7 @@ The kind of field this is.
 name: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:471](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L471)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:471](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L471)
 
 The name of the field.
 
@@ -74,19 +73,19 @@ The name of the field.
 ### options?
 
 ```ts
-optional options?: {
+options?: {
   defaultValue?: PrimitiveValue;
 };
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:485](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L485)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:485](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L485)
 
 Options for the field.
 
 #### defaultValue?
 
 ```ts
-optional defaultValue?: PrimitiveValue;
+defaultValue?: PrimitiveValue;
 ```
 
 The default value to use for the field when no value
@@ -97,10 +96,10 @@ has yet been set.
 ### type?
 
 ```ts
-optional type?: string;
+type?: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:478](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L478)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:478](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L478)
 
 Not currently utilized, we are considering
 allowing transforms to operate on local fields

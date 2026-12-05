@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/configuration/legacy-package-setup/setup/ember.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/configuration/legacy-package-setup/setup/ember.md
 description: >-
   Configure a legacy Ember app to import @warp-drive/ember/install, drop
   @ember-data/tracking, and add LegacyNetworkHandler plus adapterFor and
@@ -70,7 +69,7 @@ This guide presumes you've already gone through the [setup steps
 that apply to all applications](./universal.md)
 
 "Legacy" is a term that applies to a fairly broad set of patterns that
-***Warp*Drive**/***Ember*Data** is migrating away from. The previous
+**_War&#x70;_&#x44;rive**/**_Embe&#x72;_&#x44;ata** is migrating away from. The previous
 guide showed how to configure schemas and reactivity to work with the
 legacy [`Model`](/api/@warp-drive/legacy/model/classes/Model) approach. You may also wish to configure legacy support
 for `Adapters` and `Serializers`.

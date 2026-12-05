@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/identifier/types/StableDocumentIdentifier.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/identifier/types/StableDocumentIdentifier.md
 description: >-
   Deprecated alias for `RequestKey`, the stable cache reference to a request
   document.
@@ -12,7 +11,7 @@ description: >-
 type StableDocumentIdentifier = RequestKey;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/identifier.ts:73](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/identifier.ts#L73)
+Defined in: [warp-drive-packages/core/src/types/identifier.ts:73](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/identifier.ts#L73)
 
 ## Deprecated
 

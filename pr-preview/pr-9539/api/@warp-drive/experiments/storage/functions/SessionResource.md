@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/experiments/storage/functions/SessionResource.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/experiments/storage/functions/SessionResource.md
 description: >-
   Experimental class decorator that turns a class into a reactive resource whose
   fields persist in sessionStorage.
@@ -14,7 +13,7 @@ description: >-
 function SessionResource(id: string | KeyFn): ClassDecorator;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/storage/storage-resource.ts:53](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/experiments/src/storage/storage-resource.ts#L53)
+Defined in: [warp-drive-packages/experiments/src/storage/storage-resource.ts:53](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/experiments/src/storage/storage-resource.ts#L53)
 
 Decorator which transforms a class into a StorageResource
 persisted in sessionStorage.

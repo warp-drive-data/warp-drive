@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/schema-dsl/types/SchemaArrayOptions.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/schema-dsl/types/SchemaArrayOptions.md
 description: >-
   Options for the `@schemaArray` decorator that choose the element object
   schema, polymorphic type resolution, element identity key, and default value.
@@ -19,7 +18,7 @@ interface SchemaArrayOptions {
 }
 ```
 
-Defined in: [fields/schema-array.ts:13](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/schema-dsl/src/fields/schema-array.ts#L13)
+Defined in: [fields/schema-array.ts:13](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/schema-dsl/src/fields/schema-array.ts#L13)
 
 Options accepted by the [schemaArray](../functions/schemaArray.md) decorator.
 
@@ -28,10 +27,10 @@ Options accepted by the [schemaArray](../functions/schemaArray.md) decorator.
 ### defaultValue?
 
 ```ts
-optional defaultValue?: boolean;
+defaultValue?: boolean;
 ```
 
-Defined in: [fields/schema-array.ts:90](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/schema-dsl/src/fields/schema-array.ts#L90)
+Defined in: [fields/schema-array.ts:90](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/schema-dsl/src/fields/schema-array.ts#L90)
 
 If true, a missing cache value becomes `[]` instead of `null`.
 Compiles onto the [SchemaArrayField](../../core/types/schema/fields/types/SchemaArrayField.md)'s `options.defaultValue`.
@@ -41,10 +40,10 @@ Compiles onto the [SchemaArrayField](../../core/types/schema/fields/types/Schema
 ### key?
 
 ```ts
-optional key?: string;
+key?: string;
 ```
 
-Defined in: [fields/schema-array.ts:82](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/schema-dsl/src/fields/schema-array.ts#L82)
+Defined in: [fields/schema-array.ts:82](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/schema-dsl/src/fields/schema-array.ts#L82)
 
 How the array decides that a cache object is the same schema-object
 it already instantiated. Compiles onto the
@@ -61,10 +60,10 @@ it already instantiated. Compiles onto the
 ### polymorphic?
 
 ```ts
-optional polymorphic?: boolean;
+polymorphic?: boolean;
 ```
 
-Defined in: [fields/schema-array.ts:52](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/schema-dsl/src/fields/schema-array.ts#L52)
+Defined in: [fields/schema-array.ts:52](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/schema-dsl/src/fields/schema-array.ts#L52)
 
 Whether each element may be a different object-schema type.
 Compiles onto the [SchemaArrayField](../../core/types/schema/fields/types/SchemaArrayField.md)'s `options.polymorphic`.
@@ -80,10 +79,10 @@ when `typeField` is `'@hash'`.
 ### sourceKey?
 
 ```ts
-optional sourceKey?: string;
+sourceKey?: string;
 ```
 
-Defined in: [fields/schema-array.ts:38](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/schema-dsl/src/fields/schema-array.ts#L38)
+Defined in: [fields/schema-array.ts:38](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/schema-dsl/src/fields/schema-array.ts#L38)
 
 The name of the field as returned by the API, if it differs from the
 decorated property's name. Compiles onto the
@@ -94,10 +93,10 @@ decorated property's name. Compiles onto the
 ### type?
 
 ```ts
-optional type?: string | null;
+type?: string | null;
 ```
 
-Defined in: [fields/schema-array.ts:29](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/schema-dsl/src/fields/schema-array.ts#L29)
+Defined in: [fields/schema-array.ts:29](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/schema-dsl/src/fields/schema-array.ts#L29)
 
 If the field is not polymorphic, the `type` of the [ObjectSchema](../functions/ObjectSchema.md)
 that describes each element.
@@ -116,10 +115,10 @@ Compiles onto the [SchemaArrayField](../../core/types/schema/fields/types/Schema
 ### typeField?
 
 ```ts
-optional typeField?: string;
+typeField?: string;
 ```
 
-Defined in: [fields/schema-array.ts:67](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/schema-dsl/src/fields/schema-array.ts#L67)
+Defined in: [fields/schema-array.ts:67](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/schema-dsl/src/fields/schema-array.ts#L67)
 
 When `polymorphic` is true, the key on each raw element that holds
 the object-schema type, or `'@hash'` to compute it.

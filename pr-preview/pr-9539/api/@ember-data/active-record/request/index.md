@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@ember-data/active-record/request.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@ember-data/active-record/request.md
 description: >-
   Legacy alias that re-exports the ActiveRecord-style request builders
   (`findRecord`, `query`, `createRecord`, `updateRecord`, `deleteRecord`) from

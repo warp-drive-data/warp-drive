@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/legacy/model-fragments/functions/withArrayDefaults.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/legacy/model-fragments/functions/withArrayDefaults.md
 description: >-
   Legacy ModelFragments migration helper that builds an `array` schema field
   preconfigured with the `ember-object`, `ember-array-like`, and
@@ -29,7 +28,7 @@ function withArrayDefaults<ArrayName extends string, PrimitiveType extends strin
 };
 ```
 
-Defined in: [warp-drive-packages/legacy/src/model-fragments/utilities/with-array-defaults.ts:11](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/model-fragments/utilities/with-array-defaults.ts#L11)
+Defined in: [warp-drive-packages/legacy/src/model-fragments/utilities/with-array-defaults.ts:11](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/model-fragments/utilities/with-array-defaults.ts#L11)
 
 Used as a helper to setup the relevant parts of an array
 schema and add extensions etc.

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/contributing/become-a-contributor.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/contributing/become-a-contributor.md
 description: >-
   Start contributing to WarpDrive itself: find the issue tracker, RFC label, and
   Discord, then follow links to project setup, architecture, docs, and the RFC

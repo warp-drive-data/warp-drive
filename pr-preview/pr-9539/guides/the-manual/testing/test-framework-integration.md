@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/testing/test-framework-integration.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/testing/test-framework-integration.md
 ---
 
 # Test framework integration
@@ -60,7 +59,7 @@ project it is whichever module boots the suite, often `start.ts`.
 
 ## Point requests at the mock server
 
-The mock server runs on its own port, so both ***Warp*Drive** and holodeck have to be told where it
+The mock server runs on its own port, so both **_War&#x70;_&#x44;rive** and holodeck have to be told where it
 is. These are two calls from two packages, and they do different jobs.
 
 ```ts

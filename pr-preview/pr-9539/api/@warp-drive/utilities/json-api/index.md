@@ -1,12 +1,11 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/json-api.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/json-api.md
 description: >-
   Request builders and cache serializers for JSON:API servers, with dasherized
   plural URLs and configurable `Accept` headers.
 ---
 
-This module provides utilities for working with [{json:api}](https://jsonapi.org) APIs with ***Warp*Drive**
+This module provides utilities for working with [{json:api}](https://jsonapi.org) APIs with **_War&#x70;_&#x44;rive**
 
 ## Usage
 

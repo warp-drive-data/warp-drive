@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/request/variables/withBrand.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/request/variables/withBrand.md
 description: >-
   Deprecated alias for `withResponseType`, which types a request object with its
   expected response type.
@@ -12,7 +11,7 @@ description: >-
 const withBrand: typeof withResponseType = withResponseType;
 ```
 
-Defined in: [warp-drive-packages/core/src/request.ts:124](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/request.ts#L124)
+Defined in: [warp-drive-packages/core/src/request.ts:124](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/request.ts#L124)
 
 ## Deprecated
 

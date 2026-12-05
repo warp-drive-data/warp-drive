@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/spec/document/types/ResourceErrorDocument.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/spec/document/types/ResourceErrorDocument.md
 description: >-
   A raw {json:api} document carrying an `errors` array for a failed request, as
   stored in and returned by the cache.
@@ -19,7 +18,7 @@ interface ResourceErrorDocument {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/spec/document.ts:125](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/spec/document.ts#L125)
+Defined in: [warp-drive-packages/core/src/types/spec/document.ts:125](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/spec/document.ts#L125)
 
 A type useful for representing the raw {json:api} Error documents that
 the cache may use.
@@ -34,7 +33,7 @@ For the Reactive value returned by a request using the store, use [ReactiveError
 errors: ApiError[];
 ```
 
-Defined in: [warp-drive-packages/core/src/types/spec/document.ts:141](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/spec/document.ts#L141)
+Defined in: [warp-drive-packages/core/src/types/spec/document.ts:141](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/spec/document.ts#L141)
 
 the errors the document represents
 
@@ -43,10 +42,10 @@ the errors the document represents
 ### lid?
 
 ```ts
-optional lid?: string;
+lid?: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/spec/document.ts:129](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/spec/document.ts#L129)
+Defined in: [warp-drive-packages/core/src/types/spec/document.ts:129](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/spec/document.ts#L129)
 
 the url or cache-key associated with the structured document
 
@@ -55,12 +54,12 @@ the url or cache-key associated with the structured document
 ### links?
 
 ```ts
-optional links?: 
+links?: 
   | Links
   | PaginationLinks;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/spec/document.ts:133](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/spec/document.ts#L133)
+Defined in: [warp-drive-packages/core/src/types/spec/document.ts:133](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/spec/document.ts#L133)
 
 links related to the document
 
@@ -69,9 +68,9 @@ links related to the document
 ### meta?
 
 ```ts
-optional meta?: ObjectValue;
+meta?: ObjectValue;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/spec/document.ts:137](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/spec/document.ts#L137)
+Defined in: [warp-drive-packages/core/src/types/spec/document.ts:137](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/spec/document.ts#L137)
 
 meta information about the document

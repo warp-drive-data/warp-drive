@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/configure/functions/setupSignals.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/configure/functions/setupSignals.md
 description: >-
   Registers the signal hooks WarpDrive uses for reactivity, built by a callback
   that receives `HooksOptions`.
@@ -12,7 +11,7 @@ description: >-
 function setupSignals<T>(buildConfig: (options: HooksOptions) => SignalHooks<T>): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/signals/reactivity/configure.ts:192](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/signals/reactivity/configure.ts#L192)
+Defined in: [warp-drive-packages/core/src/signals/reactivity/configure.ts:192](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/signals/reactivity/configure.ts#L192)
 
 Configures the signals implementation to use, replacing any configured
 before. To add a framework's hooks alongside those of other frameworks, use

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/react/functions/ReactiveContext.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/react/functions/ReactiveContext.md
 description: >-
   Component that re-renders its children when WarpDrive signals they read
   change, by providing a signal watcher through `WatcherContext`.
@@ -14,7 +13,7 @@ function ReactiveContext(__namedParameters: {
 }): Element;
 ```
 
-Defined in: [-private/reactive-context.tsx:192](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/react/src/-private/reactive-context.tsx#L192)
+Defined in: [-private/reactive-context.tsx:192](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/react/src/-private/reactive-context.tsx#L192)
 
 Re-renders its `children` when a WarpDrive signal they read changes.
 `<Request />` already wraps its content in one; wrap any other component

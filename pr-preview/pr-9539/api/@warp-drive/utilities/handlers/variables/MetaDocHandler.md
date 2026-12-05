@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/handlers/variables/MetaDocHandler.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/handlers/variables/MetaDocHandler.md
 description: >-
   Request handler that wraps the whole response body in `meta` for requests with
   `options.isMetaRequest` set.
@@ -12,7 +11,7 @@ description: >-
 const MetaDocHandler: Handler;
 ```
 
-Defined in: [-private/handlers/meta-doc.ts:51](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/-private/handlers/meta-doc.ts#L51)
+Defined in: [-private/handlers/meta-doc.ts:51](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/-private/handlers/meta-doc.ts#L51)
 
 MetaDocHandler processes requests that are marked as meta requests.
 

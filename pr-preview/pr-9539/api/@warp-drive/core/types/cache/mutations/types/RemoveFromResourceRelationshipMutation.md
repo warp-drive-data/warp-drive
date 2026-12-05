@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/cache/mutations/types/RemoveFromResourceRelationshipMutation.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/cache/mutations/types/RemoveFromResourceRelationshipMutation.md
 description: >-
   Cache mutation passed to `cache.mutate` that removes one or more resources
   from a relationship's local state.
@@ -20,7 +19,7 @@ interface RemoveFromResourceRelationshipMutation {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/mutations.ts:50](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/mutations.ts#L50)
+Defined in: [warp-drive-packages/core/src/types/cache/mutations.ts:50](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/mutations.ts#L50)
 
 Removes the specified [ResourceKeys](../../../identifier/types/ResourceKey.md) from a relationship's
 local (uncommitted) state.
@@ -33,7 +32,7 @@ local (uncommitted) state.
 field: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/mutations.ts:62](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/mutations.ts#L62)
+Defined in: [warp-drive-packages/core/src/types/cache/mutations.ts:62](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/mutations.ts#L62)
 
 The name of the relationship to remove from
 
@@ -42,10 +41,10 @@ The name of the relationship to remove from
 ### index?
 
 ```ts
-optional index?: number;
+index?: number;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/mutations.ts:70](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/mutations.ts#L70)
+Defined in: [warp-drive-packages/core/src/types/cache/mutations.ts:70](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/mutations.ts#L70)
 
 The index to remove the resource(s) from, if applicable
 
@@ -57,7 +56,7 @@ The index to remove the resource(s) from, if applicable
 op: "remove";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/mutations.ts:54](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/mutations.ts#L54)
+Defined in: [warp-drive-packages/core/src/types/cache/mutations.ts:54](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/mutations.ts#L54)
 
 The name of the mutation
 
@@ -69,7 +68,7 @@ The name of the mutation
 record: ResourceKey;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/mutations.ts:58](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/mutations.ts#L58)
+Defined in: [warp-drive-packages/core/src/types/cache/mutations.ts:58](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/mutations.ts#L58)
 
 The cache key for the resource whose relationship is being updated
 
@@ -83,6 +82,6 @@ value:
   | ResourceKey[];
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/mutations.ts:66](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/mutations.ts#L66)
+Defined in: [warp-drive-packages/core/src/types/cache/mutations.ts:66](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/mutations.ts#L66)
 
 The resource(s) to remove from the relationship

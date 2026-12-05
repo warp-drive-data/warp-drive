@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/store/functions/parseCacheControl.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/store/functions/parseCacheControl.md
 description: >-
   Parses a `Cache-Control` header string into a `CacheControlValue` object,
   caching results per header string.
@@ -12,7 +11,7 @@ description: >-
 function parseCacheControl(header: string): CacheControlValue;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:132](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L132)
+Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:132](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L132)
 
 Parses a string Cache-Control header value into an object with the following structure:
 

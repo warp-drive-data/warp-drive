@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/reactive/types/LegacyLiveArray.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/reactive/types/LegacyLiveArray.md
 description: >-
   Legacy reactive array of every record of one type in the store, returned by
   `store.peekAll` and `store.findAll`. we recommend againt using LiveArrays. Use
@@ -73,7 +72,7 @@ interface LegacyLiveArray<T = unknown> extends LegacyArray<T> {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-live-array.ts:76](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/record-arrays/legacy-live-array.ts#L76)
+Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-live-array.ts:76](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/record-arrays/legacy-live-array.ts#L76)
 
 **`Legacy`**
 
@@ -153,7 +152,7 @@ would be empty.
 ### \[iterator]\()
 
 ```ts
-iterator: ArrayIterator<T>;
+[iterator](): ArrayIterator<T>;
 ```
 
 Iterator
@@ -164,9 +163,7 @@ Iterator
 
 #### Inherited from
 
-```ts
-LegacyArray.[iterator]
-```
+`LegacyArray.[iterator]`
 
 ***
 
@@ -192,9 +189,7 @@ The zero-based index of the desired code unit. A negative index will count back 
 
 #### Inherited from
 
-```ts
-LegacyArray.at
-```
+`LegacyArray.at`
 
 ***
 
@@ -228,9 +223,7 @@ Additional arrays and/or items to add to the end of the array.
 
 ##### Inherited from
 
-```ts
-LegacyArray.concat
-```
+`LegacyArray.concat`
 
 #### Call Signature
 
@@ -255,9 +248,7 @@ Additional arrays and/or items to add to the end of the array.
 
 ##### Inherited from
 
-```ts
-LegacyArray.concat
-```
+`LegacyArray.concat`
 
 ***
 
@@ -302,9 +293,7 @@ If not specified, length of the this object is used as its default value.
 
 #### Inherited from
 
-```ts
-LegacyArray.copyWithin
-```
+`LegacyArray.copyWithin`
 
 ***
 
@@ -322,9 +311,7 @@ Returns an iterable of key, value pairs for every entry in the array
 
 #### Inherited from
 
-```ts
-LegacyArray.entries
-```
+`LegacyArray.entries`
 
 ***
 
@@ -372,9 +359,7 @@ If thisArg is omitted, undefined is used as the this value.
 
 ##### Inherited from
 
-```ts
-LegacyArray.every
-```
+`LegacyArray.every`
 
 #### Call Signature
 
@@ -407,9 +392,7 @@ If thisArg is omitted, undefined is used as the this value.
 
 ##### Inherited from
 
-```ts
-LegacyArray.every
-```
+`LegacyArray.every`
 
 ***
 
@@ -453,9 +436,7 @@ length+end.
 
 #### Inherited from
 
-```ts
-LegacyArray.fill
-```
+`LegacyArray.fill`
 
 ***
 
@@ -500,9 +481,7 @@ An object to which the this keyword can refer in the predicate function. If this
 
 ##### Inherited from
 
-```ts
-LegacyArray.filter
-```
+`LegacyArray.filter`
 
 #### Call Signature
 
@@ -532,9 +511,7 @@ An object to which the this keyword can refer in the predicate function. If this
 
 ##### Inherited from
 
-```ts
-LegacyArray.filter
-```
+`LegacyArray.filter`
 
 ***
 
@@ -583,9 +560,7 @@ predicate. If it is not provided, undefined is used instead.
 
 ##### Inherited from
 
-```ts
-LegacyArray.find
-```
+`LegacyArray.find`
 
 #### Call Signature
 
@@ -609,9 +584,7 @@ find(predicate: (value: T, index: number, obj: T[]) => unknown, thisArg?: any): 
 
 ##### Inherited from
 
-```ts
-LegacyArray.find
-```
+`LegacyArray.find`
 
 ***
 
@@ -647,9 +620,7 @@ predicate. If it is not provided, undefined is used instead.
 
 #### Inherited from
 
-```ts
-LegacyArray.findIndex
-```
+`LegacyArray.findIndex`
 
 ***
 
@@ -698,9 +669,7 @@ predicate. If it is not provided, undefined is used instead.
 
 ##### Inherited from
 
-```ts
-LegacyArray.findLast
-```
+`LegacyArray.findLast`
 
 #### Call Signature
 
@@ -724,9 +693,7 @@ findLast(predicate: (value: T, index: number, array: T[]) => unknown, thisArg?: 
 
 ##### Inherited from
 
-```ts
-LegacyArray.findLast
-```
+`LegacyArray.findLast`
 
 ***
 
@@ -762,9 +729,7 @@ predicate. If it is not provided, undefined is used instead.
 
 #### Inherited from
 
-```ts
-LegacyArray.findLastIndex
-```
+`LegacyArray.findLastIndex`
 
 ***
 
@@ -805,9 +770,7 @@ The maximum recursion depth
 
 #### Inherited from
 
-```ts
-LegacyArray.flat
-```
+`LegacyArray.flat`
 
 ***
 
@@ -853,9 +816,7 @@ thisArg is omitted, undefined is used as the this value.
 
 #### Inherited from
 
-```ts
-LegacyArray.flatMap
-```
+`LegacyArray.flatMap`
 
 ***
 
@@ -887,9 +848,7 @@ An object to which the this keyword can refer in the callbackfn function. If thi
 
 #### Inherited from
 
-```ts
-LegacyArray.forEach
-```
+`LegacyArray.forEach`
 
 ***
 
@@ -921,9 +880,7 @@ The position in this array at which to begin searching for searchElement.
 
 #### Inherited from
 
-```ts
-LegacyArray.includes
-```
+`LegacyArray.includes`
 
 ***
 
@@ -955,9 +912,7 @@ The array index at which to begin the search. If fromIndex is omitted, the searc
 
 #### Inherited from
 
-```ts
-LegacyArray.indexOf
-```
+`LegacyArray.indexOf`
 
 ***
 
@@ -983,9 +938,7 @@ A string used to separate one element of the array from the next in the resultin
 
 #### Inherited from
 
-```ts
-LegacyArray.join
-```
+`LegacyArray.join`
 
 ***
 
@@ -1003,9 +956,7 @@ Returns an iterable of keys in the array
 
 #### Inherited from
 
-```ts
-LegacyArray.keys
-```
+`LegacyArray.keys`
 
 ***
 
@@ -1037,9 +988,7 @@ The array index at which to begin searching backward. If fromIndex is omitted, t
 
 #### Inherited from
 
-```ts
-LegacyArray.lastIndexOf
-```
+`LegacyArray.lastIndexOf`
 
 ***
 
@@ -1077,9 +1026,7 @@ An object to which the this keyword can refer in the callbackfn function. If thi
 
 #### Inherited from
 
-```ts
-LegacyArray.map
-```
+`LegacyArray.map`
 
 ***
 
@@ -1098,9 +1045,7 @@ If the array is empty, undefined is returned and the array is not modified.
 
 #### Inherited from
 
-```ts
-LegacyArray.pop
-```
+`LegacyArray.pop`
 
 ***
 
@@ -1126,9 +1071,7 @@ New elements to add to the array.
 
 #### Inherited from
 
-```ts
-LegacyArray.push
-```
+`LegacyArray.push`
 
 ***
 
@@ -1162,9 +1105,7 @@ A function that accepts up to four arguments. The reduce method calls the callba
 
 ##### Inherited from
 
-```ts
-LegacyArray.reduce
-```
+`LegacyArray.reduce`
 
 #### Call Signature
 
@@ -1188,9 +1129,7 @@ reduce(callbackfn: (previousValue: T, currentValue: T, currentIndex: number, arr
 
 ##### Inherited from
 
-```ts
-LegacyArray.reduce
-```
+`LegacyArray.reduce`
 
 #### Call Signature
 
@@ -1226,9 +1165,7 @@ If initialValue is specified, it is used as the initial value to start the accum
 
 ##### Inherited from
 
-```ts
-LegacyArray.reduce
-```
+`LegacyArray.reduce`
 
 ***
 
@@ -1262,9 +1199,7 @@ A function that accepts up to four arguments. The reduceRight method calls the c
 
 ##### Inherited from
 
-```ts
-LegacyArray.reduceRight
-```
+`LegacyArray.reduceRight`
 
 #### Call Signature
 
@@ -1288,9 +1223,7 @@ reduceRight(callbackfn: (previousValue: T, currentValue: T, currentIndex: number
 
 ##### Inherited from
 
-```ts
-LegacyArray.reduceRight
-```
+`LegacyArray.reduceRight`
 
 #### Call Signature
 
@@ -1326,9 +1259,7 @@ If initialValue is specified, it is used as the initial value to start the accum
 
 ##### Inherited from
 
-```ts
-LegacyArray.reduceRight
-```
+`LegacyArray.reduceRight`
 
 ***
 
@@ -1347,9 +1278,7 @@ This method mutates the array and returns a reference to the same array.
 
 #### Inherited from
 
-```ts
-LegacyArray.reverse
-```
+`LegacyArray.reverse`
 
 ***
 
@@ -1359,7 +1288,7 @@ LegacyArray.reverse
 save(this: LegacyArray<T>): Promise<LegacyArray<T>>;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/-utils.ts:66](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/record-arrays/-utils.ts#L66)
+Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/-utils.ts:66](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/record-arrays/-utils.ts#L66)
 
 Saves all of the records in the `RecordArray`.
 
@@ -1385,9 +1314,7 @@ messages.save();
 
 #### Inherited from
 
-```ts
-LegacyArray.save
-```
+`LegacyArray.save`
 
 ***
 
@@ -1406,9 +1333,7 @@ If the array is empty, undefined is returned and the array is not modified.
 
 #### Inherited from
 
-```ts
-LegacyArray.shift
-```
+`LegacyArray.shift`
 
 ***
 
@@ -1444,9 +1369,7 @@ If end is undefined, then the slice extends to the end of the array.
 
 #### Inherited from
 
-```ts
-LegacyArray.slice
-```
+`LegacyArray.slice`
 
 ***
 
@@ -1481,9 +1404,7 @@ If thisArg is omitted, undefined is used as the this value.
 
 #### Inherited from
 
-```ts
-LegacyArray.some
-```
+`LegacyArray.some`
 
 ***
 
@@ -1516,9 +1437,7 @@ value otherwise. If omitted, the elements are sorted in ascending, UTF-16 code u
 
 #### Inherited from
 
-```ts
-LegacyArray.sort
-```
+`LegacyArray.sort`
 
 ***
 
@@ -1565,9 +1484,7 @@ An array containing the elements that were deleted.
 
 ##### Inherited from
 
-```ts
-LegacyArray.splice
-```
+`LegacyArray.splice`
 
 #### Call Signature
 
@@ -1611,9 +1528,7 @@ An array containing the elements that were deleted.
 
 ##### Inherited from
 
-```ts
-LegacyArray.splice
-```
+`LegacyArray.splice`
 
 ***
 
@@ -1638,9 +1553,7 @@ Returns a string representation of an array. The elements are converted to strin
 
 ##### Inherited from
 
-```ts
-LegacyArray.toLocaleString
-```
+`LegacyArray.toLocaleString`
 
 #### Call Signature
 
@@ -1664,9 +1577,7 @@ toLocaleString(locales: string | string[], options?: NumberFormatOptions & DateT
 
 ##### Inherited from
 
-```ts
-LegacyArray.toLocaleString
-```
+`LegacyArray.toLocaleString`
 
 ***
 
@@ -1684,9 +1595,7 @@ Returns a copy of an array with its elements reversed.
 
 #### Inherited from
 
-```ts
-LegacyArray.toReversed
-```
+`LegacyArray.toReversed`
 
 ***
 
@@ -1718,9 +1627,7 @@ value otherwise. If omitted, the elements are sorted in ascending, UTF-16 code u
 
 #### Inherited from
 
-```ts
-LegacyArray.toSorted
-```
+`LegacyArray.toSorted`
 
 ***
 
@@ -1775,9 +1682,7 @@ The copied array.
 
 ##### Inherited from
 
-```ts
-LegacyArray.toSpliced
-```
+`LegacyArray.toSpliced`
 
 #### Call Signature
 
@@ -1809,9 +1714,7 @@ A copy of the original array with the remaining elements.
 
 ##### Inherited from
 
-```ts
-LegacyArray.toSpliced
-```
+`LegacyArray.toSpliced`
 
 ***
 
@@ -1829,9 +1732,7 @@ Returns a string representation of an array.
 
 #### Inherited from
 
-```ts
-LegacyArray.toString
-```
+`LegacyArray.toString`
 
 ***
 
@@ -1857,9 +1758,7 @@ Elements to insert at the start of the array.
 
 #### Inherited from
 
-```ts
-LegacyArray.unshift
-```
+`LegacyArray.unshift`
 
 ***
 
@@ -1869,7 +1768,7 @@ LegacyArray.unshift
 update(this: LegacyArray<T>): Promise<LegacyArray<T>>;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/-utils.ts:49](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/record-arrays/-utils.ts#L49)
+Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/-utils.ts:49](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/record-arrays/-utils.ts#L49)
 
 Used to get the latest version of all of the records in this array
 from the adapter.
@@ -1899,9 +1798,7 @@ people.isUpdating; // true
 
 #### Inherited from
 
-```ts
-LegacyArray.update
-```
+`LegacyArray.update`
 
 ***
 
@@ -1919,9 +1816,7 @@ Returns an iterable of values in the array
 
 #### Inherited from
 
-```ts
-LegacyArray.values
-```
+`LegacyArray.values`
 
 ***
 
@@ -1958,9 +1853,7 @@ The copied array with the updated value.
 
 #### Inherited from
 
-```ts
-LegacyArray.with
-```
+`LegacyArray.with`
 
 ## Properties
 
@@ -2025,13 +1918,13 @@ when they will be absent when used in a 'with' statement.
 #### \[iterator]?
 
 ```ts
-optional [iterator]?: boolean;
+[iterator]?: boolean;
 ```
 
 #### \[unscopables]?
 
 ```ts
-readonly optional [unscopables]?: boolean;
+readonly [unscopables]?: boolean;
 ```
 
 Is an object whose properties have the value 'true'
@@ -2040,121 +1933,121 @@ when they will be absent when used in a 'with' statement.
 #### at?
 
 ```ts
-optional at?: boolean;
+at?: boolean;
 ```
 
 #### concat?
 
 ```ts
-optional concat?: boolean;
+concat?: boolean;
 ```
 
 #### copyWithin?
 
 ```ts
-optional copyWithin?: boolean;
+copyWithin?: boolean;
 ```
 
 #### entries?
 
 ```ts
-optional entries?: boolean;
+entries?: boolean;
 ```
 
 #### every?
 
 ```ts
-optional every?: boolean;
+every?: boolean;
 ```
 
 #### fill?
 
 ```ts
-optional fill?: boolean;
+fill?: boolean;
 ```
 
 #### filter?
 
 ```ts
-optional filter?: boolean;
+filter?: boolean;
 ```
 
 #### find?
 
 ```ts
-optional find?: boolean;
+find?: boolean;
 ```
 
 #### findIndex?
 
 ```ts
-optional findIndex?: boolean;
+findIndex?: boolean;
 ```
 
 #### findLast?
 
 ```ts
-optional findLast?: boolean;
+findLast?: boolean;
 ```
 
 #### findLastIndex?
 
 ```ts
-optional findLastIndex?: boolean;
+findLastIndex?: boolean;
 ```
 
 #### flat?
 
 ```ts
-optional flat?: boolean;
+flat?: boolean;
 ```
 
 #### flatMap?
 
 ```ts
-optional flatMap?: boolean;
+flatMap?: boolean;
 ```
 
 #### forEach?
 
 ```ts
-optional forEach?: boolean;
+forEach?: boolean;
 ```
 
 #### includes?
 
 ```ts
-optional includes?: boolean;
+includes?: boolean;
 ```
 
 #### indexOf?
 
 ```ts
-optional indexOf?: boolean;
+indexOf?: boolean;
 ```
 
 #### join?
 
 ```ts
-optional join?: boolean;
+join?: boolean;
 ```
 
 #### keys?
 
 ```ts
-optional keys?: boolean;
+keys?: boolean;
 ```
 
 #### lastIndexOf?
 
 ```ts
-optional lastIndexOf?: boolean;
+lastIndexOf?: boolean;
 ```
 
 #### length?
 
 ```ts
-optional length?: boolean;
+length?: boolean;
 ```
 
 Gets or sets the length of the array. This is a number one higher than the highest index in the array.
@@ -2162,122 +2055,120 @@ Gets or sets the length of the array. This is a number one higher than the highe
 #### map?
 
 ```ts
-optional map?: boolean;
+map?: boolean;
 ```
 
 #### pop?
 
 ```ts
-optional pop?: boolean;
+pop?: boolean;
 ```
 
 #### push?
 
 ```ts
-optional push?: boolean;
+push?: boolean;
 ```
 
 #### reduce?
 
 ```ts
-optional reduce?: boolean;
+reduce?: boolean;
 ```
 
 #### reduceRight?
 
 ```ts
-optional reduceRight?: boolean;
+reduceRight?: boolean;
 ```
 
 #### reverse?
 
 ```ts
-optional reverse?: boolean;
+reverse?: boolean;
 ```
 
 #### shift?
 
 ```ts
-optional shift?: boolean;
+shift?: boolean;
 ```
 
 #### slice?
 
 ```ts
-optional slice?: boolean;
+slice?: boolean;
 ```
 
 #### some?
 
 ```ts
-optional some?: boolean;
+some?: boolean;
 ```
 
 #### sort?
 
 ```ts
-optional sort?: boolean;
+sort?: boolean;
 ```
 
 #### splice?
 
 ```ts
-optional splice?: boolean;
+splice?: boolean;
 ```
 
 #### toLocaleString?
 
 ```ts
-optional toLocaleString?: boolean;
+toLocaleString?: boolean;
 ```
 
 #### toReversed?
 
 ```ts
-optional toReversed?: boolean;
+toReversed?: boolean;
 ```
 
 #### toSorted?
 
 ```ts
-optional toSorted?: boolean;
+toSorted?: boolean;
 ```
 
 #### toSpliced?
 
 ```ts
-optional toSpliced?: boolean;
+toSpliced?: boolean;
 ```
 
 #### toString?
 
 ```ts
-optional toString?: boolean;
+toString?: boolean;
 ```
 
 #### unshift?
 
 ```ts
-optional unshift?: boolean;
+unshift?: boolean;
 ```
 
 #### values?
 
 ```ts
-optional values?: boolean;
+values?: boolean;
 ```
 
 #### with?
 
 ```ts
-optional with?: boolean;
+with?: boolean;
 ```
 
 #### Inherited from
 
-```ts
-LegacyArray.[unscopables]
-```
+`LegacyArray.[unscopables]`
 
 ***
 
@@ -2287,7 +2178,7 @@ LegacyArray.[unscopables]
 isLoaded: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-live-array.ts:81](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/record-arrays/legacy-live-array.ts#L81)
+Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-live-array.ts:81](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/record-arrays/legacy-live-array.ts#L81)
 
 Whether this LiveArray has loaded. LiveArrays are always considered
 loaded once created.
@@ -2300,7 +2191,7 @@ loaded once created.
 isUpdating: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/-utils.ts:26](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/record-arrays/-utils.ts#L26)
+Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/-utils.ts:26](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/record-arrays/-utils.ts#L26)
 
 The flag to signal a `RecordArray` is currently loading data.
 Example
@@ -2314,9 +2205,7 @@ people.isUpdating; // true
 
 #### Inherited from
 
-```ts
-LegacyArray.isUpdating
-```
+`LegacyArray.isUpdating`
 
 ***
 
@@ -2330,9 +2219,7 @@ Gets or sets the length of the array. This is a number one higher than the highe
 
 #### Inherited from
 
-```ts
-LegacyArray.length
-```
+`LegacyArray.length`
 
 ***
 
@@ -2342,6 +2229,6 @@ LegacyArray.length
 modelName: TypeFromInstanceOrString<T>;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-live-array.ts:89](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/record-arrays/legacy-live-array.ts#L89)
+Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-live-array.ts:89](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/record-arrays/legacy-live-array.ts#L89)
 
 The resource type (`ResourceType`) whose records this LiveArray contains.

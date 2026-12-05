@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/cache/operations/types/UpdateResourceFieldOperation.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/cache/operations/types/UpdateResourceFieldOperation.md
 description: >-
   Cache operation passed to `cache.patch` that replaces the remote value of a
   single field on a persisted resource.
@@ -17,7 +16,7 @@ interface UpdateResourceFieldOperation extends Op {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:135](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/operations.ts#L135)
+Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:135](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/operations.ts#L135)
 
 Replaces the state of a field with a new state
 
@@ -33,7 +32,7 @@ Replaces the state of a field with a new state
 field: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:144](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/operations.ts#L144)
+Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:144](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/operations.ts#L144)
 
 The name of the field to update
 
@@ -45,7 +44,7 @@ The name of the field to update
 op: "update";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:136](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/operations.ts#L136)
+Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:136](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/operations.ts#L136)
 
 The name of the [operation](Op.md)
 
@@ -61,7 +60,7 @@ The name of the [operation](Op.md)
 record: PersistedResourceKey;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:140](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/operations.ts#L140)
+Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:140](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/operations.ts#L140)
 
 The cache key for the resource
 
@@ -73,6 +72,6 @@ The cache key for the resource
 value: Value;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:148](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/operations.ts#L148)
+Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:148](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/operations.ts#L148)
 
 The new value for the field

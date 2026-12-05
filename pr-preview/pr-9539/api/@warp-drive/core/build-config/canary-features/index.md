@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/build-config/canary-features.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/build-config/canary-features.md
 description: >-
   Build-time flags, such as `JSON_API_CACHE_VALIDATION_ERRORS`, that gate
   unreleased WarpDrive features for canary builds.
@@ -8,5 +7,5 @@ description: >-
 
 ## Variables
 
-* [ENFORCE\_STRICT\_RESOURCE\_FINALIZATION](variables/ENFORCE_STRICT_RESOURCE_FINALIZATION.md)
-* [JSON\_API\_CACHE\_VALIDATION\_ERRORS](variables/JSON_API_CACHE_VALIDATION_ERRORS.md)
+* [ENFORCE_STRICT_RESOURCE_FINALIZATION](variables/ENFORCE_STRICT_RESOURCE_FINALIZATION.md)
+* [JSON_API_CACHE_VALIDATION_ERRORS](variables/JSON_API_CACHE_VALIDATION_ERRORS.md)

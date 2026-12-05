@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/alien-signals/primitives/functions/readMemo.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/alien-signals/primitives/functions/readMemo.md
 description: >-
   Returns a memo's current result, recomputing it only when something it read
   changed.
@@ -12,7 +11,7 @@ description: >-
 function readMemo<T>(memo: MemoNode<T>): T;
 ```
 
-Defined in: [primitives.ts:307](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/alien-signals/src/primitives.ts#L307)
+Defined in: [primitives.ts:307](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/alien-signals/src/primitives.ts#L307)
 
 Returns the latest result of `memo`, running its function only if something it read changed
 since the last run. Inside another memo, that memo now depends on `memo`.

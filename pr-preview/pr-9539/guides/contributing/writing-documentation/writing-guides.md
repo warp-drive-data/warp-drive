@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/contributing/writing-documentation/writing-guides.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/contributing/writing-documentation/writing-guides.md
 description: >-
   How to write a tutorial, concept, or reference guide for the docs site, where
   the files live, and what frontmatter and tags shape the Markdown that coding
@@ -15,7 +14,7 @@ sections that share their tooling but not their rules: [Upgrading](/upgrading/) 
 
 ## Audience
 
-Of the [audiences](./index.md#know-your-audience) ***Warp*Drive**'s documentation serves, guides
+Of the [audiences](./index.md#know-your-audience) **_War&#x70;_&#x44;rive**'s documentation serves, guides
 are written for the ones still learning: technical evaluators deciding whether it fits, hobbyists
 trying it out, and new engineers picking up a codebase that already uses it. Assume no knowledge
 of the project's history and none of its concepts until the page introduces them. Existing users
@@ -36,7 +35,7 @@ A tutorial walks the reader through building something specific or completing a 
 state its prerequisites up front, show complete code at each step, and end with the result the
 reader should see. Use it when the reader needs to do something, such as setting up a project or
 wiring up their first request. Of the guide audiences, tutorials narrow to hobbyists and new
-engineers, who know their own stack but little about ***Warp*Drive**, so every step has to be
+engineers, who know their own stack but little about **_War&#x70;_&#x44;rive**, so every step has to be
 runnable as written. Concept and reference guides keep the full guide audience. Tutorials live in
 their own top-level [Tutorials](/guides/tutorials/) section (`guides/tutorials/`), above The
 Manual, the section holding the concept and reference guides, so a reader can find them without
@@ -45,7 +44,7 @@ knowing which concept they cover.
 ### Concept
 
 A concept guide explains what something is, why it exists, and how it fits with the rest of
-***Warp*Drive**. It must define the concept clearly, explain the problem it solves, and cross-link
+**_War&#x70;_&#x44;rive**. It must define the concept clearly, explain the problem it solves, and cross-link
 the related concepts and APIs it mentions. Use it when the reader needs to understand something
 before they can make good decisions about using it, such as how the cache or reactivity works.
 
@@ -144,7 +143,7 @@ factually wrong, etc.), don't delete or move it. Instead:
 
 ### Every page is dated and versioned
 
-Record the ***Warp*Drive**\* version and the date a page was written for near the top of the page,
+Record the **_War&#x70;_&#x44;rive**\* version and the date a page was written for near the top of the page,
 as a `<SinceBadge>` followed by the date (`YYYY-MM-DD`) it was authored or last meaningfully
 revised:
 

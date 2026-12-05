@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/schema/fields/types/LegacyAttributeField.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/schema/fields/types/LegacyAttributeField.md
 description: >-
   Legacy field schema of kind `attribute` for a primitive value whose `type`
   names a legacy transform a serializer may apply; LegacyMode only.
@@ -18,7 +17,7 @@ interface LegacyAttributeField {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1326](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L1326)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1370](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L1370)
 
 > \[!CAUTION]
 > This Field is LEGACY
@@ -45,7 +44,7 @@ is not guaranteed.
 kind: "attribute";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1332](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L1332)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1376](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L1376)
 
 The kind of field this is.
 
@@ -57,7 +56,7 @@ The kind of field this is.
 name: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1339](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L1339)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1383](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L1383)
 
 The name of the field.
 
@@ -66,10 +65,10 @@ The name of the field.
 ### options?
 
 ```ts
-optional options?: AttrOptions;
+options?: AttrOptions;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1379](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L1379)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1423](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L1423)
 
 Options to pass to the transform, if any
 
@@ -83,10 +82,10 @@ See [AttrOptions](AttrOptions.md) for more info.
 ### sourceKey?
 
 ```ts
-optional sourceKey?: string;
+sourceKey?: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1363](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L1363)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1407](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L1407)
 
 The name of the field as returned by the API
 and inserted into the [Cache](../../../cache/types/Cache.md) if it differs
@@ -114,9 +113,9 @@ This option is only needed when the value differs from name.
 ### type?
 
 ```ts
-optional type?: string | null;
+type?: string | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1370](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L1370)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:1414](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L1414)
 
 The name of the transform to use, if any

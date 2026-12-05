@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/relational-data/features/polymorphism.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/relational-data/features/polymorphism.md
 description: >-
   Define open or closed polymorphic relationships using the polymorphic,
   inverse, and as field options on Model or schema, and handle

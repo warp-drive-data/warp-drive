@@ -1,18 +1,17 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/build-config/deprecations/variables/ENABLE_LEGACY_SCHEMA_SERVICE.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/build-config/deprecations/variables/ENABLE_LEGACY_SCHEMA_SERVICE.md
 description: >-
   Deprecation flag that keeps the legacy schema service APIs, such as
   `registerSchemaDefinitionService`, enabled while warning when they are used.
 ---
 
-# &#x20;ENABLE\_LEGACY\_SCHEMA\_SERVICE&#x20;
+# &#x20;ENABLE_LEGACY_SCHEMA_SERVICE&#x20;
 
 ```ts
 const ENABLE_LEGACY_SCHEMA_SERVICE: boolean;
 ```
 
-Defined in: [warp-drive-packages/build-config/src/deprecations.ts:463](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/build-config/src/deprecations.ts#L463)
+Defined in: [warp-drive-packages/build-config/src/deprecations.ts:463](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/build-config/src/deprecations.ts#L463)
 
 When the flag is `true` (default), the legacy schema
 service features will be enabled on the store and

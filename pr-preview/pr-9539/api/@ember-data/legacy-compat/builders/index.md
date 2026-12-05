@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@ember-data/legacy-compat/builders.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@ember-data/legacy-compat/builders.md
 description: >-
   Deprecated request builders (`findAll`, `findRecord`, `query`, `queryRecord`,
   `saveRecord`) that move store method calls onto `store.request` while keeping

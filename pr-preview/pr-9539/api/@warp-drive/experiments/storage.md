@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/experiments/storage.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/experiments/storage.md
 description: >-
   Experimental reactive wrappers over localStorage, sessionStorage and the Cache
   API, with decorators such as `LocalResource` and `param` that bind class
@@ -15,7 +14,7 @@ description: >-
 
 ## Variables
 
-* [DEFAULT\_CACHE\_ID](variables/DEFAULT_CACHE_ID.md)
+* [DEFAULT_CACHE_ID](variables/DEFAULT_CACHE_ID.md)
 
 ## Functions
 

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/legacy/compat/utils/functions/configureMismatchReporter.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/legacy/compat/utils/functions/configureMismatchReporter.md
 description: >-
   Legacy migration helper that registers a callback invoked whenever
   `formattedId` or `formattedType` has to change the id or type it was given.
@@ -14,7 +13,7 @@ description: >-
 function configureMismatchReporter(fn: Reporter): void;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat/utils.ts:45](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/compat/utils.ts#L45)
+Defined in: [warp-drive-packages/legacy/src/compat/utils.ts:45](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/compat/utils.ts#L45)
 
 Configure a function to be called when an id or type
 changes during normalization. This is useful for instrumenting

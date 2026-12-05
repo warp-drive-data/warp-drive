@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/request/types/RemotelyAccessibleIdentifier.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/request/types/RemotelyAccessibleIdentifier.md
 description: >-
   A resource reference with a persisted `id` and `type` and an optional `lid`,
   which is enough for request builders to construct its url.
@@ -16,7 +15,7 @@ type RemotelyAccessibleIdentifier<T extends string = string> = {
 };
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:424](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L424)
+Defined in: [warp-drive-packages/core/src/types/request.ts:424](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L424)
 
 A minimal reference to a resource sufficient to build a URL for it,
 as accepted by the request builders.
@@ -35,7 +34,7 @@ as accepted by the request builders.
 id: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:428](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L428)
+Defined in: [warp-drive-packages/core/src/types/request.ts:428](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L428)
 
 the resource's persisted id
 
@@ -44,10 +43,10 @@ the resource's persisted id
 ### lid?
 
 ```ts
-optional lid?: string;
+lid?: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:436](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L436)
+Defined in: [warp-drive-packages/core/src/types/request.ts:436](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L436)
 
 the local identifier WarpDrive has assigned to the resource, if known
 
@@ -59,6 +58,6 @@ the local identifier WarpDrive has assigned to the resource, if known
 type: T;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:432](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L432)
+Defined in: [warp-drive-packages/core/src/types/request.ts:432](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L432)
 
 the resource's type

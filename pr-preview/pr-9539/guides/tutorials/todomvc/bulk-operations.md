@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/tutorials/todomvc/bulk-operations.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/tutorials/todomvc/bulk-operations.md
 description: >-
   Toggle or clear many todos with one request each, and update the cache
   yourself when the response doesn't say what changed.

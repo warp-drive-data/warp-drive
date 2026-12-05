@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/holodeck/mock/types/ResponseGenerator.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/holodeck/mock/types/ResponseGenerator.md
 description: >-
   Function passed to the Holodeck mock helpers that builds the response body,
   called only when recording a fixture.
@@ -12,7 +11,7 @@ description: >-
 type ResponseGenerator = () => Record<string, unknown>;
 ```
 
-Defined in: [mock.ts:51](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/packages/holodeck/src/mock.ts#L51)
+Defined in: [mock.ts:51](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/packages/holodeck/src/mock.ts#L51)
 
 ## Returns
 

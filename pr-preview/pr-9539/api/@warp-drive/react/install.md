@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/react/install.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/react/install.md
 description: >-
   Side-effect import that configures WarpDrive to use
   `@warp-drive/alien-signals` based reactivity, and registers React with it so
@@ -13,7 +12,7 @@ import '@warp-drive/react/install';
 
 This module is used to import and install a reactive signals implementation built on
 [`@warp-drive/alien-signals`](/api/@warp-drive/alien-signals/primitives/) that is capable of being integrated into React applications, allowing
-all of ***Warp*Drive**'s fine-grained reactive state to correctly update the rendered output
+all of **_War&#x70;_&#x44;rive**'s fine-grained reactive state to correctly update the rendered output
 of React applications.
 
 It should be included at the top of the application, as well as within any test setup that occurs for tests that use reactive

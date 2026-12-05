@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/legacy/compat/utils/functions/isEquivId.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/legacy/compat/utils/functions/isEquivId.md
 description: >-
   Legacy migration helper that reports whether two resource ids match after
   normalization, so `1` and `'1'` are equivalent.
@@ -14,7 +13,7 @@ description: >-
 function isEquivId(expected: string | number, actual: string | number | null): boolean;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/compat/utils.ts:263](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/compat/utils.ts#L263)
+Defined in: [warp-drive-packages/legacy/src/compat/utils.ts:263](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/compat/utils.ts#L263)
 
 Compares two IDs for strict equality, converting them to
 the format expected by the WarpDrive Cache to ensure

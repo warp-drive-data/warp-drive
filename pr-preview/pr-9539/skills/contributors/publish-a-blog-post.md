@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/skills/contributors/publish-a-blog-post.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/skills/contributors/publish-a-blog-post.md
 ---
 # Publish a Blog Post
 

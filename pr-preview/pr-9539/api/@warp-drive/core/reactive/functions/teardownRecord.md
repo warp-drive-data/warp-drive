@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/reactive/functions/teardownRecord.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/reactive/functions/teardownRecord.md
 description: >-
   Default store `teardownRecord` hook that destroys a `ReactiveResource` when
   the store releases it.
@@ -12,7 +11,7 @@ description: >-
 function teardownRecord(record: unknown): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/hooks.ts:64](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/reactive/-private/hooks.ts#L64)
+Defined in: [warp-drive-packages/core/src/reactive/-private/hooks.ts:64](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/reactive/-private/hooks.ts#L64)
 
 The store's default `teardownRecord` hook implementation, which asserts
 that `record` is a [ReactiveResource](../types/ReactiveResource.md) and invokes its `Destroy`

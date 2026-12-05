@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/symbols/variables/ResourceType.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/symbols/variables/ResourceType.md
 description: >-
   Alias of the `Type` symbol that a record type can declare to tell WarpDrive
   APIs its resource type for better type inference.
@@ -12,7 +11,7 @@ description: >-
 const ResourceType: "___(unique) Symbol($type)" = Type;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/symbols.ts:77](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/symbols.ts#L77)
+Defined in: [warp-drive-packages/core/src/types/symbols.ts:77](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/symbols.ts#L77)
 
 Symbol for the type of a resource.
 

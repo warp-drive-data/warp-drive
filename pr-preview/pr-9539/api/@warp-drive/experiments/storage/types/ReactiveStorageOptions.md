@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/experiments/storage/types/ReactiveStorageOptions.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/experiments/storage/types/ReactiveStorageOptions.md
 ---
 
 &#x20;
@@ -17,17 +16,17 @@ interface ReactiveStorageOptions {
 }
 ```
 
-Defined in: [warp-drive-packages/experiments/src/storage/storage.ts:7](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/experiments/src/storage/storage.ts#L7)
+Defined in: [warp-drive-packages/experiments/src/storage/storage.ts:7](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/experiments/src/storage/storage.ts#L7)
 
 ## Properties
 
 ### fallbackToMemory?
 
 ```ts
-optional fallbackToMemory?: boolean;
+fallbackToMemory?: boolean;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/storage/storage.ts:12](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/experiments/src/storage/storage.ts#L12)
+Defined in: [warp-drive-packages/experiments/src/storage/storage.ts:12](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/experiments/src/storage/storage.ts#L12)
 
 If true, falls back to in-memory storage when the underlying
 storage is unavailable (e.g., private browsing mode).
@@ -37,12 +36,12 @@ storage is unavailable (e.g., private browsing mode).
 ### onQuotaExceeded?
 
 ```ts
-optional onQuotaExceeded?: (key: string, value: string) => 
+onQuotaExceeded?: (key: string, value: string) => 
   | boolean
 | Promise<boolean>;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/storage/storage.ts:24](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/experiments/src/storage/storage.ts#L24)
+Defined in: [warp-drive-packages/experiments/src/storage/storage.ts:24](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/experiments/src/storage/storage.ts#L24)
 
 Called when a write fails due to quota exceeded.
 Return true to retry the write after freeing space.
@@ -67,10 +66,10 @@ Return true to retry the write after freeing space.
 ### updateOnQuotaExceeded?
 
 ```ts
-optional updateOnQuotaExceeded?: boolean;
+updateOnQuotaExceeded?: boolean;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/storage/storage.ts:18](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/experiments/src/storage/storage.ts#L18)
+Defined in: [warp-drive-packages/experiments/src/storage/storage.ts:18](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/experiments/src/storage/storage.ts#L18)
 
 If true, updates signal state even when writes fail due to quota.
 The onQuotaExceeded callback will be invoked before retrying.

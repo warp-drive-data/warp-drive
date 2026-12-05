@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/schema-dsl/functions/schemaObject.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/schema-dsl/functions/schemaObject.md
 description: >-
   Property decorator that compiles to a schema-object field, an inline embedded
   object whose shape is defined by an object schema.
@@ -12,7 +11,7 @@ description: >-
 function schemaObject(options: SchemaObjectOptions): (target: object, key: string) => void;
 ```
 
-Defined in: [fields/schema-object.ts:116](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/schema-dsl/src/fields/schema-object.ts#L116)
+Defined in: [fields/schema-object.ts:116](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/schema-dsl/src/fields/schema-object.ts#L116)
 
 **`Decorator`**
 

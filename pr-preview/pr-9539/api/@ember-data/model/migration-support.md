@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@ember-data/model/migration-support.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@ember-data/model/migration-support.md
 description: >-
   Legacy helpers (`withDefaults`, `registerDerivations`,
   `DelegatingSchemaService`, `WithLegacy`) for migrating from

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/requests/handlers.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/requests/handlers.md
 description: >-
   Write a Handler middleware that calls next and normalizes a REST response into
   a JSON:API document with dasherize and singularize so the cache can consume

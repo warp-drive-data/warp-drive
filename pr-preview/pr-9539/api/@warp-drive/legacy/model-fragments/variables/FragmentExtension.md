@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/legacy/model-fragments/variables/FragmentExtension.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/legacy/model-fragments/variables/FragmentExtension.md
 description: >-
   Legacy schema extension named `fragment` that adds the `Fragment` API to
   reactive objects migrated from `ModelFragments`.
@@ -18,7 +17,7 @@ const FragmentExtension: {
 };
 ```
 
-Defined in: [warp-drive-packages/legacy/src/model-fragments/extensions/fragment.ts:79](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/model-fragments/extensions/fragment.ts#L79)
+Defined in: [warp-drive-packages/legacy/src/model-fragments/extensions/fragment.ts:79](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/model-fragments/extensions/fragment.ts#L79)
 
 A schema extension that adds the [Fragment](../classes/Fragment.md) API to migrated
 `ModelFragments` object resources.

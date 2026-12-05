@@ -23,14 +23,14 @@ pnpm start
 
 :::
 
-Let's build the data layer of a TodoMVC app with ***Warp*Drive**.
+Let's build the data layer of a TodoMVC app with **_War&#x70;_&#x44;rive**.
 
-The starter ships the Ember UI and a local API. You write the ***Warp*Drive**
+The starter ships the Ember UI and a local API. You write the **_War&#x70;_&#x44;rive**
 part: requests, builders, one handler and a few cache updates. No models,
 adapters or serializers. Your first request renders todos in chapter 1. From
 chapter 4 on, each chapter adds one operation: create, edit, toggle, delete,
 then the bulk controls. Most chapters start with a problem every data layer has,
-and show how ***Warp*Drive** handles it.
+and show how **_War&#x70;_&#x44;rive** handles it.
 
 ## Chapters
 
@@ -48,7 +48,7 @@ and show how ***Warp*Drive** handles it.
 ## Before you start
 
 You should know TypeScript and have built something with Ember. You don't need
-to know ***Warp*Drive**.
+to know **_War&#x70;_&#x44;rive**.
 
 You need Node.js and [pnpm](https://pnpm.io/).
 
@@ -79,7 +79,7 @@ todomvc-ember/
     routes/       one per filter: index (All), active, completed
 ```
 
-The UI is done. You add ***Warp*Drive** calls to a few routes and components,
+The UI is done. You add **_War&#x70;_&#x44;rive** calls to a few routes and components,
 and each chapter tells you which.
 
 ## The API

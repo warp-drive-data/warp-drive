@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/rfcs/0008-reactive-resource-state.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/rfcs/0008-reactive-resource-state.md
 description: >-
   Proposes adding a reactive, read-only $state field to the PolarisMode defaults
   that reports a resource's lifecycle state (new, empty, deleted, dirty) and its

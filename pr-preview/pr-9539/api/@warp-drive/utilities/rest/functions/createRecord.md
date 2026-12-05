@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/rest/functions/createRecord.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/rest/functions/createRecord.md
 description: >-
   Builds a `POST` request that saves a newly created record, using REST-style
   URLs.
@@ -19,7 +18,7 @@ function createRecord(record: unknown, options?: ConstrainedRequestOptions): Cre
 function createRecord<T>(record: T, options?: ConstrainedRequestOptions): CreateRequestOptions<T>;
 ```
 
-Defined in: [-private/rest/save-record.ts:154](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/-private/rest/save-record.ts#L154)
+Defined in: [-private/rest/save-record.ts:154](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/-private/rest/save-record.ts#L154)
 
 Builds request options to create new record for resources,
 configured for the url, method and header expectations of most REST APIs.
@@ -84,7 +83,7 @@ const data = await store.request(options);
 function createRecord(record: unknown, options?: ConstrainedRequestOptions): CreateRequestOptions;
 ```
 
-Defined in: [-private/rest/save-record.ts:155](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/-private/rest/save-record.ts#L155)
+Defined in: [-private/rest/save-record.ts:155](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/-private/rest/save-record.ts#L155)
 
 Builds request options to create new record for resources,
 configured for the url, method and header expectations of most REST APIs.

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/testing/writing-mocks.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/testing/writing-mocks.md
 ---
 
 # Writing mocks

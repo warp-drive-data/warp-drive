@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/relational-data/configuration/many-to-none.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/relational-data/configuration/many-to-none.md
 description: >-
   Define a unidirectional many-to-none hasMany relationship with inverse null,
   for collections whose other side is too large to track, via Model, JSON

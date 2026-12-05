@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/json-api/classes/JSONAPICache.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/json-api/classes/JSONAPICache.md
 description: >-
   The JSON:API cache implementation: stores documents and normalized resources,
   tracks local, in-flight, and remote state, and manages relationships through
@@ -9,7 +8,7 @@ description: >-
 
 # &#x20;JSONAPICache
 
-Defined in: [-private/cache.ts:321](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L321)
+Defined in: [-private/cache.ts:322](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L322)
 
 ```ts
 import { JSONAPICache } from '@warp-drive/json-api';
@@ -32,7 +31,7 @@ strategy it uses.
 new JSONAPICache(capabilities: CacheCapabilitiesManager$1): JSONAPICache;
 ```
 
-Defined in: [-private/cache.ts:340](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L340)
+Defined in: [-private/cache.ts:341](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L341)
 
 #### Parameters
 
@@ -54,7 +53,7 @@ APIs for primary cache management functionality
 mutate(mutation: LocalRelationshipOperation): void;
 ```
 
-Defined in: [-private/cache.ts:635](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L635)
+Defined in: [-private/cache.ts:636](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L636)
 
 Update the "local" or "current" (unpersisted) state of the Cache
 
@@ -81,9 +80,7 @@ cache.mutate({
 
 #### Implementation of
 
-```ts
-Cache.mutate
-```
+`Cache.mutate`
 
 ***
 
@@ -95,7 +92,7 @@ patch(op:
   | Operation[]): void;
 ```
 
-Defined in: [-private/cache.ts:597](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L597)
+Defined in: [-private/cache.ts:598](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L598)
 
 Update the "remote" or "canonical" (persisted) state of the Cache
 by merging new information into the existing state.
@@ -126,9 +123,7 @@ cache.patch({
 
 #### Implementation of
 
-```ts
-Cache.patch
-```
+`Cache.patch`
 
 ***
 
@@ -151,7 +146,7 @@ peek(identifier: ResourceKey):
   | null;
 ```
 
-Defined in: [-private/cache.ts:700](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L700)
+Defined in: [-private/cache.ts:701](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L701)
 
 Peek resource data from the Cache.
 
@@ -208,9 +203,7 @@ const document = cache.peek(requestKey);
 
 ##### Implementation of
 
-```ts
-Cache.peek
-```
+`Cache.peek`
 
 #### Call Signature
 
@@ -220,7 +213,7 @@ peek(identifier: RequestKey):
   | null;
 ```
 
-Defined in: [-private/cache.ts:701](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L701)
+Defined in: [-private/cache.ts:702](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L702)
 
 Peek the Cache for the [document](../../core/types/spec/document/types/ResourceDocument.md) associated with a request.
 
@@ -239,9 +232,7 @@ the known document data, if any
 
 ##### Implementation of
 
-```ts
-Cache.peek
-```
+`Cache.peek`
 
 ***
 
@@ -264,7 +255,7 @@ peekRemoteState(identifier: ResourceKey):
   | null;
 ```
 
-Defined in: [-private/cache.ts:771](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L771)
+Defined in: [-private/cache.ts:772](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L772)
 
 Peek the remote resource data from the Cache.
 
@@ -288,9 +279,7 @@ const document = cache.peekRemoteState(requestKey);
 
 ##### Implementation of
 
-```ts
-Cache.peekRemoteState
-```
+`Cache.peekRemoteState`
 
 #### Call Signature
 
@@ -300,7 +289,7 @@ peekRemoteState(identifier: RequestKey):
   | null;
 ```
 
-Defined in: [-private/cache.ts:772](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L772)
+Defined in: [-private/cache.ts:773](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L773)
 
 Peek remote [document](../../core/types/spec/document/types/ResourceDocument.md) data for a request from the Cache.
 
@@ -321,9 +310,7 @@ the known document data, if any
 
 ##### Implementation of
 
-```ts
-Cache.peekRemoteState
-```
+`Cache.peekRemoteState`
 
 ***
 
@@ -335,7 +322,7 @@ peekRequest(identifier: RequestKey):
   | null;
 ```
 
-Defined in: [-private/cache.ts:844](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L844)
+Defined in: [-private/cache.ts:845](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L845)
 
 Peek the Cache for the existing request data associated with
 a cacheable request.
@@ -363,9 +350,7 @@ const doc = cache.peekRequest(requestKey);
 
 #### Implementation of
 
-```ts
-Cache.peekRequest
-```
+`Cache.peekRequest`
 
 ***
 
@@ -384,7 +369,7 @@ put<T extends ResourceMetaDocument>(doc: StructuredDataDocument<T>): ResourceMet
 put<T extends SingleResourceDocument>(doc: StructuredDataDocument<T>): SingleResourceDataDocument;
 ```
 
-Defined in: [-private/cache.ts:390](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L390)
+Defined in: [-private/cache.ts:391](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L391)
 
 Cache the response to a request
 
@@ -437,9 +422,7 @@ into the cache.
 
 ##### Implementation of
 
-```ts
-Cache.put
-```
+`Cache.put`
 
 #### Call Signature
 
@@ -447,7 +430,7 @@ Cache.put
 put<T extends CollectionResourceDocument>(doc: StructuredDataDocument<T>): CollectionResourceDataDocument;
 ```
 
-Defined in: [-private/cache.ts:391](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L391)
+Defined in: [-private/cache.ts:392](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L392)
 
 Cache the response to a request
 
@@ -500,9 +483,7 @@ into the cache.
 
 ##### Implementation of
 
-```ts
-Cache.put
-```
+`Cache.put`
 
 #### Call Signature
 
@@ -510,7 +491,7 @@ Cache.put
 put<T extends ResourceErrorDocument>(doc: StructuredErrorDocument<T>): ResourceErrorDocument;
 ```
 
-Defined in: [-private/cache.ts:392](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L392)
+Defined in: [-private/cache.ts:393](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L393)
 
 Cache the response to a request
 
@@ -563,9 +544,7 @@ into the cache.
 
 ##### Implementation of
 
-```ts
-Cache.put
-```
+`Cache.put`
 
 #### Call Signature
 
@@ -573,7 +552,7 @@ Cache.put
 put<T extends ResourceMetaDocument>(doc: StructuredDataDocument<T>): ResourceMetaDocument;
 ```
 
-Defined in: [-private/cache.ts:393](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L393)
+Defined in: [-private/cache.ts:394](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L394)
 
 Cache the response to a request
 
@@ -626,9 +605,7 @@ into the cache.
 
 ##### Implementation of
 
-```ts
-Cache.put
-```
+`Cache.put`
 
 ***
 
@@ -642,7 +619,7 @@ upsert(
 ): void | string[];
 ```
 
-Defined in: [-private/cache.ts:866](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L866)
+Defined in: [-private/cache.ts:867](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L867)
 
 Push resource data from a remote source into the cache for this identifier
 
@@ -680,9 +657,7 @@ cache.upsert(identifier, {
 
 #### Implementation of
 
-```ts
-Cache.upsert
-```
+`Cache.upsert`
 
 ## Resource Lifecycle
 
@@ -694,7 +669,7 @@ APIs that support management of resource data
 clientDidCreate(identifier: ResourceKey, options?: Record<string, Value>): Record<string, unknown>;
 ```
 
-Defined in: [-private/cache.ts:1003](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L1003)
+Defined in: [-private/cache.ts:1004](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L1004)
 
 \[LIFECYCLE] Signal to the cache that a new record has been instantiated on the client
 
@@ -723,9 +698,7 @@ cache.clientDidCreate(identifier, { name: 'Chris' });
 
 #### Implementation of
 
-```ts
-Cache.clientDidCreate
-```
+`Cache.clientDidCreate`
 
 ***
 
@@ -737,7 +710,7 @@ commitWasRejected(identifier:
   | ResourceKey[], errors?: ApiError[]): void;
 ```
 
-Defined in: [-private/cache.ts:1200](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L1200)
+Defined in: [-private/cache.ts:1203](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L1203)
 
 \[LIFECYCLE] Signals to the cache that a resource
 was update via a save transaction failed.
@@ -765,9 +738,7 @@ cache.commitWasRejected(identifier, errors);
 
 #### Implementation of
 
-```ts
-Cache.commitWasRejected
-```
+`Cache.commitWasRejected`
 
 ***
 
@@ -793,7 +764,7 @@ didCommit(committedIdentifier: ResourceKey, result:
   | null): SingleResourceDataDocument;
 ```
 
-Defined in: [-private/cache.ts:1108](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L1108)
+Defined in: [-private/cache.ts:1111](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L1111)
 
 \[LIFECYCLE] Signals to the cache that a resource
 was successfully updated as part of a save transaction.
@@ -821,9 +792,7 @@ cache.didCommit(identifier, result);
 
 ##### Implementation of
 
-```ts
-Cache.didCommit
-```
+`Cache.didCommit`
 
 #### Call Signature
 
@@ -833,7 +802,7 @@ didCommit(committedIdentifier: ResourceKey[], result:
   | null): SingleResourceDataDocument;
 ```
 
-Defined in: [-private/cache.ts:1112](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L1112)
+Defined in: [-private/cache.ts:1115](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L1115)
 
 \[LIFECYCLE] Signals to the cache that a set of resources
 was successfully updated as part of a save transaction that
@@ -858,9 +827,7 @@ a document in the cache format containing any updated data
 
 ##### Implementation of
 
-```ts
-Cache.didCommit
-```
+`Cache.didCommit`
 
 #### Call Signature
 
@@ -870,7 +837,7 @@ didCommit(committedIdentifier: ResourceKey[], result:
   | null): CollectionResourceDataDocument;
 ```
 
-Defined in: [-private/cache.ts:1116](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L1116)
+Defined in: [-private/cache.ts:1119](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L1119)
 
 \[LIFECYCLE] Signals to the cache that a set of resources
 was successfully updated as part of a save transaction that
@@ -895,9 +862,7 @@ a document in the cache format containing any updated data
 
 ##### Implementation of
 
-```ts
-Cache.didCommit
-```
+`Cache.didCommit`
 
 ***
 
@@ -907,7 +872,7 @@ Cache.didCommit
 unloadRecord(identifier: ResourceKey): void;
 ```
 
-Defined in: [-private/cache.ts:1225](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L1225)
+Defined in: [-private/cache.ts:1228](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L1228)
 
 \[LIFECYCLE] Signals to the cache that all data for a resource
 should be cleared.
@@ -932,9 +897,7 @@ cache.unloadRecord(identifier);
 
 #### Implementation of
 
-```ts
-Cache.unloadRecord
-```
+`Cache.unloadRecord`
 
 ***
 
@@ -946,7 +909,7 @@ willCommit(identifier:
   | ResourceKey[], _context: RequestContext | null): void;
 ```
 
-Defined in: [-private/cache.ts:1086](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L1086)
+Defined in: [-private/cache.ts:1089](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L1089)
 
 \[LIFECYCLE] Signals to the cache that a resource
 will be part of a save transaction.
@@ -974,9 +937,7 @@ cache.willCommit(identifier, context);
 
 #### Implementation of
 
-```ts
-Cache.willCommit
-```
+`Cache.willCommit`
 
 ## Resource Data
 
@@ -988,7 +949,7 @@ APIs that support granular field level management of resource data
 changedAttrs(identifier: ResourceKey): ChangedAttributesHash;
 ```
 
-Defined in: [-private/cache.ts:1540](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L1540)
+Defined in: [-private/cache.ts:1543](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L1543)
 
 Query the cache for the changed attributes of a resource: every unsaved
 mutation, as a `[before, after]` pair per field.
@@ -1025,9 +986,7 @@ const changes = cache.changedAttrs(identifier);
 
 #### Implementation of
 
-```ts
-Cache.changedAttrs
-```
+`Cache.changedAttrs`
 
 ***
 
@@ -1037,7 +996,7 @@ Cache.changedAttrs
 changedRelationships(identifier: ResourceKey): Map<string, RelationshipDiff>;
 ```
 
-Defined in: [-private/cache.ts:1685](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L1685)
+Defined in: [-private/cache.ts:1688](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L1688)
 
 Query the cache for the changes to relationships of a resource.
 
@@ -1079,9 +1038,7 @@ const comments = diffs.get('comments');
 
 #### Implementation of
 
-```ts
-Cache.changedRelationships
-```
+`Cache.changedRelationships`
 
 ***
 
@@ -1091,7 +1048,7 @@ Cache.changedRelationships
 getAttr(identifier: ResourceKey, attr: string | string[]): Value | undefined;
 ```
 
-Defined in: [-private/cache.ts:1313](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L1313)
+Defined in: [-private/cache.ts:1316](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L1316)
 
 Retrieve the data for an attribute from the cache
 with local mutations applied.
@@ -1119,9 +1076,7 @@ const zip = cache.getAttr(identifier, ['address', 'zip']);
 
 #### Implementation of
 
-```ts
-Cache.getAttr
-```
+`Cache.getAttr`
 
 ***
 
@@ -1133,7 +1088,7 @@ getRelationship(identifier: ResourceKey, field: string):
 | CollectionRelationship<ResourceKey>;
 ```
 
-Defined in: [-private/cache.ts:1744](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L1744)
+Defined in: [-private/cache.ts:1747](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L1747)
 
 Query the cache for the current state of a relationship property
 
@@ -1162,9 +1117,7 @@ const relationship = cache.getRelationship(identifier, 'comments');
 
 #### Implementation of
 
-```ts
-Cache.getRelationship
-```
+`Cache.getRelationship`
 
 ***
 
@@ -1174,7 +1127,7 @@ Cache.getRelationship
 getRemoteAttr(identifier: ResourceKey, attr: string | string[]): Value | undefined;
 ```
 
-Defined in: [-private/cache.ts:1365](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L1365)
+Defined in: [-private/cache.ts:1368](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L1368)
 
 Retrieve the remote data for an attribute from the cache
 
@@ -1200,9 +1153,7 @@ const name = cache.getRemoteAttr(identifier, 'name');
 
 #### Implementation of
 
-```ts
-Cache.getRemoteAttr
-```
+`Cache.getRemoteAttr`
 
 ***
 
@@ -1214,7 +1165,7 @@ getRemoteRelationship(identifier: ResourceKey, field: string):
 | CollectionRelationship<ResourceKey>;
 ```
 
-Defined in: [-private/cache.ts:1760](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L1760)
+Defined in: [-private/cache.ts:1763](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L1763)
 
 Query the cache for the remote state of a relationship property
 
@@ -1243,9 +1194,7 @@ const relationship = cache.getRemoteRelationship(identifier, 'comments');
 
 #### Implementation of
 
-```ts
-Cache.getRemoteRelationship
-```
+`Cache.getRemoteRelationship`
 
 ***
 
@@ -1255,7 +1204,7 @@ Cache.getRemoteRelationship
 hasChangedAttrs(identifier: ResourceKey): boolean;
 ```
 
-Defined in: [-private/cache.ts:1584](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L1584)
+Defined in: [-private/cache.ts:1587](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L1587)
 
 Query the cache for whether any mutated attributes exist
 
@@ -1279,9 +1228,7 @@ if (cache.hasChangedAttrs(identifier)) {
 
 #### Implementation of
 
-```ts
-Cache.hasChangedAttrs
-```
+`Cache.hasChangedAttrs`
 
 ***
 
@@ -1291,7 +1238,7 @@ Cache.hasChangedAttrs
 hasChangedRelationships(identifier: ResourceKey): boolean;
 ```
 
-Defined in: [-private/cache.ts:1702](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L1702)
+Defined in: [-private/cache.ts:1705](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L1705)
 
 Query the cache for whether any mutated relationships exist
 
@@ -1315,9 +1262,7 @@ if (cache.hasChangedRelationships(identifier)) {
 
 #### Implementation of
 
-```ts
-Cache.hasChangedRelationships
-```
+`Cache.hasChangedRelationships`
 
 ***
 
@@ -1327,7 +1272,7 @@ Cache.hasChangedRelationships
 rollbackAttrs(identifier: ResourceKey): string[];
 ```
 
-Defined in: [-private/cache.ts:1617](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L1617)
+Defined in: [-private/cache.ts:1620](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L1620)
 
 Tell the cache to discard any uncommitted mutations to attributes
 
@@ -1353,9 +1298,7 @@ const restoredKeys = cache.rollbackAttrs(identifier);
 
 #### Implementation of
 
-```ts
-Cache.rollbackAttrs
-```
+`Cache.rollbackAttrs`
 
 ***
 
@@ -1365,7 +1308,7 @@ Cache.rollbackAttrs
 rollbackRelationships(identifier: ResourceKey): string[];
 ```
 
-Defined in: [-private/cache.ts:1722](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L1722)
+Defined in: [-private/cache.ts:1725](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L1725)
 
 Tell the cache to discard any uncommitted mutations to relationships.
 
@@ -1393,9 +1336,7 @@ const restoredFields = cache.rollbackRelationships(identifier);
 
 #### Implementation of
 
-```ts
-Cache.rollbackRelationships
-```
+`Cache.rollbackRelationships`
 
 ***
 
@@ -1409,7 +1350,7 @@ setAttr(
 ): void;
 ```
 
-Defined in: [-private/cache.ts:1419](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L1419)
+Defined in: [-private/cache.ts:1422](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L1422)
 
 Mutate the data for an attribute in the cache
 
@@ -1441,9 +1382,7 @@ cache.setAttr(identifier, 'name', 'Chris');
 
 #### Implementation of
 
-```ts
-Cache.setAttr
-```
+`Cache.setAttr`
 
 ## Resource State
 
@@ -1455,7 +1394,7 @@ APIs that support managing Resource states
 getErrors(identifier: ResourceKey): ApiError[];
 ```
 
-Defined in: [-private/cache.ts:1800](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L1800)
+Defined in: [-private/cache.ts:1803](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L1803)
 
 Query the cache for any validation errors applicable to the given resource.
 
@@ -1477,9 +1416,7 @@ const errors = cache.getErrors(identifier);
 
 #### Implementation of
 
-```ts
-Cache.getErrors
-```
+`Cache.getErrors`
 
 ***
 
@@ -1489,7 +1426,7 @@ Cache.getErrors
 isDeleted(identifier: ResourceKey): boolean;
 ```
 
-Defined in: [-private/cache.ts:1855](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L1855)
+Defined in: [-private/cache.ts:1858](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L1858)
 
 Query the cache for whether a given resource is marked as deleted (but not
 necessarily persisted yet).
@@ -1514,9 +1451,7 @@ if (cache.isDeleted(identifier)) {
 
 #### Implementation of
 
-```ts
-Cache.isDeleted
-```
+`Cache.isDeleted`
 
 ***
 
@@ -1526,7 +1461,7 @@ Cache.isDeleted
 isDeletionCommitted(identifier: ResourceKey): boolean;
 ```
 
-Defined in: [-private/cache.ts:1874](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L1874)
+Defined in: [-private/cache.ts:1877](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L1877)
 
 Query the cache for whether a given resource has been deleted and that deletion
 has also been persisted.
@@ -1551,9 +1486,7 @@ if (cache.isDeletionCommitted(identifier)) {
 
 #### Implementation of
 
-```ts
-Cache.isDeletionCommitted
-```
+`Cache.isDeletionCommitted`
 
 ***
 
@@ -1563,7 +1496,7 @@ Cache.isDeletionCommitted
 isEmpty(identifier: ResourceKey): boolean;
 ```
 
-Defined in: [-private/cache.ts:1817](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L1817)
+Defined in: [-private/cache.ts:1820](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L1820)
 
 Query the cache for whether a given resource has any available data
 
@@ -1587,9 +1520,7 @@ if (cache.isEmpty(identifier)) {
 
 #### Implementation of
 
-```ts
-Cache.isEmpty
-```
+`Cache.isEmpty`
 
 ***
 
@@ -1599,7 +1530,7 @@ Cache.isEmpty
 isNew(identifier: ResourceKey): boolean;
 ```
 
-Defined in: [-private/cache.ts:1836](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L1836)
+Defined in: [-private/cache.ts:1839](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L1839)
 
 Query the cache for whether a given resource was created locally and not
 yet persisted.
@@ -1624,9 +1555,7 @@ if (cache.isNew(identifier)) {
 
 #### Implementation of
 
-```ts
-Cache.isNew
-```
+`Cache.isNew`
 
 ***
 
@@ -1636,7 +1565,7 @@ Cache.isNew
 setIsDeleted(identifier: ResourceKey, isDeleted: boolean): void;
 ```
 
-Defined in: [-private/cache.ts:1782](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L1782)
+Defined in: [-private/cache.ts:1785](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L1785)
 
 Update the cache state for the given resource to be marked
 as locally deleted, or remove such a mark.
@@ -1665,9 +1594,7 @@ cache.setIsDeleted(identifier, true);
 
 #### Implementation of
 
-```ts
-Cache.setIsDeleted
-```
+`Cache.setIsDeleted`
 
 ## Other
 
@@ -1677,12 +1604,10 @@ Cache.setIsDeleted
 version: "2";
 ```
 
-Defined in: [-private/cache.ts:327](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/json-api/src/-private/cache.ts#L327)
+Defined in: [-private/cache.ts:328](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/json-api/src/-private/cache.ts#L328)
 
 The Cache Version that this implementation implements.
 
 #### Implementation of
 
-```ts
-Cache.version
-```
+`Cache.version`

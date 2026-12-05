@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@ember-data/rest/request.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@ember-data/rest/request.md
 description: >-
   Legacy alias re-exporting request builders from `@warp-drive/utilities/rest`
   that produce fetch options with * stable, camelCase pluralized REST URLs. *
@@ -12,7 +11,7 @@ description: >-
 `@ember-data/rest` is a legacy package. New code should use [`@warp-drive/utilities/rest`](/api/@warp-drive/utilities/rest/) instead.
 :::
 
-This package provides utilities for working with **REST**ful APIs with [*Ember***Data**](https://github.com/warp-drive-data/warp-drive/).
+This package provides utilities for working with **REST**ful APIs with [*Ember*__Data__](https://github.com/warp-drive-data/warp-drive/).
 
 ## Usage
 

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core-types/spec/json-api-raw.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core-types/spec/json-api-raw.md
 description: >-
   Legacy alias re-exporting `@warp-drive/core/types/spec/json-api-raw`, the raw
   {json:api} resource, link, and meta types; new code should import from there.

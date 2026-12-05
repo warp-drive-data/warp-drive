@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/requests/typing-requests.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/requests/typing-requests.md
 description: >-
   Type request responses in builders with withResponseType and
   withReactiveResponse, without casting, including the ReactiveDataDocument
@@ -57,6 +56,13 @@ export default <template>
   </Request>
 </template>;
 ```
+
+## Typing Arguments and Partial Responses
+
+A builder's arguments and a partial response, such as a preview that loads a few fields, should
+each be derived from the resource's one source type with `Pick`, `Mask`, `Partial` and
+`WithPartial`, so they can't drift from it. See
+[Narrowing Types From One Source](../schemas/narrowing-types.md).
 
 ## Typing Reactive Responses
 

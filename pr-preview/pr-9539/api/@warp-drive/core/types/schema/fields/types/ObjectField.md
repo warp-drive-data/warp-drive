@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/schema/fields/types/ObjectField.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/schema/fields/types/ObjectField.md
 description: >-
   Field schema of kind `object` for a plain object of primitive values,
   optionally passed as a whole through a registered transformation.
@@ -18,7 +17,7 @@ interface ObjectField {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:507](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L507)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:507](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L507)
 
 Represents a field whose value is an object
 with keys pointing to values that are primitive
@@ -36,7 +35,7 @@ use 'schema-object' instead.
 kind: "object";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:513](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L513)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:513](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L513)
 
 The kind of field this is.
 
@@ -48,7 +47,7 @@ The kind of field this is.
 name: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:520](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L520)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:520](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L520)
 
 The name of the field.
 
@@ -57,13 +56,13 @@ The name of the field.
 ### options?
 
 ```ts
-optional options?: {
+options?: {
   [key: string]: Value | undefined;
   objectExtensions?: string[];
 };
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:562](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L562)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:562](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L562)
 
 Options to pass to the transform, if any
 
@@ -79,7 +78,7 @@ schema.
 #### objectExtensions?
 
 ```ts
-optional objectExtensions?: string[];
+objectExtensions?: string[];
 ```
 
 ::: warning ⚠️ Dangerous Feature Ahead
@@ -88,7 +87,7 @@ optional objectExtensions?: string[];
 Configures which extensions this object should use.
 
 Extensions are registered with the store's schema service
-via [SchemaService.CAUTION\_MEGA\_DANGER\_ZONE\_registerExtension](../../schema-service/types/SchemaService.md#caution_mega_danger_zone_registerextension)
+via [SchemaService.CAUTION_MEGA_DANGER_ZONE_registerExtension](../../schema-service/types/SchemaService.md#caution_mega_danger_zone_registerextension)
 
 Extensions should only be used for temporary enhancements
 to objects to support migrating away from deprecated patterns
@@ -99,10 +98,10 @@ like custom getters, computeds, and methods
 ### sourceKey?
 
 ```ts
-optional sourceKey?: string;
+sourceKey?: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:544](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L544)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:544](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L544)
 
 The name of the field as returned by the API
 and inserted into the [Cache](../../../cache/types/Cache.md) if it differs
@@ -130,10 +129,10 @@ This option is only needed when the value differs from name.
 ### type?
 
 ```ts
-optional type?: string;
+type?: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:552](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L552)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:552](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L552)
 
 The name of a transform to pass the entire object
 through before displaying or serializing it.

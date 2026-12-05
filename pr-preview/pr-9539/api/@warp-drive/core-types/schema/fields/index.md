@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core-types/schema/fields.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core-types/schema/fields.md
 description: >-
   Legacy alias re-exporting `@warp-drive/core/types/schema/fields`, the field
   and resource schema types; new code should import from there.

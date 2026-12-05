@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/schema-dsl/types/BelongsToOptions.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/schema-dsl/types/BelongsToOptions.md
 description: >-
   Options for the legacy `@belongsTo` decorator that describe the related type,
   inverse, async and polymorphic behavior, and `sourceKey`.
@@ -19,7 +18,7 @@ interface BelongsToOptions {
 }
 ```
 
-Defined in: [fields/belongs-to.ts:12](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/schema-dsl/src/fields/belongs-to.ts#L12)
+Defined in: [fields/belongs-to.ts:12](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/schema-dsl/src/fields/belongs-to.ts#L12)
 
 Options accepted by the [belongsTo](../functions/belongsTo.md) decorator.
 
@@ -28,10 +27,10 @@ Options accepted by the [belongsTo](../functions/belongsTo.md) decorator.
 ### as?
 
 ```ts
-optional as?: string;
+as?: string;
 ```
 
-Defined in: [fields/belongs-to.ts:51](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/schema-dsl/src/fields/belongs-to.ts#L51)
+Defined in: [fields/belongs-to.ts:51](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/schema-dsl/src/fields/belongs-to.ts#L51)
 
 If this field is polymorphic, the trait or abstract type that this
 resource implements.
@@ -41,10 +40,10 @@ resource implements.
 ### async?
 
 ```ts
-optional async?: boolean;
+async?: boolean;
 ```
 
-Defined in: [fields/belongs-to.ts:34](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/schema-dsl/src/fields/belongs-to.ts#L34)
+Defined in: [fields/belongs-to.ts:34](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/schema-dsl/src/fields/belongs-to.ts#L34)
 
 Whether the relationship is async. Compiles onto the
 [LegacyBelongsToField](../../core/types/schema/fields/types/LegacyBelongsToField.md)'s `options.async`, defaulting to `false`.
@@ -57,7 +56,7 @@ Whether the relationship is async. Compiles onto the
 inverse: string | null;
 ```
 
-Defined in: [fields/belongs-to.ts:26](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/schema-dsl/src/fields/belongs-to.ts#L26)
+Defined in: [fields/belongs-to.ts:26](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/schema-dsl/src/fields/belongs-to.ts#L26)
 
 The name of the inverse field on the related resource, or `null` if
 the relationship is unidirectional.
@@ -67,10 +66,10 @@ the relationship is unidirectional.
 ### polymorphic?
 
 ```ts
-optional polymorphic?: boolean;
+polymorphic?: boolean;
 ```
 
-Defined in: [fields/belongs-to.ts:43](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/schema-dsl/src/fields/belongs-to.ts#L43)
+Defined in: [fields/belongs-to.ts:43](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/schema-dsl/src/fields/belongs-to.ts#L43)
 
 Whether this field satisfies a polymorphic relationship on another
 resource, meaning it can point to multiple types of resources so long
@@ -81,10 +80,10 @@ as they implement the trait or abstract type named by `type`.
 ### sourceKey?
 
 ```ts
-optional sourceKey?: string;
+sourceKey?: string;
 ```
 
-Defined in: [fields/belongs-to.ts:59](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/schema-dsl/src/fields/belongs-to.ts#L59)
+Defined in: [fields/belongs-to.ts:59](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/schema-dsl/src/fields/belongs-to.ts#L59)
 
 The name of the field as returned by the API, if it differs from the
 decorated property's name.
@@ -97,6 +96,6 @@ decorated property's name.
 type: string;
 ```
 
-Defined in: [fields/belongs-to.ts:18](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/schema-dsl/src/fields/belongs-to.ts#L18)
+Defined in: [fields/belongs-to.ts:18](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/schema-dsl/src/fields/belongs-to.ts#L18)
 
 The name of the related resource's `type`.

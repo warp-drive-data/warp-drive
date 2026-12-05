@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core-types/spec/error.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core-types/spec/error.md
 description: >-
   Legacy alias re-exporting `@warp-drive/core/types/spec/error`, the {json:api}
   error object type; new code should import from there.

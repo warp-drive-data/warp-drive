@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@ember-data/request-utils/classes/LifetimesService.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@ember-data/request-utils/classes/LifetimesService.md
 ---
 
 &#x20;
@@ -11,7 +10,7 @@ url: >-
 
 # &#x20;LifetimesService
 
-Defined in: [index.ts:21](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/packages/request-utils/src/index.ts#L21)
+Defined in: [index.ts:21](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/packages/request-utils/src/index.ts#L21)
 
 ## Extends
 
@@ -25,7 +24,7 @@ Defined in: [index.ts:21](https://github.com/warp-drive-data/warp-drive/blob/517
 new LifetimesService(config: PolicyConfig): LifetimesService;
 ```
 
-Defined in: [index.ts:22](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/packages/request-utils/src/index.ts#L22)
+Defined in: [index.ts:22](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/packages/request-utils/src/index.ts#L22)
 
 #### Parameters
 
@@ -39,6 +38,4 @@ Defined in: [index.ts:22](https://github.com/warp-drive-data/warp-drive/blob/517
 
 #### Overrides
 
-```ts
-DefaultCachePolicy.constructor
-```
+`DefaultCachePolicy.constructor`

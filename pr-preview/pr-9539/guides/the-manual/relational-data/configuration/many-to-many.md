@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/relational-data/configuration/many-to-many.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/relational-data/configuration/many-to-many.md
 description: >-
   Define a bidirectional many-to-many hasMany relationship with a managed
   inverse, or split it into two many-to-none collections, via Model, JSON

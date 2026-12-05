@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/legacy/model/functions/instantiateRecord.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/legacy/model/functions/instantiateRecord.md
 description: >-
   Legacy store hook that creates a `Model` instance for a resource key using the
   `Model` class registered for its type.
@@ -20,7 +19,7 @@ function instantiateRecord(
 ): Model;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/model/-private/hooks.ts:23](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/model/-private/hooks.ts#L23)
+Defined in: [warp-drive-packages/legacy/src/model/-private/hooks.ts:23](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/model/-private/hooks.ts#L23)
 
 The `instantiateRecord` hook implementation for use with `Model`. Pass
 this to your store's `instantiateRecord` method when configuring the
@@ -37,6 +36,10 @@ store to use `Model` for schema/record instantiation.
 [`ResourceKey`](../../../core/types/identifier/types/ResourceKey.md)
 
 ### createRecordArgs?
+
+{
+\[`key`: `string`]: `unknown`;
+}
 
 ## Returns
 

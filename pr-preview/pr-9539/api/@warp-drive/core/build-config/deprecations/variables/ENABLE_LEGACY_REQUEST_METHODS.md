@@ -1,18 +1,17 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/build-config/deprecations/variables/ENABLE_LEGACY_REQUEST_METHODS.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/build-config/deprecations/variables/ENABLE_LEGACY_REQUEST_METHODS.md
 description: >-
   Deprecation flag for store request methods like `findRecord`, `query`, and
   `saveRecord` that bypass `store.request()`; `false` strips them.
 ---
 
-# &#x20;ENABLE\_LEGACY\_REQUEST\_METHODS&#x20;
+# &#x20;ENABLE_LEGACY_REQUEST_METHODS&#x20;
 
 ```ts
 const ENABLE_LEGACY_REQUEST_METHODS: boolean;
 ```
 
-Defined in: [warp-drive-packages/build-config/src/deprecations.ts:553](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/build-config/src/deprecations.ts#L553)
+Defined in: [warp-drive-packages/build-config/src/deprecations.ts:553](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/build-config/src/deprecations.ts#L553)
 
 Deprecates all the methods that lead to making requests that don't directly
 use `store.request()` or `manager.request()`.

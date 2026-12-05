@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/contributing/writing-documentation/writing-agent-skills.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/contributing/writing-documentation/writing-agent-skills.md
 description: >-
   How to add or change a skill in @warp-drive/memory-alpha so coding agents find
   and follow it, including the routing tables, file rules, and checks.
@@ -10,7 +9,7 @@ description: >-
 
 How to add or change a skill in [`@warp-drive/memory-alpha`](https://github.com/warp-drive-data/warp-drive/blob/main/warp-drive-packages/memory-alpha/README.md),
 the package of plain-markdown instructions that AI coding agents read when they work in this repo
-or in an app that depends on ***Warp*Drive**. The same files are published for humans at
+or in an app that depends on **_War&#x70;_&#x44;rive**. The same files are published for humans at
 [/skills](/skills/).
 
 ## Audience
@@ -21,7 +20,7 @@ are being told. Write for the agent. It has the repo in front of it and no conve
 so give it the rule, the reason, and the exact place to look, and nothing it can read for itself.
 If the skill is in `skills/contributors/`, assume the agent is working inside this repo and knows
 its layout. If it is in a consumer directory such as `skills/schemas/` or `skills/requests/`,
-assume the agent is in an app that depends on ***Warp*Drive** and knows only the public API.
+assume the agent is in an app that depends on **_War&#x70;_&#x44;rive** and knows only the public API.
 
 ## How agents reach a skill
 
@@ -29,7 +28,7 @@ Agents do not browse the package. Each agent surface in the repo (`AGENTS.md`, w
 and `GEMINI.md` import, plus the Copilot and Cursor pointer files) tells the agent to open one
 routing table and read only the row that matches its task:
 
-* `skills/contributors/index.md` routes agents contributing to ***Warp*Drive** itself.
+* `skills/contributors/index.md` routes agents contributing to **_War&#x70;_&#x44;rive** itself.
 * `skills/index.md` routes agents consuming `@warp-drive/*` packages in an app.
 
 A skill that is not in the right table does not exist as far as agents are concerned. Adding a

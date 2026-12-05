@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/classes/ConfiguredStore.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/classes/ConfiguredStore.md
 description: >-
   Central coordinator that connects requests for data with schemas, the cache
   and reactivity.
@@ -8,20 +7,20 @@ description: >-
 
 # &#x20;ConfiguredStore\<T *extends* { `cache`: [`Cache`](../types/cache/types/Cache.md); }, Policy *extends* [`CachePolicy`](../types/CachePolicy.md) = [`CachePolicy`](../types/CachePolicy.md)>
 
-Defined in: [warp-drive-packages/core/src/index.ts:152](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/index.ts#L152)
+Defined in: [warp-drive-packages/core/src/index.ts:152](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/index.ts#L152)
 
 ```ts
 import { Store } from '@warp-drive/core';
 ```
 
-The `Store` is the central piece of the ***Warp*Drive** experience. It connects
+The `Store` is the central piece of the **_War&#x70;_&#x44;rive** experience. It connects
 requests for data with schemas, caching and reactivity.
 
 The [Setup](/guides/configuration/#configure-the-store) guide shows how to configure
 one, and [Making Requests](/guides/the-manual/requests/) shows how to request data
 through it.
 
-While it's easy to use ***just*** ***Warp*Drive**'s request management, most projects will find they
+While it's easy to use ***just*** **_War&#x70;_&#x44;rive**'s request management, most projects will find they
 require far more than basic fetch management. For this reason it's often best to start with a `Store`
 even when you aren't sure yet.
 
@@ -58,7 +57,7 @@ is possible.
 createCache(capabilities: CacheCapabilitiesManager): T["cache"];
 ```
 
-Defined in: [warp-drive-packages/core/src/index.ts:164](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/index.ts#L164)
+Defined in: [warp-drive-packages/core/src/index.ts:164](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/index.ts#L164)
 
 Instantiation hook allowing applications or addons to configure the store
 to utilize a custom Cache implementation.
@@ -94,7 +93,7 @@ createRecord<T>(
 ): T;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1918](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L1918)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1919](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L1919)
 
 Creates a new record in the current store.
 
@@ -202,7 +201,7 @@ createRecord(
 ): unknown;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1919](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L1919)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1920](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L1920)
 
 Creates a new record in the current store.
 
@@ -302,7 +301,7 @@ a record in the "isNew" state
 createSchemaService(): SchemaService;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:477](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L477)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:478](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L478)
 
 This hook enables an app to supply a SchemaService
 for use when information about a resource's schema needs
@@ -374,7 +373,7 @@ to sourcing a schema from available models if no schema is found.
 deleteRecord<T>(record: T): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2003](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L2003)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2004](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L2004)
 
 For symmetry, a record can be deleted via the store.
 
@@ -418,7 +417,7 @@ store.deleteRecord(post);
 findAll<T>(type: TypeFromInstance<T>, options?: BaseFinderOptions): Promise<LegacyLiveArray<T>>;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1167](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L1167)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1168](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L1168)
 
 `findAll` asks the adapter's `findAll` method to find the records for the
 given type, and returns a promise which will resolve with all records of
@@ -631,7 +630,7 @@ use [Store.request](Store.md#request) instead
 findAll(type: string, options?: BaseFinderOptions): Promise<LegacyLiveArray<unknown>>;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1169](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L1169)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1170](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L1170)
 
 ##### Parameters
 
@@ -667,7 +666,7 @@ findRecord<T>(
 ): Promise<T>;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:981](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L981)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:982](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L982)
 
 This method returns a record for a given identifier or type and id combination.
 
@@ -1075,7 +1074,7 @@ findRecord(
 ): Promise<unknown>;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:983](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L983)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:984](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L984)
 
 ##### Parameters
 
@@ -1107,7 +1106,7 @@ Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:983](h
 findRecord<T>(resource: ResourceIdentifierObject<TypeFromInstance<T>>, options?: FindRecordOptions): Promise<T>;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:985](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L985)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:986](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L986)
 
 ##### Type Parameters
 
@@ -1141,7 +1140,7 @@ Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:985](h
 findRecord(resource: ResourceIdentifierObject, options?: FindRecordOptions): Promise<unknown>;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:987](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L987)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:988](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L988)
 
 ##### Parameters
 
@@ -1173,7 +1172,7 @@ getReference(resource:
   | ResourceIdentifierObject, id: string | number): RecordReference;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1369](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L1369)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1370](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L1370)
 
 Get the reference for the specified record.
 
@@ -1242,7 +1241,7 @@ use [Store.request](Store.md#request) for loading and [Store.cache](Store.md#cac
 getRequestStateService(): RequestStateService;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1675](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L1675)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1676](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L1676)
 
 Retrieve the RequestStateService instance
 associated with this Store.
@@ -1266,7 +1265,7 @@ that have been initiated for a given identifier.
 getSchemaDefinitionService(): SchemaService;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:491](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L491)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:492](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L492)
 
 DEPRECATED - Use the property `store.schema` instead.
 
@@ -1296,7 +1295,7 @@ instantiateRecord<T>(identifier: ResourceKey, createRecordArgs: {
 }): unknown;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:407](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L407)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:408](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L408)
 
 A hook which an app or addon may implement. Called when
 the Store is attempting to create a Record Instance for
@@ -1342,6 +1341,10 @@ The Resource CacheKey
 
 ##### createRecordArgs
 
+{
+\[`key`: `string`]: `unknown`;
+}
+
 An object containing any properties passed to `store.createRecord`
 
 #### Returns
@@ -1369,7 +1372,7 @@ modelFor(type: string): ModelSchema;
 modelFor<T>(type: TypeFromInstance<T>): ModelSchema<T>;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1391](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L1391)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1392](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L1392)
 
 Returns the schema for a particular resource type (modelName).
 
@@ -1419,7 +1422,7 @@ use [Store.schema](Store.md#schema) instead
 modelFor(type: string): ModelSchema;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1393](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L1393)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1394](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L1394)
 
 ##### Parameters
 
@@ -1452,7 +1455,7 @@ peekAll(type: string): LegacyLiveArray;
 peekAll<T>(type: TypeFromInstance<T>): LegacyLiveArray<T>;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2139](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L2139)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2140](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L2140)
 
 This method returns the [LegacyLiveArray](../reactive/types/LegacyLiveArray.md) that contains all of the
 known records for a given type in the store. Each ResourceType has only
@@ -1497,7 +1500,7 @@ the name of the resource
 peekAll(type: string): LegacyLiveArray;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2140](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L2140)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2141](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L2141)
 
 This method returns the [LegacyLiveArray](../reactive/types/LegacyLiveArray.md) that contains all of the
 known records for a given type in the store. Each ResourceType has only
@@ -1547,7 +1550,7 @@ peekRecord(identifier: ResourceIdentifierObject): unknown;
 peekRecord<T>(type: TypeFromInstance<T>, id: string | number): T | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2085](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L2085)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2086](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L2086)
 
 Get a record by a given type and ID without triggering a fetch.
 
@@ -1618,7 +1621,7 @@ optional only if the first param is a ResourceIdentifier, else the string id of 
 peekRecord(type: string, id: string | number): unknown;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2086](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L2086)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2087](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L2087)
 
 Get a record by a given type and ID without triggering a fetch.
 
@@ -1683,7 +1686,7 @@ optional only if the first param is a ResourceIdentifier, else the string id of 
 peekRecord<T>(identifier: ResourceIdentifierObject<TypeFromInstance<T>>): T | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2087](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L2087)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2088](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L2088)
 
 Get a record by a given type and ID without triggering a fetch.
 
@@ -1746,7 +1749,7 @@ post.id; // '1'
 peekRecord(identifier: ResourceIdentifierObject): unknown;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2088](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L2088)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2089](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L2089)
 
 Get a record by a given type and ID without triggering a fetch.
 
@@ -1815,7 +1818,7 @@ push(data: CollectionResourceDocument): unknown[];
 push(data: EmptyResourceDocument): null;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2346](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L2346)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2347](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L2347)
 
 Push some data for a given type into the store.
 
@@ -1980,7 +1983,7 @@ the primary record(s) that created or updated.
 push<T>(data: SingleResourceDocument<TypeFromInstance<T>>): T;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2347](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L2347)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2348](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L2348)
 
 Push some data for a given type into the store.
 
@@ -2151,7 +2154,7 @@ the primary record(s) that created or updated.
 push(data: SingleResourceDocument): unknown;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2348](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L2348)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2349](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L2349)
 
 Push some data for a given type into the store.
 
@@ -2316,7 +2319,7 @@ the primary record(s) that created or updated.
 push<T>(data: CollectionResourceDocument<TypeFromInstance<T>>): T[];
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2349](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L2349)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2350](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L2350)
 
 Push some data for a given type into the store.
 
@@ -2487,7 +2490,7 @@ the primary record(s) that created or updated.
 push(data: CollectionResourceDocument): unknown[];
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2350](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L2350)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2351](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L2351)
 
 Push some data for a given type into the store.
 
@@ -2673,7 +2676,7 @@ query<T>(
 ): Promise<LegacyQueryArray<T>>;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1221](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L1221)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1222](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L1222)
 
 This method delegates a query to the adapter. This is the one place where
 adapter-level semantics are exposed to the application.
@@ -2768,7 +2771,7 @@ query(
 ): Promise<LegacyQueryArray<unknown>>;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1223](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L1223)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1224](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L1224)
 
 ##### Parameters
 
@@ -2821,7 +2824,7 @@ queryRecord<T>(
 ): Promise<T | null>;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1327](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L1327)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1328](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L1328)
 
 This method makes a request for one record, where the `id` is not known
 beforehand (if the `id` is known, use [findRecord](Store.md#findrecord)
@@ -2967,7 +2970,7 @@ queryRecord(
 ): Promise<unknown>;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1329](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L1329)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1330](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L1330)
 
 ##### Parameters
 
@@ -3001,7 +3004,7 @@ Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1329](
 registerSchema(schema: SchemaService): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:599](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L599)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:600](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L600)
 
 DEPRECATED - Use `createSchemaService` instead.
 
@@ -3075,7 +3078,7 @@ export default class extends Store {
 registerSchemaDefinitionService(schema: SchemaService): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:545](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L545)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:546](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L546)
 
 DEPRECATED - Use `createSchemaService` instead.
 
@@ -3149,7 +3152,7 @@ export default class extends Store {
 request<RT>(requestConfig: StoreRequestInput<RT>): Future<RT>;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1786](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L1786)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1787](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L1787)
 
 ::: tip 💡 For a more complete overview see the [Request Guide](/guides/the-manual/requests/)
 :::
@@ -3266,7 +3269,7 @@ content.data; // ReactiveResource, typed from the builder's response type
 saveRecord<T>(record: T, options?: Record<string, unknown>): Promise<T>;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1406](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L1406)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1407](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L1407)
 
 Trigger a save for a Record.
 
@@ -3312,7 +3315,7 @@ use [Store.request](Store.md#request) instead
 teardownRecord(record: unknown): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:418](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L418)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:419](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L419)
 
 A hook which an app or addon may implement. Called when
 the Store is destroying a Record Instance. This hook should
@@ -3348,7 +3351,7 @@ unloadAll(type?: string): void;
 unloadAll<T>(type: TypeFromInstance<T>): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2168](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L2168)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2169](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L2169)
 
 This method unloads all records in the store.
 It schedules unloading to happen during the next run loop.
@@ -3388,7 +3391,7 @@ the name of the resource
 unloadAll(type?: string): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2169](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L2169)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2170](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L2170)
 
 This method unloads all records in the store.
 It schedules unloading to happen during the next run loop.
@@ -3424,7 +3427,7 @@ the name of the resource
 unloadRecord<T>(record: T): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2034](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L2034)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2035](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L2035)
 
 For symmetry, a record can be unloaded via the store.
 This will cause the record to be destroyed and freed up for garbage collection.
@@ -3464,7 +3467,7 @@ store.unloadRecord(post);
 readonly cacheKeyManager: CacheKeyManager;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1475](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L1475)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1476](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L1476)
 
 Provides access to the CacheKeyManager
 for this store.
@@ -3485,7 +3488,7 @@ or request.
 lifetimes: Policy;
 ```
 
-Defined in: [warp-drive-packages/core/src/index.ts:162](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/index.ts#L162)
+Defined in: [warp-drive-packages/core/src/index.ts:162](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/index.ts#L162)
 
 A Property which an App may set to provide a CachePolicy
 to control when a cached request becomes stale.
@@ -3524,7 +3527,7 @@ store.lifetimes = {
 readonly notifications: NotificationManager;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1445](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L1445)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1446](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L1446)
 
 Provides access to the [NotificationManager](../store/types/NotificationManager.md) associated
 with this Store instance.
@@ -3544,7 +3547,7 @@ changes to the cache.
 requestManager: RequestManager;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1497](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L1497)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1498](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L1498)
 
 Provides access to the [RequestManager](RequestManager.md) instance associated
 with this Store instance.
@@ -3577,7 +3580,7 @@ class AppStore extends Store {
 get cache(): ReturnType<this["createCache"]>;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2399](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L2399)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:2400](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L2400)
 
 Returns the cache instance associated to this Store, instantiates the Cache
 if necessary via `Store.createCache`
@@ -3600,7 +3603,7 @@ if necessary via `Store.createCache`
 get identifierCache(): CacheKeyManager;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1580](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L1580)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1581](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L1581)
 
 ##### Deprecated
 
@@ -3624,7 +3627,7 @@ use [Store.cacheKeyManager](#cachekeymanager)
 get schema(): ReturnType<this["createSchemaService"]>;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1456](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/store-service.ts#L1456)
+Defined in: [warp-drive-packages/core/src/store/-private/store-service.ts:1457](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/store-service.ts#L1457)
 
 Provides access to the SchemaService instance
 for this Store instance.

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/contributing/submitting-prs.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/contributing/submitting-prs.md
 description: >-
   Open a PR against WarpDrive main with the right tests, a title like `feat:
   ...` that auto-applies its `:label:` changelog label, and `target:` labels for
@@ -164,7 +163,7 @@ its name and list. Otherwise it has already been announced on one of those lines
 original isn't on a branch this PR is backported to, and the PR adds its own file.
 
 After the frontmatter, the file is plain markdown with no headings, written for someone who uses
-***Warp*Drive** and has not read the PR:
+**_War&#x70;_&#x44;rive** and has not read the PR:
 
 ```md
 ---

@@ -10,4 +10,4 @@ description: >-
 
 Short recipes for common tasks, each one self-contained. Pick one from the sidebar.
 
-Guides for moving an existing app onto ***Warp*Drive** live under [Upgrading](/upgrading/).
+Guides for moving an existing app onto **_War&#x70;_&#x44;rive** live under [Upgrading](/upgrading/).

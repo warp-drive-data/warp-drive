@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/cookbook/naming-conventions.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/cookbook/naming-conventions.md
 description: >-
   Decide whether resource types should be singular or plural and dasherized or
   snake_case, and keep that one `type` string the same across API responses,
@@ -9,10 +8,10 @@ description: >-
 
 # Resource Type Naming: singular or plural? What to choose? Why is that?
 
-Every resource in ***Warp*Drive** has a type: the `type` string that identifies it in API
+Every resource in **_War&#x70;_&#x44;rive** has a type: the `type` string that identifies it in API
 responses, in its [ResourceSchema](../schemas/resources/index.md), in the relationship fields
-that point to it and in the requests that fetch it. ***Warp*Drive** has no rule about what that
-string looks like. It can be singular or plural, dasherized or snake\_case. It only has to be the
+that point to it and in the requests that fetch it. **_War&#x70;_&#x44;rive** has no rule about what that
+string looks like. It can be singular or plural, dasherized or snake_case. It only has to be the
 same string everywhere.
 
 ## Why older apps use singular, dasherized types
@@ -21,7 +20,7 @@ The legacy serializers in `@warp-drive/legacy` singularize and dasherize every `
 receive, so apps that use them end up with types like `user-setting` no matter what the API
 sends.
 
-Without those serializers, ***Warp*Drive** uses the `type` your API sends as-is, and normalizing
+Without those serializers, **_War&#x70;_&#x44;rive** uses the `type` your API sends as-is, and normalizing
 it is up to you.
 
 ## So what to choose?

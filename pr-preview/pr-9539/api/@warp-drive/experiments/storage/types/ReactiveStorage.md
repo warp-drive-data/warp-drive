@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/experiments/storage/types/ReactiveStorage.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/experiments/storage/types/ReactiveStorage.md
 description: >-
   Experimental signal-backed wrapper around a `Storage` area that makes reads
   reactive and updates on changes from other tabs.
@@ -23,7 +22,7 @@ interface ReactiveStorage {
 }
 ```
 
-Defined in: [warp-drive-packages/experiments/src/storage/storage.ts:158](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/experiments/src/storage/storage.ts#L158)
+Defined in: [warp-drive-packages/experiments/src/storage/storage.ts:158](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/experiments/src/storage/storage.ts#L158)
 
 A reactive wrapper around the Web Storage API (localStorage/sessionStorage)
 that provides signal-based access to storage items and length.
@@ -42,7 +41,7 @@ Will automatically update when storage events occur in other tabs/windows.
 clear(): void;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/storage/storage.ts:349](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/experiments/src/storage/storage.ts#L349)
+Defined in: [warp-drive-packages/experiments/src/storage/storage.ts:349](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/experiments/src/storage/storage.ts#L349)
 
 Clears all keys from Storage, triggering reactivity
 
@@ -52,9 +51,7 @@ Clears all keys from Storage, triggering reactivity
 
 #### Implementation of
 
-```ts
-Storage.clear
-```
+`Storage.clear`
 
 ***
 
@@ -64,7 +61,7 @@ Storage.clear
 getItem(key: string): string | null;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/storage/storage.ts:243](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/experiments/src/storage/storage.ts#L243)
+Defined in: [warp-drive-packages/experiments/src/storage/storage.ts:243](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/experiments/src/storage/storage.ts#L243)
 
 Reactive access to Storage contents
 
@@ -80,9 +77,7 @@ Reactive access to Storage contents
 
 #### Implementation of
 
-```ts
-Storage.getItem
-```
+`Storage.getItem`
 
 ***
 
@@ -92,7 +87,7 @@ Storage.getItem
 key(index: number): string | null;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/storage/storage.ts:364](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/experiments/src/storage/storage.ts#L364)
+Defined in: [warp-drive-packages/experiments/src/storage/storage.ts:364](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/experiments/src/storage/storage.ts#L364)
 
 Reactive access to the key at the given index
 
@@ -108,9 +103,7 @@ Reactive access to the key at the given index
 
 #### Implementation of
 
-```ts
-Storage.key
-```
+`Storage.key`
 
 ***
 
@@ -120,7 +113,7 @@ Storage.key
 peekItem(key: string): string | null;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/storage/storage.ts:221](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/experiments/src/storage/storage.ts#L221)
+Defined in: [warp-drive-packages/experiments/src/storage/storage.ts:221](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/experiments/src/storage/storage.ts#L221)
 
 Non-reactive way to peek the current value of a key in Storage
 
@@ -142,7 +135,7 @@ Non-reactive way to peek the current value of a key in Storage
 removeItem(key: string): void;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/storage/storage.ts:327](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/experiments/src/storage/storage.ts#L327)
+Defined in: [warp-drive-packages/experiments/src/storage/storage.ts:327](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/experiments/src/storage/storage.ts#L327)
 
 Remove a value from Storage, triggering reactivity
 
@@ -158,9 +151,7 @@ Remove a value from Storage, triggering reactivity
 
 #### Implementation of
 
-```ts
-Storage.removeItem
-```
+`Storage.removeItem`
 
 ***
 
@@ -170,7 +161,7 @@ Storage.removeItem
 setEffect(key: string, fn: (value: EffectStorageEvent) => void): void;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/storage/storage.ts:168](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/experiments/src/storage/storage.ts#L168)
+Defined in: [warp-drive-packages/experiments/src/storage/storage.ts:168](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/experiments/src/storage/storage.ts#L168)
 
 #### Parameters
 
@@ -194,7 +185,7 @@ Defined in: [warp-drive-packages/experiments/src/storage/storage.ts:168](https:/
 setItem(key: string, value: string): void;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/storage/storage.ts:268](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/experiments/src/storage/storage.ts#L268)
+Defined in: [warp-drive-packages/experiments/src/storage/storage.ts:268](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/experiments/src/storage/storage.ts#L268)
 
 Set a value in Storage, triggering reactivity
 
@@ -214,9 +205,7 @@ Set a value in Storage, triggering reactivity
 
 #### Implementation of
 
-```ts
-Storage.setItem
-```
+`Storage.setItem`
 
 ## Properties
 
@@ -228,7 +217,7 @@ Storage.setItem
 get length(): number;
 ```
 
-Defined in: [warp-drive-packages/experiments/src/storage/storage.ts:214](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/experiments/src/storage/storage.ts#L214)
+Defined in: [warp-drive-packages/experiments/src/storage/storage.ts:214](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/experiments/src/storage/storage.ts#L214)
 
 Reactive access to the number of keys in Storage
 
@@ -238,6 +227,4 @@ Reactive access to the number of keys in Storage
 
 #### Implementation of
 
-```ts
-Storage.length
-```
+`Storage.length`

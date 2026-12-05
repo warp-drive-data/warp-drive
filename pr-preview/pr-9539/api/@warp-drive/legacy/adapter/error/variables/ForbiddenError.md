@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/legacy/adapter/error/variables/ForbiddenError.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/legacy/adapter/error/variables/ForbiddenError.md
 description: >-
   Legacy adapter error constructor for an HTTP 403 response, signaling that the
   server refused a valid request the user lacks permission for.
@@ -14,7 +13,7 @@ description: >-
 ForbiddenError: AdapterRequestErrorConstructor<ForbiddenError>;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/adapter/error.ts:421](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/adapter/error.ts#L421)
+Defined in: [warp-drive-packages/legacy/src/adapter/error.ts:421](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/adapter/error.ts#L421)
 
 A `ForbiddenError` equates to an HTTP `403 Forbidden` response status.
 It is used by an adapter to signal that a request to the external API was

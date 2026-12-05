@@ -99,7 +99,7 @@ own signals. For components in both to re-render when data changes, import
 `@warp-drive/alien-signals/install` before either framework's `install` import, so that both
 frameworks share its signals graph. Memoized values such as
 [derived fields](/guides/the-manual/schemas/derivations.md) then only recompute when a signal
-***Warp*Drive** manages changes, not when state that only a framework tracks, such as an Ember
+**_War&#x70;_&#x44;rive** manages changes, not when state that only a framework tracks, such as an Ember
 `@tracked` property, changes. See
 [Can I use multiple frameworks on one page?](/guides/faq/multiple-frameworks.md), and for Ember
 and React,

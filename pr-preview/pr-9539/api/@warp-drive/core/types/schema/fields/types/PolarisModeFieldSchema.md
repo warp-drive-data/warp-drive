@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/schema/fields/types/PolarisModeFieldSchema.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/schema/fields/types/PolarisModeFieldSchema.md
 description: >-
   Union of every field schema allowed on a PolarisMode resource schema, with
   relationships limited to their LinksMode forms.
@@ -18,11 +17,13 @@ type PolarisModeFieldSchema =
   | ArrayField
   | SchemaArrayField
   | DerivedField
+  | ResourceField
+  | CollectionField
   | LinksModeBelongsToField
   | LinksModeHasManyField;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:2187](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/schema/fields.ts#L2187)
+Defined in: [warp-drive-packages/core/src/types/schema/fields.ts:2231](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/schema/fields.ts#L2231)
 
 A union of all possible PolarisMode field schemas.
 
@@ -36,7 +37,7 @@ Available field schemas are:
 * [ArrayField](ArrayField.md)
 * [SchemaArrayField](SchemaArrayField.md)
 * [DerivedField](DerivedField.md)
-* [ResourceField (not yet implemented)](ResourceField.md)
-* [CollectionField (not yet implemented)](CollectionField.md)
+* [ResourceField](ResourceField.md)
+* [CollectionField](CollectionField.md)
 * [LinksModeBelongsToField](LinksModeBelongsToField.md)
 * [LinksModeHasManyField](LinksModeHasManyField.md)

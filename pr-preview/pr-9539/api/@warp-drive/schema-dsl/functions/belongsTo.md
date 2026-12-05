@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/schema-dsl/functions/belongsTo.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/schema-dsl/functions/belongsTo.md
 description: >-
   LEGACY property decorator that compiles to a belongsTo relationship field,
   valid only on resources declared with `@Resource({ legacy: true })`.
@@ -12,7 +11,7 @@ description: >-
 function belongsTo(options: BelongsToOptions): (target: object, key: string) => void;
 ```
 
-Defined in: [fields/belongs-to.ts:102](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/schema-dsl/src/fields/belongs-to.ts#L102)
+Defined in: [fields/belongs-to.ts:102](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/schema-dsl/src/fields/belongs-to.ts#L102)
 
 **`Decorator`**
 

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/graph/types/UpdateRelationshipOperation.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/graph/types/UpdateRelationshipOperation.md
 description: >-
   Graph operation that replaces a relationship's remote state with a raw
   JSON:API relationship object.
@@ -23,7 +22,7 @@ interface UpdateRelationshipOperation {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/graph.ts:38](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/graph.ts#L38)
+Defined in: [warp-drive-packages/core/src/types/graph.ts:38](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/graph.ts#L38)
 
 Replaces the state of a relationship on the Graph with a new state.
 
@@ -35,7 +34,7 @@ Replaces the state of a relationship on the Graph with a new state.
 field: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/graph.ts:50](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/graph.ts#L50)
+Defined in: [warp-drive-packages/core/src/types/graph.ts:50](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/graph.ts#L50)
 
 The name of the relationship to update
 
@@ -47,7 +46,7 @@ The name of the relationship to update
 op: "updateRelationship";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/graph.ts:42](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/graph.ts#L42)
+Defined in: [warp-drive-packages/core/src/types/graph.ts:42](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/graph.ts#L42)
 
 The name of the operation
 
@@ -59,7 +58,7 @@ The name of the operation
 record: ResourceKey;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/graph.ts:46](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/graph.ts#L46)
+Defined in: [warp-drive-packages/core/src/types/graph.ts:46](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/graph.ts#L46)
 
 The cache key for the resource whose relationship is being updated
 
@@ -77,6 +76,6 @@ value:
 | NewResourceIdentifierObject<string>>;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/graph.ts:54](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/graph.ts#L54)
+Defined in: [warp-drive-packages/core/src/types/graph.ts:54](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/graph.ts#L54)
 
 The new state for the relationship

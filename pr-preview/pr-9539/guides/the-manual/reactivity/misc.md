@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/reactivity/misc.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/reactivity/misc.md
 description: >-
   Learn how WarpDrive exposes cached documents, resources, and fields reactively
   through PolarisMode or LegacyMode records, with pluggable signals so Ember or

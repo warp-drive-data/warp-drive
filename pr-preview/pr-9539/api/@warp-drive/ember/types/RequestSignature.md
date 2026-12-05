@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/ember/types/RequestSignature.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/ember/types/RequestSignature.md
 description: >-
   The Glint signature of the Ember `<Request />` component: its args and the
   blocks it yields to for each request state.
@@ -11,11 +10,11 @@ description: >-
 ```ts
 interface RequestSignature<RT, E> {
   Args: EmberRequestArgs<RT, E>;
-  Blocks: { always: [RequestState<RT, StructuredErrorDocument<E>>]; cancelled: [StructuredErrorDocument<E>, RecoveryFeatures]; content: [RT, ContentFeatures<RT>]; error: [StructuredErrorDocument<E>, RecoveryFeatures]; idle: []; loading: [RequestLoadingState] };
+  Blocks: { always: [state: RequestState<RT, StructuredErrorDocument<E>>]; cancelled: [error: StructuredErrorDocument<E>, features: RecoveryFeatures]; content: [value: RT, features: ContentFeatures<RT>]; error: [error: StructuredErrorDocument<E>, features: RecoveryFeatures]; idle: []; loading: [state: RequestLoadingState] };
 }
 ```
 
-Defined in: [warp-drive-packages/ember/src/-private/request.gts:132](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/ember/src/-private/request.gts#L132)
+Defined in: [warp-drive-packages/ember/src/-private/request.gts:132](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/ember/src/-private/request.gts#L132)
 
 The Glint signature of the [\`\<Request />\`](../classes/Request.md) component: the
 [args](EmberRequestArgs.md) it accepts and the blocks it yields to.
@@ -47,7 +46,7 @@ type UserRequestArgs = RequestSignature<User, unknown>['Args'];
 Args: EmberRequestArgs<RT, E>;
 ```
 
-Defined in: [warp-drive-packages/ember/src/-private/request.gts:136](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/ember/src/-private/request.gts#L136)
+Defined in: [warp-drive-packages/ember/src/-private/request.gts:136](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/ember/src/-private/request.gts#L136)
 
 The args the component accepts, see [EmberRequestArgs](EmberRequestArgs.md).
 
@@ -57,21 +56,21 @@ The args the component accepts, see [EmberRequestArgs](EmberRequestArgs.md).
 
 ```ts
 Blocks: {
-  always: [RequestState<RT, StructuredErrorDocument<E>>];
-  cancelled: [StructuredErrorDocument<E>, RecoveryFeatures];
-  content: [RT, ContentFeatures<RT>];
-  error: [StructuredErrorDocument<E>, RecoveryFeatures];
+  always: [state: RequestState<RT, StructuredErrorDocument<E>>];
+  cancelled: [error: StructuredErrorDocument<E>, features: RecoveryFeatures];
+  content: [value: RT, features: ContentFeatures<RT>];
+  error: [error: StructuredErrorDocument<E>, features: RecoveryFeatures];
   idle: [];
-  loading: [RequestLoadingState];
+  loading: [state: RequestLoadingState];
 };
 ```
 
-Defined in: [warp-drive-packages/ember/src/-private/request.gts:137](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/ember/src/-private/request.gts#L137)
+Defined in: [warp-drive-packages/ember/src/-private/request.gts:137](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/ember/src/-private/request.gts#L137)
 
 #### always
 
 ```ts
-always: [RequestState<RT, StructuredErrorDocument<E>>];
+always: [state: RequestState<RT, StructuredErrorDocument<E>>];
 ```
 
 The block to render in every state except idle, after whichever
@@ -80,7 +79,7 @@ state-specific block is rendered, with the current RequestState.
 #### cancelled
 
 ```ts
-cancelled: [StructuredErrorDocument<E>, RecoveryFeatures];
+cancelled: [error: StructuredErrorDocument<E>, features: RecoveryFeatures];
 ```
 
 The block to render when the request was cancelled.
@@ -88,7 +87,7 @@ The block to render when the request was cancelled.
 #### content
 
 ```ts
-content: [RT, ContentFeatures<RT>];
+content: [value: RT, features: ContentFeatures<RT>];
 ```
 
 The block to render when the request succeeded.
@@ -96,7 +95,7 @@ The block to render when the request succeeded.
 #### error
 
 ```ts
-error: [StructuredErrorDocument<E>, RecoveryFeatures];
+error: [error: StructuredErrorDocument<E>, features: RecoveryFeatures];
 ```
 
 The block to render when the request failed. If this block is not provided,
@@ -116,7 +115,7 @@ The block to render when the component is idle and waiting to be given a request
 #### loading
 
 ```ts
-loading: [RequestLoadingState];
+loading: [state: RequestLoadingState];
 ```
 
 The block to render when the request is loading.

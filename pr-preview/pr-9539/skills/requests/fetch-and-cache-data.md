@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/skills/requests/fetch-and-cache-data.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/skills/requests/fetch-and-cache-data.md
 ---
 # Fetch and Cache Data
 

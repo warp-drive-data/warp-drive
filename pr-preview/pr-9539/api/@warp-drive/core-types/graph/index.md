@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core-types/graph.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core-types/graph.md
 description: >-
   Legacy alias re-exporting `@warp-drive/core/types/graph`, the operation types
   that update the relationship graph; new code should import from there.

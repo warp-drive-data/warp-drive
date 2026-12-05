@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/legacy/serializer/transform/classes/StringTransform.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/legacy/serializer/transform/classes/StringTransform.md
 description: >-
   Legacy transform for `attr('string')` that converts payload values to and from
   strings.
@@ -10,7 +9,7 @@ description: >-
 
 # &#x20;StringTransform
 
-Defined in: [warp-drive-packages/legacy/src/serializer/-private/transforms/string.ts:6](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/serializer/-private/transforms/string.ts#L6)
+Defined in: [warp-drive-packages/legacy/src/serializer/-private/transforms/string.ts:6](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/serializer/-private/transforms/string.ts#L6)
 
 The `StringTransform` class is used to serialize and deserialize
 string attributes on Ember Data record objects. This transform is
@@ -49,7 +48,7 @@ new StringTransform(): StringTransform;
 deserialize(serialized: unknown, _options?: Record<string, unknown>): string | null;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/serializer/-private/transforms/string.ts:38](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/serializer/-private/transforms/string.ts#L38)
+Defined in: [warp-drive-packages/legacy/src/serializer/-private/transforms/string.ts:38](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/serializer/-private/transforms/string.ts#L38)
 
 Converts a serialized (raw payload) value into a `string`, or `null`
 if the value is falsy (and not an empty string).
@@ -76,7 +75,7 @@ if the value is falsy (and not an empty string).
 serialize(deserialized: unknown, _options?: Record<string, unknown>): string | null;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/serializer/-private/transforms/string.ts:44](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/serializer/-private/transforms/string.ts#L44)
+Defined in: [warp-drive-packages/legacy/src/serializer/-private/transforms/string.ts:44](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/serializer/-private/transforms/string.ts#L44)
 
 Converts a `string` attribute value into its serialized (raw payload) form.
 
@@ -102,7 +101,7 @@ Converts a `string` attribute value into its serialized (raw payload) form.
 static create(): StringTransform;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/serializer/-private/transforms/string.ts:51](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/serializer/-private/transforms/string.ts#L51)
+Defined in: [warp-drive-packages/legacy/src/serializer/-private/transforms/string.ts:51](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/serializer/-private/transforms/string.ts#L51)
 
 Creates a new instance of this transform.
 
@@ -115,9 +114,9 @@ Creates a new instance of this transform.
 ### \_\_\_(unique) Symbol($type)
 
 ```ts
-___(unique) Symbol($type): "string";
+"___(unique) Symbol($type)": "string";
 ```
 
-Defined in: [warp-drive-packages/legacy/src/serializer/-private/transforms/string.ts:10](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/serializer/-private/transforms/string.ts#L10)
+Defined in: [warp-drive-packages/legacy/src/serializer/-private/transforms/string.ts:10](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/serializer/-private/transforms/string.ts#L10)
 
 see [TransformName](../../../../core/types/symbols/variables/TransformName.md)

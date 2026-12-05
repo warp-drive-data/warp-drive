@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/request/types/RequestInfo.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/request/types/RequestInfo.md
 description: >-
   Describes a request for `store.request` or `RequestManager.request`: native
   fetch options plus cache options, operation name, records, data, and the
@@ -39,7 +38,7 @@ interface RequestInfo<RT = unknown> extends NativeRequestInit {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:681](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L681)
+Defined in: [warp-drive-packages/core/src/types/request.ts:681](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L681)
 
 Extends JavaScript's native [fetch](https://developer.mozilla.org/docs/Web/API/Window/fetch) NativeRequestInit | RequestInit with additional
 properties specific to the [RequestManager's](../../../classes/RequestManager.md) capabilities.
@@ -65,10 +64,10 @@ its options.
 ### \_\_\_(unique) Symbol(EnableHydration)?
 
 ```ts
-optional ___(unique) Symbol(EnableHydration)?: boolean;
+"___(unique) Symbol(EnableHydration)"?: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:765](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L765)
+Defined in: [warp-drive-packages/core/src/types/request.ts:765](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L765)
 
 see [EnableHydration](../variables/EnableHydration.md)
 
@@ -77,46 +76,42 @@ see [EnableHydration](../variables/EnableHydration.md)
 ### body?
 
 ```ts
-optional body?: BodyInit | null;
+body?: BodyInit | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:631](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L631)
+Defined in: [warp-drive-packages/core/src/types/request.ts:631](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L631)
 
 Any body that you want to add to your request. Note that a GET or HEAD request may not have a body.
 
 #### Inherited from
 
-```ts
-NativeRequestInit.body
-```
+`NativeRequestInit.body`
 
 ***
 
 ### cache?
 
 ```ts
-optional cache?: RequestCache;
+cache?: RequestCache;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:585](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L585)
+Defined in: [warp-drive-packages/core/src/types/request.ts:585](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L585)
 
 Returns the cache mode associated with request, which is a string indicating how the request will interact with the browser's cache when fetching.
 
 #### Inherited from
 
-```ts
-NativeRequestInit.cache
-```
+`NativeRequestInit.cache`
 
 ***
 
 ### cacheOptions?
 
 ```ts
-optional cacheOptions?: CacheOptions;
+cacheOptions?: CacheOptions;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:691](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L691)
+Defined in: [warp-drive-packages/core/src/types/request.ts:691](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L691)
 
 #### See
 
@@ -127,10 +122,10 @@ Defined in: [warp-drive-packages/core/src/types/request.ts:691](https://github.c
 ### controller?
 
 ```ts
-optional controller?: AbortController;
+controller?: AbortController;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:686](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L686)
+Defined in: [warp-drive-packages/core/src/types/request.ts:686](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L686)
 
 If provided, used instead of the AbortController auto-configured for each request by the RequestManager
 
@@ -139,28 +134,26 @@ If provided, used instead of the AbortController auto-configured for each reques
 ### credentials?
 
 ```ts
-optional credentials?: RequestCredentials;
+credentials?: RequestCredentials;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:588](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L588)
+Defined in: [warp-drive-packages/core/src/types/request.ts:588](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L588)
 
 Returns the credentials mode associated with request, which is a string indicating whether credentials will be sent with the request always, never, or only when sent to a same-origin URL.
 
 #### Inherited from
 
-```ts
-NativeRequestInit.credentials
-```
+`NativeRequestInit.credentials`
 
 ***
 
 ### data?
 
 ```ts
-optional data?: Record<string, unknown>;
+data?: Record<string, unknown>;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:749](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L749)
+Defined in: [warp-drive-packages/core/src/types/request.ts:749](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L749)
 
 data that a handler should convert into
 the query (GET) or body (POST).
@@ -173,28 +166,26 @@ and body directly in most scenarios.
 ### destination?
 
 ```ts
-optional destination?: RequestDestination;
+destination?: RequestDestination;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:591](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L591)
+Defined in: [warp-drive-packages/core/src/types/request.ts:591](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L591)
 
 Returns the kind of resource requested by request, e.g., "document" or "script".
 
 #### Inherited from
 
-```ts
-NativeRequestInit.destination
-```
+`NativeRequestInit.destination`
 
 ***
 
 ### disableTestWaiter?
 
 ```ts
-optional disableTestWaiter?: boolean;
+disableTestWaiter?: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:740](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L740)
+Defined in: [warp-drive-packages/core/src/types/request.ts:740](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L740)
 
 If true, this request will not be tracked by test waiters.
 
@@ -203,10 +194,10 @@ If true, this request will not be tracked by test waiters.
 ### duplex?
 
 ```ts
-optional duplex?: "half";
+duplex?: "half";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:640](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L640)
+Defined in: [warp-drive-packages/core/src/types/request.ts:640](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L640)
 
 When sending a ReadableStream as the body of a request, 'half' must be
 specified.
@@ -215,91 +206,81 @@ specified.
 
 #### Inherited from
 
-```ts
-NativeRequestInit.duplex
-```
+`NativeRequestInit.duplex`
 
 ***
 
 ### headers?
 
 ```ts
-optional headers?: Headers;
+headers?: Headers;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:594](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L594)
+Defined in: [warp-drive-packages/core/src/types/request.ts:594](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L594)
 
 Returns a Headers object consisting of the headers associated with request. Note that headers added in the network layer by the user agent will not be accounted for in this object, e.g., the "Host" header.
 
 #### Inherited from
 
-```ts
-NativeRequestInit.headers
-```
+`NativeRequestInit.headers`
 
 ***
 
 ### integrity?
 
 ```ts
-optional integrity?: string;
+integrity?: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:597](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L597)
+Defined in: [warp-drive-packages/core/src/types/request.ts:597](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L597)
 
 Returns request's subresource integrity metadata, which is a cryptographic hash of the resource being fetched. Its value consists of multiple hashes separated by whitespace. \[SRI]
 
 #### Inherited from
 
-```ts
-NativeRequestInit.integrity
-```
+`NativeRequestInit.integrity`
 
 ***
 
 ### keepalive?
 
 ```ts
-optional keepalive?: boolean;
+keepalive?: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:600](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L600)
+Defined in: [warp-drive-packages/core/src/types/request.ts:600](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L600)
 
 Returns a boolean indicating whether or not request can outlive the global in which it was created.
 
 #### Inherited from
 
-```ts
-NativeRequestInit.keepalive
-```
+`NativeRequestInit.keepalive`
 
 ***
 
 ### method?
 
 ```ts
-optional method?: HTTPMethod;
+method?: HTTPMethod;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:603](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L603)
+Defined in: [warp-drive-packages/core/src/types/request.ts:603](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L603)
 
 Returns request's HTTP method, which is "GET" by default.
 
 #### Inherited from
 
-```ts
-NativeRequestInit.method
-```
+`NativeRequestInit.method`
 
 ***
 
 ### mode?
 
 ```ts
-optional mode?: RequestMode;
+mode?: RequestMode;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:609](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L609)
+Defined in: [warp-drive-packages/core/src/types/request.ts:609](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L609)
 
 Returns the mode associated with request, which is a string indicating whether the request will use CORS, or will be restricted to same-origin URLs.
 
@@ -307,19 +288,17 @@ Returns the mode associated with request, which is a string indicating whether t
 
 #### Inherited from
 
-```ts
-NativeRequestInit.mode
-```
+`NativeRequestInit.mode`
 
 ***
 
 ### op?
 
 ```ts
-optional op?: string;
+op?: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:727](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L727)
+Defined in: [warp-drive-packages/core/src/types/request.ts:727](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L727)
 
 The name of the request operation, if any (e.g. `'findRecord'`, `'query'`).
 
@@ -328,10 +307,10 @@ The name of the request operation, if any (e.g. `'findRecord'`, `'query'`).
 ### options?
 
 ```ts
-optional options?: Record<string, unknown>;
+options?: Record<string, unknown>;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:755](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L755)
+Defined in: [warp-drive-packages/core/src/types/request.ts:755](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L755)
 
 options specifically intended for [Handlers](../../../request/types/Handler.md)
 to utilize to process the request
@@ -341,28 +320,26 @@ to utilize to process the request
 ### priority?
 
 ```ts
-optional priority?: RequestPriority;
+priority?: RequestPriority;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:613](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L613)
+Defined in: [warp-drive-packages/core/src/types/request.ts:613](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L613)
 
 provides an explicit priority hint for the request.
 
 #### Inherited from
 
-```ts
-NativeRequestInit.priority
-```
+`NativeRequestInit.priority`
 
 ***
 
 ### records?
 
 ```ts
-optional records?: ResourceKey[];
+records?: ResourceKey[];
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:735](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L735)
+Defined in: [warp-drive-packages/core/src/types/request.ts:735](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L735)
 
 The [ResourceKeys](../../identifier/types/ResourceKey.md) of the primary resources involved in the request
 (if any). This may be used by handlers to perform transactional
@@ -373,82 +350,74 @@ operations on the store.
 ### redirect?
 
 ```ts
-optional redirect?: RequestRedirect;
+redirect?: RequestRedirect;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:616](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L616)
+Defined in: [warp-drive-packages/core/src/types/request.ts:616](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L616)
 
 Returns the redirect mode associated with request, which is a string indicating how redirects for the request will be handled during fetching. A request will follow redirects by default.
 
 #### Inherited from
 
-```ts
-NativeRequestInit.redirect
-```
+`NativeRequestInit.redirect`
 
 ***
 
 ### referrer?
 
 ```ts
-optional referrer?: string;
+referrer?: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:619](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L619)
+Defined in: [warp-drive-packages/core/src/types/request.ts:619](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L619)
 
 Returns the referrer of request. Its value can be a same-origin URL if explicitly set in init, the empty string to indicate no referrer, and "about:client" when defaulting to the global's default. This is used during fetching to determine the value of the `Referer` header of the request being made.
 
 #### Inherited from
 
-```ts
-NativeRequestInit.referrer
-```
+`NativeRequestInit.referrer`
 
 ***
 
 ### referrerPolicy?
 
 ```ts
-optional referrerPolicy?: ReferrerPolicy;
+referrerPolicy?: ReferrerPolicy;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:622](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L622)
+Defined in: [warp-drive-packages/core/src/types/request.ts:622](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L622)
 
 Returns the referrer policy associated with request. This is used during fetching to compute the value of the request's referrer.
 
 #### Inherited from
 
-```ts
-NativeRequestInit.referrerPolicy
-```
+`NativeRequestInit.referrerPolicy`
 
 ***
 
 ### signal?
 
 ```ts
-optional signal?: AbortSignal;
+signal?: AbortSignal;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:625](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L625)
+Defined in: [warp-drive-packages/core/src/types/request.ts:625](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L625)
 
 Returns the signal associated with request, which is an AbortSignal object indicating whether or not request has been aborted, and its abort event handler.
 
 #### Inherited from
 
-```ts
-NativeRequestInit.signal
-```
+`NativeRequestInit.signal`
 
 ***
 
 ### store?
 
 ```ts
-optional store?: Store;
+store?: Store;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:722](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L722)
+Defined in: [warp-drive-packages/core/src/types/request.ts:722](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L722)
 
 The [Store](../../../classes/Store.md) the request was made against, if made via
 [Store.request](../../../classes/Store.md#request) rather than directly against a [RequestManager](../../../classes/RequestManager.md).
@@ -485,15 +454,13 @@ const LoggingHandler = {
 ### url?
 
 ```ts
-optional url?: string;
+url?: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:628](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L628)
+Defined in: [warp-drive-packages/core/src/types/request.ts:628](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L628)
 
 Returns the URL of request as a string.
 
 #### Inherited from
 
-```ts
-NativeRequestInit.url
-```
+`NativeRequestInit.url`

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/json-api/functions/serializePatch.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/json-api/functions/serializePatch.md
 description: >-
   Serializes only a resource's changed attributes and relationships from the
   cache into a JSON:API-style `{ data }` patch.
@@ -14,7 +13,7 @@ function serializePatch(cache: Cache, identifier: ResourceKey): {
 };
 ```
 
-Defined in: [-private/json-api/serialize.ts:168](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/-private/json-api/serialize.ts#L168)
+Defined in: [-private/json-api/serialize.ts:168](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/-private/json-api/serialize.ts#L168)
 
 :::warning ⚠️ **This util often won't produce the necessary body for a {json:api} request**
 

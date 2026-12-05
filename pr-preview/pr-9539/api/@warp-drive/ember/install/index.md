@@ -1,12 +1,11 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/ember/install.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/ember/install.md
 description: >-
   The `buildSignalConfig` function, which creates the signal hooks that wire
   WarpDrive reactivity into Ember autotracking using `@glimmer/validator` tags.
 ---
 
-Importing this entry point configures ***Warp*Drive** to use Ember's autotracking for
+Importing this entry point configures **_War&#x70;_&#x44;rive** to use Ember's autotracking for
 reactivity: on import it calls `registerSignals(buildSignalConfig)` from
 `@warp-drive/core/configure`.
 

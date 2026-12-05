@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/reactive/types/LegacyQueryArray.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/reactive/types/LegacyQueryArray.md
 description: >-
   Legacy immutable reactive array of the primary records returned by
   `store.query`, refreshable with `update()` and released with `destroy()`. we
@@ -82,7 +81,7 @@ interface LegacyQueryArray<T = unknown> extends LegacyLiveArray<T> {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-query.ts:86](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/record-arrays/legacy-query.ts#L86)
+Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-query.ts:86](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/record-arrays/legacy-query.ts#L86)
 
 **`Legacy`**
 
@@ -166,7 +165,7 @@ from the store for book-keeping.
 ### \[iterator]\()
 
 ```ts
-iterator: ArrayIterator<T>;
+[iterator](): ArrayIterator<T>;
 ```
 
 Iterator
@@ -1302,7 +1301,7 @@ This method mutates the array and returns a reference to the same array.
 save(this: LegacyArray<T>): Promise<LegacyArray<T>>;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/-utils.ts:66](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/record-arrays/-utils.ts#L66)
+Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/-utils.ts:66](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/record-arrays/-utils.ts#L66)
 
 Saves all of the records in the `RecordArray`.
 
@@ -1782,7 +1781,7 @@ Elements to insert at the start of the array.
 update(this: LegacyArray<T>): Promise<LegacyArray<T>>;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/-utils.ts:49](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/record-arrays/-utils.ts#L49)
+Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/-utils.ts:49](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/record-arrays/-utils.ts#L49)
 
 Used to get the latest version of all of the records in this array
 from the adapter.
@@ -1932,13 +1931,13 @@ when they will be absent when used in a 'with' statement.
 #### \[iterator]?
 
 ```ts
-optional [iterator]?: boolean;
+[iterator]?: boolean;
 ```
 
 #### \[unscopables]?
 
 ```ts
-readonly optional [unscopables]?: boolean;
+readonly [unscopables]?: boolean;
 ```
 
 Is an object whose properties have the value 'true'
@@ -1947,121 +1946,121 @@ when they will be absent when used in a 'with' statement.
 #### at?
 
 ```ts
-optional at?: boolean;
+at?: boolean;
 ```
 
 #### concat?
 
 ```ts
-optional concat?: boolean;
+concat?: boolean;
 ```
 
 #### copyWithin?
 
 ```ts
-optional copyWithin?: boolean;
+copyWithin?: boolean;
 ```
 
 #### entries?
 
 ```ts
-optional entries?: boolean;
+entries?: boolean;
 ```
 
 #### every?
 
 ```ts
-optional every?: boolean;
+every?: boolean;
 ```
 
 #### fill?
 
 ```ts
-optional fill?: boolean;
+fill?: boolean;
 ```
 
 #### filter?
 
 ```ts
-optional filter?: boolean;
+filter?: boolean;
 ```
 
 #### find?
 
 ```ts
-optional find?: boolean;
+find?: boolean;
 ```
 
 #### findIndex?
 
 ```ts
-optional findIndex?: boolean;
+findIndex?: boolean;
 ```
 
 #### findLast?
 
 ```ts
-optional findLast?: boolean;
+findLast?: boolean;
 ```
 
 #### findLastIndex?
 
 ```ts
-optional findLastIndex?: boolean;
+findLastIndex?: boolean;
 ```
 
 #### flat?
 
 ```ts
-optional flat?: boolean;
+flat?: boolean;
 ```
 
 #### flatMap?
 
 ```ts
-optional flatMap?: boolean;
+flatMap?: boolean;
 ```
 
 #### forEach?
 
 ```ts
-optional forEach?: boolean;
+forEach?: boolean;
 ```
 
 #### includes?
 
 ```ts
-optional includes?: boolean;
+includes?: boolean;
 ```
 
 #### indexOf?
 
 ```ts
-optional indexOf?: boolean;
+indexOf?: boolean;
 ```
 
 #### join?
 
 ```ts
-optional join?: boolean;
+join?: boolean;
 ```
 
 #### keys?
 
 ```ts
-optional keys?: boolean;
+keys?: boolean;
 ```
 
 #### lastIndexOf?
 
 ```ts
-optional lastIndexOf?: boolean;
+lastIndexOf?: boolean;
 ```
 
 #### length?
 
 ```ts
-optional length?: boolean;
+length?: boolean;
 ```
 
 Gets or sets the length of the array. This is a number one higher than the highest index in the array.
@@ -2069,115 +2068,115 @@ Gets or sets the length of the array. This is a number one higher than the highe
 #### map?
 
 ```ts
-optional map?: boolean;
+map?: boolean;
 ```
 
 #### pop?
 
 ```ts
-optional pop?: boolean;
+pop?: boolean;
 ```
 
 #### push?
 
 ```ts
-optional push?: boolean;
+push?: boolean;
 ```
 
 #### reduce?
 
 ```ts
-optional reduce?: boolean;
+reduce?: boolean;
 ```
 
 #### reduceRight?
 
 ```ts
-optional reduceRight?: boolean;
+reduceRight?: boolean;
 ```
 
 #### reverse?
 
 ```ts
-optional reverse?: boolean;
+reverse?: boolean;
 ```
 
 #### shift?
 
 ```ts
-optional shift?: boolean;
+shift?: boolean;
 ```
 
 #### slice?
 
 ```ts
-optional slice?: boolean;
+slice?: boolean;
 ```
 
 #### some?
 
 ```ts
-optional some?: boolean;
+some?: boolean;
 ```
 
 #### sort?
 
 ```ts
-optional sort?: boolean;
+sort?: boolean;
 ```
 
 #### splice?
 
 ```ts
-optional splice?: boolean;
+splice?: boolean;
 ```
 
 #### toLocaleString?
 
 ```ts
-optional toLocaleString?: boolean;
+toLocaleString?: boolean;
 ```
 
 #### toReversed?
 
 ```ts
-optional toReversed?: boolean;
+toReversed?: boolean;
 ```
 
 #### toSorted?
 
 ```ts
-optional toSorted?: boolean;
+toSorted?: boolean;
 ```
 
 #### toSpliced?
 
 ```ts
-optional toSpliced?: boolean;
+toSpliced?: boolean;
 ```
 
 #### toString?
 
 ```ts
-optional toString?: boolean;
+toString?: boolean;
 ```
 
 #### unshift?
 
 ```ts
-optional unshift?: boolean;
+unshift?: boolean;
 ```
 
 #### values?
 
 ```ts
-optional values?: boolean;
+values?: boolean;
 ```
 
 #### with?
 
 ```ts
-optional with?: boolean;
+with?: boolean;
 ```
 
 #### Inherited from
@@ -2192,7 +2191,7 @@ optional with?: boolean;
 isLoaded: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-live-array.ts:81](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/record-arrays/legacy-live-array.ts#L81)
+Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-live-array.ts:81](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/record-arrays/legacy-live-array.ts#L81)
 
 Whether this LiveArray has loaded. LiveArrays are always considered
 loaded once created.
@@ -2209,7 +2208,7 @@ loaded once created.
 isUpdating: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/-utils.ts:26](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/record-arrays/-utils.ts#L26)
+Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/-utils.ts:26](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/record-arrays/-utils.ts#L26)
 
 The flag to signal a `RecordArray` is currently loading data.
 Example
@@ -2250,7 +2249,7 @@ links:
   | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-query.ts:98](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/record-arrays/legacy-query.ts#L98)
+Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-query.ts:98](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/record-arrays/legacy-query.ts#L98)
 
 The JSON:API `links` included in the response that produced this
 QueryArray, if any.
@@ -2263,7 +2262,7 @@ QueryArray, if any.
 meta: ObjectValue | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-query.ts:104](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/record-arrays/legacy-query.ts#L104)
+Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-query.ts:104](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/record-arrays/legacy-query.ts#L104)
 
 The JSON:API `meta` included in the response that produced this
 QueryArray, if any.
@@ -2276,7 +2275,7 @@ QueryArray, if any.
 modelName: TypeFromInstanceOrString<T>;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-live-array.ts:89](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/record-arrays/legacy-live-array.ts#L89)
+Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-live-array.ts:89](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/record-arrays/legacy-live-array.ts#L89)
 
 The resource type (`ResourceType`) whose records this LiveArray contains.
 
@@ -2295,7 +2294,7 @@ query:
   | null;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-query.ts:91](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/record-arrays/legacy-query.ts#L91)
+Defined in: [warp-drive-packages/core/src/store/-private/record-arrays/legacy-query.ts:91](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/record-arrays/legacy-query.ts#L91)
 
 The query originally passed to `store.query()` that produced this
 QueryArray. Used by `update()` to re-run the query.

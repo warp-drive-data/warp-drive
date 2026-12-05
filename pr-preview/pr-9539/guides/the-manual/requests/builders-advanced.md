@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/requests/builders-advanced.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/requests/builders-advanced.md
 description: >-
   Structure builders around API patterns or domain logic, compose them, and use
   builder and type utilities, including with tRPC or GraphQL; this page is a

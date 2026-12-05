@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/skills/schemas/define-a-resource-schema.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/skills/schemas/define-a-resource-schema.md
 ---
 # Define a Resource Schema
 

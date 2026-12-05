@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/tutorials/todomvc/edit-title.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/tutorials/todomvc/edit-title.md
 description: >-
   See how each todo becomes an editable copy, then save a new title with one
   request that every list shows.

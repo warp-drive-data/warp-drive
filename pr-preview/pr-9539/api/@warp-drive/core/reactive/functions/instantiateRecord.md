@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/reactive/functions/instantiateRecord.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/reactive/functions/instantiateRecord.md
 description: >-
   Default store `instantiateRecord` hook that creates a `ReactiveResource` for a
   resource key from its registered schema.
@@ -16,7 +15,7 @@ function instantiateRecord(
 ): ReactiveResource;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/hooks.ts:23](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/reactive/-private/hooks.ts#L23)
+Defined in: [warp-drive-packages/core/src/reactive/-private/hooks.ts:23](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/reactive/-private/hooks.ts#L23)
 
 The store's default `instantiateRecord` hook implementation, which
 produces a [ReactiveResource](../types/ReactiveResource.md) for `identifier` using the resource

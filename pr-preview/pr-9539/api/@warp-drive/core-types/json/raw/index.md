@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core-types/json/raw.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core-types/json/raw.md
 description: >-
   Legacy alias re-exporting `@warp-drive/core/types/json/raw`, the types
   describing JSON-serializable values; new code should import from there.

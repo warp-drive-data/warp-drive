@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/cookbook/basic-usage.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/cookbook/basic-usage.md
 description: >-
   Build a `RequestManager` with the `Fetch` handler, configure
   `setBuildURLConfig`, issue a JSON:API `query` request, page through results,

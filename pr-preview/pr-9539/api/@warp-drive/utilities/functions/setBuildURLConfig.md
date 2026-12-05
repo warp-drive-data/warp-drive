@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/functions/setBuildURLConfig.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/functions/setBuildURLConfig.md
 description: >-
   Sets the app-wide default `host` and `namespace` used by `buildBaseURL` and
   the request builders.
@@ -12,7 +11,7 @@ description: >-
 function setBuildURLConfig(config: BuildURLConfig): void;
 ```
 
-Defined in: [index.ts:78](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/index.ts#L78)
+Defined in: [index.ts:78](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/index.ts#L78)
 
 Sets the global configuration for `buildBaseURL`
 for host and namespace values for the application.

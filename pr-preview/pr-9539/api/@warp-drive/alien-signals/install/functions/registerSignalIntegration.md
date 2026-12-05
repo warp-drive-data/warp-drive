@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/alien-signals/install/functions/registerSignalIntegration.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/alien-signals/install/functions/registerSignalIntegration.md
 description: >-
   Adds a signals implementation or framework integration to the alien-signals
   graph.
@@ -12,7 +11,7 @@ description: >-
 function registerSignalIntegration<T>(buildConfig: (options: HooksOptions) => SignalIntegration<T>): void;
 ```
 
-Defined in: [install.ts:356](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/alien-signals/src/install.ts#L356)
+Defined in: [install.ts:356](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/alien-signals/src/install.ts#L356)
 
 Adds a [SignalIntegration](../types/SignalIntegration.md) to the graph that `@warp-drive/alien-signals/install`
 configured. Use it to build a framework integration on
@@ -24,7 +23,7 @@ from `@warp-drive/core/configure` instead. It registers them with this graph whe
 configured, and configures them with `setupSignals` when it is not.
 
 Throws if the graph is not the configured signals implementation, or if the integration creates
-its own signals and ***Warp*Drive** has already created signals.
+its own signals and **_War&#x70;_&#x44;rive** has already created signals.
 
 ## Type Parameters
 

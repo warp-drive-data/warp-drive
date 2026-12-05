@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/spec/json-api-raw/types/ExistingResourceObject.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/spec/json-api-raw/types/ExistingResourceObject.md
 description: >-
   A raw {json:api} resource object for a persisted resource: `type` and `id`
   plus optional `lid`, `attributes`, `relationships`, `links`, and `meta`.
@@ -20,7 +19,7 @@ interface ExistingResourceObject<T extends string = string> {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:309](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L309)
+Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:309](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L309)
 
 Contains the data for an existing resource in JSON:API format
 
@@ -35,10 +34,10 @@ Contains the data for an existing resource in JSON:API format
 ### attributes?
 
 ```ts
-optional attributes?: ObjectValue;
+attributes?: ObjectValue;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:317](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L317)
+Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:317](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L317)
 
 the resource's attributes
 
@@ -50,25 +49,23 @@ the resource's attributes
 id: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:117](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L117)
+Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:117](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L117)
 
 the resource's persisted id
 
 #### Inherited from
 
-```ts
-ExistingResourceIdentifierObject.id
-```
+`ExistingResourceIdentifierObject.id`
 
 ***
 
 ### lid?&#x20;
 
 ```ts
-optional lid?: string;
+lid?: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:140](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L140)
+Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:140](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L140)
 
 While not officially part of the `JSON:API` spec,
 `ember-data` allows the use of `lid` as a local
@@ -86,19 +83,17 @@ is `lid` considered optional.
 
 #### Inherited from
 
-```ts
-ExistingResourceIdentifierObject.lid
-```
+`ExistingResourceIdentifierObject.lid`
 
 ***
 
 ### links?
 
 ```ts
-optional links?: Links;
+links?: Links;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:325](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L325)
+Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:325](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L325)
 
 links related to the resource
 
@@ -107,28 +102,26 @@ links related to the resource
 ### meta?
 
 ```ts
-optional meta?: ObjectValue;
+meta?: ObjectValue;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:313](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L313)
+Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:313](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L313)
 
 meta information about the resource
 
 #### Overrides
 
-```ts
-ExistingResourceIdentifierObject.meta
-```
+`ExistingResourceIdentifierObject.meta`
 
 ***
 
 ### relationships?
 
 ```ts
-optional relationships?: ResourceRelationshipsObject<ExistingResourceIdentifierObject<string>>;
+relationships?: ResourceRelationshipsObject<ExistingResourceIdentifierObject<string>>;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:321](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L321)
+Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:321](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L321)
 
 the resource's relationships to other resources
 
@@ -140,7 +133,7 @@ the resource's relationships to other resources
 type: T;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:122](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L122)
+Defined in: [warp-drive-packages/core/src/types/spec/json-api-raw.ts:122](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/spec/json-api-raw.ts#L122)
 
 the resource's type
 

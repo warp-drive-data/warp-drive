@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/json-api/functions/setBuildURLConfig.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/json-api/functions/setBuildURLConfig.md
 description: >-
   Sets the JSON:API extensions and profiles sent in the `Accept` header, plus
   the global URL host and namespace.
@@ -12,7 +11,7 @@ description: >-
 function setBuildURLConfig(config: JSONAPIConfig): void;
 ```
 
-Defined in: [-private/json-api/-utils.ts:73](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/-private/json-api/-utils.ts#L73)
+Defined in: [-private/json-api/-utils.ts:73](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/-private/json-api/-utils.ts#L73)
 
 Allows setting extensions and profiles to be used in the `Accept` header.
 

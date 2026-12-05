@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/handlers/types/Constraints.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/handlers/types/Constraints.md
 description: >-
   Minimum request body sizes, per body type, at which `AutoCompress` compresses
   a body.
@@ -18,7 +17,7 @@ interface Constraints {
 }
 ```
 
-Defined in: [-private/handlers/auto-compress.ts:40](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/-private/handlers/auto-compress.ts#L40)
+Defined in: [-private/handlers/auto-compress.ts:40](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/-private/handlers/auto-compress.ts#L40)
 
 The minimum body size, per body type, at which [AutoCompress](../classes/AutoCompress.md) compresses a request
 body. Passed as [CompressionOptions.constraints](CompressionOptions.md#constraints).
@@ -28,10 +27,10 @@ body. Passed as [CompressionOptions.constraints](CompressionOptions.md#constrain
 ### ArrayBuffer?
 
 ```ts
-optional ArrayBuffer?: number;
+ArrayBuffer?: number;
 ```
 
-Defined in: [-private/handlers/auto-compress.ts:52](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/-private/handlers/auto-compress.ts#L52)
+Defined in: [-private/handlers/auto-compress.ts:52](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/-private/handlers/auto-compress.ts#L52)
 
 The minimum size at which to compress array buffers
 
@@ -46,10 +45,10 @@ The minimum size at which to compress array buffers
 ### Blob?
 
 ```ts
-optional Blob?: number;
+Blob?: number;
 ```
 
-Defined in: [-private/handlers/auto-compress.ts:46](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/-private/handlers/auto-compress.ts#L46)
+Defined in: [-private/handlers/auto-compress.ts:46](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/-private/handlers/auto-compress.ts#L46)
 
 The minimum size at which to compress blobs
 
@@ -64,10 +63,10 @@ The minimum size at which to compress blobs
 ### DataView?
 
 ```ts
-optional DataView?: number;
+DataView?: number;
 ```
 
-Defined in: [-private/handlers/auto-compress.ts:64](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/-private/handlers/auto-compress.ts#L64)
+Defined in: [-private/handlers/auto-compress.ts:64](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/-private/handlers/auto-compress.ts#L64)
 
 The minimum size at which to compress data views
 
@@ -82,10 +81,10 @@ The minimum size at which to compress data views
 ### String?
 
 ```ts
-optional String?: number;
+String?: number;
 ```
 
-Defined in: [-private/handlers/auto-compress.ts:70](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/-private/handlers/auto-compress.ts#L70)
+Defined in: [-private/handlers/auto-compress.ts:70](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/-private/handlers/auto-compress.ts#L70)
 
 The minimum size at which to compress strings
 
@@ -100,10 +99,10 @@ The minimum size at which to compress strings
 ### TypedArray?
 
 ```ts
-optional TypedArray?: number;
+TypedArray?: number;
 ```
 
-Defined in: [-private/handlers/auto-compress.ts:58](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/-private/handlers/auto-compress.ts#L58)
+Defined in: [-private/handlers/auto-compress.ts:58](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/-private/handlers/auto-compress.ts#L58)
 
 The minimum size at which to compress typed arrays
 

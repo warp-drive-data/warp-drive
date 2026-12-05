@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/StoreSetupOptions.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/StoreSetupOptions.md
 description: >-
   Configures the cache, cache policy, request handlers, schemas, and schema
   extensions that `useRecommendedStore` wires into a Store class.
@@ -26,7 +25,7 @@ interface StoreSetupOptions<T extends Cache = Cache> {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/index.ts:82](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/index.ts#L82)
+Defined in: [warp-drive-packages/core/src/index.ts:82](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/index.ts#L82)
 
 Options for setting up a Store instance with `useRecommendedStore`.
 
@@ -41,10 +40,10 @@ Options for setting up a Store instance with `useRecommendedStore`.
 ### cache
 
 ```ts
-cache: (capabilities: CacheCapabilitiesManager) => T;
+cache: new (capabilities: CacheCapabilitiesManager) => T;
 ```
 
-Defined in: [warp-drive-packages/core/src/index.ts:87](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/index.ts#L87)
+Defined in: [warp-drive-packages/core/src/index.ts:87](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/index.ts#L87)
 
 A constructor for the [Cache](cache/types/Cache.md) implementation to use, receiving the
 store's [CacheCapabilitiesManager](types/CacheCapabilitiesManager.md) when instantiated.
@@ -63,13 +62,13 @@ Constructs a new [Cache](cache/types/Cache.md) instance for the store.
 
 ***
 
-### CAUTION\_MEGA\_DANGER\_ZONE\_extensions?
+### CAUTION_MEGA_DANGER_ZONE_extensions?
 
 ```ts
-optional CAUTION_MEGA_DANGER_ZONE_extensions?: CAUTION_MEGA_DANGER_ZONE_Extension[];
+CAUTION_MEGA_DANGER_ZONE_extensions?: CAUTION_MEGA_DANGER_ZONE_Extension[];
 ```
 
-Defined in: [warp-drive-packages/core/src/index.ts:149](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/index.ts#L149)
+Defined in: [warp-drive-packages/core/src/index.ts:149](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/index.ts#L149)
 
 [Extensions](../reactive/types/CAUTION_MEGA_DANGER_ZONE_Extension.md) to use with resources, objects and arrays
 to provide custom behaviors and capabilities that are not described by Schema.
@@ -82,10 +81,10 @@ schemas from existing Model and ModelFragments implementations.
 ### derivations?
 
 ```ts
-optional derivations?: Derivation[];
+derivations?: Derivation[];
 ```
 
-Defined in: [warp-drive-packages/core/src/index.ts:133](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/index.ts#L133)
+Defined in: [warp-drive-packages/core/src/index.ts:133](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/index.ts#L133)
 
 [Derivations](schema/concepts/types/Derivation.md) to use for derived fields.
 
@@ -94,12 +93,12 @@ Defined in: [warp-drive-packages/core/src/index.ts:133](https://github.com/warp-
 ### handlers?
 
 ```ts
-optional handlers?: 
+handlers?: 
   | Handler[]
   | ((store: Store) => Handler[]);
 ```
 
-Defined in: [warp-drive-packages/core/src/index.ts:119](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/index.ts#L119)
+Defined in: [warp-drive-packages/core/src/index.ts:119](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/index.ts#L119)
 
 The request handlers to use. [Fetch](../variables/Fetch.md) will automatically
 be added to the end of the handler chain and [CacheHandler](../variables/CacheHandler.md)
@@ -123,10 +122,10 @@ access to an Ember service.
 ### hashFns?
 
 ```ts
-optional hashFns?: HashFn[];
+hashFns?: HashFn[];
 ```
 
-Defined in: [warp-drive-packages/core/src/index.ts:141](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/index.ts#L141)
+Defined in: [warp-drive-packages/core/src/index.ts:141](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/index.ts#L141)
 
 [Hash Functions](schema/concepts/types/HashFn.md) to use for embedded object identity and polymorphic type calculations
 
@@ -135,10 +134,10 @@ Defined in: [warp-drive-packages/core/src/index.ts:141](https://github.com/warp-
 ### policy?
 
 ```ts
-optional policy?: CachePolicy;
+policy?: CachePolicy;
 ```
 
-Defined in: [warp-drive-packages/core/src/index.ts:100](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/index.ts#L100)
+Defined in: [warp-drive-packages/core/src/index.ts:100](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/index.ts#L100)
 
 The Cache policy to use.
 
@@ -151,12 +150,12 @@ with a fallback to 30s soft expiration and 15m hard expiration.
 ### schemas?
 
 ```ts
-optional schemas?: (
+schemas?: (
   | ObjectSchema
   | PolarisResourceSchema)[];
 ```
 
-Defined in: [warp-drive-packages/core/src/index.ts:125](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/index.ts#L125)
+Defined in: [warp-drive-packages/core/src/index.ts:125](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/index.ts#L125)
 
 Schemas describing the structure of your resource data.
 
@@ -167,10 +166,10 @@ See [,](schema/fields/types/PolarisResourceSchema.md) and [ObjectSchema](schema/
 ### traits?
 
 ```ts
-optional traits?: Trait[];
+traits?: Trait[];
 ```
 
-Defined in: [warp-drive-packages/core/src/index.ts:129](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/index.ts#L129)
+Defined in: [warp-drive-packages/core/src/index.ts:129](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/index.ts#L129)
 
 [Traits](schema/fields/types/Trait.md) to use with [, | Resource Schemas](schema/fields/types/PolarisResourceSchema.md)
 
@@ -179,9 +178,9 @@ Defined in: [warp-drive-packages/core/src/index.ts:129](https://github.com/warp-
 ### transformations?
 
 ```ts
-optional transformations?: Transformation[];
+transformations?: Transformation[];
 ```
 
-Defined in: [warp-drive-packages/core/src/index.ts:137](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/index.ts#L137)
+Defined in: [warp-drive-packages/core/src/index.ts:137](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/index.ts#L137)
 
 [Transformations](schema/concepts/types/Transformation.md) to use for transforming fields.

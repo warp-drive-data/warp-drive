@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/skills/contributors/commit-mock-cache-fixtures.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/skills/contributors/commit-mock-cache-fixtures.md
 ---
 # Commit Mock Cache Fixtures
 

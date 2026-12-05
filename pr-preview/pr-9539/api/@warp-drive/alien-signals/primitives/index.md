@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/alien-signals/primitives.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/alien-signals/primitives.md
 description: >-
   Signals, memos and a watcher, built on alien-signals, that back WarpDrive
   reactivity and let framework integrations observe it.
@@ -11,13 +10,13 @@ push-pull algorithm from [alien-signals](https://github.com/stackblitz/alien-sig
 
 Most apps only need the [`install`](/api/@warp-drive/alien-signals/install/) entry point. Import
 from this module when you are building a framework integration that needs to observe
-***Warp*Drive**'s signals, the way `@warp-drive/react` does for its `ReactiveContext`:
+**_War&#x70;_&#x44;rive**'s signals, the way `@warp-drive/react` does for its `ReactiveContext`:
 
 ```ts
 import { Watcher, createSignal, consumeSignal, notifySignal } from '@warp-drive/alien-signals/primitives';
 ```
 
-The graph implements only what ***Warp*Drive**'s [SignalHooks](../../core/configure/types/SignalHooks.md) need, not the TC39 Signals
+The graph implements only what **_War&#x70;_&#x44;rive**'s [SignalHooks](../../core/configure/types/SignalHooks.md) need, not the TC39 Signals
 API:
 
 * a [SignalNode](types/SignalNode.md) holds no value. It is a "side signal" that tells consumers the value it

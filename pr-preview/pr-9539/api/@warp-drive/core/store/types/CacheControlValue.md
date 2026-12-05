@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/store/types/CacheControlValue.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/store/types/CacheControlValue.md
 description: >-
   The directives of a `Cache-Control` header as an object of flags and second
   counts, as returned by `parseCacheControl`.
@@ -27,7 +26,7 @@ interface CacheControlValue {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:69](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L69)
+Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:69](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L69)
 
 Interface of a parsed Cache-Control header value.
 
@@ -38,10 +37,10 @@ Interface of a parsed Cache-Control header value.
 ### immutable?
 
 ```ts
-optional immutable?: boolean;
+immutable?: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:71](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L71)
+Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:71](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L71)
 
 Indicates the response will never change; parsed but not currently used by this cache policy's expiration logic.
 
@@ -50,10 +49,10 @@ Indicates the response will never change; parsed but not currently used by this 
 ### max-age?
 
 ```ts
-optional max-age?: number;
+"max-age"?: number;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:73](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L73)
+Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:73](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L73)
 
 Seconds since the response's `Date` that it is considered fresh; combined with the `Age` header to determine expiration.
 
@@ -62,10 +61,10 @@ Seconds since the response's `Date` that it is considered fresh; combined with t
 ### must-revalidate?
 
 ```ts
-optional must-revalidate?: boolean;
+"must-revalidate"?: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:75](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L75)
+Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:75](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L75)
 
 Indicates a stale response must be revalidated before use; parsed but not currently used by this cache policy's expiration logic.
 
@@ -74,10 +73,10 @@ Indicates a stale response must be revalidated before use; parsed but not curren
 ### must-understand?
 
 ```ts
-optional must-understand?: boolean;
+"must-understand"?: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:77](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L77)
+Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:77](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L77)
 
 Indicates the client must understand the response's status code semantics before caching; parsed but not currently used by this cache policy's expiration logic.
 
@@ -86,10 +85,10 @@ Indicates the client must understand the response's status code semantics before
 ### no-cache?
 
 ```ts
-optional no-cache?: boolean;
+"no-cache"?: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:79](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L79)
+Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:79](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L79)
 
 Indicates the response must be revalidated before being reused from cache; parsed but not currently used by this cache policy's expiration logic.
 
@@ -98,10 +97,10 @@ Indicates the response must be revalidated before being reused from cache; parse
 ### no-store?
 
 ```ts
-optional no-store?: boolean;
+"no-store"?: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:81](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L81)
+Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:81](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L81)
 
 Indicates the response must not be stored in any cache; parsed but not currently used by this cache policy's expiration logic.
 
@@ -110,10 +109,10 @@ Indicates the response must not be stored in any cache; parsed but not currently
 ### no-transform?
 
 ```ts
-optional no-transform?: boolean;
+"no-transform"?: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:83](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L83)
+Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:83](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L83)
 
 Indicates the response must not be transformed by intermediaries; parsed but not currently used by this cache policy's expiration logic.
 
@@ -122,10 +121,10 @@ Indicates the response must not be transformed by intermediaries; parsed but not
 ### only-if-cached?
 
 ```ts
-optional only-if-cached?: boolean;
+"only-if-cached"?: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:85](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L85)
+Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:85](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L85)
 
 Indicates only an already-cached response should be used; parsed but not currently used by this cache policy's expiration logic.
 
@@ -134,10 +133,10 @@ Indicates only an already-cached response should be used; parsed but not current
 ### private?
 
 ```ts
-optional private?: boolean;
+private?: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:87](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L87)
+Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:87](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L87)
 
 Indicates the response is intended for a single user and should not be stored by shared caches; parsed but not currently used by this cache policy's expiration logic.
 
@@ -146,10 +145,10 @@ Indicates the response is intended for a single user and should not be stored by
 ### proxy-revalidate?
 
 ```ts
-optional proxy-revalidate?: boolean;
+"proxy-revalidate"?: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:89](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L89)
+Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:89](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L89)
 
 Like `must-revalidate` but only for shared caches; parsed but not currently used by this cache policy's expiration logic.
 
@@ -158,10 +157,10 @@ Like `must-revalidate` but only for shared caches; parsed but not currently used
 ### public?
 
 ```ts
-optional public?: boolean;
+public?: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:91](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L91)
+Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:91](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L91)
 
 Indicates the response may be stored by any cache; parsed but not currently used by this cache policy's expiration logic.
 
@@ -170,10 +169,10 @@ Indicates the response may be stored by any cache; parsed but not currently used
 ### s-maxage?
 
 ```ts
-optional s-maxage?: number;
+"s-maxage"?: number;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:93](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L93)
+Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:93](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L93)
 
 Seconds since the response's `Date` that it is considered fresh for shared caches; used as a fallback for `max-age` when determining expiration.
 
@@ -182,10 +181,10 @@ Seconds since the response's `Date` that it is considered fresh for shared cache
 ### stale-if-error?
 
 ```ts
-optional stale-if-error?: number;
+"stale-if-error"?: number;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:95](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L95)
+Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:95](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L95)
 
 Seconds a stale response may be reused if an error occurs while revalidating; parsed but not currently used by this cache policy's expiration logic.
 
@@ -194,9 +193,9 @@ Seconds a stale response may be reused if an error occurs while revalidating; pa
 ### stale-while-revalidate?
 
 ```ts
-optional stale-while-revalidate?: number;
+"stale-while-revalidate"?: number;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:97](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L97)
+Defined in: [warp-drive-packages/core/src/store/-private/default-cache-policy.ts:97](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/default-cache-policy.ts#L97)
 
 Seconds a stale response may be reused while a revalidation happens in the background; parsed but not currently used by this cache policy's expiration logic.

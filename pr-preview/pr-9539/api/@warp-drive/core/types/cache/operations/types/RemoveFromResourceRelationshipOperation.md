@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/cache/operations/types/RemoveFromResourceRelationshipOperation.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/cache/operations/types/RemoveFromResourceRelationshipOperation.md
 description: >-
   Cache operation passed to `cache.patch` that removes resources from a
   relationship's remote state.
@@ -20,7 +19,7 @@ interface RemoveFromResourceRelationshipOperation extends Op {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:228](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/operations.ts#L228)
+Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:228](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/operations.ts#L228)
 
 Removes the specified ResourceKeys from a relationship
 
@@ -36,7 +35,7 @@ Removes the specified ResourceKeys from a relationship
 field: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:237](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/operations.ts#L237)
+Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:237](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/operations.ts#L237)
 
 The name of the relationship to remove from
 
@@ -45,10 +44,10 @@ The name of the relationship to remove from
 ### index?
 
 ```ts
-optional index?: number;
+index?: number;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:245](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/operations.ts#L245)
+Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:245](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/operations.ts#L245)
 
 The index to remove the resource(s) from, if applicable
 
@@ -60,7 +59,7 @@ The index to remove the resource(s) from, if applicable
 op: "remove";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:229](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/operations.ts#L229)
+Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:229](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/operations.ts#L229)
 
 The name of the [operation](Op.md)
 
@@ -76,7 +75,7 @@ The name of the [operation](Op.md)
 record: PersistedResourceKey;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:233](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/operations.ts#L233)
+Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:233](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/operations.ts#L233)
 
 The cache key for the resource whose relationship is being updated
 
@@ -90,6 +89,6 @@ value:
   | PersistedResourceKey<string>[];
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:241](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/operations.ts#L241)
+Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:241](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/operations.ts#L241)
 
 The resource(s) to remove from the relationship

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/reactive/functions/registerDerivations.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/reactive/functions/registerDerivations.md
 description: >-
   Registers the `@identity` and `@constructor` derivations that schemas built
   with `withDefaults` depend on.
@@ -12,7 +11,7 @@ description: >-
 function registerDerivations(schema: SchemaService): void;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:529](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/reactive/-private/schema.ts#L529)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:532](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/reactive/-private/schema.ts#L532)
 
 Registers the default derivations for records that want
 to use the PolarisMode defaults provided by

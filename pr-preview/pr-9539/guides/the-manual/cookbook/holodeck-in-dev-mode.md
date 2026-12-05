@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/cookbook/holodeck-in-dev-mode.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/cookbook/holodeck-in-dev-mode.md
 ---
 
 # Holodeck in dev mode

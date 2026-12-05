@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/schemas/simple-fields.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/schemas/simple-fields.md
 description: >-
   Declare primitive string, number, boolean, or date attributes on a
   ResourceSchema or ObjectSchema as `field` kinds and attach a `type` to route

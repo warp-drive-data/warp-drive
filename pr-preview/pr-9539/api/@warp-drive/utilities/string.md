@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/string.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/string.md
 description: >-
   Cached case-conversion and English pluralization helpers, with configurable
   inflection rules, for mapping server names.

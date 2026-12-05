@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@ember-data/legacy-compat/utils.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@ember-data/legacy-compat/utils.md
 description: >-
   Deprecated helpers for normalizing and checking resource types and IDs
   (`formattedType`, `formattedId`, `expectId`, `isEquivType`, `isEquivId`) and

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/types/DeleteRecordUrlOptions.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/types/DeleteRecordUrlOptions.md
 description: >-
   Options passed to `buildBaseURL` to build the URL for deleting an existing
   record by type and id.
@@ -18,7 +17,7 @@ interface DeleteRecordUrlOptions {
 }
 ```
 
-Defined in: [index.ts:376](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/index.ts#L376)
+Defined in: [index.ts:376](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/index.ts#L376)
 
 [buildBaseURL](../functions/buildBaseURL.md) options for a `deleteRecord` request.
 
@@ -27,10 +26,10 @@ Defined in: [index.ts:376](https://github.com/warp-drive-data/warp-drive/blob/51
 ### host?
 
 ```ts
-optional host?: string;
+host?: string;
 ```
 
-Defined in: [index.ts:401](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/index.ts#L401)
+Defined in: [index.ts:401](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/index.ts#L401)
 
 Overrides the globally configured host for this call only.
 
@@ -45,7 +44,7 @@ identifier: {
 };
 ```
 
-Defined in: [index.ts:384](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/index.ts#L384)
+Defined in: [index.ts:384](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/index.ts#L384)
 
 The type and id of the record being deleted.
 
@@ -70,10 +69,10 @@ The resource type.
 ### namespace?
 
 ```ts
-optional namespace?: string;
+namespace?: string;
 ```
 
-Defined in: [index.ts:405](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/index.ts#L405)
+Defined in: [index.ts:405](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/index.ts#L405)
 
 Overrides the globally configured namespace for this call only.
 
@@ -85,7 +84,7 @@ Overrides the globally configured namespace for this call only.
 op: "deleteRecord";
 ```
 
-Defined in: [index.ts:380](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/index.ts#L380)
+Defined in: [index.ts:380](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/index.ts#L380)
 
 The request operation this URL is for.
 
@@ -94,9 +93,9 @@ The request operation this URL is for.
 ### resourcePath?
 
 ```ts
-optional resourcePath?: string;
+resourcePath?: string;
 ```
 
-Defined in: [index.ts:397](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/index.ts#L397)
+Defined in: [index.ts:397](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/index.ts#L397)
 
 The path segment for the resource, defaults to `identifier.type` if not provided.

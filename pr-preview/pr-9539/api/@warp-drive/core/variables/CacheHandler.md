@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/variables/CacheHandler.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/variables/CacheHandler.md
 description: >-
   The RequestManager cache handler that serves, dedupes, and caches store
   requests and returns reactive documents when hydration is enabled.
@@ -12,7 +11,7 @@ description: >-
 const CacheHandler: CacheHandler;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-private/cache-handler/handler.ts:105](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-private/cache-handler/handler.ts#L105)
+Defined in: [warp-drive-packages/core/src/store/-private/cache-handler/handler.ts:115](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-private/cache-handler/handler.ts#L115)
 
 A CacheHandler that adds support for using an WarpDrive Cache with a RequestManager.
 

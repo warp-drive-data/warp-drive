@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/rfcs/0004-drop-v1-addon-and-classic-macros-support.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/rfcs/0004-drop-v1-addon-and-classic-macros-support.md
 ---
 
 # Dropping V1 Addon and Classic ember-cli Macros Support in 6.0&#x20;

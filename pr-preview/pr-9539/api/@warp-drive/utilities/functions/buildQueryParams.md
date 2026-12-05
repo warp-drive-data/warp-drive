@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/functions/buildQueryParams.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/functions/buildQueryParams.md
 description: >-
   Serializes query params into a string with keys and array values sorted, so
   equivalent queries share one URL.
@@ -12,7 +11,7 @@ description: >-
 function buildQueryParams(params: QueryParamsSource, options?: QueryParamsSerializationOptions): string;
 ```
 
-Defined in: [index.ts:785](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/index.ts#L785)
+Defined in: [index.ts:785](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/index.ts#L785)
 
 Sorts query params by both key and value, returning a query params string
 

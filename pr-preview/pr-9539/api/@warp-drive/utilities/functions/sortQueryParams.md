@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/functions/sortQueryParams.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/functions/sortQueryParams.md
 description: >-
   Builds a `URLSearchParams` with keys and array values sorted, so equivalent
   queries produce identical params.
@@ -12,7 +11,7 @@ description: >-
 function sortQueryParams(params: QueryParamsSource, options?: QueryParamsSerializationOptions): URLSearchParams;
 ```
 
-Defined in: [index.ts:697](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/index.ts#L697)
+Defined in: [index.ts:697](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/index.ts#L697)
 
 Sorts query params by both key and value returning a new URLSearchParams
 object with the keys inserted in sorted order.

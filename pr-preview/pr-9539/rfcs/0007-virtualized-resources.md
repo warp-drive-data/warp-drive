@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/rfcs/0007-virtualized-resources.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/rfcs/0007-virtualized-resources.md
 description: >-
   Proposes virtual resource schemas, the frontend equivalent of a materialized
   view, whose fields reflect fields of other cached resources through pointers

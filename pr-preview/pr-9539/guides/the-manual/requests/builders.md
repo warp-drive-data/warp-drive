@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/requests/builders.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/requests/builders.md
 description: >-
   Write documented, well-named builder functions that form a typed,
   cross-framework SDK for your API, produce stable RequestKeys, and drive the
@@ -87,6 +86,11 @@ A set of builders is only useful as an SDK if readers can find a builder and tru
   SDK can be browsed, reused across the app, and shared with other apps.
 * **Keep builders pure.** The same arguments should always produce the same request.
 * **Set the [response type](./typing-requests.md)** on the request object a builder returns.
+* **Derive the types a builder uses from the resource's source type.** A preview of the response, a
+  create body, or a patch should be `Pick`, `Mask`, `Partial` or `WithPartial` of the one
+  type that describes the resource, never a second hand-written interface. When the source changes,
+  the builders that depend on the change stop compiling. See
+  [Narrowing Types From One Source](../schemas/narrowing-types.md).
 * **Rarely rely on [Handlers](./handlers.md)** to add information the request can't work without.
   Handlers are for concerns that apply to many requests, such as authentication.
 
@@ -157,6 +161,10 @@ export function getCompanyPreviewList(search: string) {
 ```
 
 \== Supporting Types
+
+Every type here is derived from the `User`, `Address` and `Company` source types, so the preview can't drift
+from them. [Narrowing Types From One Source](../schemas/narrowing-types.md) covers the pattern, including
+create and patch types for mutation builders.
 
 ```ts [types/companyPreview.ts]
 import { Type } from '@warp-drive/core/types/symbols';
@@ -651,7 +659,7 @@ that returns something else, and the options are typed without a cast.
 
 ## Built-in Builders
 
-***Warp*Drive** ships general-purpose builders for migrating to the request pipeline and for getting
+**_War&#x70;_&#x44;rive** ships general-purpose builders for migrating to the request pipeline and for getting
 started quickly. They are a starting point, not the goal: a general-purpose builder can't document,
 type, or encode your app's endpoints and business logic the way your own builders can.
 

@@ -8,31 +8,28 @@ description: >-
 
 # Introduction
 
-***Warp*Drive** is the data framework for building ambitious applications.
+**_War&#x70;_&#x44;rive** is the data framework for building ambitious applications.
 
-By ***ambitious***, we mean that ***Warp*Drive** is ideal for both small and large applications that strive to be best-in-class. ***Warp*Drive** seamlessly handles and simplifies the hardest parts of state management when building an app, helping you focus on creating the features and user experiences that **drive value**.
+By ***ambitious***, we mean that **_War&#x70;_&#x44;rive** is ideal for both small and large applications that strive to be best-in-class. **_War&#x70;_&#x44;rive** seamlessly handles and simplifies the hardest parts of state management when building an app, helping you focus on creating the features and user experiences that **drive value**.
 
 :::tabs
 
 \== SPAs
 
-***Warp*Drive** reduces complex state problems to simple to reason about requests, supercharging your ability
-to ship advanced features.
-
+**_War&#x70;_&#x44;rive** reduces complex state problems to simple to reason about requests, supercharging your ability
+to ship advanced features.&#xA;
 
 \== Cross Framework
 
-***Warp*Drive** helps you write, test and ship critical business and state logic that plugs in to any framework. Stop debating if you picked the right framework: roll with whatever you need.
-
+**_War&#x70;_&#x44;rive** helps you write, test and ship critical business and state logic that plugs in to any framework. Stop debating if you picked the right framework: roll with whatever you need.&#xA;
 
 \== Component Libraries
 
-Stop writing the same gnarly component logic in a dozen frameworks or sacrificing with WebComponents. ***Warp*Drive** allows you to create shareable reactive component engines that are easy to expose via super-thin low-maintenance bindings.
+Stop writing the same gnarly component logic in a dozen frameworks or sacrificing with WebComponents. **_War&#x70;_&#x44;rive** allows you to create shareable reactive component engines that are easy to expose via super-thin low-maintenance bindings.
 
 \== SDKs
 
-Want to make your API dead-simple to consume? ***Warp*Drive** makes it easy to create and share intuitive, editor-friendly typed bindings to any API.
-
+Want to make your API dead-simple to consume? **_War&#x70;_&#x44;rive** makes it easy to create and share intuitive, editor-friendly typed bindings to any API.&#xA;
 
 \== 🚧 MPAs
 
@@ -41,9 +38,8 @@ Want to make your API dead-simple to consume? ***Warp*Drive** makes it easy to c
 > powering persisted caching and cross-tab/cross-MPA-boundary deduping is currently
 > experimental.
 
-***Warp*Drive** is the missing bridge for MPAs, allowing your app to seamlessly pick-up where the user
-left off with zero extra network requests.
-
+**_War&#x70;_&#x44;rive** is the missing bridge for MPAs, allowing your app to seamlessly pick-up where the user
+left off with zero extra network requests.&#xA;
 
 :::
 
@@ -69,7 +65,7 @@ const { content } = await store.request({
 });
 ```
 
-By building around the same interface as the [Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API), ***Warp*Drive** makes powerful request management features like caching, deduping, errors and data normalization feel simple to use.
+By building around the same interface as the [Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API), **_War&#x70;_&#x44;rive** makes powerful request management features like caching, deduping, errors and data normalization feel simple to use.
 
 ```ts{1}
 const { content } = await store.request<ReactiveDataDocument<User>>({
@@ -139,11 +135,11 @@ content.data.organizations.map(organization => {
 });
 ```
 
-**Web clients are like high-latency, remotely distributed, often-stale partial replicas of server state**. ***Warp*Drive** provides an [advanced relational cache](./the-manual/caching/index.md) that simplifies these problems--solving them when it can and providing intelligent escape valves for when it can't. No matter what, you can quickly **get the data you need in the right state**.
+**Web clients are like high-latency, remotely distributed, often-stale partial replicas of server state**. **_War&#x70;_&#x44;rive** provides an [advanced relational cache](./the-manual/caching/index.md) that simplifies these problems--solving them when it can and providing intelligent escape valves for when it can't. No matter what, you can quickly **get the data you need in the right state**.
 
 ## Schema Driven Reactivity {#schemas}
 
-***Warp*Drive**'s reactive objects transform raw cached data into rich, reactive data. The resulting objects are immutable, always displaying the latest state in the cache while preventing accidental or unsafe mutation in your app. The output and transformation is controlled by a simple JSON [ResourceSchema](./the-manual/schemas/index.md).
+**_War&#x70;_&#x44;rive**'s reactive objects transform raw cached data into rich, reactive data. The resulting objects are immutable, always displaying the latest state in the cache while preventing accidental or unsafe mutation in your app. The output and transformation is controlled by a simple JSON [ResourceSchema](./the-manual/schemas/index.md).
 
 ```ts
 import { withDefaults } from '@warp-drive/core/reactive';
@@ -193,7 +189,7 @@ editable.firstName = 'Chris';
 
 ## Broad Compatibility {#api-compatibility}
 
-***Warp*Drive** is only semi-opinionated about your API. Almost every API is compatible just by authoring a [request handler](./the-manual/requests/handlers.md) to ensure that the responses are normalized into the cache format.
+**_War&#x70;_&#x44;rive** is only semi-opinionated about your API. Almost every API is compatible just by authoring a [request handler](./the-manual/requests/handlers.md) to ensure that the responses are normalized into the cache format.
 
 ```ts
 const NormalizeKeysHandler = {
@@ -237,6 +233,6 @@ store.cache.patch({
 
 ## And a Universe of More {#explore}
 
-***Warp*Drive** has been designed as a series of interfaces following the single-responsibility principle with well defined boundaries and configuration points. Because of this, nearly every aspect of the library is configurable, extensible, composable, replaceable or all of the above: meaning that if something doesn't meet your needs out-of-the-box, you can configure it to.
+**_War&#x70;_&#x44;rive** has been designed as a series of interfaces following the single-responsibility principle with well defined boundaries and configuration points. Because of this, nearly every aspect of the library is configurable, extensible, composable, replaceable or all of the above: meaning that if something doesn't meet your needs out-of-the-box, you can configure it to.
 
 The list of features doesn't end here. This guide will teach you the basics of everything you need to know, but if you find yourself needing more help or with a question you can't find the answer to, ask on [GitHub](https://github.com/warp-drive-data/warp-drive/issues), in our [forum](https://discuss.emberjs.com/) or on [discord](https://discord.gg/PHBbnWJx5S).

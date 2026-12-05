@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/skills/contributors/keep-commits-human-authored.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/skills/contributors/keep-commits-human-authored.md
 ---
 # Keep Commits Human-Authored
 

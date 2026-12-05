@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/alien-signals/primitives/functions/isTracking.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/alien-signals/primitives/functions/isTracking.md
 description: Whether a memo is computing, so that signals read now become its dependencies.
 ---
 
@@ -10,7 +9,7 @@ description: Whether a memo is computing, so that signals read now become its de
 function isTracking(): boolean;
 ```
 
-Defined in: [primitives.ts:360](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/alien-signals/src/primitives.ts#L360)
+Defined in: [primitives.ts:360](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/alien-signals/src/primitives.ts#L360)
 
 Whether a memo's function is running, which means any signal or memo read now becomes one of
 its dependencies.

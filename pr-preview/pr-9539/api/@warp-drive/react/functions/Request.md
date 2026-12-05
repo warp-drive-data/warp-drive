@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/react/functions/Request.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/react/functions/Request.md
 description: >-
   Component that renders idle, loading, error, cancelled, or content states for
   a request as it progresses, with retry and refresh support.
@@ -12,7 +11,7 @@ description: >-
 function Request<RT, E>($props: RequestProps<RT, E>): Element;
 ```
 
-Defined in: [-private/request.tsx:316](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/react/src/-private/request.tsx#L316)
+Defined in: [-private/request.tsx:316](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/react/src/-private/request.tsx#L316)
 
 The `<Request />` component is a powerful tool for managing data fetching and
 state in your React application. It provides a declarative approach to reactive

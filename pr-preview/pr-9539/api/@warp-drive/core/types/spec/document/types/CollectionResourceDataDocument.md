@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/spec/document/types/CollectionResourceDataDocument.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/spec/document/types/CollectionResourceDataDocument.md
 description: >-
   A raw {json:api} document whose `data` is an array of resources, as returned
   by a request and inserted into the cache.
@@ -20,7 +19,7 @@ interface CollectionResourceDataDocument<T = PersistedResourceKey> {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/spec/document.ts:76](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/spec/document.ts#L76)
+Defined in: [warp-drive-packages/core/src/types/spec/document.ts:76](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/spec/document.ts#L76)
 
 This type represents a raw {json:api} document for a resource collection
 returned by a request intended to be inserted into the cache.
@@ -41,7 +40,7 @@ For the Reactive value returned by a request using the store, use [ReactiveDataD
 data: T[];
 ```
 
-Defined in: [warp-drive-packages/core/src/types/spec/document.ts:92](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/spec/document.ts#L92)
+Defined in: [warp-drive-packages/core/src/types/spec/document.ts:92](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/spec/document.ts#L92)
 
 the resources the document represents
 
@@ -50,10 +49,10 @@ the resources the document represents
 ### included?
 
 ```ts
-optional included?: T[];
+included?: T[];
 ```
 
-Defined in: [warp-drive-packages/core/src/types/spec/document.ts:96](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/spec/document.ts#L96)
+Defined in: [warp-drive-packages/core/src/types/spec/document.ts:96](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/spec/document.ts#L96)
 
 any additional resources included via sideloading
 
@@ -62,10 +61,10 @@ any additional resources included via sideloading
 ### lid?
 
 ```ts
-optional lid?: string;
+lid?: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/spec/document.ts:80](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/spec/document.ts#L80)
+Defined in: [warp-drive-packages/core/src/types/spec/document.ts:80](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/spec/document.ts#L80)
 
 the url or cache-key associated with the structured document
 
@@ -74,12 +73,12 @@ the url or cache-key associated with the structured document
 ### links?
 
 ```ts
-optional links?: 
+links?: 
   | Links
   | PaginationLinks;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/spec/document.ts:84](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/spec/document.ts#L84)
+Defined in: [warp-drive-packages/core/src/types/spec/document.ts:84](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/spec/document.ts#L84)
 
 links related to the document, including pagination links
 
@@ -88,9 +87,9 @@ links related to the document, including pagination links
 ### meta?
 
 ```ts
-optional meta?: ObjectValue;
+meta?: ObjectValue;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/spec/document.ts:88](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/spec/document.ts#L88)
+Defined in: [warp-drive-packages/core/src/types/spec/document.ts:88](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/spec/document.ts#L88)
 
 meta information about the document

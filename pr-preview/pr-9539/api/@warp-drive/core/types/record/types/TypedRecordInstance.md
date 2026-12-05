@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/record/types/TypedRecordInstance.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/record/types/TypedRecordInstance.md
 description: >-
   Shape of a record type that declares its resource type via the `[Type]`
   symbol, letting WarpDrive APIs infer types for better type safety.
@@ -15,7 +14,7 @@ interface TypedRecordInstance {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/record.ts:22](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/record.ts#L22)
+Defined in: [warp-drive-packages/core/src/types/record.ts:22](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/record.ts#L22)
 
 Records may be anything, They don't even
 have to be objects.
@@ -30,10 +29,10 @@ intellisense.
 ### \_\_\_(unique) Symbol($type)
 
 ```ts
-___(unique) Symbol($type): string;
+"___(unique) Symbol($type)": string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/record.ts:38](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/record.ts#L38)
+Defined in: [warp-drive-packages/core/src/types/record.ts:38](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/record.ts#L38)
 
 The type of the resource.
 

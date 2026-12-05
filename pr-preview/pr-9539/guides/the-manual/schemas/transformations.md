@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/schemas/transformations.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/schemas/transformations.md
 description: >-
   Convert one field between its cache shape and app shape by writing a
   Transformation with `hydrate`, `serialize`, and `defaultValue`, then register

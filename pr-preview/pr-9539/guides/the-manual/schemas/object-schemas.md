@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/schemas/object-schemas.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/schemas/object-schemas.md
 description: >-
   Define an embedded ObjectSchema with a null identity, reference it from a
   resource via a `schema-object` field, and register it with `registerResource`

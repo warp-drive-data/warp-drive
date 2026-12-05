@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/request/types/QueryRequestOptions.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/request/types/QueryRequestOptions.md
 description: >-
   Shape of the `GET` request object that `query` builders return for
   `store.request`, carrying the url, headers, and cache options.
@@ -18,7 +17,7 @@ type QueryRequestOptions<RT = unknown> = {
 };
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:178](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L178)
+Defined in: [warp-drive-packages/core/src/types/request.ts:178](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L178)
 
 The request shape produced by the `query` request builders, for
 use with [Store.request](../../../classes/Store.md#request).
@@ -34,10 +33,10 @@ use with [Store.request](../../../classes/Store.md#request).
 ### cacheOptions?
 
 ```ts
-optional cacheOptions?: CacheOptions;
+cacheOptions?: CacheOptions;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:194](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L194)
+Defined in: [warp-drive-packages/core/src/types/request.ts:194](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L194)
 
 see [CacheOptions](CacheOptions.md)
 
@@ -49,7 +48,7 @@ see [CacheOptions](CacheOptions.md)
 headers: Headers;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:190](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L190)
+Defined in: [warp-drive-packages/core/src/types/request.ts:190](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L190)
 
 the headers to send with the request
 
@@ -61,7 +60,7 @@ the headers to send with the request
 method: "GET";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:186](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L186)
+Defined in: [warp-drive-packages/core/src/types/request.ts:186](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L186)
 
 the HTTP method to use
 
@@ -73,7 +72,7 @@ the HTTP method to use
 op: "query";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:198](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L198)
+Defined in: [warp-drive-packages/core/src/types/request.ts:198](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L198)
 
 the name of the request operation
 
@@ -85,6 +84,6 @@ the name of the request operation
 url: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:182](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L182)
+Defined in: [warp-drive-packages/core/src/types/request.ts:182](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L182)
 
 the url to request

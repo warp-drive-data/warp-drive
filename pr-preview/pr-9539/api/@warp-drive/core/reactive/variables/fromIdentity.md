@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/reactive/variables/fromIdentity.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/reactive/variables/fromIdentity.md
 description: >-
   The `@identity` derivation, which reads a record's `id`, `lid`, `type`, or
   whole resource key for use in derived fields.
@@ -12,7 +11,7 @@ description: >-
 const fromIdentity: FromIdentityDerivation;
 ```
 
-Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:497](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/reactive/-private/schema.ts#L497)
+Defined in: [warp-drive-packages/core/src/reactive/-private/schema.ts:500](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/reactive/-private/schema.ts#L500)
 
 A derivation that computes its value from the
 record's identity.

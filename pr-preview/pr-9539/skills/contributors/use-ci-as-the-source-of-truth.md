@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/skills/contributors/use-ci-as-the-source-of-truth.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/skills/contributors/use-ci-as-the-source-of-truth.md
 ---
 # Use CI as the Source of Truth
 

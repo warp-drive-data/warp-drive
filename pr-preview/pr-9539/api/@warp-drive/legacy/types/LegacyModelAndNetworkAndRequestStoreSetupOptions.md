@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/legacy/types/LegacyModelAndNetworkAndRequestStoreSetupOptions.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/legacy/types/LegacyModelAndNetworkAndRequestStoreSetupOptions.md
 description: >-
   `useLegacyStore` options for a store that uses `Model`, the legacy adapter and
   serializer network layer, and deprecated request methods like
@@ -22,7 +21,7 @@ interface LegacyModelAndNetworkAndRequestStoreSetupOptions<T extends Cache> exte
 }
 ```
 
-Defined in: [warp-drive-packages/legacy/src/index.ts:133](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/index.ts#L133)
+Defined in: [warp-drive-packages/legacy/src/index.ts:133](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/index.ts#L133)
 
 Setup options for a legacy store configured to use `Model` along with the
 legacy adapter/serializer network layer and the deprecated
@@ -46,7 +45,7 @@ legacy adapter/serializer network layer and the deprecated
 legacyRequests: true;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/index.ts:149](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/index.ts#L149)
+Defined in: [warp-drive-packages/legacy/src/index.ts:149](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/index.ts#L149)
 
 if true, all legacy request methods and supporting infrastructure will
 be available on the store.
@@ -67,7 +66,7 @@ false
 linksMode: false;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/index.ts:140](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/index.ts#L140)
+Defined in: [warp-drive-packages/legacy/src/index.ts:140](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/index.ts#L140)
 
 If true, it is presumed that no requests require use of the LegacyNetworkHandler
 and associated adapters/serializer methods.
@@ -83,10 +82,10 @@ false
 ### modelFragments?
 
 ```ts
-optional modelFragments?: boolean;
+modelFragments?: boolean;
 ```
 
-Defined in: [warp-drive-packages/legacy/src/index.ts:64](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/index.ts#L64)
+Defined in: [warp-drive-packages/legacy/src/index.ts:64](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/index.ts#L64)
 
 Whether to include support for ModelFragments migrations.
 
@@ -98,21 +97,19 @@ false
 
 #### Inherited from
 
-```ts
-_LegacyStoreSetupOptions.modelFragments
-```
+`_LegacyStoreSetupOptions.modelFragments`
 
 ***
 
 ### schemas?
 
 ```ts
-optional schemas?: (
+schemas?: (
   | ResourceSchema
   | ObjectSchema)[];
 ```
 
-Defined in: [warp-drive-packages/legacy/src/index.ts:57](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/legacy/src/index.ts#L57)
+Defined in: [warp-drive-packages/legacy/src/index.ts:57](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/legacy/src/index.ts#L57)
 
 The [ResourceSchemas](../../core/types/schema/fields/types/ResourceSchema.md) or [ObjectSchemas](../../core/types/schema/fields/types/ObjectSchema.md) of entities
 migrated to no longer use [Model](../model/classes/Model.md).
@@ -125,6 +122,4 @@ will stop working when these things are deprecated in Ember.
 
 #### Inherited from
 
-```ts
-_LegacyStoreSetupOptions.schemas
-```
+`_LegacyStoreSetupOptions.schemas`

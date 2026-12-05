@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/skills/contributors/write-a-pr-blog-summary.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/skills/contributors/write-a-pr-blog-summary.md
 ---
 # Write a PR Blog Summary
 
@@ -17,7 +16,7 @@ writing one.
 
 1. Decide whether to propose a summary, using the guidance in
    [Blog Summaries](/guides/contributing/submitting-prs.md#blog-summaries): would someone using
-   ***Warp*Drive** want to hear about this change in a release post? The changelog label is a
+   **_War&#x70;_&#x44;rive** want to hear about this change in a release post? The changelog label is a
    hint, not the rule: a `:label: feat` or `:label: breaking` PR almost always is, a
    `:label: chore` PR almost never. If you can't tell, ask the user rather than guessing; a
    summary on a routine change crowds the post, and a missing one on a notable change drops it.

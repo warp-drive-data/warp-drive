@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/eslint-plugin-warp-drive/rules/no-legacy-imports/variables/export=.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/eslint-plugin-warp-drive/rules/no-legacy-imports/variables/export=.md
 description: >-
   ESLint rule object that autofixes imports from legacy EmberData module paths
   to their modern replacements.
@@ -9,7 +8,7 @@ description: >-
 # &#x20;export=
 
 ```ts
-export=: RuleModule;
+"export=": RuleModule;
 ```
 
-Defined in: [rules/no-legacy-imports.js:223](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/packages/eslint-plugin-warp-drive/src/rules/no-legacy-imports.js#L223)
+Defined in: [rules/no-legacy-imports.js:223](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/packages/eslint-plugin-warp-drive/src/rules/no-legacy-imports.js#L223)

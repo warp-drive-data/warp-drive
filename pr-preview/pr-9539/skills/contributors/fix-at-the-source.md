@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/skills/contributors/fix-at-the-source.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/skills/contributors/fix-at-the-source.md
 ---
 # Fix at the Source
 

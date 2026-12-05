@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/rfcs/0009-deprecate-request-state-subscriptions.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/rfcs/0009-deprecate-request-state-subscriptions.md
 description: >-
   Proposes deprecating the imperative RequestStateService subscription API in
   favor of the signals-backed reactive request state introduced by RFC 0001,

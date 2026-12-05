@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/contributing/key-concepts.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/contributing/key-concepts.md
 description: >-
   Choose the right identity type in WarpDrive internals: ResourceIdentifier,
   RecordIdentifier, or ResourceKey, based on whether lid is required and must be

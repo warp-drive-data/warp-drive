@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/upgrading/v5/incremental-adoption.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/upgrading/v5/incremental-adoption.md
 description: >-
   Find the current home of the guide to adopting the request APIs on ember-data
   4.12, which has moved to /upgrading/ember-data/incremental-adoption and is no

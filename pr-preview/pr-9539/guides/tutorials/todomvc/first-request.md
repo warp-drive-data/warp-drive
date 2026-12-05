@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/tutorials/todomvc/first-request.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/tutorials/todomvc/first-request.md
 description: >-
   Request the todos with store.request, then render the Future it returns with a
   <Request> block.
@@ -11,7 +10,7 @@ description: >-
 The list is empty because nothing asks the API for todos. Let's fix that. By the
 end of this chapter three todos are on screen, and every filter works.
 
-In ***Warp*Drive** you don't ask for a model. You describe a **request** (a URL
+In **_War&#x70;_&#x44;rive** you don't ask for a model. You describe a **request** (a URL
 and some options) and hand it to the **store**, which every request goes
 through. The store returns a **Future** right away: a promise that also knows
 whether it's loading, done or failed. It resolves to a **document**, the whole
@@ -82,7 +81,7 @@ The `Future` reaches `app/components/todo-app/todo-provider.gts` as
 two `@autorefresh` arguments refetch in the background when the store marks the
 response out of date, which chapter 4 relies on.
 
-Without ***Warp*Drive**, every component that fetches tracks its own loading and
+Without **_War&#x70;_&#x44;rive**, every component that fetches tracks its own loading and
 error state. Here the `Future` carries that state, and `<Request>` renders it.
 
 ## Check it

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@ember-data/tracking/functions/buildSignalConfig.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@ember-data/tracking/functions/buildSignalConfig.md
 description: >-
   Deprecated: builds signal hooks that back WarpDrive reactivity with Ember
   tags; `@ember-data/store` registers it automatically, and `@warp-drive/ember`
@@ -24,13 +23,13 @@ function buildSignalConfig(options: {
   createMemo: <F>(object: object, key: string | symbol, fn: () => F) => () => F;
   waitFor: <K>(promise: Promise<K>) => Promise<K>;
   willSyncFlushWatchers: () => boolean;
-  consumeSignal: void;
-  createSignal: Tag | [Tag, Tag, Tag];
-  notifySignal: void;
+  consumeSignal(signal: Tag | [Tag, Tag, Tag]): void;
+  createSignal(obj: object, key: string | symbol): Tag | [Tag, Tag, Tag];
+  notifySignal(signal: Tag | [Tag, Tag, Tag]): void;
 };
 ```
 
-Defined in: [index.ts:36](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/packages/tracking/src/index.ts#L36)
+Defined in: [index.ts:36](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/packages/tracking/src/index.ts#L36)
 
 Creates a signal configuration object for WarpDrive that integrates with Ember's
 reactivity system. This will be automatically imported and registered by
@@ -61,9 +60,9 @@ instead.
   createMemo: <F>(object: object, key: string | symbol, fn: () => F) => () => F;
   waitFor: <K>(promise: Promise<K>) => Promise<K>;
   willSyncFlushWatchers: () => boolean;
-  consumeSignal: void;
-  createSignal: Tag | [Tag, Tag, Tag];
-  notifySignal: void;
+  consumeSignal(signal: Tag | [Tag, Tag, Tag]): void;
+  createSignal(obj: object, key: string | symbol): Tag | [Tag, Tag, Tag];
+  notifySignal(signal: Tag | [Tag, Tag, Tag]): void;
 }
 ```
 

@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/request/types/ResponseInfo.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/request/types/ResponseInfo.md
 description: >-
   Immutable, JSON-serializable snapshot of a fetch `Response`'s headers, status,
   url, and type, usable in place of a `Response` in request results.
@@ -20,7 +19,7 @@ interface ResponseInfo {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:804](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L804)
+Defined in: [warp-drive-packages/core/src/types/request.ts:804](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L804)
 
 An immutable, JSON-serializable subset of the native [Response](https://developer.mozilla.org/docs/Web/API/Response)
 interface.
@@ -33,7 +32,7 @@ interface.
 readonly headers: ImmutableHeaders;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:808](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L808)
+Defined in: [warp-drive-packages/core/src/types/request.ts:808](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L808)
 
 see [ImmutableHeaders](ImmutableHeaders.md)
 
@@ -45,7 +44,7 @@ see [ImmutableHeaders](ImmutableHeaders.md)
 readonly ok: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:812](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L812)
+Defined in: [warp-drive-packages/core/src/types/request.ts:812](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L812)
 
 whether the response's status code was in the 200-299 range
 
@@ -57,7 +56,7 @@ whether the response's status code was in the 200-299 range
 readonly redirected: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:816](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L816)
+Defined in: [warp-drive-packages/core/src/types/request.ts:816](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L816)
 
 whether the response is the result of a redirect
 
@@ -69,7 +68,7 @@ whether the response is the result of a redirect
 readonly status: number;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:820](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L820)
+Defined in: [warp-drive-packages/core/src/types/request.ts:820](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L820)
 
 the response's HTTP status code
 
@@ -81,7 +80,7 @@ the response's HTTP status code
 readonly statusText: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:824](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L824)
+Defined in: [warp-drive-packages/core/src/types/request.ts:824](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L824)
 
 the status message associated with the response's status code
 
@@ -93,7 +92,7 @@ the status message associated with the response's status code
 readonly type: ResponseType;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:828](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L828)
+Defined in: [warp-drive-packages/core/src/types/request.ts:828](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L828)
 
 the type of the response, see [MDN Reference](https://developer.mozilla.org/docs/Web/API/Response/type)
 
@@ -105,6 +104,6 @@ the type of the response, see [MDN Reference](https://developer.mozilla.org/docs
 readonly url: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:832](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L832)
+Defined in: [warp-drive-packages/core/src/types/request.ts:832](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L832)
 
 the url of the response

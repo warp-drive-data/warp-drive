@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/schemas/resources/legacy-mode.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/schemas/resources/legacy-mode.md
 description: >-
   Emulate Model with ReactiveResource in LegacyMode using `attribute`,
   `belongsTo`, and `hasMany` fields, `registerDerivations` from

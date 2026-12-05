@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/functions/buildBaseURL.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/functions/buildBaseURL.md
 description: >-
   Joins host, namespace, resource path, id, and relationship field into a
   request URL without query params.
@@ -12,7 +11,7 @@ description: >-
 function buildBaseURL(urlOptions: UrlOptions): string;
 ```
 
-Defined in: [index.ts:528](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/index.ts#L528)
+Defined in: [index.ts:528](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/index.ts#L528)
 
 Builds a URL for a request based on the provided options.
 Does not include support for building query params (see `buildQueryParams`)

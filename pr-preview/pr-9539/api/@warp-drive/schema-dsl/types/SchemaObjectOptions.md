@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/schema-dsl/types/SchemaObjectOptions.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/schema-dsl/types/SchemaObjectOptions.md
 description: >-
   Options for the `@schemaObject` decorator that choose the embedded object
   schema, polymorphic type resolution, and default value.
@@ -18,7 +17,7 @@ interface SchemaObjectOptions {
 }
 ```
 
-Defined in: [fields/schema-object.ts:13](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/schema-dsl/src/fields/schema-object.ts#L13)
+Defined in: [fields/schema-object.ts:13](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/schema-dsl/src/fields/schema-object.ts#L13)
 
 Options accepted by the [schemaObject](../functions/schemaObject.md) decorator.
 
@@ -27,10 +26,10 @@ Options accepted by the [schemaObject](../functions/schemaObject.md) decorator.
 ### defaultValue?
 
 ```ts
-optional defaultValue?: boolean;
+defaultValue?: boolean;
 ```
 
-Defined in: [fields/schema-object.ts:76](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/schema-dsl/src/fields/schema-object.ts#L76)
+Defined in: [fields/schema-object.ts:76](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/schema-dsl/src/fields/schema-object.ts#L76)
 
 If true, a missing cache value becomes `{}` instead of `null`.
 Ignored when `polymorphic` is true. Compiles onto the
@@ -41,10 +40,10 @@ Ignored when `polymorphic` is true. Compiles onto the
 ### polymorphic?
 
 ```ts
-optional polymorphic?: boolean;
+polymorphic?: boolean;
 ```
 
-Defined in: [fields/schema-object.ts:52](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/schema-dsl/src/fields/schema-object.ts#L52)
+Defined in: [fields/schema-object.ts:52](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/schema-dsl/src/fields/schema-object.ts#L52)
 
 Whether this field may contain more than one object-schema type.
 Compiles onto the [SchemaObjectField](../../core/types/schema/fields/types/SchemaObjectField.md)'s `options.polymorphic`.
@@ -60,10 +59,10 @@ when `typeField` is `'@hash'`.
 ### sourceKey?
 
 ```ts
-optional sourceKey?: string;
+sourceKey?: string;
 ```
 
-Defined in: [fields/schema-object.ts:38](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/schema-dsl/src/fields/schema-object.ts#L38)
+Defined in: [fields/schema-object.ts:38](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/schema-dsl/src/fields/schema-object.ts#L38)
 
 The name of the field as returned by the API, if it differs from the
 decorated property's name. Compiles onto the
@@ -74,10 +73,10 @@ decorated property's name. Compiles onto the
 ### type?
 
 ```ts
-optional type?: string | null;
+type?: string | null;
 ```
 
-Defined in: [fields/schema-object.ts:29](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/schema-dsl/src/fields/schema-object.ts#L29)
+Defined in: [fields/schema-object.ts:29](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/schema-dsl/src/fields/schema-object.ts#L29)
 
 If the field is not polymorphic, the `type` of the [ObjectSchema](../functions/ObjectSchema.md)
 that describes the embedded object.
@@ -96,10 +95,10 @@ Compiles onto the [SchemaObjectField](../../core/types/schema/fields/types/Schem
 ### typeField?
 
 ```ts
-optional typeField?: string;
+typeField?: string;
 ```
 
-Defined in: [fields/schema-object.ts:67](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/schema-dsl/src/fields/schema-object.ts#L67)
+Defined in: [fields/schema-object.ts:67](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/schema-dsl/src/fields/schema-object.ts#L67)
 
 When `polymorphic` is true, the key on the raw cache value that
 holds the object-schema type, or `'@hash'` to compute it.

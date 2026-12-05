@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@ember-data/serializer/rest.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@ember-data/serializer/rest.md
 description: >-
   Legacy alias that re-exports `RESTSerializer` and `EmbeddedRecordsMixin` from
   `@warp-drive/legacy/serializer/rest` so `@ember-data/serializer/rest` imports

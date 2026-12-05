@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core-types/spec/document.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core-types/spec/document.md
 description: >-
   Legacy alias re-exporting `@warp-drive/core/types/spec/document`, the types
   for raw {json:api} response documents; new code should import from there.

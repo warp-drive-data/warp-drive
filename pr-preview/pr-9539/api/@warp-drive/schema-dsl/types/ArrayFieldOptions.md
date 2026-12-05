@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/schema-dsl/types/ArrayFieldOptions.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/schema-dsl/types/ArrayFieldOptions.md
 description: >-
   Options for the `@array` decorator that set the compiled array field's
   `sourceKey` and the transformation applied to each item.
@@ -15,7 +14,7 @@ interface ArrayFieldOptions {
 }
 ```
 
-Defined in: [fields/array.ts:13](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/schema-dsl/src/fields/array.ts#L13)
+Defined in: [fields/array.ts:13](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/schema-dsl/src/fields/array.ts#L13)
 
 Options accepted by the [array](../functions/array.md) decorator.
 
@@ -24,10 +23,10 @@ Options accepted by the [array](../functions/array.md) decorator.
 ### sourceKey?
 
 ```ts
-optional sourceKey?: string;
+sourceKey?: string;
 ```
 
-Defined in: [fields/array.ts:21](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/schema-dsl/src/fields/array.ts#L21)
+Defined in: [fields/array.ts:21](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/schema-dsl/src/fields/array.ts#L21)
 
 The name of the field as returned by the API, if it differs from the
 decorated property's name. Compiles onto the [ArrayField](../../core/types/schema/fields/types/ArrayField.md)'s
@@ -38,10 +37,10 @@ decorated property's name. Compiles onto the [ArrayField](../../core/types/schem
 ### type?
 
 ```ts
-optional type?: string;
+type?: string;
 ```
 
-Defined in: [fields/array.ts:30](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/schema-dsl/src/fields/array.ts#L30)
+Defined in: [fields/array.ts:30](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/schema-dsl/src/fields/array.ts#L30)
 
 The name of a [Transformation](../../core/types/schema/concepts/types/Transformation.md) to pass each item in the array
 through before displaying or serializing it. Compiles onto the

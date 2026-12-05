@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/functions/filterEmpty.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/utilities/functions/filterEmpty.md
 description: >-
   Returns a copy of an object without keys whose values are `undefined`, `null`,
   empty strings, or empty arrays.
@@ -12,7 +11,7 @@ description: >-
 function filterEmpty(source: Record<string, Serializable>): Record<string, Serializable>;
 ```
 
-Defined in: [index.ts:657](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/utilities/src/index.ts#L657)
+Defined in: [index.ts:657](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/utilities/src/index.ts#L657)
 
 filter out keys of an object that have falsy values or point to empty arrays
 returning a new object with only those keys that have truthy values / non-empty arrays

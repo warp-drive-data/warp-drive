@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/react/install/functions/buildSignalConfig.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/react/install/functions/buildSignalConfig.md
 description: >-
   Builds the hooks that connect the `@warp-drive/alien-signals` graph to React
   rendering and test waiters.
@@ -12,7 +11,7 @@ description: >-
 function buildSignalConfig(_options: HooksOptions): SignalIntegration;
 ```
 
-Defined in: [install.ts:95](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/react/src/install.ts#L95)
+Defined in: [install.ts:95](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/react/src/install.ts#L95)
 
 Builds the [SignalIntegration](../../../alien-signals/install/types/SignalIntegration.md) that connects the
 [`@warp-drive/alien-signals`](/api/@warp-drive/alien-signals/install/) graph to React rendering

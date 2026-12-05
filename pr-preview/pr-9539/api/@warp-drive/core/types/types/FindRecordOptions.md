@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/types/FindRecordOptions.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/types/FindRecordOptions.md
 description: >-
   Legacy options for `store.findRecord`, adding a discouraged `preload` of field
   values to the shared reload and adapter settings.
@@ -18,7 +17,7 @@ interface FindRecordOptions extends BaseFinderOptions {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-types/q/store.ts:48](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-types/q/store.ts#L48)
+Defined in: [warp-drive-packages/core/src/store/-types/q/store.ts:48](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-types/q/store.ts#L48)
 
 Options for `store.findRecord()`.
 
@@ -31,10 +30,10 @@ Options for `store.findRecord()`.
 ### adapterOptions?
 
 ```ts
-optional adapterOptions?: Record<string, unknown>;
+adapterOptions?: Record<string, unknown>;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-types/q/store.ts:40](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-types/q/store.ts#L40)
+Defined in: [warp-drive-packages/core/src/store/-types/q/store.ts:40](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-types/q/store.ts#L40)
 
 Arbitrary options made available to the adapter via the request's
 snapshot (`snapshot.adapterOptions`). The store does not interpret
@@ -49,10 +48,10 @@ this value itself.
 ### backgroundReload?
 
 ```ts
-optional backgroundReload?: boolean;
+backgroundReload?: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-types/q/store.ts:26](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-types/q/store.ts#L26)
+Defined in: [warp-drive-packages/core/src/store/-types/q/store.ts:26](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-types/q/store.ts#L26)
 
 If `true` or `false`, forces or prevents a background reload of the
 cached resource(s) after resolving with the cached data. If omitted,
@@ -68,10 +67,10 @@ hook decides whether to reload in the background.
 ### include?
 
 ```ts
-optional include?: string | string[];
+include?: string | string[];
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-types/q/store.ts:33](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-types/q/store.ts#L33)
+Defined in: [warp-drive-packages/core/src/store/-types/q/store.ts:33](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-types/q/store.ts#L33)
 
 The names of relationships to load along with this request, used to
 build the `include` query parameter for adapters (such as the
@@ -86,10 +85,10 @@ JSON:API adapter) that support it.
 ### preload?
 
 ```ts
-optional preload?: Record<string, Value>;
+preload?: Record<string, Value>;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-types/q/store.ts:64](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-types/q/store.ts#L64)
+Defined in: [warp-drive-packages/core/src/store/-types/q/store.ts:64](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-types/q/store.ts#L64)
 
 Data to preload into the store before the request is made.
 This feature is *highly* discouraged and has no corresponding
@@ -109,10 +108,10 @@ will be extracted.
 ### reload?
 
 ```ts
-optional reload?: boolean;
+reload?: boolean;
 ```
 
-Defined in: [warp-drive-packages/core/src/store/-types/q/store.ts:18](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/store/-types/q/store.ts#L18)
+Defined in: [warp-drive-packages/core/src/store/-types/q/store.ts:18](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/store/-types/q/store.ts#L18)
 
 If `true`, forces the request to go to the adapter even if a cached
 copy of the requested resource(s) already exists in the store. If

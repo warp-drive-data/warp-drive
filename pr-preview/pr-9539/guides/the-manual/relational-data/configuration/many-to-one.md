@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/relational-data/configuration/many-to-one.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/relational-data/configuration/many-to-one.md
 description: >-
   Configure a many-to-one relationship, which WarpDrive treats as the
   one-to-many configuration viewed from the belongsTo side; this stub redirects

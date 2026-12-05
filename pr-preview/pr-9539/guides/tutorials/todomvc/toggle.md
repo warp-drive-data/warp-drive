@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/tutorials/todomvc/toggle.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/tutorials/todomvc/toggle.md
 description: >-
   Save a todo's completed state, then move it between the Active and Completed
   lists yourself by patching the cache.
@@ -11,7 +10,7 @@ description: >-
 Click a checkbox and the todo is struck through, but a reload undoes it. Let's
 save the toggle. Saving turns out to be half the job: the todo also has to move
 between the Active and Completed lists. The usual fix is to refetch both lists.
-***Warp*Drive** also lets you edit the cached lists yourself, so each toggle
+**_War&#x70;_&#x44;rive** also lets you edit the cached lists yourself, so each toggle
 stays one request.
 
 ## Save it
@@ -59,7 +58,7 @@ now belongs in the other list.
 You could refetch the lists, as chapter 4 does after a create, at the cost of a
 `GET` for each. But here you already know what changed: one todo moved from one
 list to the other. So let's make that change in the cache directly.
-***Warp*Drive** lets you choose per change: refetch when the server should
+**_War&#x70;_&#x44;rive** lets you choose per change: refetch when the server should
 decide, patch when you already know.
 
 ## Move the todo between lists
@@ -129,7 +128,7 @@ new list. But this tutorial's API lists todos in the order they were created, so
 a refetch would put it somewhere else. The unfiltered list is already cached in
 that order, so `serverIndex` places the todo after every todo in its new list
 that was created before it. It's this app's ordering rule, not part of
-***Warp*Drive**, so the starter includes it in `utils.ts`.
+**_War&#x70;_&#x44;rive**, so the starter includes it in `utils.ts`.
 :::
 
 ## Call it after the save

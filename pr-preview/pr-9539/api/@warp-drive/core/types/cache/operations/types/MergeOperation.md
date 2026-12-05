@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/cache/operations/types/MergeOperation.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/cache/operations/types/MergeOperation.md
 description: >-
   Cache operation telling the Cache that two resource keys refer to the same
   resource, so it can merge the stale one into the kept one.
@@ -16,7 +15,7 @@ interface MergeOperation extends Op {
 }
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:52](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/operations.ts#L52)
+Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:52](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/operations.ts#L52)
 
 Occasionally the Store discovers that two previously
 thought to be distinct resources refer to the same resource.
@@ -37,7 +36,7 @@ is made.
 op: "mergeIdentifiers";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:53](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/operations.ts#L53)
+Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:53](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/operations.ts#L53)
 
 The name of the [operation](Op.md)
 
@@ -53,7 +52,7 @@ The name of the [operation](Op.md)
 record: ResourceKey;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:58](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/operations.ts#L58)
+Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:58](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/operations.ts#L58)
 
 The stale [ResourceKey](../../../identifier/types/ResourceKey.md) that
 the cache should eliminate in favor of [value](#value)
@@ -66,7 +65,7 @@ the cache should eliminate in favor of [value](#value)
 value: ResourceKey;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:63](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/cache/operations.ts#L63)
+Defined in: [warp-drive-packages/core/src/types/cache/operations.ts:63](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/cache/operations.ts#L63)
 
 The kept [ResourceKey](../../../identifier/types/ResourceKey.md) that
 the cache should also keep and merge [record](#record) into.

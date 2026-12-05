@@ -134,7 +134,7 @@ export { Await as default } from '@warp-drive/ember';
   `@warp-drive/ember/install` import to your app and tests.
 * [Setup](/guides/configuration/): configure the build plugin in `ember-cli-build` and create a
   Store.
-* [Reactivity](/guides/the-manual/reactivity/): how ***Warp*Drive** uses your framework's signals.
+* [Reactivity](/guides/the-manual/reactivity/): how **_War&#x70;_&#x44;rive** uses your framework's signals.
 * [Making Requests](/guides/the-manual/requests/): make a request with `<Request />` or
   `getRequestState`.
 * [Reactive Control Flow](/guides/the-manual/reactivity/control-flow.md): render a request's

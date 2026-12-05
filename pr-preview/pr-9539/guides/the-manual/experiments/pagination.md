@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/experiments/pagination.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/guides/the-manual/experiments/pagination.md
 description: >-
   Paginate a collection with the experimental `getPaginationState` primitives
   and the `<Paginate />` and `<EachLink />` Ember components in paged or
@@ -9,7 +8,7 @@ description: >-
 
 # Pagination
 
-***Warp*Drive**'s pagination primitives turn the request that loads the first page of a
+**_War&#x70;_&#x44;rive**'s pagination primitives turn the request that loads the first page of a
 collection into a reactive object that knows about the whole collection: which pages have
 loaded, which one is active, and how to reach the rest. Rendering a numbered pager, an infinite
 feed, or both over the same data becomes a matter of choosing which parts of that state to
@@ -93,7 +92,7 @@ just `prev` and `next` works, it simply has no page numbers to render.
 :::tip Your API does not generate links?
 Add a [request handler](../requests/handlers.md) that computes the `links` for paginated
 responses before they reach the cache. This is worth doing even if you never use `<Paginate />`,
-since several ***Warp*Drive** features work best when documents carry links. For a query sent as
+since several **_War&#x70;_&#x44;rive** features work best when documents carry links. For a query sent as
 a `POST` or `QUERY`, see
 [Paginating A `POST` Or `QUERY` Request](../requests/builders.md#paginating-a-post-or-query-request).
 :::

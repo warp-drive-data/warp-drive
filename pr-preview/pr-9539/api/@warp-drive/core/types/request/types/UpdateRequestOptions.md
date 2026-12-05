@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/request/types/UpdateRequestOptions.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@warp-drive/core/types/request/types/UpdateRequestOptions.md
 description: >-
   Shape of the `PATCH` or `PUT` request object that `updateRecord` builders
   return for `store.request`, identifying the resource being saved.
@@ -24,7 +23,7 @@ type UpdateRequestOptions<RT = unknown, T = unknown> = {
 };
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:308](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L308)
+Defined in: [warp-drive-packages/core/src/types/request.ts:308](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L308)
 
 The request shape produced by the `updateRecord` request builders, for
 use with [Store.request](../../../classes/Store.md#request).
@@ -44,13 +43,13 @@ use with [Store.request](../../../classes/Store.md#request).
 ### body?
 
 ```ts
-optional body?: 
+body?: 
   | string
   | BodyInit
   | FormData;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:328](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L328)
+Defined in: [warp-drive-packages/core/src/types/request.ts:328](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L328)
 
 the body to send with the request
 
@@ -64,7 +63,7 @@ data: {
 };
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:332](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L332)
+Defined in: [warp-drive-packages/core/src/types/request.ts:332](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L332)
 
 data for handlers to convert into the request body
 
@@ -84,7 +83,7 @@ the resource being updated
 headers: Headers;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:320](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L320)
+Defined in: [warp-drive-packages/core/src/types/request.ts:320](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L320)
 
 the headers to send with the request
 
@@ -96,7 +95,7 @@ the headers to send with the request
 method: "PATCH" | "PUT";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:316](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L316)
+Defined in: [warp-drive-packages/core/src/types/request.ts:316](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L316)
 
 the HTTP method to use
 
@@ -108,7 +107,7 @@ the HTTP method to use
 op: "updateRecord";
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:324](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L324)
+Defined in: [warp-drive-packages/core/src/types/request.ts:324](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L324)
 
 the name of the request operation
 
@@ -120,7 +119,7 @@ the name of the request operation
 records: [ResourceIdentifierObject<TypeFromInstanceOrString<T>>];
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:341](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L341)
+Defined in: [warp-drive-packages/core/src/types/request.ts:341](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L341)
 
 the resource being updated
 
@@ -132,6 +131,6 @@ the resource being updated
 url: string;
 ```
 
-Defined in: [warp-drive-packages/core/src/types/request.ts:312](https://github.com/warp-drive-data/warp-drive/blob/5170dc70aa623ae44619aaae720347349150ad1a/warp-drive-packages/core/src/types/request.ts#L312)
+Defined in: [warp-drive-packages/core/src/types/request.ts:312](https://github.com/warp-drive-data/warp-drive/blob/4d7527d553137dfd20c9c1944013f954ecee8054/warp-drive-packages/core/src/types/request.ts#L312)
 
 the url to request

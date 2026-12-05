@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/rfcs/0005-deprecate-legacy-packages.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/rfcs/0005-deprecate-legacy-packages.md
 description: >-
   Proposes deprecating the ember-data package, every @ember-data/* package, and
   @warp-drive/core-types now, in favor of their already-shipping @warp-drive/*

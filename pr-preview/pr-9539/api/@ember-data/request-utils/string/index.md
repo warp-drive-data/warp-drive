@@ -1,6 +1,5 @@
 ---
-url: >-
-  https://canary.warp-drive.io/pr-preview/pr-9539/api/@ember-data/request-utils/string.md
+url: https://canary.warp-drive.io/pr-preview/pr-9539/api/@ember-data/request-utils/string.md
 description: >-
   Re-exports LRU-cached string inflection and case helpers (`pluralize`,
   `singularize`, `camelize`, `dasherize`, and others) from
