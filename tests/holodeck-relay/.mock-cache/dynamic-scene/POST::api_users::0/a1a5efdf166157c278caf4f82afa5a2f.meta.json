@@ -1,1 +1,1 @@
-{"url":"api/users","status":201,"statusText":"Created","headers":{"Content-Type":"application/vnd.api+json","Content-Encoding":"br","Cache-Control":"no-store","Content-Length":86},"method":"POST","requestBody":"{\"data\":{\"type\":\"user\",\"attributes\":{\"firstName\":\"Rey\",\"lastName\":\"Skybarker\",\"email\":\"rey@real-company.example\"}}}","source":"relay"}
+{"url":"api/users","status":201,"statusText":"Created","headers":{"Content-Type":"application/vnd.api+json","Content-Encoding":"br","Cache-Control":"no-store","Content-Length":86},"method":"POST","source":"relay"}

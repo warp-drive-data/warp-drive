@@ -177,7 +177,13 @@ export function canGuard(handler: ProtocolMembers | null): boolean {
   if (!protocols) {
     return false;
   }
-  return !isSingleProtocol(protocols) || Boolean(protocols.response);
+  if (isSingleProtocol(protocols)) {
+    return Boolean(protocols.response);
+  }
+  // The selector reads the answer, so it runs after the upstream. A request is
+  // guarded before the upstream only if each protocol it can select has a schema.
+  const named = Object.values(protocols);
+  return named.length > 0 && named.every((entry) => Boolean(entry.response));
 }
 
 /**

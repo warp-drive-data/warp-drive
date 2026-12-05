@@ -228,6 +228,51 @@ describe('one upstream only', () => {
   });
 });
 
+describe('the page that asks', () => {
+  const ask = (holodeck, origin, path = '__relay', body = { method: 'GET', url: '/api/users/1', headers: {} }) =>
+    fetch(`${holodeck.origin}/${path}?__xTestId=direct&__xTestRequestNumber=0`, {
+      method: 'POST',
+      headers: origin === undefined ? {} : { Origin: origin },
+      body: JSON.stringify(body),
+    });
+
+  test('the relay refuses a page of another origin, and sends nothing to the upstream', async () => {
+    const world = await startWorld();
+    try {
+      for (const origin of ['https://evil.example', 'https://localhost.evil.example', 'null']) {
+        const response = await ask(world.holodeck, origin);
+        assert.equal(response.status, 403, origin);
+        const { errors } = await response.json();
+        assert.equal(errors[0].code, 'RELAY_ORIGIN_REFUSED', origin);
+        assert.match(errors[0].detail, /It answers a page on localhost, a page on the hostname of the holodeck server/);
+      }
+      assert.deepEqual(world.upstream.log, []);
+
+      const capture = await ask(world.holodeck, 'https://evil.example', '__generate', {
+        name: 'from-another-origin',
+        capture: { seed: [], behaviors: [] },
+      });
+      assert.equal(capture.status, 403);
+      assert.equal(fs.existsSync(new URL('../holodeck/generated/from-another-origin.json', import.meta.url)), false);
+    } finally {
+      await world.close();
+    }
+  });
+
+  test('the relay answers a page on localhost and a page in `relay.origins`', async () => {
+    const world = await startWorld({ origins: ['https://app.test:4200'] });
+    try {
+      for (const origin of ['https://localhost:4200', 'http://127.0.0.1:7357', 'https://my-app.localhost', 'https://app.test:4200', undefined]) {
+        const response = await ask(world.holodeck, origin);
+        assert.equal(response.status, 200, String(origin));
+      }
+      assert.equal((await ask(world.holodeck, 'https://app.test:4201')).status, 403);
+    } finally {
+      await world.close();
+    }
+  });
+});
+
 describe('mutations', () => {
   const body = JSON.stringify({ data: { type: 'user', id: '2', attributes: { firstName: 'Wes' } } });
   const patch = { url: '/api/users/2', method: 'PATCH', body, headers: { 'Content-Type': 'application/vnd.api+json' } };
@@ -271,12 +316,14 @@ describe('mutations', () => {
     }
   });
 
-  test('with allowMutations, a PATCH is recorded and replays on its request text', async () => {
+  test('with allowMutations, a PATCH is recorded with no request text and replays', async () => {
     const world = await startWorld({ allowMutations: true });
     try {
       const [recorded] = await record(world, 'mutation-allowed', { router }, [patch]);
       assert.equal(recorded.content.data.attributes.firstName, 'Wes');
-      assert.equal(readFixtures('mutation-allowed')[0].meta.requestBody, body);
+      const [fixture] = readFixtures('mutation-allowed');
+      assert.equal('requestBody' in fixture.meta, false, 'a relayed fixture does not store the request text');
+      assert.equal(readCommittedText('mutation-allowed').includes('"firstName":"Wes"}'), false);
 
       await world.upstream.close();
       const [replayed] = await replay(world, 'mutation-allowed', { router }, [patch]);
@@ -352,6 +399,21 @@ describe('guards', () => {
     const [, missing] = readFixtures('named-protocols');
     assert.equal(missing.meta.status, 404);
     assert.equal(missing.body.errors[0].title, 'Not Found');
+  });
+
+  test('named protocols guard a request only if each of them has a response schema', async () => {
+    const handler = {
+      protocols: { found: { response: userDocument }, missing: {} },
+      responseProtocol: (request, response) => (response.status === 404 ? 'missing' : 'found'),
+    };
+    const partial = new Router((r) => r.GET('/api/users/:id', () => handler));
+    const before = world.upstream.log.length;
+    await assert.rejects(
+      record(world, 'named-protocols-partial', { router: partial }, [{ url: '/api/users/1' }]),
+      /GET \/api\/users\/1 has no safety protocol in this relay, so nothing was sent to the upstream/
+    );
+    assert.equal(world.upstream.log.length, before);
+    assert.deepEqual(readFixtures('named-protocols-partial'), []);
   });
 
   test('a handler with named protocols and no selector fails when it is first used', async () => {
@@ -565,11 +627,19 @@ describe('launch options', () => {
     }
   });
 
+  test('`relay.origins` holds origins only', async () => {
+    const { launchHolodeck } = await import('../harness/holodeck.mjs');
+    await assert.rejects(
+      launchHolodeck({ relay: { target: 'https://api.example.com', origins: ['https://app.test:4200/tests'] } }),
+      /each value of `relay\.origins` must be an origin such as "https:\/\/app\.test:4200"\. Received "https:\/\/app\.test:4200\/tests"/
+    );
+  });
+
   test('a function is not a relay option, because the options cross to the worker as data', async () => {
     const { launchHolodeck } = await import('../harness/holodeck.mjs');
     await assert.rejects(
       launchHolodeck({ relay: { target: 'https://api.example.com', isMutationRequest: () => false } }),
-      /`relay\.isMutationRequest` is not a relay option\. The options are target, headers, allowMutations\. They cross to the server worker as data/
+      /`relay\.isMutationRequest` is not a relay option\. The options are target, headers, allowMutations, origins\. They cross to the server worker as data/
     );
     // what the worker boundary does without that check
     assert.throws(() => structuredClone({ isMutationRequest: () => false }), { name: 'DataCloneError' });

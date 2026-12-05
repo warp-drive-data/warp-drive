@@ -172,13 +172,14 @@ export function behaviors(r: BehaviorMap): void {
 ## Decision 4. The request text
 
 The test sends `PATCH /api/users/2` with a body that holds a password. A fixture matches a request
-on the text of its body, in the name of the fixture file.
+on the MD5 of its body, in the name of the fixture file. Replay does not read the stored text.
 
 | Option | Fixture written | Password in fixture | Replay finds the fixture |
 | --- | --- | --- | --- |
-| A. Store the request text as it is | yes | yes | yes |
-| B. `sanitizeRequest` rewrites the request text before it is recorded | yes | no | no: `[400] PATCH <holodeck>/api/users/2` |
-| A, and the request text holds the relay credential | no: `MockError: Holodeck failed to record PATCH api/users/2 (422 ). The fixture for PATCH api/users/2 contains the value of the relay header "authorization", so it was not written. Remove the value in `sanitize`, or do not send it in the request.` | no | - |
+| A. A relayed fixture stores no request text | yes | no | yes |
+| B. Store the request text as it is | yes | yes | yes |
+| C. `sanitizeRequest` rewrites the request text before it is recorded | yes | no | no: `[400] PATCH <holodeck>/api/users/2` |
+| B, and the request text holds the relay credential | no: `MockError: Holodeck failed to record PATCH api/users/2 (422 ). The fixture for PATCH api/users/2 contains the value of the relay header "authorization", so it was not written. Remove the value in `sanitize`, or do not send it in the request.` | no | - |
 
 ## Decision 5. What a dynamic relay records
 
@@ -232,3 +233,32 @@ The route handler then creates the users 2 and 3 from the request body, and the 
 | --- | --- | --- | --- |
 | A. The id of each new resource, in the order of the answer | `["3","4"]` | 3, 4 | yes |
 | B. An id only when the answer creates one resource | `null` | none: `Holodeck: the response of the route handler for POST /api/users/bulk to POST /api/users/bulk (status 201) failed its safety protocol and was not recorded.` | no |
+
+## Decision 8. Which page can ask the relay
+
+The relay adds the credentials to each request that it forwards. The CORS policy of the mock server
+lets a page of each origin read a response. A page of `https://evil.example`, open in the browser
+of the developer while the server runs, sends `POST /__relay` for `GET /api/users/1`.
+
+| Option | Status for the page of another origin | Requests the upstream received | Real email in the answer to that page | Status for a page on `https://localhost:4200` |
+| --- | --- | --- | --- | --- |
+| A. The relay answers a local page only | 403 | 0 | no | 200 |
+| B. The relay answers each page, as the mock routes do | 200 | 1 | yes | 200 |
+
+## Decision 9. A POST with a method override header
+
+WarpDrive teaches a query with a long body as a `POST` with the header
+`X-HTTP-Method-Override: QUERY`. The upstream of this experiment ignores the header, as an API
+that does not know it does. Each row sends three requests to `/__relay`: the query
+`POST /api/users/search` with the header, `DELETE /api/users/2`, and `POST /api/users` (a
+create) with the header.
+
+| Rule | `allowMutations` | The query | The `DELETE` | The create with the header |
+| --- | --- | --- | --- | --- |
+| A. A POST with the `QUERY` override is not a mutation | `false` | answered | refused (405) | the upstream creates a user |
+| B. Each POST is a mutation | `false` | refused (405) | refused (405) | refused (405) |
+| B. Each POST is a mutation | `true` | answered | the upstream deletes the user | the upstream creates a user |
+
+With rule B, a team that queries through `POST` must set `allowMutations: true`, and that
+setting opens the `DELETE` too. With rule A the gate stays closed for that team. A test that
+puts the header on a write gets through, and no test does that by mistake.

@@ -20,7 +20,7 @@ import {
   getCertInfo,
   getNiceUrl,
 } from './utils.js';
-import { createRelay, findSecret, forward, redactRelayOptions, RelayError, writeCapture } from './relay.js';
+import { RelayError, checkOrigin, createRelay, findSecret, forward, redactRelayOptions, writeCapture } from './relay.js';
 
 const NULL_BODY_STATUS = new Set([204, 205, 304]);
 
@@ -102,7 +102,7 @@ async function replayRequest(context, cacheKey) {
   }
 }
 
-function createTestHandler(projectRoot, relay) {
+function createTestHandler(projectRoot, relay, hostname) {
   const TestHandler = async (context) => {
     try {
       const { req } = context;
@@ -160,6 +160,7 @@ function createTestHandler(projectRoot, relay) {
               'This test started a relay, but the server was launched without `relay`. Add `relay: { target, headers }` to launchProgram.'
             );
           }
+          checkOrigin(relay, req.header('origin'), hostname);
           const result = await forward(relay, await req.json());
           context.header('Cache-Control', 'no-store');
           context.status(200);
@@ -176,6 +177,9 @@ function createTestHandler(projectRoot, relay) {
       if (req.method === 'POST' && niceUrl === '__generate') {
         context.header('Content-Type', 'application/vnd.api+json');
         try {
+          if (relay) {
+            checkOrigin(relay, req.header('origin'), hostname);
+          }
           const file = writeCapture(projectRoot, relay, await req.json());
           context.status(201);
           return context.body(JSON.stringify({ data: { type: 'capture', id: file } }));
@@ -217,9 +221,15 @@ function createTestHandler(projectRoot, relay) {
           headers = headers?.['Content-Type'] ? { 'Content-Type': headers['Content-Type'] } : {};
         }
 
+        // A relayed fixture does not store the request text. The name of the
+        // fixture file holds the MD5 of that text, and replay needs no more.
+        const storesRequestText = source !== 'relay' || relay?.experiment.requestText === 'store';
+
         // While a relay is configured, no fixture may contain a configured
         // header value: not in the url, the request text, or the response.
-        const leaked = relay ? findSecret(relay, JSON.stringify({ url, headers, body, response })) : null;
+        const leaked = relay
+          ? findSecret(relay, JSON.stringify({ url, headers, body: storesRequestText ? body : null, response }))
+          : null;
         if (leaked) {
           context.header('Content-Type', 'application/vnd.api+json');
           context.status(422);
@@ -274,7 +284,7 @@ function createTestHandler(projectRoot, relay) {
             statusText,
             headers,
             method,
-            requestBody: body,
+            ...(storesRequestText ? { requestBody: body } : {}),
             ...(program ? { program } : {}),
             ...(source ? { source } : {}),
             ...(delay > 0 ? { delay } : {}),
@@ -424,7 +434,7 @@ async function _createServer(options) {
       credentials: false,
     })
   );
-  app.all('*', createTestHandler(options.projectRoot, createRelay(options.relay)));
+  app.all('*', createTestHandler(options.projectRoot, createRelay(options.relay), options.hostname ?? 'localhost'));
 
   const location = {
     port: options.port ?? DEFAULT_PORT,

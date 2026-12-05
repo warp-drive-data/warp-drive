@@ -17,7 +17,9 @@ const RELAY_METHODS = new Set(['GET', 'HEAD', 'QUERY', 'POST', 'PUT', 'PATCH', '
 const METHOD_OVERRIDE_HEADERS = ['x-http-method-override', 'http-method-override'];
 const MAX_REDIRECTS = 5;
 const MIN_SECRET_LENGTH = 8;
-const RELAY_OPTIONS = ['target', 'headers', 'allowMutations'];
+const RELAY_OPTIONS = ['target', 'headers', 'allowMutations', 'origins'];
+/** Read by the experiments only. It selects the option that the design did not take. */
+const EXPERIMENT_OPTION = '__experiment';
 
 /**
  * Headers the relay never copies from the browser's description. The first
@@ -72,7 +74,7 @@ export function createRelay(options) {
     throw new Error('Holodeck: `relay` must be an object like `{ target, headers }`.');
   }
   for (const key of Object.keys(options)) {
-    if (!RELAY_OPTIONS.includes(key)) {
+    if (!RELAY_OPTIONS.includes(key) && key !== EXPERIMENT_OPTION) {
       throw new Error(
         `Holodeck: \`relay.${key}\` is not a relay option. The options are ${RELAY_OPTIONS.join(', ')}. They cross to the server worker as data, so a function cannot be one of them.`
       );
@@ -104,12 +106,72 @@ export function createRelay(options) {
     headers[name.toLowerCase()] = value;
   }
 
+  const origins = [];
+  if (options.origins !== undefined && !Array.isArray(options.origins)) {
+    throw new Error('Holodeck: `relay.origins` must be a list of origins such as ["https://app.test:4200"].');
+  }
+  for (const value of options.origins ?? []) {
+    let origin = null;
+    try {
+      origin = new URL(value).origin;
+    } catch {
+      // reported below
+    }
+    if (origin === null || origin !== value) {
+      throw new Error(
+        `Holodeck: each value of \`relay.origins\` must be an origin such as "https://app.test:4200". Received ${JSON.stringify(value)}.`
+      );
+    }
+    origins.push(origin);
+  }
+
   return {
     origin: target.origin,
     headers,
     allowMutations: options.allowMutations === true,
+    origins,
     secrets: collectSecrets(headers),
+    experiment: options[EXPERIMENT_OPTION] ?? {},
   };
+}
+
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/**
+ * The relay is a proxy that adds credentials, and the CORS policy of the mock
+ * server lets each origin read a response. Without this check, any web page
+ * that the developer opens while the server runs can read the upstream
+ * through `/__relay`.
+ *
+ * A browser sends `Origin` with each POST, and both routes accept POST only.
+ * A request with no `Origin` comes from a process on this machine, which can
+ * read the environment of the developer by other means.
+ */
+export function checkOrigin(relay, origin, serverHostname) {
+  if (origin === undefined || origin === null || relay.experiment.originCheck === 'off') {
+    return;
+  }
+  let hostname = null;
+  try {
+    hostname = new URL(origin).hostname;
+  } catch {
+    // an opaque origin, "null"
+  }
+  if (
+    hostname !== null &&
+    (LOOPBACK_HOSTS.has(hostname) ||
+      hostname.endsWith('.localhost') ||
+      hostname === serverHostname ||
+      relay.origins.includes(origin))
+  ) {
+    return;
+  }
+  throw new RelayError(
+    403,
+    'RELAY_ORIGIN_REFUSED',
+    'Relay refused the origin of the page',
+    `The relay refused a request from the origin "${origin}". It answers a page on localhost, a page on the hostname of the holodeck server, and a page whose origin is in \`relay.origins\`.`
+  );
 }
 
 /**
@@ -162,7 +224,10 @@ export function findSecret(relay, text) {
   return null;
 }
 
-function isMutation(method, headers) {
+function isMutation(method, headers, relay) {
+  if (relay.experiment.override === 'mutation' && method === 'POST') {
+    return true;
+  }
   if (!MUTATION_METHODS.has(method)) {
     return false;
   }
@@ -228,7 +293,7 @@ export async function forward(relay, description) {
     }
   }
 
-  if (isMutation(method, headers) && !relay.allowMutations) {
+  if (isMutation(method, headers, relay) && !relay.allowMutations) {
     throw new RelayError(
       405,
       'RELAY_MUTATION_REFUSED',

@@ -1,1 +1,1 @@
-{"url":"api/users/search","status":200,"statusText":"OK","headers":{"Content-Type":"application/vnd.api+json","Content-Encoding":"br","Cache-Control":"no-store","Content-Length":113},"method":"POST","requestBody":"{\"filter\":{\"lastName\":\"Thoburn\"}}","source":"relay"}
+{"url":"api/users/search","status":200,"statusText":"OK","headers":{"Content-Type":"application/vnd.api+json","Content-Encoding":"br","Cache-Control":"no-store","Content-Length":113},"method":"POST","source":"relay"}

@@ -277,7 +277,8 @@ describe('dynamic relay', () => {
     for (const [index, fixture] of generated.entries()) {
       assert.equal(fixture.bodyText, recorded[index].bodyText, `${fixture.dir}: the same body, byte for byte`);
       const { source, ...captured } = recorded[index].meta;
-      const { program: name, ...served } = fixture.meta;
+      // a program fixture stores the request text, and a relayed fixture does not
+      const { program: name, requestBody, ...served } = fixture.meta;
       assert.equal(source, 'relay');
       assert.equal(name, 'users scene');
       assert.deepEqual(served, captured, `${fixture.dir}: the same meta, except the origin of the fixture`);

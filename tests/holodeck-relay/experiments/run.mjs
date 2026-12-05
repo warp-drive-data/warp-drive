@@ -364,43 +364,56 @@ ${fs.readFileSync(generated('experiment-format.ts'), 'utf8').trimEnd()}
   });
   const rows = [];
 
-  const asIs = await run(world, 'experiment-request-text', { router }, [patch({ password: PASSWORD })], {
+  const omitted = await run(world, 'experiment-request-text', { router }, [patch({ password: PASSWORD })], {
     replayRequests: [patch({ password: PASSWORD })],
   });
   rows.push([
-    'A. Store the request text as it is',
+    'A. A relayed fixture stores no request text',
+    mark(omitted.fixtures.length),
+    mark(omitted.committed.includes(PASSWORD)),
+    omitted.replayError ? `no: ${firstLine(omitted.replayError)}` : 'yes',
+  ]);
+  await world.close();
+
+  // Options B and C store the request text, as each other fixture does.
+  const storing = await startWorld({ allowMutations: true, __experiment: { requestText: 'store' } });
+  const asIs = await run(storing, 'experiment-request-text', { router }, [patch({ password: PASSWORD })], {
+    replayRequests: [patch({ password: PASSWORD })],
+  });
+  rows.push([
+    'B. Store the request text as it is',
     mark(asIs.fixtures.length),
     mark(asIs.committed.includes(PASSWORD)),
     asIs.replayError ? `no: ${firstLine(asIs.replayError)}` : 'yes',
   ]);
 
   const sanitized = await run(
-    world,
+    storing,
     'experiment-request-text',
     { router, __experiment: { sanitizeRequest: (text) => text.replace(PASSWORD, '[redacted]') } },
     [patch({ password: PASSWORD })],
     { replayRequests: [patch({ password: PASSWORD })] }
   );
   rows.push([
-    'B. `sanitizeRequest` rewrites the request text before it is recorded',
+    'C. `sanitizeRequest` rewrites the request text before it is recorded',
     mark(sanitized.fixtures.length),
     mark(sanitized.committed.includes(PASSWORD)),
     sanitized.replayError ? `no: \`${firstLine(sanitized.replayError).replace(/https:\/\/localhost:\d+/, "<holodeck>")}\`` : 'yes',
   ]);
 
-  const credential = await run(world, 'experiment-request-text', { router }, [patch({ note: TOKEN })]);
+  const credential = await run(storing, 'experiment-request-text', { router }, [patch({ note: TOKEN })]);
   rows.push([
-    'A, and the request text holds the relay credential',
+    'B, and the request text holds the relay credential',
     credential.fixtures.length ? 'yes' : `no: \`${credential.error.replace(TOKEN, '<credential>')}\``,
     mark(credential.committed.includes(TOKEN)),
     '-',
   ]);
-  await world.close();
+  await storing.close();
 
   sections.push(`## Decision 4. The request text
 
 The test sends \`PATCH /api/users/2\` with a body that holds a password. A fixture matches a request
-on the text of its body, in the name of the fixture file.
+on the MD5 of its body, in the name of the fixture file. Replay does not read the stored text.
 
 ${table(['Option', 'Fixture written', 'Password in fixture', 'Replay finds the fixture'], rows)}
 `);
@@ -767,6 +780,119 @@ The route handler then creates the users 2 and 3 from the request body, and the 
 3 and 4.
 
 ${table(['The capture takes', '\`id\` behavior of the request', 'Ids in the recorded response', 'Same as the upstream'], idRows)}
+`);
+}
+
+// ---------------------------------------------------------------------------
+// Decision 8. Which page can ask the relay.
+// ---------------------------------------------------------------------------
+{
+  const rows = [];
+  for (const [label, relayOptions] of [
+    ['A. The relay answers a local page only', {}],
+    ['B. The relay answers each page, as the mock routes do', { __experiment: { originCheck: 'off' } }],
+  ]) {
+    const world = await startWorld(relayOptions);
+    const ask = (origin) =>
+      fetch(`${world.holodeck.origin}/__relay?__xTestId=direct&__xTestRequestNumber=0`, {
+        method: 'POST',
+        headers: { Origin: origin },
+        body: JSON.stringify({ method: 'GET', url: '/api/users/1', headers: {} }),
+      });
+    const foreign = await ask('https://evil.example');
+    const foreignText = await foreign.text();
+    const received = world.upstream.log.length;
+    const local = await ask('https://localhost:4200');
+    rows.push([
+      label,
+      String(foreign.status),
+      String(received),
+      mark(foreignText.includes(REAL.email)),
+      String(local.status),
+    ]);
+    await world.close();
+  }
+
+  sections.push(`## Decision 8. Which page can ask the relay
+
+The relay adds the credentials to each request that it forwards. The CORS policy of the mock server
+lets a page of each origin read a response. A page of \`https://evil.example\`, open in the browser
+of the developer while the server runs, sends \`POST /__relay\` for \`GET /api/users/1\`.
+
+${table(
+  [
+    'Option',
+    'Status for the page of another origin',
+    'Requests the upstream received',
+    'Real email in the answer to that page',
+    'Status for a page on \`https://localhost:4200\`',
+  ],
+  rows
+)}
+`);
+}
+
+// ---------------------------------------------------------------------------
+// Decision 9. A POST with a method override header.
+// ---------------------------------------------------------------------------
+{
+  const rows = [];
+  const override = { 'X-HTTP-Method-Override': 'QUERY', 'Content-Type': 'application/json' };
+  for (const [label, relayOptions] of [
+    ['A. A POST with the `QUERY` override is not a mutation', {}],
+    ['B. Each POST is a mutation', { __experiment: { override: 'mutation' } }],
+    ['B. Each POST is a mutation', { allowMutations: true, __experiment: { override: 'mutation' } }],
+  ]) {
+    const world = await startWorld(relayOptions);
+    const ask = (description) =>
+      fetch(`${world.holodeck.origin}/__relay?__xTestId=direct&__xTestRequestNumber=0`, {
+        method: 'POST',
+        body: JSON.stringify(description),
+      });
+    const query = await ask({
+      method: 'POST',
+      url: '/api/users/search',
+      headers: override,
+      body: JSON.stringify({ filter: { lastName: 'Thoburn' } }),
+    });
+    const removal = await ask({ method: 'DELETE', url: '/api/users/2', headers: {} });
+    await removal.text();
+    const removed = !world.upstream.state.users.has('2');
+    const usersBefore = world.upstream.state.users.size;
+    const create = await ask({
+      method: 'POST',
+      url: '/api/users',
+      headers: override,
+      body: JSON.stringify({ data: { type: 'user', attributes: { firstName: 'Rey', lastName: 'Skybarker' } } }),
+    });
+    await create.text();
+    const created = world.upstream.state.users.size > usersBefore;
+    rows.push([
+      label,
+      relayOptions.allowMutations ? '`true`' : '`false`',
+      query.status === 200 ? 'answered' : `refused (${query.status})`,
+      removed ? 'the upstream deletes the user' : `refused (${removal.status})`,
+      created ? 'the upstream creates a user' : `refused (${create.status})`,
+    ]);
+    await world.close();
+  }
+
+  sections.push(`## Decision 9. A POST with a method override header
+
+WarpDrive teaches a query with a long body as a \`POST\` with the header
+\`X-HTTP-Method-Override: QUERY\`. The upstream of this experiment ignores the header, as an API
+that does not know it does. Each row sends three requests to \`/__relay\`: the query
+\`POST /api/users/search\` with the header, \`DELETE /api/users/2\`, and \`POST /api/users\` (a
+create) with the header.
+
+${table(
+  ['Rule', '\`allowMutations\`', 'The query', 'The \`DELETE\`', 'The create with the header'],
+  rows
+)}
+
+With rule B, a team that queries through \`POST\` must set \`allowMutations: true\`, and that
+setting opens the \`DELETE\` too. With rule A the gate stays closed for that team. A test that
+puts the header on a write gets through, and no test does that by mistake.
 `);
 }
 

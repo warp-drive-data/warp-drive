@@ -1,1 +1,1 @@
-{"url":"api/old-users/1","status":200,"statusText":"OK","headers":{"Content-Type":"application/vnd.api+json","Content-Encoding":"br","Cache-Control":"no-store","Content-Length":87},"method":"GET","requestBody":null,"source":"relay"}
+{"url":"api/old-users/1","status":200,"statusText":"OK","headers":{"Content-Type":"application/vnd.api+json","Content-Encoding":"br","Cache-Control":"no-store","Content-Length":87},"method":"GET","source":"relay"}
