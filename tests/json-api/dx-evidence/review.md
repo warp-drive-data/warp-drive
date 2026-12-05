@@ -76,6 +76,7 @@ Four reviewers (Claude Haiku, Sonnet, Opus, and Fable) each got the RFC and the 
 | 21 | `ctx.mintId('users')` and a write with an empty id each named `ctx.find` in the message. | Each message names the member that the handler called. | the same test as 20 |
 | 22 | An error of the store in `updateProgram` had no `Holodeck:` prefix. | The message starts with `Holodeck: updateProgram() did not write the resources.` | the same test as 20 |
 | 23 | `serializeCache` kept a reference to a deleted record. | The seed has no such reference. | `serializeCache leaves out a reference to a deleted record` |
+| 24 | A second behavior for one route replaced the first, with no message. A reader of the RFC found that the text did not cover it. | Boot fails with a message. | `a program that sets two behaviors for one route fails while recording` |
 
 Seven more findings were statements of the RFC that the code contradicted. The RFC is corrected for each one: the Chrome drawback, the order of `updateProgram` against a request that waits for its `requestDelay`, "a DEBUG build validates each write", the statuses 205 and 304, the count of Phase 0 items, the printed `RouteParams` type, and the "not proved" mark at the banner label.
 
