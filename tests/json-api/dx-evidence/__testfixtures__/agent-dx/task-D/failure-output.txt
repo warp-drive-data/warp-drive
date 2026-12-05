@@ -1,0 +1,187 @@
+	Printing 9 Failed Tests
+
+	====================
+
+
+	💥 Failed: 0.4ms task D:1 reads a user
+		💥 Fail Unexpected Test Failure: Holodeck: startProgram() needs the object that createProgram() returned, not the name "users and pets". Import the program and pass it, such as startProgram(this, usersAndPets).
+
+		expected: true
+		actual: false
+
+	Error: Holodeck: startProgram() needs the object that createProgram() returned, not the name "users and pets". Import the program and pass it, such as startProgram(this, usersAndPets).
+	    at startProgram (https://localhost:<port>/assets/tests-DMMpvgNM.js:23152:25)
+	    at Object.<anonymous> (https://localhost:<port>/assets/tests-DMMpvgNM.js:31935:3)
+	    at runTest (https://localhost:<port>/assets/tests-DMMpvgNM.js:21980:27)
+	    at async runModule (https://localhost:<port>/assets/tests-DMMpvgNM.js:22048:50)
+	    at async start$1 (https://localhost:<port>/assets/tests-DMMpvgNM.js:22191:3)
+	    at async start (https://localhost:<port>/assets/tests-DMMpvgNM.js:58021:2)
+
+
+
+	💥 Failed: 29ms task D:2 reads a pet
+		💥 Fail Unexpected Test Failure: Holodeck: the route handler for GET /api/pet/:id in program "users and pets" must return an object with a "body", such as return { body: { data: ctx.find('user', ctx.params.id) } }. Use body: null for a response with no content.
+
+		expected: true
+		actual: false
+
+	Error: Holodeck: the route handler for GET /api/pet/:id in program "users and pets" must return an object with a "body", such as return { body: { data: ctx.find('user', ctx.params.id) } }. Use body: null for a response with no content.
+	    at ProgramRun.respond (https://localhost:<port>/assets/tests-DMMpvgNM.js:22933:165)
+
+
+
+	💥 Failed: 2.4ms task D:3 lists the pets of a user
+		💥 Fail Unexpected Test Failure: Holodeck: the route handler for GET /api/user/:id/pets in program "users and pets" threw while recording request #0. Holodeck: the route GET /api/user/:id/pets has no param "userId". Its params are: id.
+
+		expected: true
+		actual: false
+
+	Error: Holodeck: the route GET /api/user/:id/pets has no param "userId". Its params are: id.
+	    at Object.get (https://localhost:<port>/assets/tests-DMMpvgNM.js:22978:12)
+	    at https://localhost:<port>/assets/user-CcBujqd8.js:31:68
+	    at Array.filter (<anonymous>)
+	    at Object.request (https://localhost:<port>/assets/user-CcBujqd8.js:29:44)
+	    at ProgramRun.respond (https://localhost:<port>/assets/tests-DMMpvgNM.js:22924:28)
+
+
+
+	💥 Failed: 0.7ms task D:4 deletes a pet
+		💥 Fail Unexpected Test Failure: Holodeck: the route handler for DELETE /api/pet/:id in program "users and pets" threw while recording request #0. Holodeck: ctx.remove() names the resource type "pets", and the program store has no schema for it. The types are: user, pet.
+
+		expected: true
+		actual: false
+
+	Error: Holodeck: ctx.remove() names the resource type "pets", and the program store has no schema for it. The types are: user, pet.
+	    at checkType (https://localhost:<port>/assets/tests-DMMpvgNM.js:23098:77)
+	    at removeResource (https://localhost:<port>/assets/tests-DMMpvgNM.js:23121:2)
+	    at Object.remove (https://localhost:<port>/assets/tests-DMMpvgNM.js:22994:26)
+	    at Object.request (https://localhost:<port>/assets/pet-DRfaW1uc.js:6:6)
+	    at ProgramRun.respond (https://localhost:<port>/assets/tests-DMMpvgNM.js:22924:28)
+
+
+
+	💥 Failed: 0.7ms task D:5 the second rename is a conflict
+		💥 Fail Unexpected Test Failure: Holodeck: program "flaky" sets a behavior for PATCH /api/users/:id, and the router defines no such route. A behavior uses the exact pattern of a route. The PATCH routes are: /api/user/:id.
+
+		expected: true
+		actual: false
+
+	Error: Holodeck: program "flaky" sets a behavior for PATCH /api/users/:id, and the router defines no such route. A behavior uses the exact pattern of a route. The PATCH routes are: /api/user/:id.
+	    at map.<computed> [as PATCH] (https://localhost:<port>/assets/tests-DMMpvgNM.js:22842:11)
+	    at behaviors (https://localhost:<port>/assets/tests-DMMpvgNM.js:31910:5)
+	    at ProgramRun.defineBehaviors (https://localhost:<port>/assets/tests-DMMpvgNM.js:22863:3)
+	    at ProgramRun.bootOnce (https://localhost:<port>/assets/tests-DMMpvgNM.js:22832:34)
+	    at async ProgramRun.receive (https://localhost:<port>/assets/tests-DMMpvgNM.js:22867:17)
+	    at async https://localhost:<port>/assets/tests-DMMpvgNM.js:22793:20
+
+
+
+	💥 Failed: 10.4ms task D:6 reads two users
+		💥 Fail Unexpected Test Failure: [400 Bad Request] GET (cors) - https://localhost:<port>/api/user/1
+
+No meta was found for GET https://localhost:<port>/api/user/1. The expected cacheKey was <repo>/tests/json-api/.mock-cache/6c46c2ee/GET::api_user_1::0/res. You may need to record a mock for this request.
+
+This test did not start a program before this request. If a program answers the request, call startProgram(this, program) before the first request of the test.
+
+		expected: true
+		actual: false
+
+	BadRequestError: [400 Bad Request] GET (cors) - https://localhost:<port>/api/user/1?__xTestId=6c46c2ee&__xTestRequestNumber=0
+	    at Object.request (https://localhost:<port>/assets/tests-DMMpvgNM.js:20666:26)
+
+
+
+	💥 Failed: 0.1ms task D:7 creates a user
+		💥 Fail Unexpected Test Failure: Invalid Request passed to `RequestManager.request(<request>)`.
+
+The following issues were found:
+
+	InvalidValue: key 'body' should be a string or one of 'Blob', 'ArrayBuffer', 'TypedArray', 'DataView', 'FormData', 'URLSearchParams', 'ReadableStream', received <a value of type object>
+
+		expected: true
+		actual: false
+
+	Error: Invalid Request passed to `RequestManager.request(<request>)`.
+	
+	The following issues were found:
+	
+		InvalidValue: key 'body' should be a string or one of 'Blob', 'ArrayBuffer', 'TypedArray', 'DataView', 'FormData', 'URLSearchParams', 'ReadableStream', received <a value of type object>
+	    at assertValidRequest (https://localhost:<port>/assets/tests-DMMpvgNM.js:6906:34)
+	    at RequestManager.request (https://localhost:<port>/assets/tests-DMMpvgNM.js:20882:3)
+	    at Object.<anonymous> (https://localhost:<port>/assets/tests-DMMpvgNM.js:32005:37)
+	    at runTest (https://localhost:<port>/assets/tests-DMMpvgNM.js:21980:27)
+	    at async runModule (https://localhost:<port>/assets/tests-DMMpvgNM.js:22048:50)
+	    at async start$1 (https://localhost:<port>/assets/tests-DMMpvgNM.js:22191:3)
+	    at async start (https://localhost:<port>/assets/tests-DMMpvgNM.js:58021:2)
+
+
+
+	💥 Failed: 10.5ms task D:8 reads a user two times
+		✅ Pass the first read is Chris
+		✅ Pass the second read is Chris
+		💥 Fail Unexpected Test Failure in afterEach: Holodeck: this test declared mocks it never requested.
+
+	PATCH api/user/1 (mocked 1, requested 0)
+
+A mock that is never requested proves nothing. Remove it, or make the request it describes.
+
+		expected: true
+		actual: false
+
+	Error: Holodeck: this test declared mocks it never requested.
+	
+		PATCH api/user/1 (mocked 1, requested 0)
+	
+	A mock that is never requested proves nothing. Remove it, or make the request it describes.
+	    at reportUnrequestedMocks (https://localhost:<port>/assets/tests-DMMpvgNM.js:22320:32)
+	    at setTestId (https://localhost:<port>/assets/tests-DMMpvgNM.js:22296:13)
+	    at Object.<anonymous> (https://localhost:<port>/assets/tests-DMMpvgNM.js:58036:3)
+	    at runTest (https://localhost:<port>/assets/tests-DMMpvgNM.js:21994:15)
+	    at async runModule (https://localhost:<port>/assets/tests-DMMpvgNM.js:22048:50)
+	    at async start$1 (https://localhost:<port>/assets/tests-DMMpvgNM.js:22191:3)
+	    at async start (https://localhost:<port>/assets/tests-DMMpvgNM.js:58021:2)
+
+
+
+	💥 Failed: 0.5ms task D:9 reads the owner of a pet
+		💥 Fail Unexpected Test Failure: Holodeck: program "users and pets" has no route for GET api/pet/1/owner (request #0). Add the route to the program's Router, or declare an override for this request with GET(this, 'api/pet/1/owner', ...). The router defines: GET /api/user/:id, PATCH /api/user/:id, POST /api/user, GET /api/user/:id/pets, GET /api/pet/:id, DELETE /api/pet/:id.
+
+		expected: true
+		actual: false
+
+	Error: Holodeck: program "users and pets" has no route for GET api/pet/1/owner (request #0). Add the route to the program's Router, or declare an override for this request with GET(this, 'api/pet/1/owner', ...). The router defines: GET /api/user/:id, PATCH /api/user/:id, POST /api/user, GET /api/user/:id/pets, GET /api/pet/:id, DELETE /api/pet/:id.
+	    at ProgramRun.receive (https://localhost:<port>/assets/tests-DMMpvgNM.js:22884:10)
+	    at async https://localhost:<port>/assets/tests-DMMpvgNM.js:22793:20
+
+
+
+
+	Result
+	=========
+	Total 175
+	# pass  160
+	# skip  0
+	# todo  6
+	# fail  9
+
+
+
+===================================================================
+  Test Run Complete
+	Suite End: 12/5/2026, 11:05:33 PM (elapsed 669 ms)
+	Reporter End: 12/5/2026, 11:05:33 PM (elapsed 670.926 ms)
+	Run Duration 1,277.326 ms
+===================================================================
+
+
+Diagnostic server saw:
+   connections: 6 tcp, 5 tls handshakes
+   requests served: 10
+   websocket connections: 1
+   server events: 533ms tlsClientError: socket hang up
+   browsers: chrome#42 pid=44777 running
+
+
+	Ending Holodeck Subroutines
+
+	Holodeck program ended
