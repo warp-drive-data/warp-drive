@@ -518,8 +518,8 @@ ${table(
   const rows = [];
 
   for (const [label, noRelay] of [
-    ['A. Each relayed request fails', 'fail'],
-    ['B. The test reads its committed fixtures', 'replay'],
+    ['A. The test reads its committed fixtures', 'replay'],
+    ['B. Each relayed request fails', 'fail'],
   ]) {
     // a developer with the credentials records the test and commits the fixtures
     const online = await startWorld();

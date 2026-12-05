@@ -200,8 +200,8 @@ runs the suite.
 
 | Option | Requests that pass | Requests the upstream received | Committed fixtures unchanged | Error the developer sees |
 | --- | --- | --- | --- | --- |
-| A. Each relayed request fails | 0 of 2 | 0 | yes | `Holodeck: This test started a relay, but the server was launched without `relay`. Add `relay: { target, headers }` to launchProgram.` |
-| B. The test reads its committed fixtures | 2 of 2 | 0 | yes | none |
+| A. The test reads its committed fixtures | 2 of 2 | 0 | yes | none |
+| B. Each relayed request fails | 0 of 2 | 0 | yes | `Holodeck: This test started a relay, but the server was launched without `relay`. Add `relay: { target, headers }` to launchProgram.` |
 
 ## Decision 7. The `id` and `patch` behaviors
 

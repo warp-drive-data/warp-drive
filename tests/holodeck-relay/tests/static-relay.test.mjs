@@ -551,6 +551,20 @@ describe('launch options', () => {
     );
   });
 
+  test('`relay: undefined` launches a server with no relay, as the RFC sample writes it', async () => {
+    const { launchHolodeck } = await import('../harness/holodeck.mjs');
+    const token = undefined;
+    const holodeck = await launchHolodeck({
+      relay: token ? { target: 'https://api.example.com', headers: { Authorization: `Bearer ${token}` } } : undefined,
+    });
+    try {
+      const response = await postRelay(holodeck, { method: 'GET', url: '/api/users/1' });
+      assert.equal((await response.json()).errors[0].code, 'RELAY_NOT_CONFIGURED');
+    } finally {
+      holodeck.endProgram();
+    }
+  });
+
   test('a function is not a relay option, because the options cross to the worker as data', async () => {
     const { launchHolodeck } = await import('../harness/holodeck.mjs');
     await assert.rejects(
