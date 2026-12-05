@@ -234,7 +234,7 @@ The route handler then creates the users 2 and 3 from the request body, and the 
 | A. The id of each new resource, in the order of the answer | `["3","4"]` | 3, 4 | yes |
 | B. An id only when the answer creates one resource | `null` | none: `Holodeck: the response of the route handler for POST /api/users/bulk to POST /api/users/bulk (status 201) failed its safety protocol and was not recorded.` | no |
 
-## Decision 8. Which page can ask the relay
+## Decision 8. Which page can use the relay
 
 The relay adds the credentials to each request that it forwards. The CORS policy of the mock server
 lets a page of each origin read a response. A page of `https://evil.example`, open in the browser

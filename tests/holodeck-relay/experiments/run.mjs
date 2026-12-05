@@ -784,7 +784,7 @@ ${table(['The capture takes', '\`id\` behavior of the request', 'Ids in the reco
 }
 
 // ---------------------------------------------------------------------------
-// Decision 8. Which page can ask the relay.
+// Decision 8. Which page can use the relay.
 // ---------------------------------------------------------------------------
 {
   const rows = [];
@@ -813,7 +813,7 @@ ${table(['The capture takes', '\`id\` behavior of the request', 'Ids in the reco
     await world.close();
   }
 
-  sections.push(`## Decision 8. Which page can ask the relay
+  sections.push(`## Decision 8. Which page can use the relay
 
 The relay adds the credentials to each request that it forwards. The CORS policy of the mock server
 lets a page of each origin read a response. A page of \`https://evil.example\`, open in the browser
