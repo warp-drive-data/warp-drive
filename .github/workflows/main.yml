@@ -70,6 +70,9 @@ jobs:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Public export map is current
         run: pnpm lint:public-exports
+      # The rule that reads the map has its own tests. No other job runs them.
+      - name: Legacy import rule and reader tests
+        run: pnpm --filter eslint-plugin-warp-drive test:legacy-imports
 
   dx:
     needs: [install]
