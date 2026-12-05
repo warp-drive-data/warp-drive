@@ -1,6 +1,6 @@
 import type { Store } from '@warp-drive/core';
-import { recordIdentifierFor, useRecommendedStore } from '@warp-drive/core';
-import { checkout, commit, withDefaults } from '@warp-drive/core/reactive';
+import { recordIdentifierFor } from '@warp-drive/core';
+import { checkout, commit } from '@warp-drive/core/reactive';
 import { withReactiveResponse } from '@warp-drive/core/request';
 import type { StructuredDataDocument } from '@warp-drive/core/types/request';
 import type { SingleResourceDataDocument } from '@warp-drive/core/types/spec/document';
@@ -10,8 +10,11 @@ import { module, test } from '@warp-drive/diagnostic';
 import type { TestContext } from '@warp-drive/diagnostic/-types';
 import { MockServerHandler } from '@warp-drive/holodeck';
 import { PATCH } from '@warp-drive/holodeck/mock';
-import { JSONAPICache } from '@warp-drive/json-api';
+import { startProgram } from '@warp-drive/holodeck/program';
 import { buildBaseURL } from '@warp-drive/utilities';
+
+import { createMessageStore } from '../../programs/store';
+import { userWithMessages } from '../../programs/user-with-messages';
 
 /**
  * Each test asserts the whole delivery matrix for a key with `assert.notifiedOn`: what the remote
@@ -37,29 +40,7 @@ interface ExistingUser {
 }
 
 function setupStore(context: TestContext): Store {
-  const TestStore = useRecommendedStore({
-    handlers: [new MockServerHandler(context)],
-    cache: JSONAPICache,
-    schemas: [
-      withDefaults({
-        type: 'user',
-        fields: [
-          { name: 'firstName', kind: 'field' },
-          { name: 'lastName', kind: 'field' },
-          { name: 'messages', kind: 'schema-array', type: 'message' },
-        ],
-      }),
-      {
-        type: 'message',
-        identity: null,
-        fields: [
-          { name: 'id', kind: 'field' },
-          { name: 'state', kind: 'field' },
-        ],
-      },
-    ],
-  });
-  return new TestStore();
+  return createMessageStore([new MockServerHandler(context)]);
 }
 
 /** A save response to hand straight to `cache.didCommit`: the raw resource object the server returned. */
@@ -219,6 +200,7 @@ module('Integration | <JSONAPICache>.didCommit notifications', function () {
   });
 
   test('a save whose response echoes the saved value verbatim notifies the remote channel', async function (assert) {
+    startProgram(this, userWithMessages);
     const store = setupStore(this);
     const url = buildBaseURL({ resourcePath: 'api/user/1' });
     const user = pushUser(store);
@@ -232,13 +214,6 @@ module('Integration | <JSONAPICache>.didCommit notifications', function () {
     const body = JSON.stringify({
       data: { type: 'user', id: '1', attributes: { firstName: 'Christopher' } },
     });
-    await PATCH(
-      this,
-      '/api/user/1',
-      () => ({ data: { type: 'user', id: '1', attributes: { firstName: 'Christopher', lastName: 'Thoburn' } } }),
-      { body }
-    );
-
     await store.request(
       withReactiveResponse<ExistingUser>({ op: 'updateRecord', url, method: 'PATCH', body, records: [lid] })
     );
