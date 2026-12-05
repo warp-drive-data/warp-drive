@@ -316,6 +316,24 @@ describe('mutations', () => {
     }
   });
 
+  test('a method override header that names a write makes a GET a mutation', async () => {
+    const world = await startWorld();
+    try {
+      for (const name of ['X-HTTP-Method-Override', 'Http-Method-Override']) {
+        const response = await postRelay(world.holodeck, {
+          method: 'GET',
+          url: '/api/users/2',
+          headers: { [name]: 'DELETE' },
+        });
+        assert.equal(response.status, 405, name);
+        assert.equal((await response.json()).errors[0].code, 'RELAY_MUTATION_REFUSED');
+      }
+      assert.deepEqual(world.upstream.log, []);
+    } finally {
+      await world.close();
+    }
+  });
+
   test('with allowMutations, a PATCH is recorded with no request text and replays', async () => {
     const world = await startWorld({ allowMutations: true });
     try {

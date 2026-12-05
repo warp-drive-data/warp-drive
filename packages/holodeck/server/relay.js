@@ -225,20 +225,24 @@ export function findSecret(relay, text) {
 }
 
 function isMutation(method, headers, relay) {
+  let override;
+  for (const name of METHOD_OVERRIDE_HEADERS) {
+    if (typeof headers[name] === 'string') {
+      override = headers[name].toUpperCase();
+    }
+  }
+  // An override header can turn a GET into a DELETE at the upstream. Each
+  // override is a mutation, except the one form that WarpDrive teaches.
+  if (override !== undefined && override !== 'QUERY' && override !== method) {
+    return true;
+  }
   if (relay.experiment.override === 'mutation' && method === 'POST') {
     return true;
   }
   if (!MUTATION_METHODS.has(method)) {
     return false;
   }
-  if (method === 'POST') {
-    for (const name of METHOD_OVERRIDE_HEADERS) {
-      if (headers[name]?.toUpperCase() === 'QUERY') {
-        return false;
-      }
-    }
-  }
-  return true;
+  return !(method === 'POST' && override === 'QUERY');
 }
 
 function isJSONContentType(contentType) {

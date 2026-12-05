@@ -431,8 +431,15 @@ const METHOD_OVERRIDE_HEADERS = ['x-http-method-override', 'http-method-override
  */
 function isMutation(request: Request): boolean {
   const { method } = request;
+  let override: string | undefined;
+  for (const name of METHOD_OVERRIDE_HEADERS) {
+    override = request.headers.get(name)?.toUpperCase() ?? override;
+  }
+  if (override !== undefined && override !== 'QUERY' && override !== method) {
+    return true;
+  }
   if (method === 'POST') {
-    return !METHOD_OVERRIDE_HEADERS.some((name) => request.headers.get(name)?.toUpperCase() === 'QUERY');
+    return override !== 'QUERY';
   }
   return method === 'PUT' || method === 'PATCH' || method === 'DELETE';
 }
