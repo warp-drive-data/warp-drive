@@ -17,6 +17,7 @@ import {
   validateRequest,
 } from './-private/protocols';
 import {
+  type ProgramServed,
   type ProgramSlot,
   recordFixture,
   type StartedProgram,
@@ -114,15 +115,20 @@ export interface BodyResource {
   relationships?: Record<string, SeedRelationship | undefined>;
 }
 
-type ParamName<S extends string> = S extends `${infer Name}(${string}`
-  ? Name
-  : S extends `${infer Name}${'?' | '+' | '*'}`
-    ? Name
-    : S;
+// prettier-ignore
+type Letter = 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h' | 'i' | 'j' | 'k' | 'l' | 'm' | 'n' | 'o' | 'p' | 'q' | 'r' | 's' | 't' | 'u' | 'v' | 'w' | 'x' | 'y' | 'z';
+type Digit = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9';
+type NameChar = Letter | Uppercase<Letter> | Digit | '_' | '$';
+/** The name of a group ends at the first character that a `URLPattern` name cannot have. */
+type TakeName<S extends string, Name extends string = ''> = S extends `${infer Char}${infer Rest}`
+  ? Char extends NameChar
+    ? TakeName<Rest, `${Name}${Char}`>
+    : [Name, S]
+  : [Name, ''];
 type NamedGroups<P extends string> = P extends `${string}:${infer Rest}`
-  ? Rest extends `${infer Name}/${infer Tail}`
-    ? ParamName<Name> | NamedGroups<Tail>
-    : ParamName<Rest>
+  ? TakeName<Rest> extends [infer Name extends string, infer Tail extends string]
+    ? (Name extends '' ? never : Name) | NamedGroups<Tail>
+    : never
   : never;
 
 /**
@@ -207,7 +213,7 @@ export interface Behavior {
   requestDelay?: number;
   /** Milliseconds to wait after the route handler runs, before the response. */
   responseDelay?: number;
-  error?: { status: number; statusText?: string; headers?: Record<string, string>; body?: ObjectValue };
+  error?: { status: number; statusText?: string; headers?: Record<string, string>; body?: Record<string, unknown> };
   /**
    * Runs when the response reaches the application, while the suite records.
    * It receives the context that the route handler received.
@@ -422,7 +428,7 @@ export function matchRoute(
       const params: Record<string, string> = {};
       for (const [name, value] of Object.entries(match.pathname.groups)) {
         // An optional group that the URL does not have keeps its name, with no value.
-        params[name] = value === undefined ? (undefined as unknown as string) : decodeURIComponent(value);
+        params[name] = value === undefined ? (undefined as unknown as string) : decodeParam(value);
       }
       return { route, params };
     }
@@ -501,8 +507,9 @@ function toIdentifier(value: { type: string; id: string | null }): SeedIdentifie
  * The cache reports a resource with its lid, and each relationship with the
  * lids of its members. A seed and a fixture hold neither.
  */
-function toSeedResource(cached: CachedResource): SeedResource {
+function toSeedResource(cached: CachedResource, store?: Store): SeedResource {
   const resource: SeedResource = { type: cached.type, id: cached.id as string };
+  const extras = store ? RESOURCE_EXTRAS.get(store)?.get(lidFor(cached.type, cached.id as string)) : undefined;
   if (cached.attributes && Object.keys(cached.attributes).length) {
     resource.attributes = cached.attributes;
   }
@@ -528,6 +535,12 @@ function toSeedResource(cached: CachedResource): SeedResource {
       resource.relationships[name] = relationship;
     }
   }
+  if (extras?.links) {
+    resource.links = extras.links;
+  }
+  if (extras?.meta) {
+    resource.meta = extras.meta;
+  }
   return resource;
 }
 
@@ -536,6 +549,8 @@ interface RouteBehaviors {
   each: Behavior[] | null;
 }
 
+/** The methods that `@warp-drive/holodeck/mock` has a helper for. */
+const MOCK_HELPERS = new Set<string>(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD']);
 const BEHAVIOR_FIELDS = new Set(['requestDelay', 'responseDelay', 'error', 'after', 'id', 'patch']);
 
 /** A request that reached the program: its route, its counter, and its behavior are fixed. */
@@ -567,7 +582,7 @@ export class ProgramRun implements StartedProgram {
   declare private behaviors: Map<string, RouteBehaviors>;
   declare private routeCounts: Map<string, number>;
   /** Per type: the highest id that `ctx.mintId` returned in this test. */
-  declare private minted: Map<string, number>;
+  declare private minted: Map<string, bigint>;
 
   constructor(program: Program, definition: ProgramDefinition, test: TestEntry, feed: Feed | null = null) {
     this.name = program.name;
@@ -607,14 +622,15 @@ export class ProgramRun implements StartedProgram {
     return arrived.then(({ work }) => work);
   }
 
-  serve(slot: ProgramSlot): Promise<(() => Promise<void>) | void> {
+  serve(slot: ProgramSlot): Promise<ProgramServed> {
     return this.arrive(async () => {
       const arrival = await this.receive(slot);
-      const delay = arrival.behavior.requestDelay ?? 0;
-      const work =
-        delay > 0
-          ? sleep(delay).then(() => this.enqueue(() => this.respond(arrival)))
-          : this.enqueue(() => this.respond(arrival));
+      // The browser waits for `requestDelay` here. It tells the mock server, so
+      // that the server does not wait for that part of the fixture delay again.
+      const waited = arrival.behavior.requestDelay ?? 0;
+      const respond = (): Promise<ProgramServed> =>
+        this.enqueue(() => this.respond(arrival)).then((after) => ({ after: after ?? undefined, waited }));
+      const work = waited > 0 ? sleep(waited).then(respond) : respond();
       // the caller reads a failure from the promise that `arrive` returns
       work.catch(() => {});
       return { work };
@@ -644,7 +660,15 @@ export class ProgramRun implements StartedProgram {
             `Use updateProgram(this, () => [{ type: 'user', id: '1', attributes: { ... } }]).`
         );
       }
-      pushResources(store, resources);
+      try {
+        pushResources(store, resources);
+      } catch (e) {
+        const message = (e as Error).message;
+        if (message.startsWith('Holodeck:')) {
+          throw e;
+        }
+        throw new Error(`Holodeck: updateProgram() did not write the resources. ${message}`, { cause: e });
+      }
     });
   }
 
@@ -701,7 +725,15 @@ export class ProgramRun implements StartedProgram {
                 : `The router defines no ${method} route.`)
           );
         }
-        for (const entry of Array.isArray(behavior) ? behavior : [behavior]) {
+        const entries: unknown[] = Array.isArray(behavior) ? Array.from(behavior) : [behavior];
+        for (const [index, item] of entries.entries()) {
+          if (!item || typeof item !== 'object' || Array.isArray(item)) {
+            throw new Error(
+              `Holodeck: ${describe(this.name)} sets a behavior for ${method} ${normalized}, and entry ${index} is ${JSON.stringify(item) ?? 'undefined'}. ` +
+                `A behavior is an object. Use {} for a request with no behavior.`
+            );
+          }
+          const entry = item as Behavior;
           for (const field of Object.keys(entry)) {
             if (!BEHAVIOR_FIELDS.has(field)) {
               throw new Error(
@@ -726,6 +758,12 @@ export class ProgramRun implements StartedProgram {
             );
           }
         }
+        if (this.behaviors.has(`${method} ${normalized}`)) {
+          throw new Error(
+            `Holodeck: ${describe(this.name)} sets a behavior for ${method} ${normalized} two times. ` +
+              `Set one behavior for a route. Use an array to give each request its own behavior.`
+          );
+        }
         this.behaviors.set(
           `${method} ${normalized}`,
           Array.isArray(behavior) ? { every: null, each: behavior } : { every: behavior, each: null }
@@ -749,8 +787,10 @@ export class ProgramRun implements StartedProgram {
       const known = routes.map((candidate) => `${candidate.method} ${candidate.pattern}`);
       throw new Error(
         `Holodeck: ${this.who()} has no route for ${method} ${key} (request #${number}). ` +
-          `Add the route to ${this.feed ? 'the Router' : "the program's Router"}, or declare an override for this request with ` +
-          `${method}(this, '${key}', ...). ` +
+          (MOCK_HELPERS.has(method)
+            ? `Add the route to ${this.feed ? 'the Router' : "the program's Router"}, or declare an override for this request with ` +
+              `${method}(this, '${key}', ...). `
+            : `Add the route to ${this.feed ? 'the Router' : "the program's Router"}. Holodeck has no mock helper for ${method}, so an override is not possible. `) +
           (known.length ? `The router defines: ${known.join(', ')}.` : `The router defines no route.`)
       );
     }
@@ -859,6 +899,13 @@ export class ProgramRun implements StartedProgram {
             ? 200
             : 204);
 
+    if (!Number.isInteger(status) || status < 200 || status > 599) {
+      throw new Error(
+        `Holodeck: the route handler for ${routeKey} in ${this.who()} returned the status ${JSON.stringify(status)}. ` +
+          `A status is an integer from 200 to 599.`
+      );
+    }
+
     // The schema checks what the handler built. Its output value is not used:
     // the handler body is recorded as the handler returned it. An `error`
     // behavior is data that the author declared, and no schema checks it.
@@ -878,9 +925,9 @@ export class ProgramRun implements StartedProgram {
       }
     }
 
-    // The mock server waits for the sum when it sends the fixture, in both
-    // modes. The browser waits only for `requestDelay`, and only while
-    // recording, because that wait decides what the route handler sees.
+    // The fixture holds the sum, and replay waits for it in the mock server.
+    // While recording, the browser waits for `requestDelay`, because that
+    // wait decides what the route handler sees, and the server waits for the rest.
     const delay = (behavior.requestDelay ?? 0) + (behavior.responseDelay ?? 0);
 
     await recordFixture(this.test, number, {
@@ -986,15 +1033,19 @@ export class ProgramRun implements StartedProgram {
         if (scripted !== undefined) {
           return scripted;
         }
-        let highest = this.minted.get(type) ?? 0;
+        checkType(store, type, 'ctx.mintId()');
+        // A BigInt, because an id can have more digits than a number holds.
+        let highest = this.minted.get(type) ?? 0n;
         for (const resource of findAllResources(store, type)) {
-          const value = Number(resource.id);
-          if (Number.isInteger(value) && value > highest) {
-            highest = value;
+          if (/^\d+$/.test(resource.id)) {
+            const value = BigInt(resource.id);
+            if (value > highest) {
+              highest = value;
+            }
           }
         }
-        this.minted.set(type, highest + 1);
-        return String(highest + 1);
+        this.minted.set(type, highest + 1n);
+        return String(highest + 1n);
       },
     };
   }
@@ -1007,8 +1058,29 @@ export class ProgramRun implements StartedProgram {
  * the store under test, so holodeck names each program resource by an
  * explicit lid, which core uses as given.
  */
+/**
+ * The JSON:API cache keeps the attributes and the relationships of a resource,
+ * and not its own `links` and `meta`. The program keeps them here, by lid, so
+ * that a read gives back what a seed or a write stated.
+ */
+const RESOURCE_EXTRAS = new WeakMap<Store, Map<string, { links?: ObjectValue; meta?: ObjectValue }>>();
+
+/**
+ * A URL can carry a percent escape that is not valid, such as `%E0%A4%A`. The
+ * param then keeps the text of the URL.
+ */
+function decodeParam(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
 function lidFor(type: string, id: string): string {
-  return `@lid:${type}-${id}`;
+  // The separator cannot be in an encoded part, so a type and an id that join
+  // to the same text, such as `blog` + `post-1` and `blog-post` + `1`, get two lids.
+  return `@lid:${encodeURIComponent(type)}/${encodeURIComponent(id)}`;
 }
 
 function keyFor(store: Store, type: string, id: string): ReturnType<Store['cacheKeyManager']['peekResourceKey']> {
@@ -1027,16 +1099,37 @@ function withLid(identifier: SeedIdentifier): SeedIdentifier & { lid: string } {
  * document, because the cache validates each document as a complete response
  * and a request body rarely is one.
  */
-function mergeResource(existing: SeedResource | null, incoming: SeedResource): SeedResource {
+/**
+ * Gives the resource to write: the stored resource with the write on top.
+ *
+ * `relationshipsOfBase` is true when the base is an earlier write of the same call. For a stored
+ * base, only a relationship that the write names goes to the store again. If each stored
+ * relationship went too, a write of an attribute of a pet would state its stored `owner` again,
+ * and so undo a write to the `pets` of a user in the same call.
+ */
+function mergeResource(
+  existing: SeedResource | null,
+  incoming: SeedResource,
+  relationshipsOfBase = false
+): SeedResource {
   if (!existing) {
     return clone(incoming);
   }
   const merged: SeedResource = { type: incoming.type, id: incoming.id };
-  const attributes = { ...existing.attributes, ...incoming.attributes };
+  // A value of `undefined` is not JSON. Such an attribute keeps its stored value, as an absent one does.
+  const attributes = { ...existing.attributes };
+  for (const [name, value] of Object.entries(incoming.attributes ?? {})) {
+    if (value !== undefined) {
+      attributes[name] = value;
+    }
+  }
   if (Object.keys(attributes).length) {
     merged.attributes = attributes;
   }
-  const names = new Set([...Object.keys(existing.relationships ?? {}), ...Object.keys(incoming.relationships ?? {})]);
+  const names = new Set([
+    ...(relationshipsOfBase ? Object.keys(existing.relationships ?? {}) : []),
+    ...Object.keys(incoming.relationships ?? {}),
+  ]);
   if (names.size) {
     merged.relationships = {};
     for (const name of names) {
@@ -1055,20 +1148,23 @@ function mergeResource(existing: SeedResource | null, incoming: SeedResource): S
 }
 
 export function pushResources(store: Store, resources: SeedResource[]): void {
-  const merged = new Map<string, SeedResource>();
+  // What this call names for each resource. Two writes to one resource in one call become one.
+  const writes = new Map<string, SeedResource>();
   for (const resource of resources) {
-    if (!resource || typeof resource.type !== 'string' || typeof resource.id !== 'string') {
+    if (!resource || typeof resource.type !== 'string' || typeof resource.id !== 'string' || resource.id === '') {
       throw new Error(
-        `Holodeck: a program resource needs a string "type" and a string "id". Received ${JSON.stringify(resource)}. ` +
+        `Holodeck: a program resource needs a string "type" and a string "id" that is not empty. Received ${JSON.stringify(resource)}. ` +
           `Use the shape { type: 'user', id: '1', attributes: { ... } }.`
       );
     }
     checkType(store, resource.type, 'a program resource');
+    checkFieldNames(store, resource);
     const key = `${resource.type}:${resource.id}`;
-    merged.set(key, mergeResource(merged.get(key) ?? findResource(store, resource.type, resource.id), resource));
+    writes.set(key, mergeResource(writes.get(key) ?? null, resource, true));
   }
+  const merged = [...writes.values()].map((write) => mergeResource(findResource(store, write.type, write.id), write));
 
-  const data = [...merged.values()].map((resource) => {
+  const data = merged.map((resource) => {
     const relationships: Record<string, object> = {};
     for (const [name, relationship] of Object.entries(resource.relationships ?? {})) {
       if (!relationship) {
@@ -1080,9 +1176,21 @@ export function pushResources(store: Store, resources: SeedResource[]): void {
           ? relationship
           : { ...relationship, data: Array.isArray(related) ? related.map(withLid) : withLid(related) };
     }
+    const lid = lidFor(resource.type, resource.id);
+    if (resource.links || resource.meta) {
+      let extras = RESOURCE_EXTRAS.get(store);
+      if (!extras) {
+        extras = new Map();
+        RESOURCE_EXTRAS.set(store, extras);
+      }
+      extras.set(lid, {
+        ...(resource.links ? { links: resource.links } : {}),
+        ...(resource.meta ? { meta: resource.meta } : {}),
+      });
+    }
     return {
       ...resource,
-      lid: lidFor(resource.type, resource.id),
+      lid,
       ...(resource.relationships ? { relationships } : {}),
     };
   });
@@ -1107,6 +1215,57 @@ function checkType(store: Store, type: unknown, caller: string): void {
   }
 }
 
+/** The kinds of field that a resource object does not carry as an attribute. */
+const NOT_STORED_KINDS = new Set<string>(['@id', '@local', '@hash', 'derived']);
+
+/**
+ * The cache takes an attribute or a relationship that the schema does not have, and a later read
+ * does not give it back. So a wrong name, such as `firstname` for `firstName`, fails here.
+ */
+function checkFieldNames(store: Store, resource: SeedResource): void {
+  const fields = store.schema.fields({ type: resource.type });
+  const attributes: string[] = [];
+  const relationships: string[] = [];
+  for (const [name, field] of fields) {
+    if (RELATIONSHIP_KINDS.has(field.kind)) {
+      relationships.push(name);
+    } else if (!NOT_STORED_KINDS.has(field.kind)) {
+      attributes.push(name);
+    }
+  }
+  for (const [member, known] of [
+    ['attributes', attributes],
+    ['relationships', relationships],
+  ] as const) {
+    for (const name of Object.keys(resource[member] ?? {})) {
+      if (!known.includes(name)) {
+        const what = member === 'attributes' ? 'attribute' : 'relationship';
+        throw new Error(
+          `Holodeck: a program resource of the type "${resource.type}" has the ${what} ${JSON.stringify(name)}, and the schema has no such ${what}. ` +
+            `The ${member} are: ${known.join(', ')}.`
+        );
+      }
+    }
+  }
+}
+
+/**
+ * The names of the attributes and the relationships that the schema of a type has, as a resource
+ * object carries them. A relay reads them to check what the upstream sent.
+ */
+export function fieldNamesOf(store: Store, type: string): { attributes: string[]; relationships: string[] } {
+  const attributes: string[] = [];
+  const relationships: string[] = [];
+  for (const [name, field] of store.schema.fields({ type })) {
+    if (RELATIONSHIP_KINDS.has(field.kind)) {
+      relationships.push(name);
+    } else if (!NOT_STORED_KINDS.has(field.kind)) {
+      attributes.push(name);
+    }
+  }
+  return { attributes, relationships };
+}
+
 function checkId(id: unknown, caller: string): void {
   if (typeof id !== 'string' || id === '') {
     throw new Error(`Holodeck: ${caller} needs the id as a string. Received ${JSON.stringify(id)}.`);
@@ -1121,7 +1280,7 @@ export function findResource(store: Store, type: string, id: string): SeedResour
     return null;
   }
   const cached: CachedResource | null = store.cache.peekRemoteState(key);
-  return cached && cached.id !== null ? toSeedResource(cached) : null;
+  return cached && cached.id !== null ? toSeedResource(cached, store) : null;
 }
 
 function findAllResources(store: Store, type: string): SeedResource[] {
@@ -1130,7 +1289,7 @@ function findAllResources(store: Store, type: string): SeedResource[] {
   for (const record of store.peekAll(type)) {
     const cached: CachedResource | null = store.cache.peekRemoteState(recordIdentifierFor(record));
     if (cached && cached.id !== null) {
-      resources.push(toSeedResource(cached));
+      resources.push(toSeedResource(cached, store));
     }
   }
   return resources;
@@ -1170,6 +1329,7 @@ function removeResource(store: Store, type: string, id: string): void {
   checkId(id, 'ctx.remove()');
   const key = keyFor(store, type, id);
   if (key) {
+    RESOURCE_EXTRAS.get(store)?.delete(lidFor(type, id));
     // A remote deletion: the cache also removes each reference to the resource.
     store.cache.patch({ op: 'remove', record: key } as Parameters<Store['cache']['patch']>[0]);
   }
@@ -1196,7 +1356,8 @@ function resourceKeysOf(store: Store, type: string): ResourceKey[] {
 export interface SerializeCacheOptions {
   /**
    * Gives the id for a resource that has none. `ordinal` counts the resources of the type that have no id, from 1,
-   * in the order the store lists them. The default gives `<type>-<ordinal>`.
+   * in the order the store lists them. It must return an id that no resource of the type has. The default gives
+   * `<type>-<ordinal>`, and skips an ordinal whose id a resource of the type already has.
    */
   mintId?: (type: string, ordinal: number) => string;
 }
@@ -1219,31 +1380,55 @@ export interface SerializeCacheOptions {
  * @public
  */
 export function serializeCache(store: Store, options: SerializeCacheOptions = {}): Promise<Seed> {
-  const mint = options.mintId ?? ((type: string, ordinal: number) => `${type}-${ordinal}`);
   const ids = new Map<string, string>();
-  const ordinals = new Map<string, number>();
   const found: { id: string; cached: CachedResource }[] = [];
+  // The lids of deleted records. A relationship of another record can still name one.
+  const deleted = new Set<string>();
 
   // Pass one: list each resource, and give an id to each one that has none.
   for (const type of store.schema.resourceTypes()) {
+    const listed: { key: ResourceKey; cached: CachedResource }[] = [];
     for (const key of resourceKeysOf(store, type)) {
-      if (store.cache.isEmpty(key) || store.cache.isDeleted(key)) {
+      // A record that `createRecord` made with no field is empty, and it is still a resource of the seed.
+      if (store.cache.isDeleted(key)) {
+        deleted.add(key.lid);
+        continue;
+      }
+      if (store.cache.isEmpty(key) && !store.cache.isNew(key)) {
         continue;
       }
       const cached: CachedResource | null = store.cache.peek(key);
-      if (!cached) {
-        continue;
+      if (cached) {
+        listed.push({ key, cached });
       }
+    }
+    const used = new Set(listed.map(({ key }) => key.id).filter((id) => id !== null));
+    let ordinal = 0;
+    for (const { key, cached } of listed) {
       let id = key.id;
       if (id === null) {
-        const ordinal = (ordinals.get(type) ?? 0) + 1;
-        ordinals.set(type, ordinal);
-        id = mint(type, ordinal);
-        if (typeof id !== 'string' || id === '') {
-          throw new Error(
-            `Holodeck: the mintId option of serializeCache() must return a string id. For ${type} #${ordinal} it returned ${JSON.stringify(id)}.`
-          );
+        ordinal++;
+        if (options.mintId) {
+          id = options.mintId(type, ordinal);
+          if (typeof id !== 'string' || id === '') {
+            throw new Error(
+              `Holodeck: the mintId option of serializeCache() must return a string id. For ${type} #${ordinal} it returned ${JSON.stringify(id)}.`
+            );
+          }
+          if (used.has(id)) {
+            throw new Error(
+              `Holodeck: the mintId option of serializeCache() returned ${JSON.stringify(id)} for ${type} #${ordinal}, and another ${type} already has that id. ` +
+                `Return an id that no resource of the type has.`
+            );
+          }
+        } else {
+          // The default id skips an id that a resource of the type already has.
+          while (used.has(`${type}-${ordinal}`)) {
+            ordinal++;
+          }
+          id = `${type}-${ordinal}`;
         }
+        used.add(id);
       }
       ids.set(key.lid, id);
       found.push({ id, cached });
@@ -1251,7 +1436,8 @@ export function serializeCache(store: Store, options: SerializeCacheOptions = {}
   }
 
   // Pass two: a record with no id is known to its relationships by lid only, so name each reference by id.
-  const identify = (reference: { type: string; id: string | null; lid?: string }): SeedIdentifier => {
+  type Reference = { type: string; id: string | null; lid?: string };
+  const identify = (reference: Reference): SeedIdentifier => {
     const id = reference.id ?? (reference.lid ? ids.get(reference.lid) : undefined);
     if (!id) {
       throw new Error(
@@ -1265,9 +1451,12 @@ export function serializeCache(store: Store, options: SerializeCacheOptions = {}
     for (const [name, relationship] of Object.entries(cached.relationships ?? {})) {
       const { data } = relationship as { data?: unknown };
       if (data !== undefined && data !== null) {
+        const kept = (reference: Reference): boolean => !(reference.lid && deleted.has(reference.lid));
         resource.relationships![name]!.data = Array.isArray(data)
-          ? (data as { type: string; id: string | null; lid?: string }[]).map(identify)
-          : identify(data as { type: string; id: string | null; lid?: string });
+          ? (data as Reference[]).filter(kept).map(identify)
+          : kept(data as Reference)
+            ? identify(data as Reference)
+            : null;
       }
     }
     return resource;
@@ -1340,7 +1529,12 @@ export function startProgram(context: object, program: Program): void {
  * @public
  */
 export function updateProgram(context: object, update: () => Seed | SeedDocument): Promise<void> {
-  const test = entryFor(context, 'updateProgram');
+  let test: TestEntry;
+  try {
+    test = entryFor(context, 'updateProgram');
+  } catch (e) {
+    return Promise.reject(e instanceof Error ? e : new Error(String(e)));
+  }
   if (!test.program) {
     return Promise.reject(
       new Error(

@@ -248,6 +248,28 @@ describe('dynamic relay', () => {
     }
   });
 
+  test('a member that the schema of the capture store does not have fails the request', async () => {
+    // this route has no safety protocol, so each member of the upstream resource arrives
+    const open = new Router((r) =>
+      r.GET('/api/users/:id', { request: (ctx) => ({ body: { data: ctx.find('user', ctx.params.id) } }) })
+    );
+    removeFixtures('dynamic-unknown-member');
+    removeCapture('unknown-member');
+    const t = createTest(world.holodeck, 'dynamic-unknown-member');
+    startRelay(t.context, { router: open, allowUnguarded: true, capture: { name: 'unknown-member', store: createStore } });
+    await assert.rejects(t.request({ url: '/api/users/1' }), (e) => {
+      assert.match(
+        e.message,
+        /the upstream answered GET \/api\/users\/1 with the attribute "passwordHash" on a resource of the type "user", and the schema of the capture store has no such attribute\. Nothing was recorded\./
+      );
+      assert.match(e.message, /Remove it in the `response` schema or in `sanitize` of the route handler for GET \/api\/users\/:id, or add it to the schema\./);
+      return true;
+    });
+    t.end();
+    assert.deepEqual(readFixtures('dynamic-unknown-member'), []);
+    assert.equal(fs.existsSync(captureFile('unknown-member')), false);
+  });
+
   test('the capture file holds no credential and no real data', () => {
     const text = fs.readFileSync(captureFile('users-scene'), 'utf8');
     for (const secret of [TOKEN, REAL.email, REAL.passwordHash, REAL.ssn, 'real-company.example', 'lastLoginAt']) {

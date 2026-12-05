@@ -896,6 +896,74 @@ puts the header on a write gets through, and no test does that by mistake.
 `);
 }
 
+// ---------------------------------------------------------------------------
+// Decision 10. A member that the capture store has no schema for.
+// ---------------------------------------------------------------------------
+{
+  const { createStore } = await import('../harness/store.mjs');
+  const generated = new URL('../holodeck/generated/experiment-members.json', import.meta.url);
+  // ArkType keeps each member that its schema does not list, so this protocol lets them through.
+  const arktype = SCHEMAS.find((entry) => entry.name === 'ArkType `type`').schema;
+  const handler = {
+    request: (ctx) => ({ body: { data: ctx.find('user', ctx.params.id) } }),
+    protocols: protocol({ response: arktype }),
+  };
+  const membersRouter = new Router((r) => r.GET('/api/users/:id', () => handler));
+  const rows = [];
+  for (const [label, captureFields] of [
+    ['A. The request fails and names the member', 'fail'],
+    ['B. The relay drops the member', 'drop'],
+  ]) {
+    const world = await startWorld();
+    removeFixtures('experiment-members');
+    fs.rmSync(generated, { force: true });
+    const t = createTest(world.holodeck, 'experiment-members');
+    startRelay(t.context, {
+      router: membersRouter,
+      capture: { name: 'experiment-members', store: createStore },
+      __experiment: { captureFields },
+    });
+    let error = null;
+    try {
+      await t.request({ url: '/api/users/1' });
+    } catch (e) {
+      error = e.message;
+    }
+    t.end();
+    const capture = fs.existsSync(generated) ? fs.readFileSync(generated, 'utf8') : '';
+    rows.push([
+      label,
+      error ? 'fails' : 'passes',
+      error ? mark(/"passwordHash"/.test(error)) : 'no',
+      mark(capture.includes('passwordHash') || readCommittedText('experiment-members').includes('passwordHash')),
+    ]);
+    removeFixtures('experiment-members');
+    fs.rmSync(generated, { force: true });
+    await world.close();
+  }
+
+  sections.push(`## Decision 10. A member that the capture store has no schema for
+
+The upstream answers \`GET /api/users/1\` with \`passwordHash\`, \`ssn\`, and \`lastLoginAt\`. The
+schema of the capture store has \`firstName\`, \`lastName\`, and \`email\`. The safety protocol is an
+ArkType \`type\`, which keeps each member that it does not list. Decision 1 shows that the same
+protocol puts all three members in the fixture of a static relay.
+
+${table(
+  [
+    'Option',
+    'The request of the capture run',
+    'The message names \`passwordHash\`',
+    '\`passwordHash\` in the capture or in a fixture',
+  ],
+  rows
+)}
+
+Neither option puts the member in a file. Only option A tells the author that the protocol lets
+the member through.
+`);
+}
+
 const header = `# Evidence for the provisional decisions
 
 \`pnpm evidence\` in \`tests/holodeck-relay\` writes this file. Do not edit it.

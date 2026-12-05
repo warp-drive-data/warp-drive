@@ -262,3 +262,18 @@ create) with the header.
 With rule B, a team that queries through `POST` must set `allowMutations: true`, and that
 setting opens the `DELETE` too. With rule A the gate stays closed for that team. A test that
 puts the header on a write gets through, and no test does that by mistake.
+
+## Decision 10. A member that the capture store has no schema for
+
+The upstream answers `GET /api/users/1` with `passwordHash`, `ssn`, and `lastLoginAt`. The
+schema of the capture store has `firstName`, `lastName`, and `email`. The safety protocol is an
+ArkType `type`, which keeps each member that it does not list. Decision 1 shows that the same
+protocol puts all three members in the fixture of a static relay.
+
+| Option | The request of the capture run | The message names `passwordHash` | `passwordHash` in the capture or in a fixture |
+| --- | --- | --- | --- |
+| A. The request fails and names the member | fails | yes | no |
+| B. The relay drops the member | passes | no | no |
+
+Neither option puts the member in a file. Only option A tells the author that the protocol lets
+the member through.

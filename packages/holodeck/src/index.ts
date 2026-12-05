@@ -59,6 +59,7 @@ export function setTestId(context: object, str: string | null): void {
         CONNECT: {},
         TRACE: {},
       },
+      served: {},
       program: null,
     });
   } else {
@@ -89,8 +90,11 @@ function reportUnrequestedMocks(test: TestEntry): void {
     const requested = test.request[method] ?? {};
 
     for (const url of Object.keys(mocked)) {
-      const mockCount = mocked[url];
-      const requestCount = requested[url] ?? 0;
+      // The program takes one fixture and one request for each request that it serves.
+      // The report counts only the mocks of the test and the requests that reached them.
+      const served = test.served[method]?.[url] ?? 0;
+      const mockCount = mocked[url] - served;
+      const requestCount = (requested[url] ?? 0) - served;
 
       if (mockCount > requestCount) {
         unrequested.push(`\t${method} ${url} (mocked ${mockCount}, requested ${requestCount})`);
@@ -146,7 +150,7 @@ export class MockServerHandler implements Handler {
     this.owner = owner;
   }
   async request<T>(context: RequestContext, next: NextFn<T>): Promise<StructuredDataDocument<T>> {
-    const { request, queryForTest, served, program } = setupHolodeckFetch(
+    const { request, queryForTest, served, program, started } = setupHolodeckFetch(
       this.owner,
       Object.assign({}, context.request)
     );
@@ -156,17 +160,15 @@ export class MockServerHandler implements Handler {
     // that fixture from the mock server, as it does in replay.
     const settled = served ? await served : undefined;
 
+    let result: StructuredDataDocument<T>;
     try {
       const future = next(request);
       context.setStream(future.getStream());
-      const result = await future;
-      if (settled) {
-        await settled();
-      }
-      return result;
+      result = await future;
     } catch (e) {
       if (settled) {
-        await settled();
+        // The error of the request is the one that the test sees.
+        await settled().catch(() => {});
       }
       if (e instanceof Error && !(e instanceof DOMException)) {
         const explanation = getHolodeckExplanation(e);
@@ -183,15 +185,23 @@ export class MockServerHandler implements Handler {
                 `so every request the program serves needs a committed fixture. Run the test locally to record it, ` +
                 `then commit .mock-cache.`;
         }
-        if (!program && usage.programs && getIsRecording() && isMissingFixture(e)) {
+        if (!started && usage.programs && getIsRecording() && isMissingFixture(e)) {
           e.message =
             `${e.message}\n\nThis test did not start a program before this request. If a program answers the request, ` +
             `call startProgram(this, program) before the first request of the test.`;
         }
-        e.message = e.message.split(queryForTest).join('');
+        e.message = e.message
+          .split(queryForTest)
+          .join('')
+          .replace(/&__xTestWaited=\d+/g, '');
       }
       throw e;
     }
+    // An `after` behavior that throws fails the request. It runs one time.
+    if (settled) {
+      await settled();
+    }
+    return result;
   }
 }
 
@@ -241,6 +251,8 @@ interface HolodeckFetch {
   served: Promise<(() => Promise<void>) | void> | null;
   /** The name of the program that owns this request, or `null` when a mock owns it. */
   program: string | null;
+  /** If the test started a program. */
+  started: boolean;
 }
 
 function setupHolodeckFetch(owner: object, request: RequestInfo): HolodeckFetch {
@@ -277,9 +289,21 @@ function setupHolodeckFetch(owner: object, request: RequestInfo): HolodeckFetch 
     const mocks = (test.mock[method] ??= {});
     if ((mocks[key] ?? 0) <= requestNumber) {
       mocks[key] = requestNumber + 1;
+      const servedCounts = (test.served[method] ??= {});
+      servedCounts[key] = (servedCounts[key] ?? 0) + 1;
       program = test.program.label ?? test.program.name ?? '(unnamed)';
       if (getIsRecording()) {
-        served = test.program.serve({ method, key, number: requestNumber, request: Object.assign({}, request) });
+        served = test.program
+          .serve({ method, key, number: requestNumber, request: Object.assign({}, request) })
+          .then(({ after, waited }) => {
+            // The browser waited for the `requestDelay` of this request. The
+            // mock server then waits only for the rest of the fixture delay,
+            // so a record run and a replay run take the same time.
+            if (waited > 0) {
+              request.url += `&__xTestWaited=${waited}`;
+            }
+            return after;
+          });
       }
     }
   }
@@ -291,6 +315,12 @@ function setupHolodeckFetch(owner: object, request: RequestInfo): HolodeckFetch 
   request.mode = 'cors';
   request.credentials = 'omit';
   request.referrerPolicy = '';
+  // A PATCH and a GET of one path can have the same request number, and then
+  // the same URL. The HTTP cache of the browser holds a request until an
+  // earlier request for the same URL has its response headers, so a delayed
+  // response would hold the other request. The mock server sends `no-store`
+  // for each response, so the cache has no use here.
+  request.cache = 'no-store';
 
   // since holodeck currently runs on a separate port
   // and we don't want to trigger cors pre-flight
@@ -310,7 +340,7 @@ function setupHolodeckFetch(owner: object, request: RequestInfo): HolodeckFetch 
     request.headers = headers;
   }
 
-  return { request, queryForTest, served, program };
+  return { request, queryForTest, served, program, started: Boolean(test.program) };
 }
 
 interface HasAdapterForFn {

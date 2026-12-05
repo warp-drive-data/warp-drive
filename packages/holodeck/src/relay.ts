@@ -9,6 +9,7 @@ import type { ProtocolMembers, SafetyProtocols } from './-private/protocols';
 import { canGuard, formatIssues, responseProtocols, validateRequest } from './-private/protocols';
 import {
   config,
+  type ProgramServed,
   type ProgramSlot,
   recordFixture,
   type StartedProgram,
@@ -19,6 +20,7 @@ import type { Behavior, BehaviorMap, FedRequest, ProgramMethod, Seed, SeedResour
 import {
   createProgram,
   definitionOf,
+  fieldNamesOf,
   findResource,
   loadHandler,
   matchRoute,
@@ -88,6 +90,11 @@ export interface RelayExperiment {
    * - `upstream`: the sanitized response of the upstream.
    */
   captureRecords?: 'handler' | 'upstream';
+  /**
+   * What a dynamic relay does with a member of an upstream resource that the
+   * schema of the capture store does not have. The design fails the request.
+   */
+  captureFields?: 'fail' | 'drop';
 }
 
 /**
@@ -222,6 +229,9 @@ function unguardedMessage(label: string, routeKey: string | null): string {
  * no `relay`. The request then reads its committed fixture.
  */
 class RelayOff extends Error {}
+
+/** A relay has no `after` behavior of its own, and the browser did not wait. */
+const NOT_SERVED: ProgramServed = { waited: 0 };
 
 /** The hosts whose server answered that it has no `relay`. */
 const HOSTS_WITH_NO_RELAY = new Set<string>();
@@ -359,9 +369,9 @@ class StaticRelay implements StartedProgram {
     this.options = options;
   }
 
-  async serve(slot: ProgramSlot): Promise<void> {
+  async serve(slot: ProgramSlot): Promise<ProgramServed> {
     if (relayIsOff(this.options)) {
-      return;
+      return NOT_SERVED;
     }
     try {
       await this.relay(slot);
@@ -370,6 +380,7 @@ class StaticRelay implements StartedProgram {
         throw e;
       }
     }
+    return NOT_SERVED;
   }
 
   private async relay(slot: ProgramSlot): Promise<void> {
@@ -490,6 +501,45 @@ function deltaOf(existing: SeedResource | null, incoming: SeedResource): SeedRes
   return delta.attributes || delta.relationships ? delta : null;
 }
 
+/**
+ * A capture store holds what the schemas of the application have. A member
+ * that they do not have is a member that the safety protocol let through and
+ * that no route handler can give back, so the request fails and names it.
+ */
+function knownMembers(store: Store, resource: SeedResource, label: string, routeKey: string, drop: boolean): SeedResource {
+  let names: ReturnType<typeof fieldNamesOf>;
+  try {
+    names = fieldNamesOf(store, resource.type);
+  } catch {
+    throw new Error(
+      `Holodeck: the upstream answered ${label} with a resource of the type "${resource.type}", and the capture store has no schema for that type. ` +
+        `Add the schema to the store of \`capture\`, or remove the resource in \`sanitize\` of the route handler for ${routeKey}.`
+    );
+  }
+  const result: SeedResource = { ...resource };
+  for (const member of ['attributes', 'relationships'] as const) {
+    const values = resource[member];
+    if (!values) {
+      continue;
+    }
+    const kept: Record<string, unknown> = {};
+    for (const [name, value] of Object.entries(values)) {
+      if (names[member].includes(name)) {
+        kept[name] = value;
+      } else if (!drop) {
+        const what = member === 'attributes' ? 'attribute' : 'relationship';
+        throw new Error(
+          `Holodeck: the upstream answered ${label} with the ${what} "${name}" on a resource of the type "${resource.type}", and the schema of the capture store has no such ${what}. ` +
+            `Nothing was recorded. Remove it in the \`response\` schema or in \`sanitize\` of the route handler for ${routeKey}, or add it to the schema. ` +
+            `The ${member} are: ${names[member].join(', ')}.`
+        );
+      }
+    }
+    (result as unknown as Record<string, unknown>)[member] = kept;
+  }
+  return result;
+}
+
 function startCapture(test: TestEntry, options: RelayOptions, capture: CaptureOptions): StartedProgram {
   const experiment = options.__experiment ?? {};
   // The capture store starts empty. The upstream fills it.
@@ -547,7 +597,9 @@ function startCapture(test: TestEntry, options: RelayOptions, capture: CaptureOp
         },
       };
     } else {
-      const resources = resourcesOf(answer.body);
+      const resources = resourcesOf(answer.body).map((resource) =>
+        knownMembers(store, resource, label, routeKey, experiment.captureFields === 'drop')
+      );
       if (seed === null && !isMutation(request)) {
         // a read before the first mutation extends the seed
         pushResources(store, resources);
@@ -610,14 +662,15 @@ function startCapture(test: TestEntry, options: RelayOptions, capture: CaptureOp
     label: run.label,
     async serve(slot) {
       if (relayIsOff(options)) {
-        return;
+        return NOT_SERVED;
       }
       try {
-        await run.serve(slot);
+        return await run.serve(slot);
       } catch (e) {
         if (!(e instanceof RelayOff)) {
           throw e;
         }
+        return NOT_SERVED;
       }
     },
   };

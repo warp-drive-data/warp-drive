@@ -1,4 +1,5 @@
-import { Fetch, recordIdentifierFor, RequestManager } from '@warp-drive/core';
+import { Fetch, recordIdentifierFor, RequestManager, useRecommendedStore } from '@warp-drive/core';
+import { withDefaults } from '@warp-drive/core/reactive';
 import { withReactiveResponse } from '@warp-drive/core/request';
 import type { Type } from '@warp-drive/core/types/symbols';
 import { module, test } from '@warp-drive/diagnostic';
@@ -6,6 +7,7 @@ import { getIsRecording, MockServerHandler, setTestId } from '@warp-drive/holode
 import { GET, PATCH } from '@warp-drive/holodeck/mock';
 import type { BehaviorMap, Program, RouteHandler, Seed, SeedResource } from '@warp-drive/holodeck/program';
 import { createProgram, Router, serializeCache, startProgram, updateProgram } from '@warp-drive/holodeck/program';
+import { JSONAPICache } from '@warp-drive/json-api';
 import { buildBaseURL } from '@warp-drive/utilities';
 
 import { router } from '../../programs/router';
@@ -349,6 +351,7 @@ module('Integration | holodeck | programs', function () {
 
   test('updateProgram rejects each wrong call with a message that names the fix', async function (assert) {
     const noProgram = await failureOf(updateProgram(this, () => []));
+    const noTestId = await failureOf(updateProgram({}, () => []));
     startProgram(this, usersAndPets);
     const noFunction = await failureOf(updateProgram(this, [] as never));
     const wrongShape = await failureOf(updateProgram(this, () => ({ type: 'user', id: '1' }) as never));
@@ -357,6 +360,10 @@ module('Integration | holodeck | programs', function () {
       noProgram?.message,
       'Holodeck: updateProgram() needs a started program. Call startProgram(this, program) first, at the start of the test.',
       'a call before startProgram'
+    );
+    assert.true(
+      noTestId!.message.startsWith('Holodeck: updateProgram() needs a test context that has a test id.'),
+      'a context without a test id rejects, and does not throw'
     );
     assert.true(
       noFunction!.message.startsWith('Holodeck: updateProgram() needs a function that returns the resources'),
@@ -510,24 +517,93 @@ module('Integration | holodeck | programs', function () {
 
     const start = performance.now();
     const slow = manager.request<UserDocument>({ url: urlFor('api/user/1'), method: 'GET' });
-    // The write uses another URL. Chrome holds a request until an earlier request to the same URL has its headers.
-    await manager.request({ url: urlFor('api/pet/1'), method: 'DELETE' });
+    // The write has the same URL and the same request number as the delayed read.
+    await patchUser(manager, '1', { attributes: { firstName: 'Later' } });
     const written = performance.now() - start;
     const delayed = await slow;
     const elapsed = performance.now() - start;
     const next = await manager.request<UserDocument>({ url: urlFor('api/user/1'), method: 'GET' });
     const afterNext = performance.now() - start - elapsed;
 
-    assert.deepEqual(delayed.content.data.relationships?.pets?.data, [], 'the delayed read sees the later write');
+    assert.equal(delayed.content.data.attributes?.firstName, 'Later', 'the delayed read sees the later write');
     assert.true(written < 150, `the write does not wait for the delayed read (${Math.round(written)} ms)`);
     assert.true(elapsed >= 195, `the delayed read takes the sum of both delays or more (${Math.round(elapsed)} ms)`);
     assert.true(
       afterNext < 150,
       `the array has one entry, so the next read has no delay (${Math.round(afterNext)} ms)`
     );
-    assert.deepEqual(next.content.data.relationships?.pets?.data, [], 'the next read has the same state');
+    assert.equal(next.content.data.attributes?.firstName, 'Later', 'the next read has the same state');
     // oxlint-disable-next-line no-console
     console.log(`[delays] mode=${getIsRecording() ? 'record' : 'replay'} delayed read ${Math.round(elapsed)} ms`);
+  });
+
+  test('a delayed response does not hold a request for the same URL', async function (assert) {
+    const program = createProgram({
+      name: 'slow first read',
+      store: () => createStore(),
+      seed: () => seed,
+      router,
+      behaviors: (r) => {
+        r.GET('/api/user/:id', [{ responseDelay: 300 }]);
+      },
+    });
+    startProgram(this, program);
+    const manager = setupManager(this);
+    const order: string[] = [];
+
+    // The read and the write are each request 0 of their method for this path,
+    // so the browser sends them to the same URL.
+    const read = getUser(manager, '1').then(() => order.push('read'));
+    const write = patchUser(manager, '1', { attributes: { firstName: 'Fast' } }).then(() => order.push('write'));
+    await Promise.all([read, write]);
+
+    assert.deepEqual(order, ['write', 'read'], 'the write ends before the delayed read');
+  });
+
+  test('a program loads its seed before it defines its behaviors', async function (assert) {
+    const order: string[] = [];
+    const program = createProgram({
+      name: 'boot order',
+      store: () => createStore(),
+      seed: async () => {
+        await Promise.resolve();
+        order.push('seed');
+        return seed;
+      },
+      router,
+      behaviors: (r) => {
+        order.push('behaviors');
+        r.GET('/api/user/:id', {});
+      },
+    });
+    startProgram(this, program);
+
+    await getUser(setupManager(this), '1');
+
+    assert.deepEqual(order, getIsRecording() ? ['seed', 'behaviors'] : [], 'the order of the boot');
+  });
+
+  test('a route handler with no request function fails while recording', async function (assert) {
+    const router = new Router((r) => {
+      // @ts-expect-error a route handler needs a request function
+      r.GET('/api/user/:id', {});
+    });
+    startProgram(this, createProgram({ name: 'no request', store: () => createStore(), seed: () => [], router }));
+    const manager = setupManager(this);
+
+    const error = await failureOf(manager.request({ url: urlFor('api/user/1'), method: 'GET' }));
+
+    if (getIsRecording()) {
+      assert.equal(
+        error?.message,
+        'Holodeck: the route GET /api/user/:id has no route handler. A route handler is an object with a ' +
+          "request(ctx, request) method. Use r.GET('/api/user/:id', { request(ctx) { return { body: { data: null } }; } }), " +
+          'or a function that returns such an object.',
+        'recording rejects the handler'
+      );
+    } else {
+      assert.true(error!.message.includes('This test started program "no request".'), 'replay has no fixture to serve');
+    }
   });
 
   test('an after behavior changes the program state when the response reaches the application', async function (assert) {
@@ -614,6 +690,67 @@ module('Integration | holodeck | programs', function () {
 
     assert.equal(pet.content.data.attributes?.name, 'Pixel', 'the program serves the record by its minted id');
     assert.deepEqual(pet.content.data.relationships?.owner?.data, { type: 'user', id: '1' }, 'with its owner');
+  });
+
+  test('serializeCache does not give an id that the store already has', async function (assert) {
+    const store = createStore();
+    store.createRecord('pet', { id: 'pet-1', name: 'Rey' });
+    store.createRecord('pet', { name: 'Pixel' });
+    store.createRecord('pet', { name: 'Muffin' });
+
+    const made = await serializeCache(store);
+
+    assert.deepEqual(
+      made.map((resource) => `${resource.id}:${String(resource.attributes?.name)}`),
+      ['pet-1:Rey', 'pet-2:Pixel', 'pet-3:Muffin'],
+      'the default id skips the id that a record already has'
+    );
+
+    let message = '';
+    try {
+      await serializeCache(store, { mintId: () => 'pet-1' });
+    } catch (e) {
+      message = (e as Error).message;
+    }
+    assert.equal(
+      message,
+      'Holodeck: the mintId option of serializeCache() returned "pet-1" for pet #1, and another pet already has that id. ' +
+        'Return an id that no resource of the type has.',
+      'a mintId option that returns a used id fails'
+    );
+  });
+
+  test('a type and an id that join to the same text name two resources', async function (assert) {
+    const BlogStore = useRecommendedStore({
+      cache: JSONAPICache,
+      schemas: [
+        withDefaults({ type: 'blog', fields: [{ name: 'title', kind: 'field' }] }),
+        withDefaults({ type: 'blog-post', fields: [{ name: 'title', kind: 'field' }] }),
+      ],
+    });
+    const blogs = new Router((r) => {
+      r.GET('/api/both', {
+        request: (ctx) => ({ body: { data: [ctx.find('blog', 'post-1'), ctx.find('blog-post', '1')] } }),
+      });
+    });
+    const program = createProgram({
+      name: 'blogs',
+      store: () => new BlogStore(),
+      seed: () => [
+        { type: 'blog', id: 'post-1', attributes: { title: 'a blog' } },
+        { type: 'blog-post', id: '1', attributes: { title: 'a post' } },
+      ],
+      router: blogs,
+    });
+    startProgram(this, program);
+
+    const both = await setupManager(this).request<{ data: SeedResource[] }>({ url: urlFor('api/both'), method: 'GET' });
+
+    assert.deepEqual(
+      both.content.data.map((resource) => `${resource.type} ${resource.id}: ${String(resource.attributes?.title)}`),
+      ['blog post-1: a blog', 'blog-post 1: a post'],
+      'each resource keeps its own type, id, and attributes'
+    );
   });
 
   test('a QUERY request with a body records and replays', async function (assert) {
@@ -1047,5 +1184,422 @@ module('Integration | holodeck | programs', function () {
       'a second start'
     );
     await getUser(manager, '1');
+  });
+
+  test('an after behavior that throws runs one time and fails the request', async function (assert) {
+    let calls = 0;
+    const program = createProgram({
+      name: 'after throws',
+      store: () => createStore(),
+      seed: () => seed,
+      router,
+      behaviors: (r) => {
+        r.GET('/api/user/:id', {
+          after() {
+            calls++;
+            throw new Error('after failed');
+          },
+        });
+      },
+    });
+    startProgram(this, program);
+
+    const error = await failureOf(getUser(setupManager(this), '1'));
+
+    if (getIsRecording()) {
+      assert.equal(calls, 1, 'the behavior runs one time');
+      assert.equal(
+        error?.message,
+        'Holodeck: the "after" behavior for GET /api/user/:id in program "after throws" threw after request #0. after failed',
+        'the request fails with the error of the behavior'
+      );
+    } else {
+      assert.equal(calls, 0, 'replay does not run the behavior');
+      assert.equal(error, null, 'replay serves the fixture');
+    }
+  });
+
+  test('requests with delays end in the same order in record mode and in replay mode', async function (assert) {
+    const program = createProgram({
+      name: 'two delays',
+      store: () => createStore(),
+      seed: () => seed,
+      router,
+      behaviors: (r) => {
+        r.GET('/api/user/:id', { requestDelay: 100 });
+        r.GET('/api/pet/:id', { responseDelay: 400 });
+      },
+    });
+    startProgram(this, program);
+    const manager = setupManager(this);
+    const order: string[] = [];
+    const start = performance.now();
+    let userTime = 0;
+
+    await Promise.all([
+      getUser(manager, '1').then(() => {
+        order.push('user');
+        userTime = performance.now() - start;
+      }),
+      manager.request({ url: urlFor('api/pet/1'), method: 'GET' }).then(() => order.push('pet')),
+    ]);
+
+    assert.deepEqual(order, ['user', 'pet'], 'the request with the shorter delay ends first');
+    assert.true(userTime >= 95, `the request waits for its delay (${Math.round(userTime)} ms)`);
+    assert.true(userTime < 300, `the request does not wait for its delay two times (${Math.round(userTime)} ms)`);
+  });
+
+  test('mintId gives a new id after an id with more digits than a number holds', async function (assert) {
+    const program = createProgram({
+      name: 'long ids',
+      store: () => createStore(),
+      seed: () => [{ type: 'pet', id: '1234567890123456789', attributes: { name: 'Rey' } }],
+      router,
+    });
+    startProgram(this, program);
+    const manager = setupManager(this);
+    const create = (name: string) =>
+      manager.request<UserDocument>({
+        url: urlFor('api/pet'),
+        method: 'POST',
+        body: JSON.stringify({ data: { type: 'pet', attributes: { name } } }),
+      });
+
+    const first = await create('Pixel');
+    const second = await create('Muffin');
+
+    assert.equal(first.content.data.id, '1234567890123456790', 'the first new id');
+    assert.equal(second.content.data.id, '1234567890123456791', 'the second new id');
+  });
+
+  test('a read gives the links and the meta of a resource, and a write keeps them', async function (assert) {
+    const program = createProgram({
+      name: 'resource links',
+      store: () => createStore(),
+      seed: () => [
+        {
+          type: 'user',
+          id: '1',
+          attributes: { firstName: 'Chris', lastName: 'Thoburn' },
+          links: { self: '/api/user/1' },
+          meta: { revision: 7 },
+        },
+      ],
+      router,
+    });
+    startProgram(this, program);
+    const manager = setupManager(this);
+
+    const read = await getUser(manager, '1');
+    await patchUser(manager, '1', { attributes: { firstName: 'Christopher' } });
+    await updateProgram(this, () => [
+      { type: 'user', id: '1', attributes: { lastName: undefined }, meta: { revision: 8 } },
+    ]);
+    const later = await getUser(manager, '1');
+
+    assert.deepEqual(read.links, { self: '/api/user/1' }, 'the links of the seed');
+    assert.deepEqual(read.meta, { revision: 7 }, 'the meta of the seed');
+    assert.deepEqual(later.links, { self: '/api/user/1' }, 'a write that names no links keeps them');
+    assert.deepEqual(later.meta, { revision: 8 }, 'a write that names meta replaces it');
+    assert.deepEqual(
+      later.attributes,
+      { firstName: 'Christopher', lastName: 'Thoburn' },
+      'an attribute with the value undefined keeps its stored value'
+    );
+  });
+
+  test('a write with a name that the schema does not have fails while recording', async function (assert) {
+    startProgram(this, usersAndPets);
+
+    const attribute = await failureOf(
+      updateProgram(this, () => [{ type: 'user', id: '1', attributes: { firstname: 'Chris' } }])
+    );
+    const relationship = await failureOf(
+      updateProgram(this, () => [{ type: 'user', id: '1', relationships: { pet: { data: null } } }])
+    );
+
+    if (getIsRecording()) {
+      assert.equal(
+        attribute?.message,
+        'Holodeck: a program resource of the type "user" has the attribute "firstname", and the schema has no such attribute. ' +
+          'The attributes are: firstName, lastName.',
+        'a wrong attribute name'
+      );
+      assert.equal(
+        relationship?.message,
+        'Holodeck: a program resource of the type "user" has the relationship "pet", and the schema has no such relationship. ' +
+          'The relationships are: pets.',
+        'a wrong relationship name'
+      );
+    } else {
+      assert.deepEqual([attribute, relationship], [null, null], 'replay does not run the callback');
+    }
+  });
+
+  test('a content-type header in lower case stays the one content type of the response', async function (assert) {
+    const plain = new Router((r) => {
+      r.GET('/api/plain', {
+        request: () => ({ headers: { 'content-type': 'application/json' }, body: { data: null } }),
+      });
+    });
+    startProgram(this, createProgram({ name: 'plain', store: () => createStore(), seed: () => [], router: plain }));
+
+    const { response } = await setupManager(this).request({ url: urlFor('api/plain'), method: 'GET' });
+
+    assert.equal(response?.headers.get('content-type'), 'application/json', 'the header of the handler result');
+  });
+
+  test('a param keeps the text of a percent escape that is not valid, and a pattern can end a name with a dot or a dash', async function (assert) {
+    const files = new Router((r) => {
+      r.GET('/api/file/:name.json', { request: (ctx) => ({ body: { meta: { name: ctx.params.name } } }) });
+      r.GET('/api/range/:from-:to', {
+        request: (ctx) => ({ body: { meta: { from: ctx.params.from, to: ctx.params.to } } }),
+      });
+      r.GET('/api/raw/:id', { request: (ctx) => ({ body: { meta: { id: ctx.params.id } } }) });
+    });
+    startProgram(this, createProgram({ name: 'files', store: () => createStore(), seed: () => [], router: files }));
+    const manager = setupManager(this);
+    const meta = async (path: string) =>
+      (await manager.request<{ meta: Record<string, string> }>({ url: urlFor(path), method: 'GET' })).content.meta;
+
+    assert.deepEqual(await meta('api/file/report.json'), { name: 'report' }, 'a name ends at a dot');
+    assert.deepEqual(await meta('api/range/10-20'), { from: '10', to: '20' }, 'a name ends at a dash');
+    assert.deepEqual(await meta('api/raw/50%'), { id: '50%' }, 'a percent sign with no escape');
+  });
+
+  test('a behavior entry that is not an object, and a status out of range, each fail with a message', async function (assert) {
+    const hole = createProgram({
+      name: 'hole',
+      store: () => createStore(),
+      seed: () => seed,
+      router,
+      behaviors: (r) => {
+        r.GET('/api/user/:id', [undefined as never, { error: { status: 500 } }]);
+      },
+    });
+    const teapot = new Router((r) => {
+      r.GET('/api/user/:id', { request: () => ({ status: 99, body: null }) });
+    });
+    const context = {};
+    setTestId(context, 'holoprograms-wrong-status');
+    startProgram(
+      context,
+      createProgram({ name: 'status', store: () => createStore(), seed: () => [], router: teapot })
+    );
+    startProgram(this, hole);
+
+    const entry = await failureOf(getUser(setupManager(this), '1'));
+    const status = await failureOf(getUser(setupManager(context), '1'));
+    setTestId(context, null);
+
+    if (getIsRecording()) {
+      assert.equal(
+        entry?.message,
+        'Holodeck: program "hole" sets a behavior for GET /api/user/:id, and entry 0 is undefined. ' +
+          'A behavior is an object. Use {} for a request with no behavior.',
+        'an entry that is not an object'
+      );
+      assert.equal(
+        status?.message,
+        'Holodeck: the route handler for GET /api/user/:id in program "status" returned the status 99. ' +
+          'A status is an integer from 200 to 599.',
+        'a status out of range'
+      );
+    } else {
+      assert.true(entry!.message.includes('This test started program "hole".'), 'replay has no fixture for the first');
+      assert.true(status!.message.includes('This test started program "status".'), 'or for the second');
+    }
+  });
+
+  test('a request that misses the fixture of its override gets no hint to start a program', async function (assert) {
+    startProgram(this, usersAndPets);
+    const sent = JSON.stringify({ data: { type: 'user', id: '1', attributes: { firstName: 'Sent' } } });
+    const mocked = JSON.stringify({ data: { type: 'user', id: '1', attributes: { firstName: 'Mocked' } } });
+    await PATCH(this, 'api/user/1', () => ({ data: { type: 'user', id: '1' } }), { body: mocked });
+
+    const error = await failureOf(
+      setupManager(this).request({ url: urlFor('api/user/1'), method: 'PATCH', body: sent })
+    );
+
+    assert.true(Boolean(error), 'the request has no fixture for its body');
+    assert.false(error!.message.includes('did not start a program'), 'the test did start a program');
+  });
+
+  test('serializeCache keeps a created record that has no field', async function (assert) {
+    const store = createStore();
+    const empty = store.createRecord('pet', {});
+    store.createRecord('user', { id: '1', firstName: 'Chris', pets: [empty] });
+
+    const made = await serializeCache(store);
+
+    assert.deepEqual(
+      made.map((resource) => `${resource.type}:${resource.id}`),
+      ['user:1', 'pet:pet-1'],
+      'the record is in the seed'
+    );
+    assert.deepEqual(
+      made[0].relationships?.pets?.data,
+      [{ type: 'pet', id: 'pet-1' }],
+      'with its id in the relationship'
+    );
+  });
+
+  test('one write to two resources keeps a relationship write and an attribute write', async function (assert) {
+    startProgram(this, usersAndPets);
+    const manager = setupManager(this);
+    const pet = async (id: string) =>
+      (await manager.request<UserDocument>({ url: urlFor(`api/pet/${id}`), method: 'GET' })).content.data;
+
+    // Pet 2 has the owner user 2. The write takes each pet from user 2, and renames pet 2.
+    await updateProgram(this, () => [
+      { type: 'user', id: '2', relationships: { pets: { data: [] } } },
+      { type: 'pet', id: '2', attributes: { name: 'Pixel II' } },
+    ]);
+    const tom = await getUser(manager, '2');
+    const free = await pet('2');
+
+    // The write gives pet 2 to user 1, and renames it again.
+    await updateProgram(this, () => [
+      { type: 'pet', id: '2', attributes: { name: 'Pixel III' } },
+      {
+        type: 'user',
+        id: '1',
+        relationships: {
+          pets: {
+            data: [
+              { type: 'pet', id: '1' },
+              { type: 'pet', id: '2' },
+            ],
+          },
+        },
+      },
+    ]);
+    const chris = await getUser(manager, '1');
+    const moved = await pet('2');
+
+    assert.deepEqual(tom.relationships?.pets?.data, [], 'the relationship write lands');
+    assert.equal(free.relationships?.owner?.data, null, 'on the other side too');
+    assert.equal(free.attributes?.name, 'Pixel II', 'and the attribute write lands');
+    assert.deepEqual(
+      chris.relationships?.pets?.data,
+      [
+        { type: 'pet', id: '1' },
+        { type: 'pet', id: '2' },
+      ],
+      'a second write gives the pet to another user'
+    );
+    assert.deepEqual(moved.relationships?.owner?.data, { type: 'user', id: '1' }, 'on the other side too');
+    assert.equal(moved.attributes?.name, 'Pixel III', 'with its new attribute');
+  });
+
+  test('the report of an unused mock counts the mocks, and not the requests that the program served', async function (assert) {
+    const context = {};
+    setTestId(context, 'holoprograms-unused-after-served');
+    startProgram(context, usersAndPets);
+    const manager = setupManager(context);
+
+    await getUser(manager, '1');
+    await getUser(manager, '1');
+    await GET(context, 'api/user/1', () => ({
+      data: { type: 'user', id: '1', attributes: { firstName: 'OVERRIDE' } },
+    }));
+
+    assert.equal(
+      endContext(context)?.message,
+      'Holodeck: this test declared mocks it never requested.\n\n\tGET api/user/1 (mocked 1, requested 0)\n\n' +
+        'A mock that is never requested proves nothing. Remove it, or make the request it describes.',
+      'one mock, and no request for it'
+    );
+  });
+
+  test('a message names the member that the handler called, and no helper that holodeck does not have', async function (assert) {
+    const wrong = new Router((r) => {
+      r.GET('/api/mint', { request: (ctx) => ({ body: { meta: { id: ctx.mintId('users') } } }) });
+      r.GET('/api/push', {
+        request(ctx) {
+          ctx.push({ type: 'user', id: '' });
+          return { body: null };
+        },
+      });
+    });
+    startProgram(this, createProgram({ name: 'names', store: () => createStore(), seed: () => seed, router: wrong }));
+    const manager = setupManager(this);
+
+    const mint = await failureOf(manager.request({ url: urlFor('api/mint'), method: 'GET' }));
+    const push = await failureOf(manager.request({ url: urlFor('api/push'), method: 'GET' }));
+    const query = await failureOf(manager.request({ url: urlFor('api/users'), method: 'QUERY', body: '{}' }));
+    const member = await failureOf(
+      updateProgram(this, () => [
+        { type: 'user', id: '1', relationships: { pets: { data: [{ type: 'user', id: '2' }] } } },
+      ])
+    );
+
+    if (getIsRecording()) {
+      assert.true(
+        mint!.message.includes('ctx.mintId() names the resource type "users"'),
+        `mintId with a wrong type: ${mint!.message}`
+      );
+      assert.true(
+        push!.message.includes('a program resource needs a string "type" and a string "id" that is not empty'),
+        `push with an empty id: ${push!.message}`
+      );
+      assert.true(
+        query!.message.includes(
+          "Add the route to the program's Router. Holodeck has no mock helper for QUERY, so an override is not possible."
+        ),
+        `a QUERY request with no route: ${query!.message}`
+      );
+      assert.true(
+        member!.message.startsWith('Holodeck: updateProgram() did not write the resources.'),
+        `a relationship member of a wrong type: ${member!.message}`
+      );
+    } else {
+      assert.true(mint!.message.includes('This test started program "names".'), 'replay has no fixture');
+      assert.equal(member, null, 'replay does not run the callback');
+    }
+  });
+
+  test('serializeCache leaves out a reference to a deleted record', async function (assert) {
+    const store = createStore();
+    const rey = store.createRecord('pet', { id: '1', name: 'Rey' });
+    const pixel = store.createRecord('pet', { id: '2', name: 'Pixel' });
+    store.createRecord('user', { id: '1', firstName: 'Chris', pets: [rey, pixel] });
+    store.deleteRecord(pixel);
+
+    const made = await serializeCache(store);
+
+    assert.deepEqual(
+      made.map((resource) => `${resource.type}:${resource.id}`),
+      ['user:1', 'pet:1'],
+      'the deleted record is not in the seed'
+    );
+    assert.deepEqual(made[0].relationships?.pets?.data, [{ type: 'pet', id: '1' }], 'and no relationship names it');
+  });
+
+  test('a program that sets two behaviors for one route fails while recording', async function (assert) {
+    const twice = createProgram({
+      name: 'twice',
+      store: () => createStore(),
+      seed: () => seed,
+      router,
+      behaviors: (r) => {
+        r.GET('/api/user/:id', { responseDelay: 1 });
+        r.GET('api/user/:id', [{}]);
+      },
+    });
+    startProgram(this, twice);
+    const failure = await failureOf(getUser(setupManager(this), '1'));
+
+    if (getIsRecording()) {
+      assert.true(
+        failure!.message.includes(
+          'Holodeck: program "twice" sets a behavior for GET /api/user/:id two times. ' +
+            'Set one behavior for a route. Use an array to give each request its own behavior.'
+        ),
+        `the message names the route: ${failure!.message}`
+      );
+    } else {
+      assert.true(failure!.message.includes('This test started program "twice".'), 'replay has no fixture');
+    }
   });
 });

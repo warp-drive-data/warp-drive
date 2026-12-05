@@ -45,9 +45,11 @@ async function replayRequest(context, cacheKey) {
     );
   }
 
-  // A fixture can carry a delay, which a mock or a program behavior sets.
-  if (metaJson.delay > 0) {
-    await new Promise((resolve) => setTimeout(resolve, metaJson.delay));
+  // A fixture can carry a delay, which a program behavior sets. While a suite
+  // records, the browser already waited for a part of it, and says how long.
+  const delay = (metaJson.delay ?? 0) - (Number(context.req.query('__xTestWaited')) || 0);
+  if (delay > 0) {
+    await new Promise((resolve) => setTimeout(resolve, delay));
   }
 
   try {
@@ -256,7 +258,10 @@ function createTestHandler(projectRoot, relay, hostname) {
         });
         const compressedResponse = compress(JSON.stringify(response));
         // allow Content-Type to be overridden
-        headers['Content-Type'] = headers['Content-Type'] || 'application/vnd.api+json';
+        // a header name has no letter case, so `content-type` also counts
+        if (!Object.keys(headers).some((name) => name.toLowerCase() === 'content-type' && headers[name])) {
+          headers['Content-Type'] = 'application/vnd.api+json';
+        }
         // We always compress and chunk the response
         headers['Content-Encoding'] = 'br';
         // we don't cache since tests will often reuse similar urls for different payload
@@ -512,7 +517,7 @@ export async function launchProgram(config = {}) {
     ) +
       styleText(
         'gray',
-        `\n\tHolodeck Access Granted\n\t\tprogram: ${styleText('magenta', name)}\n\t\tsettings: ${styleText(
+        `\n\tHolodeck Access Granted\n\t\tproject: ${styleText('magenta', name)}\n\t\tsettings: ${styleText(
           'green',
           JSON.stringify(redactRelayOptions(config)).split('\n').join(' ')
         )}\n\t\tdirectory: ${styleText('cyan', projectRoot)}\n\t\tengine: ${styleText(
