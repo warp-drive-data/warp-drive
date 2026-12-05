@@ -17,13 +17,23 @@
           "export": "useLegacyStore",
           "module": "@warp-drive/legacy"
         },
-        "text": "It exports a store that ember-data configures for you: the cache, Model support, adapters and serializers. Create that store in your app: call useLegacyStore({ legacyRequests: true, cache: JSONAPICache, schemas: [], handlers: [] }) from \"@warp-drive/legacy\", with JSONAPICache from \"@warp-drive/json-api\", and export the class it returns (or a class that extends it) as your store service. The linked step explains each option."
+        "text": "It exports a store that ember-data configures for you: the cache, Model support, adapters and serializers. Create that store in your app: call useLegacyStore({ linksMode: false, legacyRequests: true, cache: JSONAPICache, schemas: [], handlers: [] }) from \"@warp-drive/legacy\", with JSONAPICache from \"@warp-drive/json-api\", and export the class it returns (or a class that extends it) as your store service. The linked step explains each option."
       },
       {
         "links": [
           "upgrade-guide"
         ],
+        "needs": {
+          "export": "Store",
+          "module": "@warp-drive/core"
+        },
         "text": "It exports a store that ember-data configures for you: the cache, Model support, adapters and serializers. Create that store in your app: write a store service that extends Store from \"@warp-drive/core\" and configures the cache, the schemas and the request handlers. The linked guide shows how."
+      },
+      {
+        "links": [
+          "upgrade-guide"
+        ],
+        "text": "It exports a store that ember-data configures for you: the cache, Model support, adapters and serializers. Create that store in your app: write a store service that extends Store from \"@ember-data/store\" and configures the cache and the request handlers. The linked guide shows how."
       }
     ]
   },

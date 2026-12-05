@@ -98,11 +98,16 @@ function datasetFor(dataDir) {
  */
 function packageJsonOf(name, dir) {
   const key = `${dir}\0${name}`;
-  if (packageFiles.has(key)) return /** @type {string | null} */ (packageFiles.get(key));
+  // An editor keeps this process for hours while the user installs and removes packages: a
+  // path counts only while its file exists, and a miss is looked up again each time.
+  const known = packageFiles.get(key);
+  if (known && fs.existsSync(known)) return known;
   /** @type {string | null} */
   let found = null;
   try {
     found = require.resolve(`${name}/package.json`, { paths: [dir] });
+    // Node remembers a path that it resolved once, also after the file is gone
+    if (!fs.existsSync(found)) found = null;
   } catch {
     const lookup = createRequire(path.join(dir, 'package.json')).resolve.paths(name) || [];
     for (const modules of lookup) {
@@ -112,7 +117,8 @@ function packageJsonOf(name, dir) {
       break;
     }
   }
-  packageFiles.set(key, found);
+  if (found) packageFiles.set(key, found);
+  else packageFiles.delete(key);
   return found;
 }
 

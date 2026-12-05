@@ -742,6 +742,85 @@ describe('no-legacy-imports with the data this plugin ships', () => {
   const GUIDE_LINK = 'See: 4.x to 5.x migration guide (https://warp-drive.io/upgrading/v5/).';
   const OPTIONS = { from: '4.12', to: '5.9' };
 
+  it('reports a declaration with a comment inside it and does not fix it', () => {
+    const code = [
+      `import {`,
+      `  attr, // the owner id`,
+      `  // @ts-expect-error legacy typing`,
+      `  hasMany,`,
+      `} from '@ember-data/model';`,
+    ].join('\n');
+    const { messages, fixed } = run(code, OPTIONS);
+    assert.deepStrictEqual(
+      messages.map((report) => [report.messageId, report.message, Boolean(report.fix)]),
+      [
+        [
+          REWRITE,
+          'Imports from "@ember-data/model" moved in 5.9.1: attr to "@warp-drive/legacy/model", hasMany to ' +
+            '"@warp-drive/legacy/model". The rule does not fix this declaration, because it has a comment inside ' +
+            'it. Move the comment out and run the fix again, or change the import by hand.',
+          false,
+        ],
+      ]
+    );
+    assert.strictEqual(fixed.output, code);
+
+    // a comment before or after the declaration does not stop the fix, and stays
+    const outside = `// models\nimport { attr } from '@ember-data/model'; // attributes`;
+    assert.strictEqual(
+      run(outside, OPTIONS).fixed.output,
+      `// models\nimport { attr } from '@warp-drive/legacy/model'; // attributes`
+    );
+  });
+
+  it('reports a declaration with import attributes and does not fix it', () => {
+    const code = `import { attr } from '@ember-data/model' with { type: 'x' };`;
+    const { messages, fixed } = run(code, OPTIONS);
+    assert.strictEqual(messages.length, 1);
+    assert.match(messages[0].message, /does not fix this declaration, because it has import attributes\. Change/);
+    assert.strictEqual(messages[0].fix, undefined);
+    assert.strictEqual(fixed.output, code);
+  });
+
+  it('splits a declaration with the line ending of the file', () => {
+    const code = `import Model, { attr, Unknown } from '@ember-data/model';\r\nfoo();\r\n`;
+    assert.strictEqual(
+      run(code, OPTIONS).fixed.output,
+      `import Model, { attr } from '@warp-drive/legacy/model';\r\nimport { Unknown } from '@ember-data/model';\r\nfoo();\r\n`
+    );
+  });
+
+  it('keeps an import that is already at a home, although a tie-break rule prefers another one', () => {
+    // the example of the rule docs
+    const code = `import type { PaginationState } from '@warp-drive/experiments/pagination';`;
+    const { messages, fixed } = run(code, { from: '5.9', to: '5.9' });
+    assert.deepStrictEqual(messages, []);
+    assert.strictEqual(fixed.output, code);
+    // the same type from a private module does move, and rule 7 selects the ember package
+    assert.strictEqual(
+      run(`import type { PaginationState } from '@warp-drive/core/signals/-leaked';`, { from: '5.9', to: '5.9' }).fixed
+        .output,
+      `import type { PaginationState } from '@warp-drive/ember/experiments';`
+    );
+  });
+
+  it('reports 30 names of 4.12 as unresolved for to 5.0, as the rule docs say', () => {
+    const map = mapping.loadMap({ from: '4.12', to: '5.0' });
+    const unresolved = map.tokens.filter((token) => token.decision.reason === 'unresolved');
+    assert.strictEqual(unresolved.length, 30);
+  });
+
+  it('names a Store module that the to release has in the ember-data/store hint', () => {
+    const hintIn = (to) => run(`import Store from 'ember-data/store';`, { from: '4.12', to }).messages[0].message;
+    for (const to of ['5.0', '5.4', '5.5']) {
+      assert.match(hintIn(to), /extends Store from "@ember-data\/store"/, to);
+      assert.doesNotMatch(hintIn(to), /@warp-drive\/core/, to);
+    }
+    assert.match(hintIn('5.6'), /extends Store from "@warp-drive\/core"/);
+    // the options of the call are the ones the 5.9.1 types require
+    assert.match(hintIn('5.9'), /useLegacyStore\(\{ linksMode: false, legacyRequests: true, cache: JSONAPICache, /);
+  });
+
   it('prints the direct import of ember-data/store with the hint for a to that has useLegacyStore', () => {
     const code = `import Store from 'ember-data/store';`;
     const { messages, fixed } = run(code, OPTIONS);
@@ -931,13 +1010,48 @@ describe('no-legacy-imports in a project that lacks a legacy package', () => {
       [
         [
           MESSAGE_IDS['not-installed'],
-          '"@ember-data/adapter/error" is a module of "@ember-data/adapter", and "@ember-data/adapter" is not ' +
-            'installed. The import is left as written. Import the names you use one by one, and the rule then ' +
-            'decides each name, or install "@ember-data/adapter" 5.9.1.',
+          'No module outside "@ember-data/adapter" replaces "@ember-data/adapter/error" in 5.9.1, and ' +
+            '"@ember-data/adapter" is not installed. The import is left as written. Import the names you use one ' +
+            'by one, and the rule then decides each name, or install "@ember-data/adapter" 5.9.1.',
         ],
       ]
     );
     assert.strictEqual(fixed.output, code);
+  });
+
+  it('does not tell a namespace import to name its exports when each export needs the missing package', () => {
+    const code = `import * as Debug from '@ember-data/debug';`;
+    const { messages, fixed } = lintIn(swapped, code);
+    assert.deepStrictEqual(
+      messages.map((report) => [report.messageId, report.message]),
+      [
+        [
+          MESSAGE_IDS['not-installed'],
+          'No module outside "@ember-data/debug" replaces "@ember-data/debug" in 5.9.1, and "@ember-data/debug" is ' +
+            'not installed. The import is left as written. Install "@ember-data/debug" 5.9.1, or change the code ' +
+            'that uses it.',
+        ],
+      ]
+    );
+    assert.strictEqual(fixed.output, code);
+  });
+
+  it('sees a package that is installed after the first lint of the same process', () => {
+    const later = project('later', { '@warp-drive/core': [] });
+    const code = `import { render } from 'ember-data/test-support';`;
+    assert.deepStrictEqual(
+      lintIn(later, code).messages.map((report) => report.messageId),
+      [MESSAGE_IDS['not-installed']]
+    );
+    const at = path.join(later, 'node_modules', 'ember-data');
+    fs.mkdirSync(at, { recursive: true });
+    fs.writeFileSync(path.join(at, 'package.json'), JSON.stringify({ name: 'ember-data', version: '5.9.1' }));
+    assert.deepStrictEqual(lintIn(later, code).messages, []);
+    fs.rmSync(at, { recursive: true, force: true });
+    assert.deepStrictEqual(
+      lintIn(later, code).messages.map((report) => report.messageId),
+      [MESSAGE_IDS['not-installed']]
+    );
   });
 
   it('still moves an import whose new home is not a legacy package', () => {

@@ -198,10 +198,10 @@ module.exports = {
       url: 'https://warp-drive.io/api/eslint-plugin-warp-drive/rules/no-legacy-imports/',
     },
     messages: {
-      [RULE_ID]: 'Imports from "{{module}}" moved in {{to}}: {{moves}}.',
+      [RULE_ID]: 'Imports from "{{module}}" moved in {{to}}: {{moves}}.{{byHand}}',
       [PRIVATE_TARGET_ID]:
         'Imports from "{{module}}" moved in {{to}} to a private module: {{moves}}. The fix imports from there, but a ' +
-        'private module can change in any release; prefer a public API if one covers your use.',
+        'private module can change in any release; prefer a public API if one covers your use.{{byHand}}',
       [REMOVED_ID]:
         '{{subject}} has no replacement in {{to}}.{{removedIn}}{{explanation}} The import is left as written: ' +
         '{{next}}.{{links}}',
@@ -318,8 +318,14 @@ module.exports = {
         const moved = decision.to && decision.to.module !== module;
         const install = `install "${decision.package}" ${versions.to}`;
         if (name === '*' && !moved) {
-          subject = `"${module}" is a module of "${decision.package}"`;
-          next = `Import the names you use one by one, and the rule then decides each name, or ${install}`;
+          // To name the exports helps only when one of them has a home outside the package.
+          const splits = map.tokens.some(
+            (token) => token.module === module && decide(module, token.export, false).action === 'rewrite'
+          );
+          subject = `No module outside "${decision.package}" replaces "${module}" in ${versions.to}`;
+          next = splits
+            ? `Import the names you use one by one, and the rule then decides each name, or ${install}`
+            : `${install[0].toUpperCase()}${install.slice(1)}, or change the code that uses it`;
         } else {
           const where = moved
             ? ` (it is ${decision.to.export === '*' ? 'the module' : decision.to.export === 'default' ? 'the default export of' : `"${decision.to.export}" in`} "${decision.to.module}")`
@@ -396,9 +402,24 @@ module.exports = {
         else groups.set(target.module, [entry]);
       }
 
-      /** @type {(fixer: any) => any[]} */
+      // The fix writes the declaration again from its names. It cannot keep a comment between
+      // the names, such as a `@ts-expect-error`, and it does not know which of the new
+      // declarations an import attribute belongs to. Such a declaration is reported, not fixed.
+      const byHand = declaration.bare
+        ? ''
+        : sourceCode.getCommentsInside(node).length
+          ? ' The rule does not fix this declaration, because it has a comment inside it. Move the comment out and ' +
+            'run the fix again, or change the import by hand.'
+          : node.attributes && node.attributes.length
+            ? ' The rule does not fix this declaration, because it has import attributes. Change the import by hand.'
+            : '';
+      const eol = sourceCode.text.includes('\r\n') ? '\r\n' : '\n';
+
+      /** @type {((fixer: any) => any[]) | null} */
       let fix;
-      if (declaration.bare) {
+      if (byHand) {
+        fix = null;
+      } else if (declaration.bare) {
         const [entry] = moved;
         fix = (fixer) => [fixer.replaceText(node.source, `${quote}${entry.module}${quote}`)];
       } else {
@@ -432,7 +453,7 @@ module.exports = {
           const ops = [...deferTo].map((other) => fixer.replaceText(other, sourceCode.getText(other)));
           ops.push(
             rendered.length
-              ? fixer.replaceText(node, rendered.join(`\n${indent}`))
+              ? fixer.replaceText(node, rendered.join(`${eol}${indent}`))
               : fixer.removeRange(removalRange(sourceCode, node))
           );
           for (const { target, entries } of merges) ops.push(...mergeInto(fixer, target, entries, quote));
@@ -443,13 +464,18 @@ module.exports = {
       const plain = moved.filter((entry) => entry.decision.reason !== 'private-target');
       const hidden = moved.filter((entry) => entry.decision.reason === 'private-target');
       if (plain.length) {
-        context.report({ node, messageId: RULE_ID, data: { ...versions, module, moves: describeMoves(plain) }, fix });
+        context.report({
+          node,
+          messageId: RULE_ID,
+          data: { ...versions, module, moves: describeMoves(plain), byHand },
+          fix,
+        });
       }
       if (hidden.length) {
         context.report({
           node,
           messageId: PRIVATE_TARGET_ID,
-          data: { ...versions, module, moves: describeMoves(hidden) },
+          data: { ...versions, module, moves: describeMoves(hidden), byHand },
           fix,
         });
       }

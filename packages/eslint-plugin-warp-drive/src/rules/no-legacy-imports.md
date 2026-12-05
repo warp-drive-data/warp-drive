@@ -95,9 +95,11 @@ and side-effect imports like `import '...'`. Each imported name gets one of thes
 - **Unresolved** (`warp-drive.no-legacy-imports.unresolved`). Nothing in `to` continues the
   export, and nobody has judged what happened to it. It can have a new name that the data does
   not know. The import is left as written. The message names the last release that exports it
-  and the first that does not, so you know which part of the changelog to read. Each export of
-  4.12 has a decision. An export that first appeared in a 5.x release and then went away has
-  none yet, and that is the usual case for this report.
+  and the first that does not, so you know which part of the changelog to read. The data has a
+  decision for each export of 4.12 that the newest release does not continue. Two kinds of
+  export have none yet: an export that first appeared in a 5.x release and then went away, and
+  an export of 4.12 that an older `to` does not have. 4.12 got some code after 5.0 was released,
+  so `to: '5.0'` gives this report for 30 names of 4.12.
 - **Untracked** (`warp-drive.no-legacy-imports.untracked`). The module existed in `from` but did
   not export this name, and it does not export it in `to` either, so the data has no record of
   where it went. A name that the module exports in `to` is kept without a report: that import is
@@ -117,7 +119,10 @@ and side-effect imports like `import '...'`. Each imported name gets one of thes
   `to` version, or change the code that uses the export. The rule looks for the package from the
   folder ESLint runs in. If `@warp-drive/core` is not installed there, the rule does not make
   this report, because it cannot tell what the project has. If `ember-data` is installed, each
-  `@ember-data/*` package that it brings counts as installed.
+  `@ember-data/*` package that it brings counts as installed. The rule looks each time it runs,
+  so an editor shows the result of an install without a restart. A namespace import gets this
+  report for its module. The message tells you to import the names one by one only when one of
+  them has a home outside the package.
 - **Side effect** (`warp-drive.no-legacy-imports.side-effect`). `ember-data` and
   `ember-data/store` set up things as a side effect of being imported, and no other module
   replaces them. No import of them is moved, and no import is moved into them: a name that only
@@ -126,8 +131,9 @@ and side-effect imports like `import '...'`. Each imported name gets one of thes
   when `to` has `useLegacyStore` in `@warp-drive/legacy`, the message shows the call, and
   [Configure the Store](https://warp-drive.io/upgrading/v5/#step-4-configure-the-store) explains
   each option. For `ember-data`, import each class from its own module and run the rule again. A
-  direct import is reported once for the declaration. `@ember-data/store` is another module: it
-  only exports the `Store` class, and the rule rewrites it.
+  direct import is reported once for the declaration. `@ember-data/store` is another module: an
+  import of it sets nothing up, and the rule rewrites its imports. When `to` is older than 5.6,
+  the `Store` class is still in `@ember-data/store`, and the message names that module.
 - **Keep**. The export did not move, or the module is not one the `from` release had. Third-party
   packages and modules that were new after `from` are never touched.
 
@@ -145,8 +151,9 @@ When an export has several homes in `to`, the rule picks one by these rules, in 
 8. module name, then export name, in alphabetical order.
 
 When the module and the name you import are one of the homes, the import stays unless rules 0
-to 5 rank another home before it. `import { getRequestState } from '@warp-drive/react'` stays
-on React although rule 7 prefers `@warp-drive/ember`.
+to 5 rank another home before it. With `{ from: '5.9', to: '5.9' }`,
+`import type { PaginationState } from '@warp-drive/experiments/pagination'` stays as written,
+although rule 7 prefers `@warp-drive/ember/experiments`.
 
 ## What the fix writes
 
@@ -163,7 +170,15 @@ on React although rule 7 prefers `@warp-drive/ember`.
   side-effect import, an import with attributes, or values to an `import type` declaration.
   When two declarations move names to the same new module, the second one is merged in on
   ESLint's next fix pass.
-- Quotes and semicolons follow the declaration being fixed.
+- Quotes and semicolons follow the declaration being fixed. New lines use the line ending of
+  the file.
+- A declaration with a comment inside it is reported and not fixed, because the fix writes the
+  declaration again from its names and the comment has no place in the result. Move the comment
+  out of the declaration and run the fix again. A comment before or after the declaration stays.
+- A declaration with import attributes (`with { ... }`) is reported and not fixed.
+- Each fix is complete on its own, so one `eslint --fix` run merges one more declaration into a
+  new import in each of its 10 passes. A file with more than 10 declarations that move to the
+  same module needs a second run.
 
 ## Namespace and side-effect imports
 
