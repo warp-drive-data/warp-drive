@@ -205,7 +205,7 @@ export interface Behavior {
   requestDelay?: number;
   /** Milliseconds to wait after the route handler runs, before the response. */
   responseDelay?: number;
-  error?: { status: number; statusText?: string; headers?: Record<string, string>; body?: ObjectValue };
+  error?: { status: number; statusText?: string; headers?: Record<string, string>; body?: Record<string, unknown> };
   /**
    * Runs when the response reaches the application, while the suite records.
    * It receives the context that the route handler received.
