@@ -43,6 +43,9 @@ export const TEST_IDS: WeakMap<object, TestEntry> = new WeakMap<object, TestEntr
 
 export const config: { host: string } = { host: '/' };
 
+/** Set when the suite creates a program, so that an error can mention programs only where they are in use. */
+export const usage: { programs: boolean } = { programs: false };
+
 /**
  * A mock names its URL relative to the mock server (`users/1`). A request
  * carries the absolute URL the application built. The mock server keys a

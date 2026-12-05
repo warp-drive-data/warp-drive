@@ -8,7 +8,14 @@ import { recordIdentifierFor } from '@warp-drive/core';
 import type { ObjectValue } from '@warp-drive/core/types/json/raw';
 
 import { getIsRecording } from '.';
-import { type ProgramSlot, recordFixture, type StartedProgram, TEST_IDS, type TestEntry } from './-private/state';
+import {
+  type ProgramSlot,
+  recordFixture,
+  type StartedProgram,
+  TEST_IDS,
+  type TestEntry,
+  usage,
+} from './-private/state';
 import { STATUS_TEXT_FOR } from './-private/status-text';
 
 /**
@@ -348,6 +355,7 @@ export function createProgram(definition: ProgramDefinition): Program {
   if (!(definition.router instanceof Router)) {
     throw new Error(`Holodeck: createProgram() needs "router" to be a Router. ${fix}`);
   }
+  usage.programs = true;
   const program: Program = Object.freeze({ name: definition.name ?? null });
   DEFINITIONS.set(program, definition);
   return program;

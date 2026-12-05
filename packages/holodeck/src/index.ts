@@ -10,7 +10,7 @@ import type { HTTPMethod, RequestContext, RequestInfo, StructuredDataDocument } 
 import type { MinimumAdapterInterface } from '@warp-drive/legacy/compat';
 import type { Store } from '@warp-drive/legacy/store';
 
-import { config, recordFixture, TEST_IDS, type TestEntry, urlKey } from './-private/state';
+import { config, recordFixture, TEST_IDS, type TestEntry, urlKey, usage } from './-private/state';
 import type { LazyScaffold, Scaffold, ScaffoldGenerator } from './mock';
 
 /**
@@ -178,6 +178,11 @@ export class MockServerHandler implements Handler {
             `${e.message}\n\nThis test started program ${JSON.stringify(program)}. Programs do not run in replay, ` +
             `so every request the program serves needs a committed fixture. Run the test locally to record it, ` +
             `then commit .mock-cache.`;
+        }
+        if (!program && usage.programs && getIsRecording() && isMissingFixture(e)) {
+          e.message =
+            `${e.message}\n\nThis test did not start a program before this request. If a program answers the request, ` +
+            `call startProgram(this, program) before the first request of the test.`;
         }
         e.message = e.message.split(queryForTest).join('');
       }

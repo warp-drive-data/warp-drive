@@ -624,6 +624,52 @@ module('Integration | holodeck | programs', function () {
     }
   });
 
+  test('an error behavior answers in place of the route handler, one array entry for each request', async function (assert) {
+    const conflict = { errors: [{ status: '409', title: 'Conflict' }] };
+    const program = createProgram({
+      name: 'flaky',
+      store: () => createStore(),
+      seed: () => seed,
+      router,
+      behaviors: (r) => {
+        r.PATCH('/api/user/:id', [{}, { error: { status: 409, body: conflict } }]);
+      },
+    });
+    startProgram(this, program);
+    const manager = setupManager(this);
+    const rename = (firstName: string) =>
+      manager.request<UserDocument>({
+        url: urlFor('api/user/1'),
+        method: 'PATCH',
+        body: JSON.stringify({ data: { type: 'user', id: '1', attributes: { firstName } } }),
+      });
+
+    const first = await rename('One');
+    const second = (await failureOf(rename('Two'))) as (Error & { status?: number; content?: unknown }) | null;
+    const afterError = await getUser(manager, '1');
+    const third = await rename('Three');
+
+    assert.equal(first.content.data.attributes?.firstName, 'One', 'the first request reaches the handler');
+    assert.equal(second?.status, 409, 'the second request gets the error status');
+    assert.deepEqual(second?.content, conflict, 'the second request gets the error body');
+    assert.equal(afterError.attributes?.firstName, 'One', 'the handler did not run for the second request');
+    assert.equal(third.content.data.attributes?.firstName, 'Three', 'a request after the last entry has no behavior');
+  });
+
+  test('a request before startProgram fails with a hint, while the suite records', async function (assert) {
+    const error = await failureOf(setupManager(this).request({ url: urlFor('api/user/1'), method: 'GET' }));
+
+    assert.true(error!.message.includes('No meta was found'), 'the request has no fixture');
+    assert.equal(
+      error!.message.includes(
+        'This test did not start a program before this request. If a program answers the request, ' +
+          'call startProgram(this, program) before the first request of the test.'
+      ),
+      getIsRecording(),
+      'the hint is present only while the suite records'
+    );
+  });
+
   test('startProgram rejects each wrong call with a message that names the fix', async function (assert) {
     const manager = setupManager(this);
 
