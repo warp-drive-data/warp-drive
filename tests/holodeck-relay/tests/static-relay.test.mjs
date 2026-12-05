@@ -443,6 +443,28 @@ describe('guards', () => {
     );
   });
 
+  test('a protocol member with a wrong shape fails when the handler is first used', async () => {
+    const cases = [
+      [{ protocols: 1 }, /declares `protocols` that is not an object/],
+      [{ protocols: {} }, /declares `protocols` with no member/],
+      [{ protocols: { response: {} } }, /names a protocol "response"/],
+      [{ protocols: { response: userDocument, sanitize: 'no' } }, /the `sanitize` of the protocol of the route handler for GET \/api\/users\/:id is not a function/],
+      [{ protocols: { response: userDocument, request: { '~standard': {} } } }, /the `request` of the protocol of the route handler for GET \/api\/users\/:id is not a Standard Schema/],
+      [{ protocols: { found: 1 }, responseProtocol: () => 'found' }, /the protocol "found" of the route handler for GET \/api\/users\/:id is not an object/],
+      [{ protocols: { found: { response: 1 } }, responseProtocol: () => 'found' }, /the `response` of the protocol "found" of the route handler for GET \/api\/users\/:id is not a Standard Schema/],
+      [{ protocols: { found: { response: userDocument } }, responseProtocol: 'found' }, /has a `responseProtocol` that is not a function/],
+      [{ request: () => ({ body: null }), requestProtocol: () => 'found' }, /declares `requestProtocol` without named protocols/],
+      [{ protocols: { response: userDocument }, responseProtocol: () => 'found' }, /declares `responseProtocol` with one protocol, so it never runs/],
+    ];
+    const before = world.upstream.log.length;
+    for (const [handler, message] of cases) {
+      const broken = new Router((r) => r.GET('/api/users/:id', () => handler));
+      await assert.rejects(record(world, 'protocol-shapes', { router: broken }, [{ url: '/api/users/1' }]), message);
+    }
+    assert.equal(world.upstream.log.length, before, 'the upstream received no request');
+    assert.deepEqual(readFixtures('protocol-shapes'), []);
+  });
+
   test('a body that is not JSON is refused with its reason', async () => {
     await assert.rejects(
       record(world, 'not-json', { router }, [{ url: '/api/report.csv' }]),

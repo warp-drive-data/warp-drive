@@ -270,6 +270,25 @@ describe('dynamic relay', () => {
     assert.equal(fs.existsSync(captureFile('unknown-member')), false);
   });
 
+  test('an id or a patch behavior with a wrong shape fails when the program boots', async () => {
+    const cases = [
+      [{ id: 7 }, /sets the behavior "id" to 7 for POST \/api\/users\. An id behavior is one id or a list of ids, and each id is a string that is not empty\./],
+      [{ id: ['3', ''] }, /sets the behavior "id" to \["3",""\] for POST \/api\/users\./],
+      [{ patch: {} }, /sets the behavior "patch" to \{\} for POST \/api\/users\. A patch behavior is an array of resource objects, and each one has a "type" and an "id"\./],
+      [{ patch: [{ type: 'user' }] }, /sets the behavior "patch" to \[\{"type":"user"\}\] for POST \/api\/users\./],
+    ];
+    for (const [behavior, message] of cases) {
+      const program = createProgram({
+        name: 'wrong shape',
+        store: createStore,
+        seed: () => [],
+        router,
+        behaviors: (r) => r.POST('/api/users', behavior),
+      });
+      await assert.rejects(runProgram(offline.holodeck, 'behavior-shapes', program, [{ url: '/api/users/1' }]), message);
+    }
+  });
+
   test('the capture file holds no credential and no real data', () => {
     const text = fs.readFileSync(captureFile('users-scene'), 'utf8');
     for (const secret of [TOKEN, REAL.email, REAL.passwordHash, REAL.ssn, 'real-company.example', 'lastLoginAt']) {

@@ -256,6 +256,13 @@ Run the tests in `tests/json-api`:
 
 ## Reserved names for RFC B
 
+Note for the branch `poc/holodeck-relay`: this branch implements RFC B, so the rules of this section do not hold
+here. The members and the behaviors have the types that RFC B gives them, and `request` is optional. The tests
+have other names: `a safety protocol member of a route handler with a wrong shape fails its request while recording`,
+`a program that sets a patch behavior of a wrong shape fails when it boots`, and
+`SafetyProtocols is a type only, and the relay route does not answer a GET`. The rules of RFC B have their tests in
+`tests/holodeck-relay`. The table shows the state of `poc/holoprograms`.
+
 | Rule | Test | Status |
 | --- | --- | --- |
 | The members `protocols`, `requestProtocol`, and `responseProtocol` of `RouteHandler` have the type `never`. | `each reserved member of a route handler has the type never, and a handler that declares one fails while recording` (rules) | proved |

@@ -414,7 +414,7 @@ module('Integration | holodeck | programs', function () {
         () =>
           ({
             request: () => ({ body: { data: null } }),
-            protocols: {},
+            protocols: { found: {}, missing: {} },
           })
       );
     });
@@ -585,7 +585,7 @@ module('Integration | holodeck | programs', function () {
 
   test('a route handler with no request function fails while recording', async function (assert) {
     const router = new Router((r) => {
-      // @ts-expect-error a route handler needs a request function
+      // On this branch the relay RFC makes `request` optional, so this compiles. The program still fails the request.
       r.GET('/api/user/:id', {});
     });
     startProgram(this, createProgram({ name: 'no request', store: () => createStore(), seed: () => [], router }));

@@ -152,14 +152,15 @@ export function assignEachMember(ctx: ProgramContext<'/api/user/:id'>, store: St
 }
 
 /**
- * The type check proves that each reserved member of a route handler has the type `never`. This function does not run.
+ * On this branch the relay RFC defines the three members that the HoloPrograms RFC reserves. The type check proves
+ * that each one rejects a wrong shape. This function does not run.
  */
 export function declareReservedMembers(r: RouteMap): void {
-  // @ts-expect-error protocols has the type never
-  r.GET('/api/protocols', { request: () => ({ body: null }), protocols: {} });
-  // @ts-expect-error requestProtocol has the type never
+  // @ts-expect-error protocols is a protocol or a record of protocols
+  r.GET('/api/protocols', { request: () => ({ body: null }), protocols: 1 });
+  // @ts-expect-error requestProtocol is a function
   r.GET('/api/request-protocol', { request: () => ({ body: null }), requestProtocol: {} });
-  // @ts-expect-error responseProtocol has the type never
+  // @ts-expect-error responseProtocol is a function
   r.GET('/api/response-protocol', { request: () => ({ body: null }), responseProtocol: {} });
 }
 
@@ -1161,7 +1162,7 @@ module('Integration | holodeck | program rules', function () {
     }
   });
 
-  test('each reserved member of a route handler has the type never, and a handler that declares one fails while recording', async function (assert) {
+  test('a safety protocol member of a route handler with a wrong shape fails its request while recording', async function (assert) {
     // Holodeck checks a lazy handler when it loads, so each route fails with its own member.
     const handler = (member: string) => () => ({ request: () => ({ body: null }), [member]: {} }) as never;
     const reserved = new Router((r) => {
@@ -1182,9 +1183,9 @@ module('Integration | holodeck | program rules', function () {
 
     if (getIsRecording()) {
       assert.deepEqual(
-        errors.map((error) => /declares "(\w+)"/.exec(error?.message ?? '')?.[1]),
+        errors.map((error) => /(?:declares|has a) `(\w+)`/.exec(error?.message ?? '')?.[1]),
         ['protocols', 'requestProtocol', 'responseProtocol'],
-        'each reserved member fails its request'
+        'each member with a wrong shape fails its request'
       );
     } else {
       assert.true(
@@ -1194,16 +1195,15 @@ module('Integration | holodeck | program rules', function () {
     }
   });
 
-  test('the behavior fields id and patch have the type never, and a program that sets patch fails when it boots', async function (assert) {
+  test('a program that sets a patch behavior of a wrong shape fails when it boots', async function (assert) {
     const program = createProgram({
       name: 'reserved patch',
       store: () => createStore(),
       seed: () => seed,
       router,
       behaviors: (r) => {
-        // @ts-expect-error the patch behavior is reserved
+        // @ts-expect-error a patch behavior is an array of resources
         r.PATCH('/api/user/:id', { patch: {} });
-        // @ts-expect-error the id behavior is reserved
         r.POST('/api/pet', [{}, { id: '7' }]);
       },
     });
@@ -1214,15 +1214,14 @@ module('Integration | holodeck | program rules', function () {
     assert.equal(
       error?.message,
       getIsRecording()
-        ? 'Holodeck: program "reserved patch" sets the behavior "patch" for PATCH /api/user/:id. The behaviors id and ' +
-            'patch are reserved for generated programs, which this version of holodeck does not make. To assign an id ' +
-            'in a route handler, call ctx.mintId(type). To write more resources, call ctx.push().'
+        ? 'Holodeck: program "reserved patch" sets the behavior "patch" to {} for PATCH /api/user/:id. A patch behavior ' +
+            'is an array of resource objects, and each one has a "type" and an "id".'
         : undefined,
-      'recording rejects the reserved behavior'
+      'recording rejects the patch'
     );
   });
 
-  test('this version adds no SafetyProtocols export and no relay route', async function (assert) {
+  test('SafetyProtocols is a type only, and the relay route does not answer a GET', async function (assert) {
     const programModule = await import('@warp-drive/holodeck/program');
     const holodeckModule = await import('@warp-drive/holodeck');
 

@@ -115,21 +115,84 @@ export function isSingleProtocol(protocols: NonNullable<ProtocolMembers['protoco
   });
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function checkMembers(protocols: SafetyProtocols, which: string, routeLabel: string): void {
+  for (const member of ['request', 'response'] as const) {
+    const schema = protocols[member] as unknown;
+    if (schema === undefined) {
+      continue;
+    }
+    const standard = (typeof schema === 'object' || typeof schema === 'function') && schema !== null ? (schema as Record<string, unknown>)['~standard'] : null;
+    if (!isRecord(standard) || typeof standard.validate !== 'function') {
+      throw new Error(
+        `Holodeck: the \`${member}\` of ${which} of the route handler for ${routeLabel} is not a Standard Schema. A schema has a \`~standard\` member with a \`validate\` function.`
+      );
+    }
+  }
+  if (protocols.sanitize !== undefined && typeof protocols.sanitize !== 'function') {
+    throw new Error(
+      `Holodeck: the \`sanitize\` of ${which} of the route handler for ${routeLabel} is not a function.`
+    );
+  }
+}
+
 /**
  * Checks the protocols of a handler once, when a request first matches its route.
  */
 export function checkProtocols(handler: ProtocolMembers, routeLabel: string): void {
   const { protocols } = handler;
-  if (!protocols || isSingleProtocol(protocols)) {
+  const selectors = (['requestProtocol', 'responseProtocol'] as const).filter((name) => handler[name] !== undefined);
+  for (const selector of selectors) {
+    if (typeof handler[selector] !== 'function') {
+      throw new Error(
+        `Holodeck: the route handler for ${routeLabel} has a \`${selector}\` that is not a function. \`${selector}\` returns the name of one of the named protocols.`
+      );
+    }
+  }
+  if (protocols === undefined) {
+    if (selectors.length) {
+      throw new Error(
+        `Holodeck: the route handler for ${routeLabel} declares \`${selectors[0]}\` without named protocols. It returns the name of one of \`protocols\`. Give \`protocols\` a record of names, or remove \`${selectors[0]}\`.`
+      );
+    }
     return;
   }
+  if (!isRecord(protocols as unknown)) {
+    throw new Error(
+      `Holodeck: the route handler for ${routeLabel} declares \`protocols\` that is not an object. Use \`protocol({ response: schema })\`, or a record of such protocols.`
+    );
+  }
+  if (isSingleProtocol(protocols)) {
+    checkMembers(protocols, 'the protocol', routeLabel);
+    if (selectors.length) {
+      throw new Error(
+        `Holodeck: the route handler for ${routeLabel} declares \`${selectors[0]}\` with one protocol, so it never runs. Give \`protocols\` a record of names, or remove \`${selectors[0]}\`.`
+      );
+    }
+    return;
+  }
+  const names = Object.keys(protocols);
   const named = Object.values(protocols);
-  for (const name of Object.keys(protocols)) {
+  if (!names.length) {
+    throw new Error(
+      `Holodeck: the route handler for ${routeLabel} declares \`protocols\` with no member. A protocol has \`request\`, \`response\`, or \`sanitize\`.`
+    );
+  }
+  for (const name of names) {
     if (PROTOCOL_MEMBERS.includes(name)) {
       throw new Error(
         `Holodeck: the route handler for ${routeLabel} names a protocol "${name}". The names request, response, and sanitize belong to a protocol. Use another name.`
       );
     }
+    if (!isRecord(protocols[name] as unknown)) {
+      throw new Error(
+        `Holodeck: the protocol "${name}" of the route handler for ${routeLabel} is not an object. Use \`protocol({ response: schema })\`.`
+      );
+    }
+    checkMembers(protocols[name], `the protocol "${name}"`, routeLabel);
   }
   if (!handler.responseProtocol) {
     throw new Error(

@@ -400,7 +400,7 @@ function checkHandler(handler: unknown, routeKey: string, method: string): asser
     !handler ||
     typeof handler !== 'object' ||
     // a handler with protocols and no `request` guards a static relay
-    (typeof (handler as RouteHandler).request !== 'function' && !(handler as RouteHandler).protocols)
+    (typeof (handler as RouteHandler).request !== 'function' && (handler as RouteHandler).protocols === undefined)
   ) {
     throw new Error(
       `Holodeck: the route ${routeKey} has no route handler. A route handler is an object with a request(ctx, request) method. ` +
@@ -748,6 +748,30 @@ export class ProgramRun implements StartedProgram {
               throw new Error(
                 `Holodeck: ${describe(this.name)} sets ${field} to ${String(value)} for ${method} ${normalized}. ` +
                   `A delay is a number of milliseconds, 0 or more.`
+              );
+            }
+          }
+          if (entry.id !== undefined) {
+            const ids: unknown[] = Array.isArray(entry.id) ? entry.id : [entry.id];
+            if (!ids.every((id) => typeof id === 'string' && id !== '')) {
+              throw new Error(
+                `Holodeck: ${describe(this.name)} sets the behavior "id" to ${JSON.stringify(entry.id)} for ${method} ${normalized}. ` +
+                  `An id behavior is one id or a list of ids, and each id is a string that is not empty.`
+              );
+            }
+          }
+          if (entry.patch !== undefined) {
+            const patch: unknown = entry.patch;
+            if (
+              !Array.isArray(patch) ||
+              !patch.every(
+                (resource: SeedResource | null) =>
+                  resource && typeof resource === 'object' && typeof resource.type === 'string' && typeof resource.id === 'string'
+              )
+            ) {
+              throw new Error(
+                `Holodeck: ${describe(this.name)} sets the behavior "patch" to ${JSON.stringify(patch)} for ${method} ${normalized}. ` +
+                  `A patch behavior is an array of resource objects, and each one has a "type" and an "id".`
               );
             }
           }
