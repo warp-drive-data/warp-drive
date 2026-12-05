@@ -86,7 +86,10 @@ there is no build). The plugin's reader and rule are tested with `pnpm test:lega
 ## Judging the residue
 
 Declarations git cannot follow (45 of the 180 tokens of 4.12.8, in 34 declarations, at the time
-of writing) need a decision. Judging runs locally, never in CI. The judge of record is the one
+of writing) need a decision. A decision travels with its declaration, so the 34 decisions for
+4.12.8 also answer for the same declarations in every later `from` release; `judge --from <v>`
+lists only what no earlier decision covers. An import with no decision reports `unresolved`,
+which tells the reader that nobody has judged it, not that nothing replaced it. Judging runs locally, never in CI. The judge of record is the one
 `preferences.json` names (`thread`: the project's Claude thread, or a person, reading the
 evidence bundles), and its decisions are the ones that ship:
 

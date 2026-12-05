@@ -18,21 +18,24 @@
  *   one group of changes to a map of records; a key that is absent has no entries
  * @typedef {{ schema: 1, kind: 'diff', from: string, to: string, packages?: RecordChanges, modules: RecordChanges, exports: Record<string, RecordChanges>, declarations: Record<string, string | null> }} Diff
  * @typedef {{ module: string, export: string }} Target
- * @typedef {{ decl: string, source?: Target, choice: Target | null, removedIn?: string, shim?: string }} DecisionEntry
+ * @typedef {{ decl: string, source?: Target, choice: Target | null, removedIn?: string, shim?: string, reason?: string }} DecisionEntry
  * @typedef {{ schema: 1, kind: 'decisions', from: string, to: string, entries: DecisionEntry[] }} DecisionsFile
  * @typedef {{ schema: 1, audience?: string, tieBreak?: string[], report?: Record<string, string>, ignorePackages?: string[] }} Preferences
  * @typedef {{ title: string, url: string }} Link
- * @typedef {{ schema: 1, kind: 'messages', links: Record<string, Link>, reasons: Record<string, string[]> }} Messages
+ * @typedef {{ text: string, needs?: Target, links?: string[] }} Hint
+ *   what to do about a module `preferences.report` names; `needs` limits the hint to a `to`
+ *   release that exports that token, and the first hint that applies wins
+ * @typedef {{ schema: 1, kind: 'messages', links: Record<string, Link>, reasons: Record<string, string[]>, hints?: Record<string, Hint[]>, pulls?: string }} Messages
  * @typedef {{ schema: 1, baseline: string, releases: string[] }} Releases
  * @typedef {{ module: string, export: string, kind: 'value' | 'type', decl: string, deprecated: boolean, package: string, shim: boolean }} Token
  * @typedef {{ action: 'keep' }
  *   | { action: 'rewrite', to: Target, reason?: 'private-target' }
- *   | { action: 'report', reason: string, to?: Target, removedIn?: string, shim?: string, links?: Link[] }} Decision
+ *   | { action: 'report', reason: string, to?: Target, removedIn?: string, removedInUrl?: string, explanation?: string, shim?: string, lastIn?: string, goneIn?: string, hint?: string, links?: Link[] }} Decision
  * @typedef {{ decl: string, source: Target | null, choice: Target | null, reason: 'decl-not-in-from' | 'choice-not-in-to' | 'unknown-to' | 'duplicate' }} StaleDecision
  */
 
 /** Reasons a `preferences.report` entry or the decision procedure can report. */
-const REPORT_REASONS = Object.freeze(['removed', 'untracked', 'type-only', 'side-effect']);
+const REPORT_REASONS = Object.freeze(['removed', 'unresolved', 'untracked', 'type-only', 'side-effect']);
 
 const KEEP = Object.freeze({ action: 'keep' });
 
@@ -492,6 +495,28 @@ function followDeclaration(dataset, decl, from, to) {
 }
 
 /**
+ * Where the export of declaration `decl` of surface `from` ends on the way to `to`: the last
+ * version whose surface still exports it (followed the way `followDeclaration` does) and the
+ * version after that one. Null when `to` itself exports it.
+ * @param {Dataset} dataset
+ * @param {string} decl
+ * @param {string} from
+ * @param {string} to
+ * @returns {{ lastIn: string, goneIn: string } | null}
+ */
+function lastExport(dataset, decl, from, to) {
+  const { versions } = dataset;
+  const start = versions.indexOf(from);
+  const end = versions.indexOf(to);
+  let last = start;
+  for (let index = start + 1; index <= end; index++) {
+    const id = followDeclaration(dataset, decl, from, versions[index]);
+    if (id !== null && tokensByDecl(dataset, surfaceAt(dataset, versions[index])).has(id)) last = index;
+  }
+  return last < end ? { lastIn: versions[last], goneIn: versions[last + 1] } : null;
+}
+
+/**
  * Every token of a surface, by declaration id.
  * @param {Dataset} dataset
  * @param {Surface} surface
@@ -622,19 +647,29 @@ function createMap(dataset, { from, to }) {
 
   /** @type {StaleDecision[] | undefined} */
   let stale;
-  /** @type {Map<string, DecisionEntry> | undefined} */
+  /** @type {Map<string, { entry: DecisionEntry, file: DecisionsFile }> | undefined} */
   let decisionByDecl;
+  /**
+   * The judged decisions that apply to a declaration of the `from` surface, by its id there. A
+   * decision travels with its declaration: the file of `from` comes first, then the file of each
+   * earlier release, nearest first, for every entry whose declaration the diffs follow into the
+   * `from` surface. So one decision for a 4.12 declaration also answers for the same declaration
+   * in a 5.5 app.
+   */
   function decisionIndex() {
     if (!decisionByDecl) {
       decisionByDecl = new Map();
-      if (decisionsFile) {
-        stale = staleDecisions(dataset, decisionsFile);
-        const unusable = new Set(stale.filter((s) => s.reason !== 'duplicate').map((s) => s.decl));
-        for (const entry of decisionsFile.entries || []) {
-          if (!unusable.has(entry.decl) && !decisionByDecl.has(entry.decl)) decisionByDecl.set(entry.decl, entry);
+      stale = decisionsFile ? staleDecisions(dataset, decisionsFile) : [];
+      for (let index = fromIndex; index >= 0; index--) {
+        const file = dataset.decisions.get(dataset.versions[index]);
+        if (!file) continue;
+        const problems = index === fromIndex ? stale : staleDecisions(dataset, file);
+        const unusable = new Set(problems.filter((s) => s.reason !== 'duplicate').map((s) => s.decl));
+        for (const entry of file.entries || []) {
+          if (unusable.has(entry.decl)) continue;
+          const decl = index === fromIndex ? entry.decl : followDeclaration(dataset, entry.decl, file.from, from);
+          if (decl !== null && !decisionByDecl.has(decl)) decisionByDecl.set(decl, { entry, file });
         }
-      } else {
-        stale = [];
       }
     }
     return decisionByDecl;
@@ -667,12 +702,13 @@ function createMap(dataset, { from, to }) {
    * declaration is followed forward or backward through the diffs, and the choice itself is
    * preferred when it is among the result.
    * @param {DecisionEntry} entry
+   * @param {DecisionsFile} file  the file `entry` comes from
    * @param {Target} source
    * @returns {Token[]}
    */
-  function decisionCandidates(entry, source) {
+  function decisionCandidates(entry, file, source) {
     const choice = /** @type {Target} */ (entry.choice);
-    const decidedTo = /** @type {DecisionsFile} */ (decisionsFile).to;
+    const decidedTo = file.to;
     if (decidedTo === to) {
       const record = toSurface.modules[choice.module];
       const exported = /** @type {ExportRecord} */ (exportOf(toSurface, choice));
@@ -728,10 +764,11 @@ function createMap(dataset, { from, to }) {
     if (found.length) {
       resolution = { via: 'declarations', target, candidates: rankCandidates(found, source, preferences) };
     } else {
-      const entry = decisionIndex().get(decl);
+      const decided = decisionIndex().get(decl);
+      const entry = decided && decided.entry;
       if (entry && entry.choice === null) resolution = { via: 'decision', target, candidates: [], entry };
-      else if (entry) {
-        const candidates = decisionCandidates(entry, source);
+      else if (decided && entry) {
+        const candidates = decisionCandidates(entry, decided.file, source);
         resolution = candidates.length
           ? { via: 'decision', target, candidates, entry }
           : { via: null, target, candidates: [] };
@@ -745,12 +782,13 @@ function createMap(dataset, { from, to }) {
 
   /**
    * @param {string} reason
+   * @param {string[]} [chosen]  link ids that replace the ones `messages.json` lists for the reason
    * @returns {Link[] | undefined}
    */
-  function linksFor(reason) {
+  function linksFor(reason, chosen) {
     const { messages } = dataset;
-    const ids = messages && messages.reasons && messages.reasons[reason];
-    if (!ids || !ids.length) return undefined;
+    const ids = chosen || (messages && messages.reasons && messages.reasons[reason]);
+    if (!messages || !ids || !ids.length) return undefined;
     return ids.map((id) => {
       const link = messages.links[id];
       if (!link) throw new Error(`messages.json names an unknown link "${id}" for ${reason}`);
@@ -759,19 +797,54 @@ function createMap(dataset, { from, to }) {
   }
 
   /**
+   * The hint `messages.json` gives for a module `preferences.report` names: the first one that
+   * needs nothing, or whose `needs` token the `to` surface exports.
+   * @param {string} module
+   * @returns {Hint | undefined}
+   */
+  function hintFor(module) {
+    const { messages } = dataset;
+    const hints = messages && messages.hints && Object.hasOwn(messages.hints, module) ? messages.hints[module] : [];
+    return hints.find((hint) => !hint.needs || exportOf(toSurface, hint.needs));
+  }
+
+  /**
    * @param {string} reason
-   * @param {{ to?: Target, removedIn?: string, shim?: string }} [extra]
+   * @param {{ to?: Target, removedIn?: string, shim?: string, explanation?: string, lastIn?: string, goneIn?: string, module?: string }} [extra]
+   *   `module` is the module `preferences.report` names, for its hint
    * @returns {Decision}
    */
   function report(reason, extra = {}) {
     /** @type {any} */
     const decision = { action: 'report', reason };
     if (extra.to) decision.to = { module: extra.to.module, export: extra.to.export };
-    if (extra.removedIn) decision.removedIn = extra.removedIn;
+    if (extra.removedIn) {
+      decision.removedIn = extra.removedIn;
+      const pulls = dataset.messages && dataset.messages.pulls;
+      if (pulls && /^#\d+$/u.test(extra.removedIn)) decision.removedInUrl = `${pulls}${extra.removedIn.slice(1)}`;
+    }
+    if (extra.explanation) decision.explanation = extra.explanation;
     if (extra.shim) decision.shim = extra.shim;
-    const links = linksFor(reason);
+    if (extra.lastIn && extra.goneIn) {
+      decision.lastIn = extra.lastIn;
+      decision.goneIn = extra.goneIn;
+    }
+    const hint = extra.module ? hintFor(extra.module) : undefined;
+    if (hint) decision.hint = hint.text;
+    const links = hint && hint.links ? linksFor(reason, hint.links) : linksFor(reason);
     if (links) decision.links = links;
     return freeze(decision);
+  }
+
+  /**
+   * The report for an import that lands in a module `preferences.report` names: the reason that
+   * module has, with the place the import would have moved to when that is another module.
+   * @param {string} module  the reported module
+   * @param {Target} [to]
+   * @returns {Decision}
+   */
+  function reportModule(module, to) {
+    return report(reported[module], { module, ...(to ? { to } : {}) });
   }
 
   /**
@@ -816,13 +889,22 @@ function createMap(dataset, { from, to }) {
     const exported = Object.hasOwn(record.exports, name) ? record.exports[name] : undefined;
     if (!exported) {
       const forward = shimTarget(module);
-      return forward ? rewrite({ module: forward, export: name }) : report('untracked');
+      if (!forward) return report('untracked');
+      const target = { module: forward, export: name };
+      return Object.hasOwn(reported, forward) ? reportModule(forward, target) : rewrite(target);
     }
     const { candidates, entry } = resolveToken(module, name);
     if (!candidates.length) {
-      return report('removed', entry ? { removedIn: entry.removedIn, shim: entry.shim } : {});
+      // A decision says nothing continues the export. Without one, nobody has judged it: the
+      // export has no successor on record, which is not the same as having none.
+      if (entry) {
+        return report('removed', { removedIn: entry.removedIn, shim: entry.shim, explanation: entry.reason });
+      }
+      return report('unresolved', lastExport(dataset, exported.decl, from, to) || {});
     }
     const [winner] = candidates;
+    // A fix must not move an import into a module that is itself reported and never moved.
+    if (Object.hasOwn(reported, winner.module)) return reportModule(winner.module, winner);
     // A value import of something that was a value and is only a type now would break at runtime,
     // also when the type kept the module and the name.
     if (!typeOnly && exported.kind === 'value' && winner.kind === 'type') return report('type-only', { to: winner });
@@ -841,13 +923,20 @@ function createMap(dataset, { from, to }) {
   function decideModule(module, typeOnly) {
     const after = toSurface.modules[module];
     const forward = shimTarget(module);
-    if (forward) return rewrite({ module: forward, export: '*' });
+    if (forward) {
+      const target = { module: forward, export: '*' };
+      return Object.hasOwn(reported, forward) ? reportModule(forward, target) : rewrite(target);
+    }
     const names = Object.keys(fromSurface.modules[module].exports);
     /** @type {string | null} */
     let common = null;
     for (const name of names) {
       const decision = decideName(module, name, typeOnly);
-      if (decision.action !== 'rewrite' || decision.to.export !== name) {
+      // a name that would land in a reported module carries that place as `to`
+      const lands =
+        decision.action === 'rewrite' ||
+        (decision.action === 'report' && decision.to && Object.hasOwn(reported, decision.to.module));
+      if (!lands || decision.to.export !== name) {
         common = null;
         break;
       }
@@ -857,7 +946,10 @@ function createMap(dataset, { from, to }) {
       }
       common = decision.to.module;
     }
-    if (common !== null) return rewrite({ module: common, export: '*' });
+    if (common !== null) {
+      const target = { module: common, export: '*' };
+      return Object.hasOwn(reported, common) ? reportModule(common, target) : rewrite(target);
+    }
     return after ? KEEP : report('removed');
   }
 
@@ -877,7 +969,7 @@ function createMap(dataset, { from, to }) {
     let decision = decisions.get(key);
     if (!decision) {
       if (!Object.hasOwn(fromSurface.modules, module) || isIgnored(module)) decision = KEEP;
-      else if (Object.hasOwn(reported, module)) decision = report(reported[module]);
+      else if (Object.hasOwn(reported, module)) decision = reportModule(module);
       else if (name === '*') decision = decideModule(module, typeOnly);
       else decision = decideName(module, name, typeOnly);
       decisions.set(key, decision);

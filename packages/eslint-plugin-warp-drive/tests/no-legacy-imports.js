@@ -11,12 +11,14 @@ const mapping = require('../src/legacy-import-mapping/index.js');
 const rule = require('../src/rules/no-legacy-imports');
 
 const FIXTURE = path.join(__dirname, 'fixtures', 'legacy-import-mapping');
+const SHIPPED = path.join(__dirname, '..', 'src', 'legacy-import-mapping');
 
 const REWRITE = 'warp-drive.no-legacy-imports';
 const MESSAGE_IDS = {
   rewrite: REWRITE,
   'private-target': `${REWRITE}.private-target`,
   removed: `${REWRITE}.removed`,
+  unresolved: `${REWRITE}.unresolved`,
   untracked: `${REWRITE}.untracked`,
   'type-only-target': `${REWRITE}.type-only-target`,
   'side-effect': `${REWRITE}.side-effect`,
@@ -53,9 +55,9 @@ const babelParser = {
 
 /*
  * The decision table: [from, to, source, output after one pass of fixes (null: no fix), reports].
- * The fixture data (tests/fixtures/legacy-import-mapping, shipped from
- * scripts/__tests__/fixtures/public-exports-mapping/map) has the releases 4.12.8, 5.0.1, 5.6.0,
- * 5.9.1 and head, and a judged decision for three declarations of 4.12.8.
+ * The fixture data (tests/fixtures/legacy-import-mapping, kept by hand; the mapping spec of
+ * scripts/__tests__ reads it too) has the releases 4.12.8, 5.0.1, 5.6.0, 5.9.1 and head, and a
+ * judged decision for three declarations of 4.12.8.
  */
 const TABLE = [
   // default import of a class that became a named export
@@ -82,15 +84,15 @@ const TABLE = [
     `import { CacheHandler } from '@warp-drive/core';`,
     ['rewrite'],
   ],
-  // nothing continues it and nobody judged it: removed, without a removedIn
-  ['4.12', '5.9', `import { normalizeModelName } from '@ember-data/store';`, null, ['removed']],
+  // nothing continues it and nobody judged it: unresolved
+  ['4.12', '5.9', `import { normalizeModelName } from '@ember-data/store';`, null, ['unresolved']],
   // one import split between the names that stay and the names that move
   [
     '4.12',
     '5.9',
     `import { normalizeModelName, storeFor } from '@ember-data/store';`,
     `import { normalizeModelName } from '@ember-data/store';\nimport { storeFor } from '@warp-drive/core';`,
-    ['rewrite', 'removed'],
+    ['rewrite', 'unresolved'],
   ],
   ['4.12', '5.9', `import { Unknown } from '@ember-data/store';`, null, ['untracked']],
   // a name the from release did not export follows the module's forward at `to`
@@ -189,7 +191,7 @@ const TABLE = [
     `import { JSONAPIAdapter as Adapter } from '@warp-drive/legacy/adapter/json-api';`,
     ['rewrite'],
   ],
-  // removed, with the removing PR and a shim from the judged decision
+  // removed: a judged decision says nothing continues it
   ['4.12', '5.9', `import { errorsArrayToHash } from '@ember-data/adapter/error';`, null, ['removed']],
   [
     '4.12',
@@ -225,6 +227,9 @@ const TABLE = [
     `import * as internals from '@warp-drive/core/store/-private';`,
     ['private-target'],
   ],
+  // a namespace or bare import of a module that is gone at `to` stays as written
+  ['4.12', '5.9', `import * as adapter from 'ember-data/adapters/json-api';`, null, ['removed']],
+  ['4.12', '5.9', `import 'ember-data/adapters/json-api';`, null, ['removed']],
   // a side-effect import of a module that forwards follows the forward
   ['4.12', '5.9', `import '@ember-data/legacy-compat';`, `import '@warp-drive/legacy/compat';`, ['rewrite']],
   // an export renamed in place: the deprecated alias loses to the canonical name
@@ -285,9 +290,9 @@ const TABLE = [
     `import { ReactiveResourceArray as IdentifierArray } from '@warp-drive/core/store/-private';`,
     ['private-target'],
   ],
-  // a backport 5.0.1 lacks and 5.6.0 declares again under the same id: removed in 5.0, kept in
+  // a backport 5.0.1 lacks and 5.6.0 declares again under the same id: unresolved in 5.0, kept in
   // 5.6, and moved with the declaration in 5.9
-  ['4.12', '5.0', `import { setBuildURLConfig } from '@ember-data/request-utils';`, null, ['removed']],
+  ['4.12', '5.0', `import { setBuildURLConfig } from '@ember-data/request-utils';`, null, ['unresolved']],
   ['4.12', '5.6', `import { setBuildURLConfig } from '@ember-data/request-utils';`, null, []],
   [
     '4.12',
@@ -353,9 +358,9 @@ const TABLE = [
   // preferences.ignorePackages: imports from those packages are never touched
   ['5.6', '5.9', `import { UmbrellaOnly, Store } from 'warp-drive/core';`, null, []],
   // a module of an ignored package is never a rewrite target: the real home wins, and without one
-  // the export has no replacement
+  // the export has no known replacement
   ['4.12', '5.9', `import { setIdentifierGenerationMethod } from '@ember-data/store';`, null, []],
-  ['4.12', '5.9', `import { setIdentifierUpdateMethod } from '@ember-data/store';`, null, ['removed']],
+  ['4.12', '5.9', `import { setIdentifierUpdateMethod } from '@ember-data/store';`, null, ['unresolved']],
   // 5.3 is not a listed release: it means 5.0.1, which no longer had normalizeModelName
   ['5.3', '5.9', `import { normalizeModelName } from '@ember-data/store';`, null, ['untracked']],
 ];
@@ -463,6 +468,7 @@ describe('no-legacy-imports', () => {
   });
 
   describe('messages', () => {
+    const message = (report) => report.message;
     const messagesFor = (code, options = { from: '4.12', to: '5.9' }) =>
       new Linter().verify(code, {
         languageOptions: tsParser,
@@ -478,24 +484,110 @@ describe('no-legacy-imports', () => {
       );
     });
 
-    it('prints the removing PR, the shim and the links of a judged removal', () => {
-      const [message] = messagesFor(`import { errorsArrayToHash } from '@ember-data/adapter/error';`);
-      assert.match(
-        message.message,
-        /^"errorsArrayToHash" from "@ember-data\/adapter\/error" has no replacement in 5\.9\.1 \(removed in #8550\)\./
+    // The rule leaves the import as written for every report below: the fix changes nothing.
+    const leftAsWritten = (code, options = { from: '4.12', to: '5.9' }) => {
+      const result = new Linter().verifyAndFix(code, {
+        languageOptions: tsParser,
+        plugins: { 'warp-drive': { rules: { 'no-legacy-imports': rule } } },
+        rules: { 'warp-drive/no-legacy-imports': ['error', options] },
+      });
+      assert.strictEqual(result.fixed, false);
+      assert.strictEqual(result.output, code);
+    };
+
+    it('prints the removing PR, the explanation and the links of a judged removal, and no shim', () => {
+      const code = `import { errorsArrayToHash } from '@ember-data/adapter/error';`;
+      const messages = messagesFor(code);
+      assert.strictEqual(messages.length, 1);
+      assert.strictEqual(messages[0].messageId, MESSAGE_IDS.removed);
+      assert.strictEqual(
+        messages[0].message,
+        '"errorsArrayToHash" from "@ember-data/adapter/error" has no replacement in 5.9.1. ' +
+          'It was removed in https://github.com/warp-drive-data/warp-drive/pull/8550. ' +
+          'Deleted with the 4.x deprecations in #8550; nothing took its place. ' +
+          'The import is left as written: change the code that uses it. ' +
+          'See: 4.x to 5.x migration guide (https://warp-drive.io/upgrading/v5/), API docs (https://warp-drive.io/api/).'
       );
-      assert.match(message.message, /A shim that restores it:\nexport function errorsArrayToHash\(errors\) \{\n/);
-      assert.match(
+      assert.ok(!message(messages[0]).includes('shim'));
+      leftAsWritten(code);
+    });
+
+    it('prints where an unresolved export ended, and what to read', () => {
+      const code = `import { normalizeModelName } from '@ember-data/store';`;
+      const messages = messagesFor(code);
+      assert.strictEqual(messages.length, 1);
+      assert.strictEqual(messages[0].messageId, MESSAGE_IDS.unresolved);
+      assert.strictEqual(
+        messages[0].message,
+        '"normalizeModelName" from "@ember-data/store" has no known replacement in 5.9.1. ' +
+          '4.12.8 exports it and 5.0.1 does not. The import is left as written. ' +
+          'Read the changelog for the releases after 4.12.8 up to 5.0.1: ' +
+          'if it names a replacement, import that; if it names none, change the code that uses it. ' +
+          'See: Changelog (https://github.com/warp-drive-data/warp-drive/blob/main/CHANGELOG.md), API docs (https://warp-drive.io/api/).'
+      );
+      leftAsWritten(code);
+    });
+
+    it('reports a namespace or a bare import of a module that is gone, and says to import the names one by one', () => {
+      for (const code of [
+        `import * as adapter from 'ember-data/adapters/json-api';`,
+        `import 'ember-data/adapters/json-api';`,
+      ]) {
+        const messages = messagesFor(code);
+        assert.strictEqual(messages.length, 1, code);
+        assert.strictEqual(messages[0].messageId, MESSAGE_IDS.removed);
+        assert.strictEqual(
+          messages[0].message,
+          '"ember-data/adapters/json-api" has no replacement in 5.9.1. ' +
+            'The import is left as written: import the names you use one by one, and the rule then decides each name. ' +
+            'See: 4.x to 5.x migration guide (https://warp-drive.io/upgrading/v5/), API docs (https://warp-drive.io/api/).'
+        );
+        leftAsWritten(code);
+      }
+    });
+
+    it('does not tell a named import of a removed export to import names one by one', () => {
+      const [report] = messagesFor(`import { errorsArrayToHash } from '@ember-data/adapter/error';`);
+      assert.doesNotMatch(report.message, /one by one/);
+    });
+
+    it('points a side-effect import at the hint and the links of its module', () => {
+      const code = `import Store from 'ember-data/store';`;
+      const messages = messagesFor(code);
+      assert.strictEqual(messages.length, 1);
+      assert.strictEqual(messages[0].messageId, MESSAGE_IDS['side-effect']);
+      assert.strictEqual(messages[0].line, 1);
+      assert.strictEqual(
+        messages[0].message,
+        'No other module replaces "ember-data/store", so the import is left as written. ' +
+          'Make your store service a class that extends Store from "@warp-drive/core". ' +
+          'See: Configure the Store (https://warp-drive.io/upgrading/v5/#step-4-configure-the-store).'
+      );
+      leftAsWritten(code);
+    });
+
+    it('reports a side-effect import of a module with no hint with the default sentence', () => {
+      const [message] = messagesFor(`import DS from 'ember-data';`);
+      assert.strictEqual(
         message.message,
-        /See: In-place upgrade guide \(https:\/\/warp-drive\.io\/upgrading\/v5\/\), API docs \(https:\/\/warp-drive\.io\/api\/\), Request service cheat sheet \(https:\/\/request-service-cheat-sheet\.netlify\.app\)\.$/
+        'No other module replaces "ember-data", so the import is left as written. ' +
+          'Importing it also sets things up as a side effect; set up what it provided by hand. ' +
+          'See: 4.x to 5.x migration guide (https://warp-drive.io/upgrading/v5/).'
       );
     });
 
-    it('points a side-effect import at the upgrade guide', () => {
-      const [message] = messagesFor(`import Store from 'ember-data/store';`);
-      assert.strictEqual(message.line, 1);
-      assert.match(message.message, /^Importing "ember-data\/store" also sets things up as a side effect/);
-      assert.match(message.message, /See: In-place upgrade guide \(https:\/\/warp-drive\.io\/upgrading\/v5\/\)\.$/);
+    it('prints every message of a report on one line', () => {
+      for (const code of [
+        `import { errorsArrayToHash } from '@ember-data/adapter/error';`,
+        `import { normalizeModelName } from '@ember-data/store';`,
+        `import * as adapter from 'ember-data/adapters/json-api';`,
+        `import Store from 'ember-data/store';`,
+        `import DS from 'ember-data';`,
+        `import { ManyArray } from '@ember-data/model/-private';`,
+        `import { Unknown } from '@ember-data/store';`,
+      ]) {
+        for (const report of messagesFor(code)) assert.doesNotMatch(report.message, /\n/, code);
+      }
     });
 
     it('names the type a value moved onto', () => {
@@ -546,6 +638,170 @@ describe('no-legacy-imports', () => {
     it('rejects a from newer than to', () => {
       assert.throws(() => lint({ from: '5.9', to: '5.6' }), /from 5\.9\.1 is newer than to 5\.6\.0/);
     });
+  });
+});
+
+describe('no-legacy-imports with a module that preferences.json reports', () => {
+  // the fixture, with @warp-drive/core reported: @ember-data/store has no other home to move to
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'no-legacy-imports-reported-'));
+  before(() => {
+    fs.cpSync(FIXTURE, dir, { recursive: true });
+    const file = path.join(dir, 'preferences.json');
+    const preferences = JSON.parse(fs.readFileSync(file, 'utf8'));
+    preferences.report['@warp-drive/core'] = 'side-effect';
+    fs.writeFileSync(file, JSON.stringify(preferences));
+  });
+  after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  useDataDir(dir);
+
+  const run = (code) => {
+    const config = {
+      languageOptions: tsParser,
+      plugins: { 'warp-drive': { rules: { 'no-legacy-imports': rule } } },
+      rules: { 'warp-drive/no-legacy-imports': ['error', { from: '4.12', to: '5.9' }] },
+    };
+    return { messages: new Linter().verify(code, config), fixed: new Linter().verifyAndFix(code, config) };
+  };
+
+  it('reports each name that would land in a reported module on its own', () => {
+    const code = `import Store, { storeFor } from '@ember-data/store';`;
+    const { messages, fixed } = run(code);
+    assert.deepStrictEqual(
+      messages.map((report) => [report.messageId, report.column]),
+      [
+        [MESSAGE_IDS['side-effect'], 8],
+        [MESSAGE_IDS['side-effect'], 17],
+      ]
+    );
+    assert.ok(messages[0].message.startsWith('The default export of "@ember-data/store" has no import to move to'));
+    assert.ok(messages[1].message.startsWith('"storeFor" from "@ember-data/store" has no import to move to'));
+    assert.strictEqual(fixed.fixed, false);
+    assert.strictEqual(fixed.output, code);
+  });
+
+  it('still moves an import that lands elsewhere, next to a name that cannot move', () => {
+    const { messages, fixed } = run(
+      `import { storeFor } from '@ember-data/store';\nimport Model from '@ember-data/model';`
+    );
+    assert.strictEqual(messages.length, 2);
+    assert.strictEqual(messages[0].messageId, MESSAGE_IDS['side-effect']);
+    assert.strictEqual(messages[1].messageId, REWRITE);
+    assert.strictEqual(
+      fixed.output,
+      `import { storeFor } from '@ember-data/store';\nimport Model from '@warp-drive/legacy/model';`
+    );
+  });
+});
+
+describe('no-legacy-imports with the data this plugin ships', () => {
+  useDataDir(SHIPPED);
+
+  const readHints = () => JSON.parse(fs.readFileSync(path.join(SHIPPED, 'messages.json'), 'utf8')).hints;
+  const run = (code, options) => {
+    const config = {
+      languageOptions: tsParser,
+      plugins: { 'warp-drive': { rules: { 'no-legacy-imports': rule } } },
+      rules: { 'warp-drive/no-legacy-imports': ['error', options] },
+    };
+    return { messages: new Linter().verify(code, config), fixed: new Linter().verifyAndFix(code, config) };
+  };
+  const STORE_LINK = 'See: Configure the Store (https://warp-drive.io/upgrading/v5/#step-4-configure-the-store).';
+  const GUIDE_LINK = 'See: 4.x to 5.x migration guide (https://warp-drive.io/upgrading/v5/).';
+  const OPTIONS = { from: '4.12', to: '5.9' };
+
+  it('prints the direct import of ember-data/store with the hint for a to that has useLegacyStore', () => {
+    const code = `import Store from 'ember-data/store';`;
+    const { messages, fixed } = run(code, OPTIONS);
+    const [hint] = readHints()['ember-data/store'];
+    assert.match(hint.text, /useLegacyStore/);
+    assert.strictEqual(messages.length, 1);
+    assert.strictEqual(messages[0].messageId, MESSAGE_IDS['side-effect']);
+    assert.strictEqual(
+      messages[0].message,
+      `No other module replaces "ember-data/store", so the import is left as written. ${hint.text} ${STORE_LINK}`
+    );
+    assert.doesNotMatch(messages[0].message, /\n/);
+    assert.strictEqual(fixed.fixed, false);
+    assert.strictEqual(fixed.output, code);
+  });
+
+  it('prints the second hint of ember-data/store for a to where @warp-drive/legacy does not exist', () => {
+    const { messages } = run(`import Store from 'ember-data/store';`, { from: '4.12', to: '5.6' });
+    const [, second] = readHints()['ember-data/store'];
+    assert.doesNotMatch(second.text, /useLegacyStore/);
+    assert.strictEqual(
+      messages[0].message,
+      `No other module replaces "ember-data/store", so the import is left as written. ${second.text} ${GUIDE_LINK}`
+    );
+  });
+
+  it('prints the import of the DS namespace from ember-data', () => {
+    const code = `import DS from 'ember-data';`;
+    const { messages, fixed } = run(code, OPTIONS);
+    const [hint] = readHints()['ember-data'];
+    assert.strictEqual(messages.length, 1);
+    assert.strictEqual(messages[0].messageId, MESSAGE_IDS['side-effect']);
+    assert.strictEqual(
+      messages[0].message,
+      `No other module replaces "ember-data", so the import is left as written. ${hint.text} ${GUIDE_LINK}`
+    );
+    assert.doesNotMatch(messages[0].message, /\n/);
+    assert.strictEqual(fixed.output, code);
+  });
+
+  it('reports Store from ember-data/-private by name, since it can only move to ember-data/store', () => {
+    const code = `import { Store } from 'ember-data/-private';`;
+    const { messages, fixed } = run(code, OPTIONS);
+    const [hint] = readHints()['ember-data/store'];
+    assert.strictEqual(messages.length, 1);
+    assert.strictEqual(messages[0].messageId, MESSAGE_IDS['side-effect']);
+    assert.strictEqual(
+      messages[0].message,
+      '"Store" from "ember-data/-private" has no import to move to in 5.9.1: ' +
+        'it is the default export of "ember-data/store", ' +
+        'and no other module replaces "ember-data/store", so the import is left as written. ' +
+        `${hint.text} ${STORE_LINK}`
+    );
+    assert.doesNotMatch(messages[0].message, /\n/);
+    assert.strictEqual(fixed.fixed, false);
+    assert.strictEqual(fixed.output, code);
+  });
+
+  it('reports the name that lands in ember-data/store and the direct import of it, each once', () => {
+    const { messages } = run(
+      `import { Store } from 'ember-data/-private';\nimport Service, { Anything } from 'ember-data/store';`,
+      OPTIONS
+    );
+    assert.deepStrictEqual(
+      messages.map((report) => [report.line, report.messageId]),
+      [
+        [1, MESSAGE_IDS['side-effect']],
+        [2, MESSAGE_IDS['side-effect']],
+      ]
+    );
+    assert.ok(messages[0].message.startsWith('"Store" from "ember-data/-private" has no import to move to'));
+    assert.ok(messages[1].message.startsWith('No other module replaces "ember-data/store"'));
+  });
+
+  it('prints the judged removal of peekCache for an app on 5.5, with its pull request', () => {
+    const { messages } = run(`import { peekCache } from '@ember-data/store/-private';`, { from: '5.5', to: '5.9' });
+    assert.strictEqual(messages.length, 1);
+    assert.strictEqual(messages[0].messageId, MESSAGE_IDS.removed);
+    assert.match(
+      messages[0].message,
+      /^"peekCache" from "@ember-data\/store\/-private" has no replacement in 5\.9\.1\. It was removed in https:\/\/github\.com\/warp-drive-data\/warp-drive\/pull\/10055\. /
+    );
+  });
+
+  it('rewrites an export whose decision a 4.12.8 file holds, for an app on 5.5', () => {
+    const { fixed } = run(`import { isStableIdentifier } from '@ember-data/store/-private';`, {
+      from: '5.5',
+      to: '5.9',
+    });
+    assert.strictEqual(
+      fixed.output,
+      `import { isResourceKey as isStableIdentifier } from '@warp-drive/core/store/-private';`
+    );
   });
 });
 

@@ -1,22 +1,41 @@
 {
+  "hints": {
+    "ember-data/store": [
+      {
+        "links": ["configure-the-store"],
+        "needs": { "export": "Store", "module": "@warp-drive/core" },
+        "text": "Make your store service a class that extends Store from \"@warp-drive/core\"."
+      },
+      {
+        "links": ["upgrade-guide"],
+        "text": "Write a store service that configures the cache and the request handlers."
+      }
+    ]
+  },
   "kind": "messages",
   "links": {
     "api-docs": {
       "title": "API docs",
       "url": "https://warp-drive.io/api/"
     },
-    "request-service-cheat-sheet": {
-      "title": "Request service cheat sheet",
-      "url": "https://request-service-cheat-sheet.netlify.app"
+    "changelog": {
+      "title": "Changelog",
+      "url": "https://github.com/warp-drive-data/warp-drive/blob/main/CHANGELOG.md"
+    },
+    "configure-the-store": {
+      "title": "Configure the Store",
+      "url": "https://warp-drive.io/upgrading/v5/#step-4-configure-the-store"
     },
     "upgrade-guide": {
-      "title": "In-place upgrade guide",
+      "title": "4.x to 5.x migration guide",
       "url": "https://warp-drive.io/upgrading/v5/"
     }
   },
+  "pulls": "https://github.com/warp-drive-data/warp-drive/pull/",
   "reasons": {
-    "removed": ["upgrade-guide", "api-docs", "request-service-cheat-sheet"],
-    "side-effect": ["upgrade-guide"]
+    "removed": ["upgrade-guide", "api-docs"],
+    "side-effect": ["upgrade-guide"],
+    "unresolved": ["changelog", "api-docs"]
   },
   "schema": 1
 }

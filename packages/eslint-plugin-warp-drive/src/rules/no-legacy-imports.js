@@ -12,6 +12,7 @@ const mapping = require('../legacy-import-mapping/index.js');
 const RULE_ID = 'warp-drive.no-legacy-imports';
 const PRIVATE_TARGET_ID = 'warp-drive.no-legacy-imports.private-target';
 const REMOVED_ID = 'warp-drive.no-legacy-imports.removed';
+const UNRESOLVED_ID = 'warp-drive.no-legacy-imports.unresolved';
 const UNTRACKED_ID = 'warp-drive.no-legacy-imports.untracked';
 const TYPE_ONLY_TARGET_ID = 'warp-drive.no-legacy-imports.type-only-target';
 const SIDE_EFFECT_ID = 'warp-drive.no-legacy-imports.side-effect';
@@ -19,6 +20,7 @@ const SIDE_EFFECT_ID = 'warp-drive.no-legacy-imports.side-effect';
 /** @type {Record<string, string>} */
 const REPORT_MESSAGE = {
   removed: REMOVED_ID,
+  unresolved: UNRESOLVED_ID,
   untracked: UNTRACKED_ID,
   'type-only': TYPE_ONLY_TARGET_ID,
   'side-effect': SIDE_EFFECT_ID,
@@ -152,6 +154,16 @@ function describeMoves(entries) {
 }
 
 /**
+ * A sentence of a message, with the space that separates it from the sentence before it.
+ * @param {string | undefined} text
+ */
+function sentence(text) {
+  if (!text) return '';
+  const trimmed = text.trim();
+  return ` ${/[.!?]$/u.test(trimmed) ? trimmed : `${trimmed}.`}`;
+}
+
+/**
  * @param {readonly { title: string, url: string }[] | undefined} links
  */
 function describeLinks(links) {
@@ -189,16 +201,18 @@ module.exports = {
         'Imports from "{{module}}" moved in {{to}} to a private module: {{moves}}. The fix imports from there, but a ' +
         'private module can change in any release; prefer a public API if one covers your use.',
       [REMOVED_ID]:
-        '{{subject}} has no replacement in {{to}}{{removedIn}}. The import is left as written.{{shim}}{{links}}',
+        '{{subject}} has no replacement in {{to}}.{{removedIn}}{{explanation}} The import is left as written: ' +
+        '{{next}}.{{links}}',
+      [UNRESOLVED_ID]:
+        '{{subject}} has no known replacement in {{to}}.{{last}} The import is left as written. {{search}}: if it ' +
+        'names a replacement, import that; if it names none, change the code that uses it.{{links}}',
       [UNTRACKED_ID]:
         '"{{module}}" did not export "{{name}}" in {{from}}, so there is no record of where it went. The import is left ' +
         'as written. Check the name, or set the `from` option to the release this code was written against.',
       [TYPE_ONLY_TARGET_ID]:
         '"{{name}}" from "{{module}}" is a value, but {{to}} only has a type for it: {{target}}. The import is left as ' +
         'written. Use `import type` if it is only used as a type{{typeThen}}; otherwise it needs manual migration.',
-      [SIDE_EFFECT_ID]:
-        'Importing "{{module}}" also sets things up as a side effect, so it cannot be rewritten to another module. ' +
-        'The import is left as written; set up what it provided by hand.{{links}}',
+      [SIDE_EFFECT_ID]: '{{subject}}{{hint}}{{links}}',
     },
   },
 
@@ -250,7 +264,26 @@ module.exports = {
     function reportItem(declaration, item, decision) {
       const { module } = declaration;
       const name = item ? item.name : '*';
-      const subject = name === '*' ? `"${module}"` : `"${name}" from "${module}"`;
+      const sideEffect = decision.reason === 'side-effect';
+      let subject =
+        name === '*'
+          ? `"${module}"`
+          : name === 'default'
+            ? `The default export of "${module}"`
+            : `"${name}" from "${module}"`;
+      if (sideEffect) {
+        // the import is in the reported module, or it is an export that only that module has in `to`
+        const home = decision.to ? decision.to.module : module;
+        if (home === module) subject = `No other module replaces "${module}", so the import is left as written.`;
+        else if (name === '*')
+          subject = `"${module}" only re-exports "${home}", and no other module replaces "${home}", so the import is left as written.`;
+        else {
+          const exported = decision.to.export === 'default' ? 'the default export' : `"${decision.to.export}"`;
+          subject =
+            `${subject} has no import to move to in ${versions.to}: it is ${exported} of "${home}", ` +
+            `and no other module replaces "${home}", so the import is left as written.`;
+        }
+      }
       context.report({
         node: item ? item.spec : declaration.node,
         messageId: REPORT_MESSAGE[decision.reason] || REMOVED_ID,
@@ -259,16 +292,31 @@ module.exports = {
           module,
           name,
           subject,
+          hint: sentence(
+            decision.hint || 'Importing it also sets things up as a side effect; set up what it provided by hand'
+          ),
+          explanation: sentence(decision.explanation),
+          // a namespace or side-effect import of a module that is gone can still be split up
+          next:
+            name === '*'
+              ? 'import the names you use one by one, and the rule then decides each name'
+              : 'change the code that uses it',
+          last:
+            decision.lastIn && decision.goneIn
+              ? ` ${label(decision.lastIn)} exports it and ${label(decision.goneIn)} does not.`
+              : '',
+          search:
+            decision.lastIn && decision.goneIn
+              ? `Read the changelog for the releases after ${label(decision.lastIn)} up to ${label(decision.goneIn)}`
+              : 'Look for it in the changelog and the API docs',
           target: decision.to ? `${decision.to.export} in "${decision.to.module}"` : '',
           // a type that kept the module and the name needs no rewrite once the import is type-only
           typeThen:
             decision.to && (decision.to.module !== module || decision.to.export !== name)
               ? ', and the rule then rewrites it'
               : '',
-          removedIn: decision.removedIn ? ` (removed in ${decision.removedIn})` : '',
-          shim: decision.shim ? `\n\nA shim that restores it:\n${decision.shim}\n` : '',
-          // after a shim, the links start their own line
-          links: decision.shim ? describeLinks(decision.links).trimStart() : describeLinks(decision.links),
+          removedIn: decision.removedIn ? ` It was removed in ${decision.removedInUrl || decision.removedIn}.` : '',
+          links: describeLinks(decision.links),
         },
       });
     }
@@ -404,12 +452,15 @@ module.exports = {
             if (declaration.decision.action === 'report') reportItem(declaration, null, declaration.decision);
             continue;
           }
-          const sideEffect = declaration.items.find(
-            (item) => item.decision.action === 'report' && item.decision.reason === 'side-effect'
+          // A module that is reported as a whole gets one report for the declaration. An export
+          // that lands in such a module from elsewhere is reported by name.
+          const whole = declaration.items.find(
+            (item) => item.decision.action === 'report' && item.decision.reason === 'side-effect' && !item.decision.to
           );
-          if (sideEffect) reportItem(declaration, null, sideEffect.decision);
+          if (whole) reportItem(declaration, null, whole.decision);
           for (const item of declaration.items) {
-            if (item.decision.action === 'report' && item.decision.reason !== 'side-effect') {
+            if (item.decision.action === 'report' && item.decision !== (whole && whole.decision)) {
+              if (item.decision.reason === 'side-effect' && !item.decision.to) continue;
               reportItem(declaration, item, item.decision);
             }
           }

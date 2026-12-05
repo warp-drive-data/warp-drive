@@ -423,8 +423,13 @@ describe('buildMap', () => {
     });
   });
 
-  test('no candidate and no decision: removed, and residue for the judge', () => {
-    assert.deepEqual(decide('@ember-data/store', 'normalizeModelName'), { action: 'report', reason: 'removed' });
+  test('no candidate and no decision: unresolved with the releases around its end, and residue for the judge', () => {
+    assert.deepEqual(decide('@ember-data/store', 'normalizeModelName'), {
+      action: 'report',
+      reason: 'unresolved',
+      lastIn: '4.12.8',
+      goneIn: '5.0.1',
+    });
     assert.deepEqual(map.residue, [
       {
         module: '@ember-data/store',
@@ -446,7 +451,12 @@ describe('buildMap', () => {
 
   test('a declaration the next release lacks and a later one declares again resumes there', () => {
     const source = ['@ember-data/request-utils', 'setBuildURLConfig'] as const;
-    assert.deepEqual(fixtureMap('4.12', '5.0').resolve(...source), { action: 'report', reason: 'removed' });
+    assert.deepEqual(fixtureMap('4.12', '5.0').resolve(...source), {
+      action: 'report',
+      reason: 'unresolved',
+      lastIn: '4.12.8',
+      goneIn: '5.0.1',
+    });
     assert.deepEqual(fixtureMap('4.12', '5.6').resolve(...source), { action: 'keep' });
     assert.deepEqual(decide(...source), {
       action: 'rewrite',
@@ -461,16 +471,200 @@ describe('buildMap', () => {
     );
   });
 
-  test('no candidate and a removal decision: removed with removedIn and shim, not residue', () => {
+  test('no candidate and a removal decision: removed with removedIn, explanation and shim, not residue', () => {
     const decision = decide('@ember-data/adapter/error', 'errorsArrayToHash') as Extract<
       Decision,
       { action: 'report' }
     >;
     assert.equal(decision.reason, 'removed');
     assert.equal(decision.removedIn, '#8550');
+    assert.equal(decision.explanation, 'Deleted with the 4.x deprecations in #8550; nothing took its place.');
     assert.match(decision.shim!, /^export function errorsArrayToHash/);
+    assert.equal(decision.removedInUrl, undefined, 'the URL comes from messages.json, which this map lacks');
     assert.equal(decision.links, undefined, 'links come from messages.json, which the scripts do not pass');
     assert.equal(map.tokens.find((t) => t.export === 'errorsArrayToHash')!.via, 'decision');
+  });
+
+  test('with messages.json: removed carries the URL of its pull request, unresolved and removed carry links', () => {
+    const withMessages = buildMap({ ...fixtureData(), messages: read('messages.json'), from: '4.12', to: '5.9' });
+    const removed = withMessages.resolve('@ember-data/adapter/error', 'errorsArrayToHash') as Extract<
+      Decision,
+      { action: 'report' }
+    >;
+    assert.equal(removed.removedInUrl, 'https://github.com/warp-drive-data/warp-drive/pull/8550');
+    assert.deepEqual(
+      removed.links?.map((link) => link.title),
+      ['4.x to 5.x migration guide', 'API docs']
+    );
+    const unresolved = withMessages.resolve('@ember-data/store', 'normalizeModelName') as Extract<
+      Decision,
+      { action: 'report' }
+    >;
+    assert.equal(unresolved.reason, 'unresolved');
+    assert.equal(unresolved.removedInUrl, undefined);
+    assert.deepEqual(
+      unresolved.links?.map((link) => link.title),
+      ['Changelog', 'API docs']
+    );
+  });
+
+  test('a decision of an earlier release answers for its declaration when from is a later release', () => {
+    // the 4.12.8 file judges CacheHandler; 5.0.1 still has the declaration and 5.6.0 declares another
+    const data = fixtureData();
+    const from50 = buildMap({ ...data, from: '5.0', to: '5.9' });
+    assert.deepEqual(from50.resolve('@ember-data/store', 'CacheHandler'), {
+      action: 'rewrite',
+      to: { module: '@warp-drive/core', export: 'CacheHandler' },
+    });
+    assert.equal(
+      from50.tokens.find((t) => t.module === '@ember-data/store' && t.export === 'CacheHandler')!.via,
+      'decision'
+    );
+    assert.deepEqual(from50.stale, []);
+    const without = buildMap({ ...data, decisions: [], from: '5.0', to: '5.9' });
+    assert.equal(without.resolve('@ember-data/store', 'CacheHandler').action, 'report');
+    assert.equal(
+      without.residue.some((t) => t.export === 'CacheHandler' && t.module === '@ember-data/store'),
+      true
+    );
+  });
+
+  describe('a declaration judged by more than one release', () => {
+    const surface = (version: string, modules: Record<string, string[]>): Surface => ({
+      schema: 1,
+      kind: 'surface',
+      version,
+      modules: Object.fromEntries(
+        Object.entries(modules).map(([module, decls]) => [
+          module,
+          {
+            package: module,
+            forward: null,
+            exports: Object.fromEntries(decls.map((decl) => [decl.split('#')[1], { kind: 'value' as const, decl }])),
+          },
+        ])
+      ),
+    });
+    const versions = ['1.0.0', '2.0.0', '3.0.0', '4.0.0'];
+    const diff = (from: string, to: string, declarations: Record<string, string | null> = {}): Diff => ({
+      schema: 1,
+      kind: 'diff',
+      from,
+      to,
+      modules: { added: {}, removed: [], changed: {} },
+      exports: {},
+      declarations,
+    });
+    const judged = (from: string, name: 'A' | 'B') => ({
+      schema: 1 as const,
+      kind: 'decisions' as const,
+      from,
+      to: '4.0.0',
+      entries: [
+        {
+          decl: 'old.ts#X',
+          source: { module: 'old', export: 'X' },
+          choice: { module: 'new', export: name },
+        },
+      ],
+    });
+    /** old#X exists up to 3.0.0 and nothing continues it in 4.0.0, whose module `new` has A and B. */
+    const mapFrom = (from: string, decisions: ReturnType<typeof judged>[]) =>
+      buildMap({
+        from,
+        to: '4.0.0',
+        releases: { schema: 1, baseline: '1.0.0', releases: versions },
+        surfaces: [
+          surface('1.0.0', { old: ['old.ts#X'] }),
+          surface('2.0.0', { old: ['old.ts#X'] }),
+          surface('3.0.0', { old: ['old.ts#X'] }),
+          surface('4.0.0', { new: ['new.ts#A', 'new.ts#B'] }),
+        ],
+        diffs: [diff('1.0.0', '2.0.0'), diff('2.0.0', '3.0.0'), diff('3.0.0', '4.0.0', { 'old.ts#X': null })],
+        decisions,
+        preferences: PREFERENCES,
+      }).resolve('old', 'X');
+    const to = (name: string) => ({ action: 'rewrite', to: { module: 'new', export: name } });
+
+    test('a file of an earlier release answers when from has no file', () => {
+      assert.deepEqual(mapFrom('3.0.0', [judged('1.0.0', 'A')]), to('A'));
+      assert.deepEqual(mapFrom('3.0.0', []), {
+        action: 'report',
+        reason: 'unresolved',
+        lastIn: '3.0.0',
+        goneIn: '4.0.0',
+      });
+    });
+
+    test('the file of from wins over the file of an earlier release', () => {
+      assert.deepEqual(mapFrom('2.0.0', [judged('1.0.0', 'A'), judged('2.0.0', 'B')]), to('B'));
+      assert.deepEqual(mapFrom('1.0.0', [judged('1.0.0', 'A'), judged('2.0.0', 'B')]), to('A'));
+    });
+
+    test('with no file for from, the nearest earlier release wins', () => {
+      assert.deepEqual(mapFrom('3.0.0', [judged('1.0.0', 'A'), judged('2.0.0', 'B')]), to('B'));
+    });
+  });
+
+  test('a rewrite never lands in a module preferences.report names: it reports that module, with to', () => {
+    const data = fixtureData();
+    const reporting = (module: string, reason = 'side-effect') =>
+      buildMap({
+        ...data,
+        preferences: { ...data.preferences, report: { ...data.preferences.report, [module]: reason } },
+        from: '4.12',
+        to: '5.9',
+      });
+    const core = reporting('@warp-drive/core');
+    assert.deepEqual(core.resolve('@ember-data/store', 'default'), {
+      action: 'report',
+      reason: 'side-effect',
+      to: { module: '@warp-drive/core', export: 'Store' },
+    });
+    // a judged choice is a candidate like any other
+    assert.deepEqual(core.resolve('@ember-data/store', 'CacheHandler'), {
+      action: 'report',
+      reason: 'side-effect',
+      to: { module: '@warp-drive/core', export: 'CacheHandler' },
+    });
+    // a module that is not reported keeps the rewrite
+    assert.deepEqual(core.resolve('@ember-data/model', 'attr'), {
+      action: 'rewrite',
+      to: { module: '@warp-drive/legacy/model', export: 'attr' },
+    });
+    // the forward of a shim, for a name and for the namespace
+    const compat = reporting('@warp-drive/legacy/compat', 'removed');
+    assert.deepEqual(compat.resolve('@ember-data/legacy-compat', 'Nope'), {
+      action: 'report',
+      reason: 'removed',
+      to: { module: '@warp-drive/legacy/compat', export: 'Nope' },
+    });
+    assert.deepEqual(compat.resolve('@ember-data/legacy-compat', '*'), {
+      action: 'report',
+      reason: 'removed',
+      to: { module: '@warp-drive/legacy/compat', export: '*' },
+    });
+  });
+
+  test('a reported module gets the first hint whose needs token the to surface exports', () => {
+    const messages = read('messages.json');
+    const hintAt = (to: string) =>
+      buildMap({ ...fixtureData(), messages, from: '4.12', to }).resolve('ember-data/store', 'default') as Extract<
+        Decision,
+        { action: 'report' }
+      >;
+    // @warp-drive/core exports Store from 5.6.0 on
+    assert.equal(hintAt('5.9').hint, messages.hints['ember-data/store'][0].text);
+    assert.equal(hintAt('5.6').hint, messages.hints['ember-data/store'][0].text);
+    assert.equal(hintAt('5.0').hint, messages.hints['ember-data/store'][1].text);
+    assert.deepEqual(
+      hintAt('5.0').links?.map((link) => link.title),
+      ['4.x to 5.x migration guide']
+    );
+    assert.deepEqual(
+      hintAt('5.9').links?.map((link) => link.title),
+      ['Configure the Store']
+    );
   });
 
   test('no candidate and a judged choice: the choice', () => {
@@ -698,7 +892,8 @@ describe('buildMap', () => {
     const only = map.tokens.find((t) => t.module === source[0] && t.export === source[1])!;
     assert.equal(only.via, null);
     assert.deepEqual(only.candidates, []);
-    assert.deepEqual(decide(...source), { action: 'report', reason: 'removed' });
+    // the to surface exports it, in a module of an ignored package: nothing ended, so no releases
+    assert.deepEqual(decide(...source), { action: 'report', reason: 'unresolved' });
     assert.equal(
       map.residue.some((t) => t.export === 'setIdentifierUpdateMethod'),
       true
@@ -739,7 +934,12 @@ describe('buildMap', () => {
       from: '5.6',
       to: '5.9',
     });
-    assert.deepEqual(tracking.resolve('warp-drive/core', 'UmbrellaOnly'), { action: 'report', reason: 'removed' });
+    assert.deepEqual(tracking.resolve('warp-drive/core', 'UmbrellaOnly'), {
+      action: 'report',
+      reason: 'unresolved',
+      lastIn: '5.6.0',
+      goneIn: '5.9.1',
+    });
     assert.deepEqual(tracking.resolve('warp-drive/core', 'Store'), {
       action: 'rewrite',
       to: { module: '@warp-drive/core', export: 'Store' },

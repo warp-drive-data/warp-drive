@@ -317,7 +317,9 @@ the registry and release tags.
 
 `choice` names a token of the `to` surface or is `null` for "removed, no replacement". `shim`
 is the smallest code that restores a removed token, drafted from the removing commit's diff
-for a human to trim. `reviewed` flips to `true` by hand. Entries are sorted by `decl`. Decisions
+for a human to trim; the reader returns it and the rule does not print it. `reason` is written
+for the app developer as well as for the reviewer: the rule prints it in the `removed` message,
+so it says what apps do instead when something exists. `reviewed` flips to `true` by hand. Entries are sorted by `decl`. Decisions
 are keyed by `decl` so they survive a module rename; a decision whose `decl` is not in the
 `from` surface, or whose `choice` is not in the `to` surface, is stale: `judge --check` fails on
 it, and a live `judge` run drops it and judges the declaration again.
@@ -370,8 +372,13 @@ For one token of the `from` surface with declaration `d`:
    carried backports that 5.0 lacks and 5.4 has again under the same id). `d'` is the id
    reached at `to`, or `null`.
 2. Candidates: every token of the `to` surface whose `decl` is `d'`.
-3. No candidates and a decision for `d` in `decisions/<from>.json`: its `choice` (or removed).
-4. No candidates and no decision: the token is unresolved; it reports `removed` and `judge`
+3. No candidates and a decision for `d`: its `choice` (or removed). A decision travels with its
+   declaration. The entries of `decisions/<from>.json` come first; then, for each earlier
+   release `g`, nearest first, each entry of `decisions/<g>.json` whose `decl` the diffs follow
+   from `g` to the id `d` in the `from` surface. So the decision for a 4.12 declaration also
+   answers for the same declaration in a 5.5 app, and `judge --from 5.5.0` lists only what no
+   earlier decision covers.
+4. No candidates and no decision: the token is unresolved; it reports `unresolved` and `judge`
    lists it as residue.
 
 Rank candidates, first rule that separates wins:
@@ -403,7 +410,13 @@ The decision for an import of `(module, name)` written against `from`:
 - module in `preferences.report`: `report` with that reason;
 - name not in the module: `report untracked`, unless the module's `forward` at `to` names a
   module, then `rewrite` to `(forward, name)`;
-- no candidate: `report removed` (with `removedIn` and `shim` when a decision carries them);
+- no candidate and a decision that says removed: `report removed` with `removedIn`,
+  `explanation` (the entry's `reason`) and `shim`;
+- no candidate and no decision: `report unresolved` with `lastIn`, the last release from `from`
+  to `to` whose surface exports the declaration, and `goneIn`, the release after it;
+- winner (or the forward of a shim module) in a module `preferences.report` names: `report`
+  with that module's reason and `to` set to the winner, so a fix never moves an import into a
+  module that is itself reported and never moved;
 - a value import, the source export was a `value` at `from` and the winner is `kind` `type`:
   `report type-only` (checked before `keep`, since a value that became a type under the same
   name breaks at runtime);
@@ -425,7 +438,8 @@ import { loadMap, listReleases } from 'eslint-plugin-warp-drive/legacy-import-ma
 const map = loadMap({ from: '4.12', to: '5.9' });   // minors; patch resolved from releases.json
 map.resolve('@ember-data/store', 'default', { typeOnly: false });
 // -> { action: 'rewrite', to: { module: '@warp-drive/core', export: 'Store' }, reason?: 'private-target' }
-// -> { action: 'report', reason: 'removed' | 'untracked' | 'type-only' | 'side-effect', removedIn?, shim?, links? }
+// -> { action: 'report', reason: 'removed' | 'unresolved' | 'untracked' | 'type-only' | 'side-effect',
+//      to?, removedIn?, removedInUrl?, explanation?, shim?, lastIn?, goneIn?, hint?, links? }
 // -> { action: 'keep' }
 ```
 
@@ -433,10 +447,14 @@ map.resolve('@ember-data/store', 'default', { typeOnly: false });
 minor, else the newest release. The reader rebuilds the `to` surface by applying the shipped
 diffs to the shipped baseline surface, once per `(from, to)`, and never calls the network or a
 model. The rule applies the decision; message ids are
-`warp-drive.no-legacy-imports` (rewrite), `...private-target`, `...removed`, `...untracked`,
-`...type-only-target`, `...side-effect`. `messages.json` carries the links a `side-effect` or
-`removed` message prints (the in-place upgrade guide, the API docs, the request service cheat
-sheet).
+`warp-drive.no-legacy-imports` (rewrite), `...private-target`, `...removed`, `...unresolved`,
+`...untracked`, `...type-only-target`, `...side-effect`. Each message that leaves an import as
+written names the next step for the reader. `messages.json` is hand-written and carries what
+those messages print: `links` and, per reason, the links to list (`reasons`); `pulls`, the
+address prefix for a `removedIn` such as `#8550`; and `hints`, per module of
+`preferences.report` a list of `{ text, needs?, links? }`. The first hint without `needs`, or
+whose `needs` token the `to` surface exports, is the one a report carries, so a hint can name
+an API (`useLegacyStore`) only for the releases that have it.
 
 ## Commands
 

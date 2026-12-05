@@ -39,8 +39,9 @@ import DS from 'ember-data';
 ```
 
 `Unknown` is reported because `@ember-data/model` did not export it in 4.12. `ManyArray` is
-reported because 5.9 has only a type by that name. `DS` is reported because importing
-`ember-data` also sets things up as a side effect, so the import cannot be moved.
+reported because 5.9 has only a type by that name. `DS` is reported because no other module
+replaces `ember-data`: the message tells you to import each class from its own module, and the
+rule then rewrites those imports.
 
 ## Options
 
@@ -75,10 +76,18 @@ and side-effect imports like `import '...'`. Each imported name gets one of thes
   is a module whose path has a segment starting with `-`, such as
   `@warp-drive/core/store/-private`. The fix still imports from there, and the message says so,
   because a private module can change in any release.
-- **Removed** (`warp-drive.no-legacy-imports.removed`). Nothing in `to` continues the export. The
-  import is left as written. When the removal was judged, the message names the pull request
-  that removed it and can show a short shim that restores it. The message links the upgrade guide,
-  the API docs and the request service cheat sheet.
+- **Removed** (`warp-drive.no-legacy-imports.removed`). Nothing in `to` continues the export, and
+  the data has a judged decision that says so. The import is left as written. The message gives
+  the address of the pull request that removed the export and the reason, which names what apps
+  do instead when something exists. Change the code that uses the export. A namespace import of
+  a module that is gone gets this report too: import the names you use one by one, and the rule
+  then decides each name.
+- **Unresolved** (`warp-drive.no-legacy-imports.unresolved`). Nothing in `to` continues the
+  export, and nobody has judged what happened to it. It can have a new name that the data does
+  not know. The import is left as written. The message names the last release that exports it
+  and the first that does not, so you know which release notes to read. Decisions exist for the
+  exports of 4.12 and for each later release that still has the same declaration; an export that
+  first appeared in 5.x and then went away is the usual case for this report.
 - **Untracked** (`warp-drive.no-legacy-imports.untracked`). The module existed in `from` but did
   not export this name, so the data has no record of where it went. Check the name, or set `from`
   to the release the code was written against. When the module is a shim in `to`, a single
@@ -89,8 +98,13 @@ and side-effect imports like `import '...'`. Each imported name gets one of thes
   `import type` if the name is only used as a type, and the rule then rewrites it when the type
   lives elsewhere. Otherwise it needs manual migration.
 - **Side effect** (`warp-drive.no-legacy-imports.side-effect`). `ember-data` and
-  `ember-data/store` set up things as a side effect of being imported, so no import of them is
-  moved. The rule reports the declaration once and links the upgrade guide.
+  `ember-data/store` set up things as a side effect of being imported, and no other module
+  replaces them. No import of them is moved, and no import is moved into them: a name that only
+  one of them exports in `to`, such as `Store` from `ember-data/-private`, gets this report too.
+  The message says what to do instead. For `ember-data/store`, create the store in your app
+  (with `useLegacyStore` from `@warp-drive/legacy` when `to` has it). For `ember-data`, import
+  each class from its own module and run the rule again. A direct import is reported once for
+  the declaration.
 - **Keep**. The export did not move, or the module is not one the `from` release had. Third-party
   packages and modules that were new after `from` are never touched.
 

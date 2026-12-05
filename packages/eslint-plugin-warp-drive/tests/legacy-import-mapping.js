@@ -156,27 +156,60 @@ describe('legacy-import-mapping', () => {
       });
     });
 
-    it('reports a judged removal with its PR, its shim and the links', () => {
+    it('reports a judged removal with its PR, its explanation, its shim and the links', () => {
       const decision = map.resolve('@ember-data/adapter/error', 'errorsArrayToHash');
       assert.strictEqual(decision.action, 'report');
       assert.strictEqual(decision.reason, 'removed');
       assert.strictEqual(decision.removedIn, '#8550');
+      assert.strictEqual(decision.removedInUrl, 'https://github.com/warp-drive-data/warp-drive/pull/8550');
+      assert.strictEqual(decision.explanation, 'Deleted with the 4.x deprecations in #8550; nothing took its place.');
       assert.match(decision.shim, /^export function errorsArrayToHash\(errors\) \{/);
+      assert.strictEqual(decision.lastIn, undefined);
+      assert.strictEqual(decision.goneIn, undefined);
       assert.deepStrictEqual(
         decision.links.map((link) => link.url),
-        [
-          'https://warp-drive.io/upgrading/v5/',
-          'https://warp-drive.io/api/',
-          'https://request-service-cheat-sheet.netlify.app',
-        ]
+        ['https://warp-drive.io/upgrading/v5/', 'https://warp-drive.io/api/']
       );
     });
 
-    it('reports an unresolved removal without a PR or a shim', () => {
-      const decision = map.resolve('@ember-data/store', 'normalizeModelName');
+    it('gives no removedInUrl when messages.json has no pulls', () => {
+      const dir = copyFixture('mapping-no-pulls-');
+      const file = path.join(dir, 'messages.json');
+      const { pulls, ...messages } = JSON.parse(fs.readFileSync(file, 'utf8'));
+      assert.ok(pulls);
+      fs.writeFileSync(file, JSON.stringify(messages));
+      const decision = loadMap({ dataDir: dir, from: '4.12', to: '5.9' }).resolve(
+        '@ember-data/adapter/error',
+        'errorsArrayToHash'
+      );
       assert.strictEqual(decision.reason, 'removed');
+      assert.strictEqual(decision.removedIn, '#8550');
+      assert.strictEqual(decision.removedInUrl, undefined);
+    });
+
+    it('reports an export with no successor and no judged decision as unresolved, with the releases around its end', () => {
+      assert.deepStrictEqual(map.resolve('@ember-data/store', 'normalizeModelName'), {
+        action: 'report',
+        reason: 'unresolved',
+        lastIn: '4.12.8',
+        goneIn: '5.0.1',
+        links: [
+          { title: 'Changelog', url: 'https://github.com/warp-drive-data/warp-drive/blob/main/CHANGELOG.md' },
+          { title: 'API docs', url: 'https://warp-drive.io/api/' },
+        ],
+      });
+    });
+
+    it('names the last release that exports an unresolved declaration, not only the from release', () => {
+      // the declaration of CacheHandler is in the 5.0.1 surface and not in the 5.6.0 one; the fixture
+      // has a decision for it, which this copy lacks
+      const dir = copyFixture('mapping-no-decisions-');
+      fs.rmSync(path.join(dir, 'decisions'), { recursive: true });
+      const decision = loadMap({ dataDir: dir, from: '5.0', to: '5.9' }).resolve('@ember-data/store', 'CacheHandler');
+      assert.strictEqual(decision.reason, 'unresolved');
+      assert.strictEqual(decision.lastIn, '5.0.1');
+      assert.strictEqual(decision.goneIn, '5.6.0');
       assert.strictEqual(decision.removedIn, undefined);
-      assert.strictEqual(decision.shim, undefined);
     });
 
     it('reports a name the from release did not export', () => {
@@ -195,14 +228,42 @@ describe('legacy-import-mapping', () => {
       });
     });
 
-    it('reports a module preferences.json names, for every import of it', () => {
+    it('reports a module preferences.json names, for every import of it, with the hint and the links of the hint', () => {
       for (const name of ['default', 'Anything', '*']) {
         const decision = map.resolve('ember-data/store', name);
+        assert.strictEqual(decision.action, 'report');
         assert.strictEqual(decision.reason, 'side-effect');
+        assert.strictEqual(decision.to, undefined);
+        assert.strictEqual(
+          decision.hint,
+          'Make your store service a class that extends Store from "@warp-drive/core".'
+        );
         assert.deepStrictEqual(decision.links, [
-          { title: 'In-place upgrade guide', url: 'https://warp-drive.io/upgrading/v5/' },
+          { title: 'Configure the Store', url: 'https://warp-drive.io/upgrading/v5/#step-4-configure-the-store' },
         ]);
       }
+    });
+
+    it('gives a reported module with no hint the links of its reason', () => {
+      const decision = map.resolve('ember-data', 'default');
+      assert.strictEqual(decision.reason, 'side-effect');
+      assert.strictEqual(decision.hint, undefined);
+      assert.deepStrictEqual(decision.links, [
+        { title: '4.x to 5.x migration guide', url: 'https://warp-drive.io/upgrading/v5/' },
+      ]);
+    });
+
+    it('picks the first hint whose needs token the to release exports', () => {
+      // @warp-drive/core exports Store from 5.6.0 on
+      const hintAt = (to) => loadMap({ dataDir: FIXTURE, from: '4.12', to }).resolve('ember-data/store', 'default');
+      assert.match(hintAt('5.6').hint, /^Make your store service a class that extends Store/);
+      assert.match(hintAt('5.9').hint, /^Make your store service a class that extends Store/);
+      const before = hintAt('5.0');
+      assert.strictEqual(before.hint, 'Write a store service that configures the cache and the request handlers.');
+      assert.deepStrictEqual(
+        before.links.map((link) => link.title),
+        ['4.x to 5.x migration guide']
+      );
     });
 
     it('keeps modules the from release did not have and exports that did not move', () => {
@@ -219,6 +280,115 @@ describe('legacy-import-mapping', () => {
     it('returns frozen decisions', () => {
       const decision = map.resolve('@ember-data/store', 'default');
       assert.ok(Object.isFrozen(decision) && Object.isFrozen(decision.to));
+    });
+  });
+
+  describe('decisions of earlier releases', () => {
+    const CACHE_HANDLER = 'packages/store/src/-private/cache-handler.ts#CacheHandler';
+    const resolveFrom = (dataDir, from) =>
+      loadMap({ dataDir, from, to: '5.9' }).resolve('@ember-data/store', 'CacheHandler');
+
+    it('applies the decision of 4.12.8 to the same declaration when from is a later release', () => {
+      // 5.0.1 has no file, and 5.6.0 does not declare CacheHandler where 5.0.1 did: only the decision
+      // of 4.12.8 can answer for the export in a 5.0 app
+      assert.deepStrictEqual(resolveFrom(FIXTURE, '5.0'), {
+        action: 'rewrite',
+        to: { module: '@warp-drive/core', export: 'CacheHandler' },
+      });
+      assert.deepStrictEqual(loadMap({ dataDir: FIXTURE, from: '5.0', to: '5.9' }).stale, []);
+    });
+
+    describe('when two releases judged the same declaration', () => {
+      const dir = copyFixture('mapping-two-decisions-');
+      before(() => {
+        fs.writeFileSync(
+          path.join(dir, 'decisions', '5.0.1.json'),
+          JSON.stringify({
+            schema: 1,
+            kind: 'decisions',
+            from: '5.0.1',
+            to: '5.9.1',
+            entries: [
+              {
+                decl: CACHE_HANDLER,
+                source: { module: '@ember-data/store', export: 'CacheHandler' },
+                choice: { module: '@warp-drive/core', export: 'storeFor' },
+              },
+            ],
+          })
+        );
+      });
+      const storeFor = { action: 'rewrite', to: { module: '@warp-drive/core', export: 'storeFor' } };
+
+      it('takes the file of from over the file of an earlier release', () => {
+        assert.deepStrictEqual(resolveFrom(dir, '5.0'), storeFor);
+        assert.deepStrictEqual(resolveFrom(dir, '4.12'), {
+          action: 'rewrite',
+          to: { module: '@warp-drive/core', export: 'CacheHandler' },
+        });
+      });
+    });
+  });
+
+  describe('modules preferences.json reports', () => {
+    const dir = copyFixture('mapping-reported-');
+    const modelDir = copyFixture('mapping-reported-model-');
+    let map;
+    before(() => {
+      const file = path.join(dir, 'preferences.json');
+      const preferences = JSON.parse(fs.readFileSync(file, 'utf8'));
+      preferences.report['@warp-drive/core'] = 'side-effect';
+      preferences.report['@warp-drive/legacy/compat'] = 'side-effect';
+      fs.writeFileSync(file, JSON.stringify(preferences));
+      map = loadMap({ dataDir: dir, from: '4.12', to: '5.9' });
+    });
+
+    it('never rewrites a named import into one, and names the place it would have moved to', () => {
+      for (const [module, name, to] of [
+        ['@ember-data/store', 'default', { module: '@warp-drive/core', export: 'Store' }],
+        ['@ember-data/store', 'storeFor', { module: '@warp-drive/core', export: 'storeFor' }],
+      ]) {
+        const decision = map.resolve(module, name);
+        assert.strictEqual(decision.action, 'report', `${module} ${name}`);
+        assert.strictEqual(decision.reason, 'side-effect');
+        assert.deepStrictEqual(decision.to, to);
+      }
+    });
+
+    it('never rewrites an import that follows the forward of a shim into one', () => {
+      assert.deepStrictEqual(map.resolve('@ember-data/legacy-compat', 'Nope'), {
+        action: 'report',
+        reason: 'side-effect',
+        to: { module: '@warp-drive/legacy/compat', export: 'Nope' },
+        links: [{ title: '4.x to 5.x migration guide', url: 'https://warp-drive.io/upgrading/v5/' }],
+      });
+      const namespace = map.resolve('@ember-data/legacy-compat', '*');
+      assert.strictEqual(namespace.action, 'report');
+      assert.deepStrictEqual(namespace.to, { module: '@warp-drive/legacy/compat', export: '*' });
+    });
+
+    it('never rewrites a namespace import into one, when every export lands there', () => {
+      const file = path.join(modelDir, 'preferences.json');
+      const preferences = JSON.parse(fs.readFileSync(file, 'utf8'));
+      preferences.report['@warp-drive/legacy/model'] = 'side-effect';
+      fs.writeFileSync(file, JSON.stringify(preferences));
+      const reportedModel = loadMap({ dataDir: modelDir, from: '4.12', to: '5.9' });
+      const decision = reportedModel.resolve('@ember-data/model', '*');
+      assert.strictEqual(decision.action, 'report');
+      assert.strictEqual(decision.reason, 'side-effect');
+      assert.deepStrictEqual(decision.to, { module: '@warp-drive/legacy/model', export: '*' });
+      // the same import moves when the target is not reported
+      assert.deepStrictEqual(map.resolve('@ember-data/model', '*'), {
+        action: 'rewrite',
+        to: { module: '@warp-drive/legacy/model', export: '*' },
+      });
+    });
+
+    it('still rewrites into a module that is not reported', () => {
+      assert.deepStrictEqual(map.resolve('@ember-data/model', 'attr'), {
+        action: 'rewrite',
+        to: { module: '@warp-drive/legacy/model', export: 'attr' },
+      });
     });
   });
 
@@ -253,7 +423,9 @@ describe('legacy-import-mapping', () => {
     it('treats the token of a stale decision as unresolved and still applies the others', () => {
       assert.deepStrictEqual(map.resolve('@ember-data/store/-private', 'IdentifierArray'), {
         action: 'report',
-        reason: 'removed',
+        reason: 'unresolved',
+        lastIn: '5.0.1',
+        goneIn: '5.6.0',
         links: map.resolve('@ember-data/store', 'normalizeModelName').links,
       });
       assert.strictEqual(map.resolve('@ember-data/adapter/error', 'errorsArrayToHash').removedIn, '#8550');
@@ -267,6 +439,54 @@ describe('legacy-import-mapping', () => {
 
   describe('the data this plugin ships', () => {
     const shipped = fs.existsSync(path.join(SHIPPED, 'releases.json'));
+    (shipped ? it : it.skip)('applies a judged removal of a 4.12.8 decision in a 5.5 app', () => {
+      const decision = loadMap({ from: '5.5', to: '5.9' }).resolve('@ember-data/store/-private', 'peekCache');
+      assert.strictEqual(decision.action, 'report');
+      assert.strictEqual(decision.reason, 'removed');
+      assert.strictEqual(decision.removedIn, '#10055');
+      assert.strictEqual(decision.removedInUrl, 'https://github.com/warp-drive-data/warp-drive/pull/10055');
+      assert.match(decision.explanation, /^peekCache\(identifier\) returned the per-identifier cache instance;/);
+    });
+
+    (shipped ? it : it.skip)('applies a judged choice of a 4.12.8 decision in a 5.5 app', () => {
+      assert.deepStrictEqual(
+        loadMap({ from: '5.5', to: '5.9' }).resolve('@ember-data/store/-private', 'isStableIdentifier'),
+        {
+          action: 'rewrite',
+          to: { module: '@warp-drive/core/store/-private', export: 'isResourceKey' },
+          reason: 'private-target',
+        }
+      );
+    });
+
+    (shipped ? it : it.skip)(
+      'reports ember-data/-private Store, a rewrite before, as side-effect with ember-data/store as to',
+      () => {
+        const decision = loadMap({ from: '4.12', to: '5.9' }).resolve('ember-data/-private', 'Store');
+        assert.strictEqual(decision.action, 'report');
+        assert.strictEqual(decision.reason, 'side-effect');
+        assert.deepStrictEqual(decision.to, { module: 'ember-data/store', export: 'default' });
+        assert.match(decision.hint, /useLegacyStore/, 'the hint is the one of the module it would have moved to');
+      }
+    );
+
+    (shipped ? it : it.skip)('gives the hint of ember-data/store that the to release can follow', () => {
+      const hintAt = (to) => loadMap({ from: '4.12', to }).resolve('ember-data/store', 'default');
+      const at59 = hintAt('5.9');
+      const at56 = hintAt('5.6');
+      assert.match(at59.hint, /useLegacyStore/);
+      assert.deepStrictEqual(
+        at59.links.map((link) => link.title),
+        ['Configure the Store']
+      );
+      // @warp-drive/legacy does not exist at 5.6: the second hint applies
+      assert.doesNotMatch(at56.hint, /useLegacyStore/);
+      assert.deepStrictEqual(
+        at56.links.map((link) => link.title),
+        ['4.x to 5.x migration guide']
+      );
+    });
+
     (shipped ? it : it.skip)('loads every (from, to) pair without stale decisions', () => {
       const versions = listReleases();
       for (const [i, from] of versions.entries()) {

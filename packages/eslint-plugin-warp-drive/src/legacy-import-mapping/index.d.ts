@@ -16,21 +16,35 @@ export interface Link {
  * - `rewrite`: import `to.export` from `to.module` instead. `reason: 'private-target'` means
  *   `to.module` is private (a path segment starts with `-`).
  * - `report`: leave the import as written and tell the user why.
- *   - `removed`: nothing in `to` continues the export. `removedIn` and `shim` come from a judged
- *     decision when one exists: where it was removed, and the smallest code that restores it.
+ *   - `removed`: a judged decision says that nothing in `to` continues the export.
+ *     `explanation` is the judge's reason, `removedIn` the pull request that removed it,
+ *     `removedInUrl` its address, and `shim` the smallest code that restores it, drafted from
+ *     the removing commit for a person to trim.
+ *   - `unresolved`: nothing in `to` continues the export, and no decision says why. `lastIn` is
+ *     the last release that exports it and `goneIn` the release after that one.
  *   - `untracked`: the module did not export the name in the `from` release.
  *   - `type-only`: a value import of a value that is only a type in `to`; `to` names that type.
- *   - `side-effect`: the module is reported as a whole (`preferences.json`), because importing
- *     it also sets things up.
+ *   - `side-effect`: the import is in, or would move into, a module that `preferences.json`
+ *     reports as a whole, because importing it also sets things up. `to` is set when the import
+ *     comes from another module and names where it would move. `hint` says what to do instead.
  * - `keep`: nothing to do. The module is not one the `from` release had, or the export did not
  *   move.
  */
 export type Decision =
   | { action: 'rewrite'; to: Target; reason?: 'private-target' }
-  | { action: 'report'; reason: 'removed'; removedIn?: string; shim?: string; links?: readonly Link[] }
+  | {
+      action: 'report';
+      reason: 'removed';
+      removedIn?: string;
+      removedInUrl?: string;
+      explanation?: string;
+      shim?: string;
+      links?: readonly Link[];
+    }
+  | { action: 'report'; reason: 'unresolved'; lastIn?: string; goneIn?: string; links?: readonly Link[] }
   | { action: 'report'; reason: 'untracked'; links?: readonly Link[] }
   | { action: 'report'; reason: 'type-only'; to: Target; links?: readonly Link[] }
-  | { action: 'report'; reason: 'side-effect'; links?: readonly Link[] }
+  | { action: 'report'; reason: 'side-effect'; to?: Target; hint?: string; links?: readonly Link[] }
   | { action: 'keep' };
 
 /** An entry of `decisions/<from>.json` the map did not apply, and why. */
