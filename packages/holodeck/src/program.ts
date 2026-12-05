@@ -15,7 +15,14 @@ import {
   responseProtocols,
   validateRequest,
 } from './-private/protocols';
-import { type ProgramSlot, recordFixture, type StartedProgram, TEST_IDS, type TestEntry } from './-private/state';
+import {
+  type ProgramSlot,
+  recordFixture,
+  type StartedProgram,
+  TEST_IDS,
+  type TestEntry,
+  usage,
+} from './-private/state';
 import { STATUS_TEXT_FOR } from './-private/status-text';
 
 /**
@@ -96,57 +103,120 @@ export interface HandlerResult {
 }
 
 /**
+ * @summary The resource object in `data` of a request body. A create has no id yet.
+ * @public
+ */
+export interface BodyResource {
+  type: string;
+  id?: string;
+  attributes?: Record<string, unknown>;
+  relationships?: Record<string, SeedRelationship | undefined>;
+}
+
+type ParamName<S extends string> = S extends `${infer Name}(${string}`
+  ? Name
+  : S extends `${infer Name}${'?' | '+' | '*'}`
+    ? Name
+    : S;
+type NamedGroups<P extends string> = P extends `${string}:${infer Rest}`
+  ? Rest extends `${infer Name}/${infer Tail}`
+    ? ParamName<Name> | NamedGroups<Tail>
+    : ParamName<Rest>
+  : never;
+
+/**
+ * `RouteParams<'/api/user/:id'>` is `{ readonly id: string }`. A pattern of type `string` gives a
+ * record of strings.
+ *
+ * @summary The named groups of a route pattern, as the type of `ctx.params`.
+ * @public
+ */
+export type RouteParams<P extends string = string> = string extends P
+  ? Readonly<Record<string, string>>
+  : Readonly<{ [K in NamedGroups<P> | (P extends `${string}*${string}` ? `${number}` : never)]: string }>;
+
+/**
  * @summary What a route handler receives: the program store, the parts of the request, and helpers that read and
  * write the store in seed shape.
  * @public
  */
-export interface ProgramContext {
+export interface ProgramContext<P extends string = string> {
   readonly store: Store;
-  readonly params: Readonly<Record<string, string>>;
+  /** The named groups of the route pattern. A name that the pattern does not have throws. */
+  readonly params: RouteParams<P>;
   readonly query: URLSearchParams;
+  /** The parsed JSON of the request body, or `null`. */
   readonly body: unknown;
   readonly route: string;
   readonly routeRequestNumber: number;
+  /** The resource object in `data` of the request body. Throws if the body has none. */
+  bodyResource(): BodyResource;
   find(type: string, id: string): SeedResource | null;
   findAll(type: string): SeedResource[];
   push(resources: SeedResource | Seed): void;
   remove(type: string, id: string): void;
-  desiredId(): string | null;
-  desiredPatch(): Seed | null;
-  commitDesiredPatch(): void;
+  /** The id for a resource that the route handler creates: one more than the highest numeric id of the type. */
+  mintId(type: string): string;
 }
 
 /**
+ * A handler in its own module can name its route pattern, so that `ctx.params` is typed:
+ * `export const GET: RouteHandler<'/api/user/:id'> = { ... }`.
+ *
  * @summary Answers the requests that match one route of a router.
  * @public
  */
-export interface RouteHandler extends ProtocolMembers {
+export interface RouteHandler<P extends string = string> extends ProtocolMembers {
   /**
    * Optional, because a static relay reads the protocols of a handler and never calls `request`.
    * A program and a dynamic relay need it.
    */
-  request?(ctx: ProgramContext, request: Request): HandlerResult | Promise<HandlerResult>;
+  request?(ctx: ProgramContext<P>, request: Request): HandlerResult | Promise<HandlerResult>;
 }
 
 /**
  * @summary A function that returns a route handler, called the first time a request matches the route.
  * @public
  */
-export type LazyHandler = () => RouteHandler | Promise<RouteHandler>;
+export type LazyHandler<P extends string = string> = () => RouteHandler<P> | Promise<RouteHandler<P>>;
 
 /**
+ * Each method takes a URL pattern and a route handler, or a function that returns the handler.
+ * `NoInfer` makes the pattern the only source of the param names, so that a handler typed for
+ * another pattern does not compile.
+ *
  * @summary The object a router's `define` callback receives, with one method per HTTP method.
  * @public
  */
-export type RouteMap = { [M in ProgramMethod]: (pattern: string, handler: LazyHandler) => void };
+export type RouteMap = {
+  [M in ProgramMethod]: <P extends string>(pattern: P, handler: NoInfer<RouteHandler<P> | LazyHandler<P>>) => void;
+};
 
 /**
  * @summary A per-route adjustment that a program applies to the requests it serves.
  * @public
  */
 export interface Behavior {
+  /** Milliseconds to wait before the route handler runs. */
+  requestDelay?: number;
+  /** Milliseconds to wait after the route handler runs, before the response. */
+  responseDelay?: number;
   error?: { status: number; statusText?: string; headers?: Record<string, string>; body?: ObjectValue };
-  id?: string;
+  /**
+   * Runs when the response reaches the application, while the suite records.
+   * It receives the context that the route handler received.
+   */
+  after?: (ctx: ProgramContext, request: Request) => void | Promise<void>;
+  /**
+   * The ids that `ctx.mintId` returns for this request, in the order of its calls. A capture
+   * sets it to the ids that the upstream gave.
+   */
+  id?: string | string[];
+  /**
+   * What the upstream answered for this request, as resources. For this request the patch wins
+   * over the route handler: holodeck writes it to the program store after each write of the
+   * handler, and when the handler returns.
+   */
   patch?: Seed;
 }
 
@@ -160,7 +230,7 @@ export interface Route {
   method: ProgramMethod;
   pattern: string;
   matcher: URLPattern;
-  load: LazyHandler;
+  load: LazyHandler | null;
   handler: RouteHandler | null;
 }
 
@@ -174,6 +244,12 @@ const ROUTER_ROUTES = new WeakMap<Router, Route[]>();
  * ```ts
  * export const router = new Router((r) => {
  *   r.GET('/api/user/:id', async () => (await import('./handlers/user')).GET);
+ *   r.DELETE('/api/pet/:id', {
+ *     request(ctx) {
+ *       ctx.remove('pet', ctx.params.id);
+ *       return { body: null };
+ *     },
+ *   });
  * });
  * ```
  *
@@ -206,12 +282,17 @@ export function routesOf(router: Router): Route[] {
   const defined: Route[] = [];
   const map = {} as RouteMap;
   for (const method of PROGRAM_METHODS) {
-    map[method] = (pattern: string, handler: LazyHandler) => {
-      if (typeof pattern !== 'string' || typeof handler !== 'function') {
+    map[method] = (pattern: string, handler: RouteHandler | LazyHandler) => {
+      const isHandler = Boolean(handler) && typeof handler === 'object';
+      if (typeof pattern !== 'string' || (!isHandler && typeof handler !== 'function')) {
         throw new Error(
-          `Holodeck: r.${method}() needs a URL pattern and a function that returns the route handler. ` +
-            `Use r.${method}('/api/user/:id', () => handler).`
+          `Holodeck: r.${method}() needs a URL pattern, and a route handler or a function that returns one. ` +
+            `Use r.${method}('/api/user/:id', { request(ctx) { ... } }) or ` +
+            `r.${method}('/api/user/:id', async () => (await import('./handlers/user')).${method}).`
         );
+      }
+      if (isHandler) {
+        checkHandler(handler, `${method} ${normalizePattern(pattern)}`, method);
       }
       const normalized = normalizePattern(pattern);
       if (defined.some((route) => route.method === method && route.pattern === normalized)) {
@@ -221,8 +302,8 @@ export function routesOf(router: Router): Route[] {
         method,
         pattern: normalized,
         matcher: new URLPattern({ pathname: normalized }),
-        load: handler,
-        handler: null,
+        load: typeof handler === 'function' ? handler : null,
+        handler: typeof handler === 'function' ? null : handler,
       });
     };
   }
@@ -231,74 +312,6 @@ export function routesOf(router: Router): Route[] {
   ROUTER_ROUTES.set(router, routes);
   return routes;
 }
-
-/**
- * Finds the route for a request. The first route that matches wins.
- */
-export function matchRoute(
-  router: Router,
-  method: string,
-  pathname: string
-): { route: Route; params: Record<string, string> } | null {
-  for (const route of routesOf(router)) {
-    if (route.method !== method) {
-      continue;
-    }
-    const match = route.matcher.exec({ pathname });
-    if (match) {
-      const params: Record<string, string> = {};
-      for (const [name, value] of Object.entries(match.pathname.groups)) {
-        if (value !== undefined) {
-          params[name] = decodeURIComponent(value);
-        }
-      }
-      return { route, params };
-    }
-  }
-  return null;
-}
-
-/**
- * Loads the handler of a route once, and checks its protocols.
- */
-export async function loadHandler(route: Route): Promise<RouteHandler> {
-  if (route.handler) {
-    return route.handler;
-  }
-  const routeKey = `${route.method} ${route.pattern}`;
-  const handler = await route.load();
-  if (!handler || typeof handler !== 'object') {
-    throw new Error(
-      `Holodeck: the route ${routeKey} did not load a route handler. The function given to r.${route.method}() must return ` +
-        `an object, such as r.${route.method}('${route.pattern}', () => ({ request(ctx) { return { body: { data: null } }; } })).`
-    );
-  }
-  checkProtocols(handler, routeKey);
-  route.handler = handler;
-  return handler;
-}
-
-/**
- * What a feed receives for one request, after the route matched and the
- * request passed its `request` schema.
- */
-export interface FedRequest {
-  slot: ProgramSlot;
-  /** `METHOD /pattern` */
-  routeKey: string;
-  routeRequestNumber: number;
-  handler: RouteHandler;
-  request: Request;
-  text: string | null;
-  store: Store;
-}
-
-/**
- * A dynamic relay is a program whose store is fed by the upstream. The feed
- * runs before the handler of each request. It puts what the upstream answered
- * into the store, or returns it as the behavior for this request.
- */
-export type Feed = (fed: FedRequest) => Promise<Behavior>;
 
 /**
  * @summary The parts of a program: a store factory, a seed, a router, and optional behaviors.
@@ -361,9 +374,101 @@ export function createProgram(definition: ProgramDefinition): Program {
   if (!(definition.router instanceof Router)) {
     throw new Error(`Holodeck: createProgram() needs "router" to be a Router. ${fix}`);
   }
+  usage.programs = true;
   const program: Program = Object.freeze({ name: definition.name ?? null });
   DEFINITIONS.set(program, definition);
   return program;
+}
+
+/**
+ * Checks a route handler when the router receives it, or when its function first returns it.
+ */
+function checkHandler(handler: unknown, routeKey: string, method: string): asserts handler is RouteHandler {
+  if (
+    !handler ||
+    typeof handler !== 'object' ||
+    // a handler with protocols and no `request` guards a static relay
+    (typeof (handler as RouteHandler).request !== 'function' && !(handler as RouteHandler).protocols)
+  ) {
+    throw new Error(
+      `Holodeck: the route ${routeKey} has no route handler. A route handler is an object with a request(ctx, request) method. ` +
+        `Use r.${method}('${routeKey.slice(method.length + 1)}', { request(ctx) { return { body: { data: null } }; } }), ` +
+        `or a function that returns such an object.`
+    );
+  }
+  checkProtocols(handler as RouteHandler, routeKey);
+}
+
+/**
+ * Finds the route for a request. The first route that matches wins.
+ */
+export function matchRoute(
+  router: Router,
+  method: string,
+  pathname: string
+): { route: Route; params: Record<string, string> } | null {
+  for (const route of routesOf(router)) {
+    if (route.method !== method) {
+      continue;
+    }
+    const match = route.matcher.exec({ pathname });
+    if (match) {
+      const params: Record<string, string> = {};
+      for (const [name, value] of Object.entries(match.pathname.groups)) {
+        // An optional group that the URL does not have keeps its name, with no value.
+        params[name] = value === undefined ? (undefined as unknown as string) : decodeURIComponent(value);
+      }
+      return { route, params };
+    }
+  }
+  return null;
+}
+
+/**
+ * Loads the handler of a route once, and checks it.
+ */
+export async function loadHandler(route: Route): Promise<RouteHandler> {
+  if (route.handler) {
+    return route.handler;
+  }
+  const handler: unknown = await route.load!();
+  checkHandler(handler, `${route.method} ${route.pattern}`, route.method);
+  route.handler = handler;
+  return handler;
+}
+
+/**
+ * What a feed receives for one request, after the route matched and the
+ * request passed its `request` schema.
+ */
+export interface FedRequest {
+  slot: ProgramSlot;
+  /** `METHOD /pattern` */
+  routeKey: string;
+  routeRequestNumber: number;
+  handler: RouteHandler;
+  request: Request;
+  text: string | null;
+  store: Store;
+}
+
+/**
+ * A dynamic relay is a program whose store is fed by the upstream. The feed
+ * runs before the handler of each request. It puts what the upstream answered
+ * into the store, or returns it as the behavior for this request.
+ */
+export type Feed = (fed: FedRequest) => Promise<Behavior>;
+
+/**
+ * When holodeck writes a `patch` behavior to the store. The proof of concept
+ * runs each option, to measure the decision. `write` is the selected option.
+ */
+export type PatchTiming = 'write' | 'before' | 'after';
+let PATCH_TIMING: PatchTiming = 'write';
+
+/** @internal */
+export function __setPatchTiming(timing: PatchTiming): void {
+  PATCH_TIMING = timing;
 }
 
 function describe(name: string | null): string {
@@ -425,7 +530,23 @@ interface RouteBehaviors {
   each: Behavior[] | null;
 }
 
-const BEHAVIOR_FIELDS = new Set(['error', 'id', 'patch']);
+const BEHAVIOR_FIELDS = new Set(['requestDelay', 'responseDelay', 'error', 'after', 'id', 'patch']);
+
+/** A request that reached the program: its route, its counter, and its behavior are fixed. */
+interface Arrival {
+  slot: ProgramSlot;
+  store: Store;
+  url: URL;
+  route: Route;
+  params: Record<string, string>;
+  text: string | null;
+  routeRequestNumber: number;
+  behavior: Behavior;
+}
+
+function sleep(milliseconds: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
 
 export class ProgramRun implements StartedProgram {
   declare readonly name: string | null;
@@ -436,8 +557,11 @@ export class ProgramRun implements StartedProgram {
   declare private store: Store | null;
   declare private booting: Promise<Store> | null;
   declare private queue: Promise<unknown>;
+  declare private arrivals: Promise<unknown>;
   declare private behaviors: Map<string, RouteBehaviors>;
   declare private routeCounts: Map<string, number>;
+  /** Per type: the highest id that `ctx.mintId` returned in this test. */
+  declare private minted: Map<string, number>;
 
   constructor(program: Program, definition: ProgramDefinition, test: TestEntry, feed: Feed | null = null) {
     this.name = program.name;
@@ -448,8 +572,10 @@ export class ProgramRun implements StartedProgram {
     this.store = null;
     this.booting = null;
     this.queue = Promise.resolve();
+    this.arrivals = Promise.resolve();
     this.behaviors = new Map();
     this.routeCounts = new Map();
+    this.minted = new Map();
   }
 
   /**
@@ -462,11 +588,42 @@ export class ProgramRun implements StartedProgram {
     return run;
   }
 
-  serve(slot: ProgramSlot): Promise<void> {
-    return this.enqueue(() => this.answer(slot));
+  /**
+   * Each request and each update arrives in the order the test issued it. An
+   * arrival fixes the route, the per-route counter, and the behavior. Then it
+   * puts the work in the queue: at once, or when its `requestDelay` ends. The
+   * next arrival does not wait for that work. The work is in an object, so
+   * that the arrival promise does not adopt it.
+   */
+  private arrive<T>(schedule: () => Promise<{ work: Promise<T> }>): Promise<T> {
+    const arrived = this.arrivals.then(schedule);
+    this.arrivals = arrived.catch(() => {});
+    return arrived.then(({ work }) => work);
+  }
+
+  serve(slot: ProgramSlot): Promise<(() => Promise<void>) | void> {
+    return this.arrive(async () => {
+      const arrival = await this.receive(slot);
+      const delay = arrival.behavior.requestDelay ?? 0;
+      const work =
+        delay > 0
+          ? sleep(delay).then(() => this.enqueue(() => this.respond(arrival)))
+          : this.enqueue(() => this.respond(arrival));
+      // the caller reads a failure from the promise that `arrive` returns
+      work.catch(() => {});
+      return { work };
+    });
   }
 
   update(update: () => Seed | SeedDocument): Promise<void> {
+    return this.arrive(() => {
+      const work = this.applyUpdate(update);
+      work.catch(() => {});
+      return Promise.resolve({ work });
+    });
+  }
+
+  private applyUpdate(update: () => Seed | SeedDocument): Promise<void> {
     return this.enqueue(async () => {
       const store = await this.boot();
       const value = update();
@@ -542,8 +699,17 @@ export class ProgramRun implements StartedProgram {
           for (const field of Object.keys(entry)) {
             if (!BEHAVIOR_FIELDS.has(field)) {
               throw new Error(
-                `Holodeck: ${describe(this.name)} sets the behavior "${field}" for ${method} ${normalized}. ` +
-                  `This proof of concept supports: ${[...BEHAVIOR_FIELDS].join(', ')}.`
+                `Holodeck: ${describe(this.name)} sets the behavior "${field}" for ${method} ${normalized}, and no such behavior exists. ` +
+                  `The behaviors are: ${[...BEHAVIOR_FIELDS].join(', ')}.`
+              );
+            }
+          }
+          for (const field of ['requestDelay', 'responseDelay'] as const) {
+            const value = entry[field];
+            if (value !== undefined && !(Number.isFinite(value) && value >= 0)) {
+              throw new Error(
+                `Holodeck: ${describe(this.name)} sets ${field} to ${String(value)} for ${method} ${normalized}. ` +
+                  `A delay is a number of milliseconds, 0 or more.`
               );
             }
           }
@@ -563,45 +729,54 @@ export class ProgramRun implements StartedProgram {
     define(map);
   }
 
-  private async answer(slot: ProgramSlot): Promise<void> {
+  private async receive(slot: ProgramSlot): Promise<Arrival> {
     const { method, key, number, request } = slot;
     const store = await this.boot();
     const url = new URL(request.url!, window.location.href);
     const routes = routesOf(this.definition.router);
-    const who = this.feed ? 'this relay' : describe(this.name);
 
     const matched = matchRoute(this.definition.router, method, url.pathname);
-    if (!matched) {
+    const route = matched?.route ?? null;
+    const params = matched?.params ?? {};
+
+    if (!route) {
       const known = routes.map((candidate) => `${candidate.method} ${candidate.pattern}`);
       throw new Error(
-        `Holodeck: ${who} has no route for ${method} ${key} (request #${number}). ` +
+        `Holodeck: ${this.who()} has no route for ${method} ${key} (request #${number}). ` +
           `Add the route to ${this.feed ? 'the Router' : "the program's Router"}, or declare an override for this request with ` +
           `${method}(this, '${key}', ...). ` +
           (known.length ? `The router defines: ${known.join(', ')}.` : `The router defines no route.`)
       );
     }
-    const { route, params } = matched;
 
     const text = request.body ?? null;
     if (text !== null && typeof text !== 'string') {
       throw new Error(
-        `Holodeck: ${who} cannot record ${method} ${key} (request #${number}), because the request body is not a string. ` +
+        `Holodeck: ${this.who()} cannot record ${method} ${key} (request #${number}), because the request body is not a string. ` +
           `Replay matches a fixture on the request text. Pass the body as a string, such as body: JSON.stringify(data).`
       );
     }
 
     const routeKey = `${method} ${route.pattern}`;
-    const label = `${method} ${url.pathname}${url.search}`;
     const routeRequestNumber = this.routeCounts.get(routeKey) ?? 0;
     this.routeCounts.set(routeKey, routeRequestNumber + 1);
+    const behaviors = this.behaviors.get(routeKey);
+    const behavior: Behavior = behaviors?.every ?? behaviors?.each?.[routeRequestNumber] ?? {};
+    return { slot, store, url, route, params, text, routeRequestNumber, behavior };
+  }
 
-    const handler = await loadHandler(route);
+  private async respond(arrival: Arrival): Promise<(() => Promise<void>) | void> {
+    const { slot, store, url, route, params, text, routeRequestNumber } = arrival;
+    const { method, key, number, request } = slot;
+    const routeKey = `${method} ${route.pattern}`;
+    const label = `${method} ${url.pathname}${url.search}`;
     const init: RequestInit = { method, headers: new Headers(request.headers) };
     if (text !== null && method !== 'GET' && method !== 'HEAD') {
       init.body = text;
     }
-    const sent = new Request(url, init);
 
+    const handler = await loadHandler(route);
+    const sent = new Request(url, init);
     await validateRequest(
       handler,
       routeKey,
@@ -610,10 +785,12 @@ export class ProgramRun implements StartedProgram {
       `Holodeck: the request ${label} failed its safety protocol${this.feed ? ' and was not sent to the upstream' : ', so nothing was recorded'}.`
     );
 
-    const behaviors = this.behaviors.get(routeKey);
+    // the upstream of a dynamic relay decides the behavior of the request
     const behavior: Behavior = this.feed
       ? await this.feed({ slot, routeKey, routeRequestNumber, handler, request: sent, text, store })
-      : (behaviors?.every ?? behaviors?.each?.[routeRequestNumber] ?? {});
+      : arrival.behavior;
+
+    const ctx = this.contextFor(store, route, params, url, text, routeRequestNumber, behavior);
 
     let result: HandlerResult;
     if (behavior.error) {
@@ -626,18 +803,24 @@ export class ProgramRun implements StartedProgram {
     } else {
       if (typeof handler.request !== 'function') {
         throw new Error(
-          `Holodeck: the route handler for ${routeKey} has no "request" function, so ${who} cannot answer ${label}. ` +
+          `Holodeck: the route handler for ${routeKey} has no "request" function, so ${this.who()} cannot answer ${label}. ` +
             `Add request(ctx, request) and return the response, such as request(ctx) { return { body: { data: ctx.find('user', ctx.params.id) } }; }.`
         );
       }
-      const ctx = this.contextFor(store, route, params, url, text, routeRequestNumber, behavior);
+      const { patch } = behavior;
+      if (patch && PATCH_TIMING === 'before') {
+        pushResources(store, patch);
+      }
       try {
-        result = await handler.request(ctx, sent);
+        result = await handler.request(ctx, new Request(url, init));
       } catch (e) {
-        throw new Error(
-          `Holodeck: the route handler for ${routeKey} in ${who} threw while recording request #${number}. ${(e as Error).message}`,
-          { cause: e }
-        );
+        // The error keeps its own stack, so that the report shows the line of the handler.
+        const prefix = `Holodeck: the route handler for ${routeKey} in ${this.who()} threw while recording request #${number}. `;
+        if (e instanceof Error) {
+          e.message = `${prefix}${e.message}`;
+          throw e;
+        }
+        throw new Error(`${prefix}${String(e)}`, { cause: e });
       }
       if (
         !result ||
@@ -647,10 +830,15 @@ export class ProgramRun implements StartedProgram {
         (result.body !== null && typeof result.body !== 'object')
       ) {
         throw new Error(
-          `Holodeck: the route handler for ${routeKey} in ${who} must return an object with a "body", ` +
+          `Holodeck: the route handler for ${routeKey} in ${this.who()} must return an object with a "body", ` +
             `such as return { body: { data: ctx.find('user', ctx.params.id) } }. Use body: null for a response with no content.`
         );
       }
+    }
+
+    // The store holds what the upstream answered, whatever the handler wrote.
+    if (behavior.patch && !behavior.error && PATCH_TIMING !== 'before') {
+      pushResources(store, behavior.patch);
     }
 
     const hasBody = result.body !== null;
@@ -683,6 +871,11 @@ export class ProgramRun implements StartedProgram {
       }
     }
 
+    // The mock server waits for the sum when it sends the fixture, in both
+    // modes. The browser waits only for `requestDelay`, and only while
+    // recording, because that wait decides what the route handler sees.
+    const delay = (behavior.requestDelay ?? 0) + (behavior.responseDelay ?? 0);
+
     await recordFixture(this.test, number, {
       status,
       statusText: result.statusText ?? STATUS_TEXT_FOR.get(status) ?? '',
@@ -692,7 +885,27 @@ export class ProgramRun implements StartedProgram {
       url: key,
       response: result.body,
       ...(this.feed ? { source: 'relay' as const } : this.name === null ? {} : { program: this.name }),
+      ...(delay > 0 ? { delay } : {}),
     });
+
+    const { after } = behavior;
+    if (after) {
+      return () =>
+        this.enqueue(async () => {
+          try {
+            await after(ctx, new Request(url, init));
+          } catch (e) {
+            throw new Error(
+              `Holodeck: the "after" behavior for ${routeKey} in ${describe(this.name)} threw after request #${number}. ${(e as Error).message}`,
+              { cause: e }
+            );
+          }
+        });
+    }
+  }
+
+  private who(): string {
+    return this.feed ? 'this relay' : describe(this.name);
   }
 
   private contextFor(
@@ -712,23 +925,68 @@ export class ProgramRun implements StartedProgram {
         body = null;
       }
     }
+    const routeKey = `${route.method} ${route.pattern}`;
+    // the ids that a capture took from the upstream, in the order of the `mintId` calls
+    const scriptedIds = behavior.id === undefined ? [] : Array.isArray(behavior.id) ? [...behavior.id] : [behavior.id];
     return {
       store,
-      params: Object.freeze(params),
+      // A wrong name gives `undefined`, and a handler that reads it records a wrong fixture with no error.
+      params: new Proxy(Object.freeze(params), {
+        get(target, name, receiver) {
+          // `JSON.stringify` reads `toJSON`, and `await` reads `then`.
+          if (typeof name === 'string' && !(name in target) && name !== 'toJSON' && name !== 'then') {
+            const names = Object.keys(target);
+            throw new Error(
+              `Holodeck: the route ${routeKey} has no param "${name}". ` +
+                (names.length ? `Its params are: ${names.join(', ')}.` : `Its pattern has no params.`)
+            );
+          }
+          return Reflect.get(target, name, receiver) as unknown;
+        },
+      }),
       query: url.searchParams,
       body,
       route: route.pattern,
       routeRequestNumber,
+      bodyResource: () => {
+        const data = body && typeof body === 'object' && 'data' in body ? body.data : undefined;
+        if (
+          !data ||
+          typeof data !== 'object' ||
+          Array.isArray(data) ||
+          typeof (data as BodyResource).type !== 'string'
+        ) {
+          throw new Error(
+            `Holodeck: ctx.bodyResource() needs a request body with one resource object in "data". ` +
+              `The body of this ${route.method} request is ${text === null ? 'empty' : text}. ` +
+              `Send a body such as {"data":{"type":"user","attributes":{}}}, or read ctx.body for another shape.`
+          );
+        }
+        return clone(data as BodyResource);
+      },
       find: (type, id) => findResource(store, type, id),
       findAll: (type) => findAllResources(store, type),
-      push: (resources) => pushResources(store, Array.isArray(resources) ? resources : [resources]),
-      remove: (type, id) => removeResource(store, type, id),
-      desiredId: () => behavior.id ?? null,
-      desiredPatch: () => (behavior.patch ? clone(behavior.patch) : null),
-      commitDesiredPatch: () => {
-        if (behavior.patch) {
+      push: (resources) => {
+        pushResources(store, Array.isArray(resources) ? resources : [resources]);
+        if (behavior.patch && PATCH_TIMING === 'write') {
           pushResources(store, behavior.patch);
         }
+      },
+      remove: (type, id) => removeResource(store, type, id),
+      mintId: (type) => {
+        const scripted = scriptedIds.shift();
+        if (scripted !== undefined) {
+          return scripted;
+        }
+        let highest = this.minted.get(type) ?? 0;
+        for (const resource of findAllResources(store, type)) {
+          const value = Number(resource.id);
+          if (Number.isInteger(value) && value > highest) {
+            highest = value;
+          }
+        }
+        this.minted.set(type, highest + 1);
+        return String(highest + 1);
       },
     };
   }
@@ -797,6 +1055,7 @@ export function pushResources(store: Store, resources: SeedResource[]): void {
           `Use the shape { type: 'user', id: '1', attributes: { ... } }.`
       );
     }
+    checkType(store, resource.type, 'a program resource');
     const key = `${resource.type}:${resource.id}`;
     merged.set(key, mergeResource(merged.get(key) ?? findResource(store, resource.type, resource.id), resource));
   }
@@ -827,7 +1086,28 @@ export function pushResources(store: Store, resources: SeedResource[]): void {
   (store.push as (document: { data: object[]; included: object[] }) => unknown)({ data: [], included: data });
 }
 
+/**
+ * A type that the program store has no schema for is a typing error, such as 'users' for 'user'.
+ * Without this check a read gives `null`, and the route handler records a response with no data.
+ */
+function checkType(store: Store, type: unknown, caller: string): void {
+  if (typeof type !== 'string' || !store.schema.hasResource({ type })) {
+    throw new Error(
+      `Holodeck: ${caller} names the resource type ${JSON.stringify(type)}, and the program store has no schema for it. ` +
+        `The types are: ${[...store.schema.resourceTypes()].join(', ')}.`
+    );
+  }
+}
+
+function checkId(id: unknown, caller: string): void {
+  if (typeof id !== 'string' || id === '') {
+    throw new Error(`Holodeck: ${caller} needs the id as a string. Received ${JSON.stringify(id)}.`);
+  }
+}
+
 export function findResource(store: Store, type: string, id: string): SeedResource | null {
+  checkType(store, type, 'ctx.find()');
+  checkId(id, 'ctx.find()');
   const key = keyFor(store, type, id);
   if (!key) {
     return null;
@@ -837,6 +1117,7 @@ export function findResource(store: Store, type: string, id: string): SeedResour
 }
 
 function findAllResources(store: Store, type: string): SeedResource[] {
+  checkType(store, type, 'ctx.findAll()');
   const resources: SeedResource[] = [];
   for (const record of store.peekAll(type)) {
     const cached: CachedResource | null = store.cache.peekRemoteState(recordIdentifierFor(record));
@@ -848,6 +1129,8 @@ function findAllResources(store: Store, type: string): SeedResource[] {
 }
 
 function removeResource(store: Store, type: string, id: string): void {
+  checkType(store, type, 'ctx.remove()');
+  checkId(id, 'ctx.remove()');
   const key = keyFor(store, type, id);
   if (key) {
     // A remote deletion: the cache also removes each reference to the resource.

@@ -1,6 +1,6 @@
 import type { RouteHandler } from '@warp-drive/holodeck/program';
 
-export const GET: RouteHandler = {
+export const GET: RouteHandler<'/api/pet/:id'> = {
   request(ctx) {
     const pet = ctx.find('pet', ctx.params.id);
     if (!pet) {
@@ -10,9 +10,10 @@ export const GET: RouteHandler = {
   },
 };
 
-export const DELETE: RouteHandler = {
+export const CREATE: RouteHandler = {
   request(ctx) {
-    ctx.remove('pet', ctx.params.id);
-    return { body: null };
+    const id = ctx.mintId('pet');
+    ctx.push({ ...ctx.bodyResource(), id });
+    return { body: { data: ctx.find('pet', id) } };
   },
 };

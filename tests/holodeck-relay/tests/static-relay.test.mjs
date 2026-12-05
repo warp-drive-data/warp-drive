@@ -318,7 +318,10 @@ describe('guards', () => {
   });
 
   test('a route whose handler has no response schema fails the same way', async () => {
-    const bare = new Router((r) => r.GET('/api/users/:id', () => ({})));
+    // a route handler of a program, with no protocols yet
+    const bare = new Router((r) =>
+      r.GET('/api/users/:id', () => ({ request: (ctx) => ({ body: { data: ctx.find('user', ctx.params.id) } }) }))
+    );
     await assert.rejects(record(world, 'unguarded', { router: bare }, [{ url: '/api/users/1' }]), {
       message:
         'Holodeck: GET /api/users/1 has no safety protocol in this relay, so nothing was sent to the upstream. Add `protocols` with a `response` schema to the route handler for GET /api/users/:id, or pass `allowUnguarded: true` to startRelay.',

@@ -73,10 +73,8 @@ export const handlers = {
   create: {
     request(ctx) {
       calls.request++;
-      const id = ctx.desiredId() ?? '900';
-      ctx.push({ type: 'user', id, attributes: ctx.body.data.attributes });
-      // what the real API added to the new user
-      ctx.commitDesiredPatch();
+      const id = ctx.mintId('user');
+      ctx.push({ type: 'user', id, attributes: ctx.bodyResource().attributes });
       return { body: { data: ctx.find('user', id) } };
     },
     protocols: protocol({ request: newUser, response: userDocument, sanitize: sanitizeUser }),
@@ -85,8 +83,7 @@ export const handlers = {
   update: {
     request(ctx) {
       calls.request++;
-      ctx.push({ type: 'user', id: ctx.params.id, attributes: ctx.body.data.attributes });
-      ctx.commitDesiredPatch();
+      ctx.push({ type: 'user', id: ctx.params.id, attributes: ctx.bodyResource().attributes });
       return { body: { data: ctx.find('user', ctx.params.id) } };
     },
     protocols: protocol({ request: userChanges, response: userDocument, sanitize: sanitizeUser }),

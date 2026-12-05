@@ -131,7 +131,9 @@ ${table(
 
 What a schema does to a body that a route handler built. The handler returns a user with a
 \`relationships\` member that the schema does not list. This table calls each schema directly. It
-simulates the program path, because this branch has no program runtime.
+shows the output value only. On the program runtime, the test "\`sanitize\` does not run, and the
+output of the schema does not replace the handler body" in \`tests/dynamic-relay.test.mjs\` proves
+the selected rule.
 
 ${table(['Schema', 'Valid', '`relationships` in the output value', '`email` in the output value'], programRows)}
 `);
@@ -571,6 +573,200 @@ ${table(
   ['Option', 'Requests that pass', 'Requests the upstream received', 'Committed fixtures unchanged', 'Error the developer sees'],
   rows
 )}
+`);
+}
+
+// ---------------------------------------------------------------------------
+// Decision 7. The \`id\` and \`patch\` behaviors.
+// ---------------------------------------------------------------------------
+{
+  const v = await import('valibot');
+  const { createStore } = await import('../harness/store.mjs');
+  const user = v.object({
+    type: v.literal('user'),
+    id: v.string(),
+    attributes: v.object({ firstName: v.string(), lastName: v.string(), email: v.string() }),
+  });
+  const fake = (resource) => {
+    resource.attributes.email = `user-${resource.id}@example.com`;
+  };
+  const one = protocol({
+    response: v.object({ data: user }),
+    sanitize(body) {
+      fake(body.data);
+      return body;
+    },
+  });
+  const many = protocol({
+    response: v.object({ data: v.array(user) }),
+    sanitize(body) {
+      body.data.forEach(fake);
+      return body;
+    },
+  });
+  const conflict = v.object({ errors: v.array(v.object({ status: v.string(), title: v.string() })) });
+
+  // route handlers as a hand-written program has them: no line knows about a capture
+  const routes = (refuseExisting) =>
+    new Router((r) => {
+      r.GET('/api/users/:id', {
+        request: (ctx) => ({ body: { data: ctx.find('user', ctx.params.id) } }),
+        protocols: one,
+      });
+      r.POST('/api/users', {
+        request(ctx) {
+          const id = ctx.mintId('user');
+          if (refuseExisting && ctx.find('user', id)) {
+            return { status: 409, body: { errors: [{ status: '409', title: 'Conflict' }] } };
+          }
+          ctx.push({ type: 'user', id, attributes: ctx.bodyResource().attributes });
+          return { body: { data: ctx.find('user', id) } };
+        },
+        protocols: { created: one, refused: protocol({ response: conflict }) },
+        responseProtocol: (request, response) => (response.status === 409 ? 'refused' : 'created'),
+      });
+      r.POST('/api/users/bulk', {
+        request(ctx) {
+          const ids = ctx.body.data.map((resource) => {
+            const id = ctx.mintId('user');
+            ctx.push({ type: 'user', id, attributes: resource.attributes });
+            return id;
+          });
+          return { body: { data: ids.map((id) => ctx.find('user', id)) } };
+        },
+        protocols: many,
+      });
+      r.PATCH('/api/users/:id', {
+        request(ctx) {
+          ctx.push({ type: 'user', id: ctx.params.id, attributes: ctx.bodyResource().attributes });
+          return { body: { data: ctx.find('user', ctx.params.id) } };
+        },
+        protocols: one,
+      });
+    });
+
+  /** Captures the requests against a new upstream. Returns the body that the last request recorded. */
+  async function lastAnswer(requests, { refuseExisting = false, experiment = {} } = {}) {
+    const world = await startWorld({ allowMutations: true });
+    removeFixtures('experiment-behaviors');
+    const t = createTest(world.holodeck, 'experiment-behaviors');
+    startRelay(t.context, {
+      router: routes(refuseExisting),
+      capture: { name: 'experiment-behaviors', store: createStore },
+      __experiment: experiment,
+    });
+    let answer;
+    try {
+      for (const request of requests) {
+        try {
+          answer = (await t.request(request)).content;
+        } catch (e) {
+          answer = e.content ?? { error: firstLine(e.message) };
+        }
+      }
+    } finally {
+      t.end();
+      await world.close();
+    }
+    removeFixtures('experiment-behaviors');
+    return answer;
+  }
+
+  const post = (body) => ({ url: '/api/users', method: 'POST', body: JSON.stringify(body) });
+  const rey = { data: { type: 'user', attributes: { firstName: 'Rey', lastName: 'Skybarker' } } };
+  const SCENARIOS = [
+    {
+      label: 'A create. The upstream adds `email` to the new user',
+      requests: [{ url: '/api/users/1' }, { url: '/api/users/2' }, post(rey)],
+      same: (answer) => answer?.data?.id === '3' && answer.data.attributes.email === 'user-3@example.com',
+    },
+    {
+      label: 'An update. The upstream removes the spaces around `firstName`',
+      requests: [
+        { url: '/api/users/2' },
+        {
+          url: '/api/users/2',
+          method: 'PATCH',
+          body: JSON.stringify({ data: { type: 'user', id: '2', attributes: { firstName: '  Wes  ' } } }),
+        },
+      ],
+      same: (answer) => answer?.data?.attributes.firstName === 'Wes',
+    },
+    {
+      label: 'A create. The route handler answers 409 when the new id exists',
+      requests: [{ url: '/api/users/1' }, { url: '/api/users/2' }, post(rey)],
+      options: { refuseExisting: true },
+      same: (answer) => answer?.data?.id === '3',
+    },
+  ];
+  const TIMINGS = [
+    ['write', 'A. After each write of the handler, and when the handler returns'],
+    ['before', 'B. Before the handler runs'],
+    ['after', 'C. After the handler returns'],
+  ];
+  const timingRows = [];
+  for (const [timing, label] of TIMINGS) {
+    program.__setPatchTiming(timing);
+    const row = [label];
+    for (const scenario of SCENARIOS) {
+      row.push(mark(scenario.same(await lastAnswer(scenario.requests, scenario.options))));
+    }
+    timingRows.push(row);
+  }
+  program.__setPatchTiming('write');
+
+  const bulk = {
+    url: '/api/users/bulk',
+    method: 'POST',
+    body: JSON.stringify({
+      data: [
+        { type: 'user', attributes: { firstName: 'Rey', lastName: 'Skybarker' } },
+        { type: 'user', attributes: { firstName: 'Leia', lastName: 'Skybarker' } },
+      ],
+    }),
+  };
+  const idRows = [];
+  for (const [captureIds, label] of [
+    ['all', 'A. The id of each new resource, in the order of the answer'],
+    ['single', 'B. An id only when the answer creates one resource'],
+  ]) {
+    // the test reads user 1 only, so the capture store does not hold user 2
+    const answer = await lastAnswer([{ url: '/api/users/1' }, bulk], { experiment: { captureIds } });
+    const ids = answer.data?.map((resource) => resource.id).join(', ');
+    const { behaviors } = JSON.parse(
+      fs.readFileSync(new URL('../holodeck/generated/experiment-behaviors.json', import.meta.url), 'utf8')
+    );
+    idRows.push([
+      label,
+      `\`${JSON.stringify(behaviors[0].each[0].id ?? null)}\``,
+      ids ?? `none: \`${answer.error}\``,
+      mark(ids === '3, 4'),
+    ]);
+  }
+  fs.rmSync(new URL('../holodeck/generated/experiment-behaviors.json', import.meta.url), { force: true });
+
+  sections.push(`## Decision 7. The \`id\` and \`patch\` behaviors
+
+The HoloPrograms RFC reserves these two behaviors for this RFC. A route handler assigns an id with
+\`ctx.mintId(type)\`. The route handlers of this experiment are written as a hand-written program has
+them: no line knows about a capture.
+
+### When holodeck writes the patch to the store
+
+A dynamic relay captures a mutation. The patch holds what the answer of the upstream adds to the
+stored resources. Each cell shows if the response that the route handler builds is the same as the
+sanitized answer of the upstream.
+
+${table(['The patch is written', ...SCENARIOS.map((scenario) => scenario.label)], timingRows)}
+
+### Which ids a capture takes
+
+The test reads user 1, then creates two users in one request. The upstream gives them the ids 3 and
+4. The capture store holds user 1 only, so \`ctx.mintId('user')\` gives 2 and 3 when no id is scripted.
+The route handler then creates the users 2 and 3 from the request body, and the patch adds the users
+3 and 4.
+
+${table(['The capture takes', '\`id\` behavior of the request', 'Ids in the recorded response', 'Same as the upstream'], idRows)}
 `);
 }
 

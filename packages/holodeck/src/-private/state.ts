@@ -22,8 +22,12 @@ export interface StartedProgram {
   readonly name: string | null;
   /** What the missing-fixture hint calls it, when it is not a program. A relay sets "a relay". */
   readonly label?: string;
-  /** Answers the request and writes its fixture. Runs only while recording. */
-  serve(slot: ProgramSlot): Promise<void>;
+  /**
+   * Answers the request and writes its fixture. Runs only while recording.
+   * Resolves with a function to call when the forwarded request settles, if
+   * the program has work to do at that time.
+   */
+  serve(slot: ProgramSlot): Promise<(() => Promise<void>) | void>;
 }
 
 export type CountsByMethod = Record<string, Record<string, number>>;
@@ -40,6 +44,9 @@ export interface TestEntry {
 export const TEST_IDS: WeakMap<object, TestEntry> = new WeakMap<object, TestEntry>();
 
 export const config: { host: string } = { host: '/' };
+
+/** Set when the suite creates a program, so that an error can mention programs only where they are in use. */
+export const usage: { programs: boolean } = { programs: false };
 
 /**
  * A mock names its URL relative to the mock server (`users/1`). A request
@@ -72,6 +79,8 @@ export interface FixturePayload {
   program?: string;
   /** Set when the response holds data from the upstream of a relay. */
   source?: 'relay';
+  /** Milliseconds the mock server waits before it sends the fixture. Absent for no wait. */
+  delay?: number;
 }
 
 /**

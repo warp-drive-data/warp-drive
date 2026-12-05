@@ -45,6 +45,11 @@ async function replayRequest(context, cacheKey) {
     );
   }
 
+  // A fixture can carry a delay, which a mock or a program behavior sets.
+  if (metaJson.delay > 0) {
+    await new Promise((resolve) => setTimeout(resolve, metaJson.delay));
+  }
+
   try {
     const bodyPath = `${cacheKey}.body.br`;
     // Hand `new Response()` a web stream explicitly. Undici treats a Node
@@ -185,7 +190,7 @@ function createTestHandler(projectRoot, relay) {
 
       if (req.method === 'POST' && niceUrl === '__record') {
         const payload = await req.json();
-        const { url, method, status, statusText, body, response, source, program } = payload;
+        const { url, method, status, statusText, body, response, source, program, delay } = payload;
         let { headers } = payload;
 
         if (source !== undefined && source !== 'relay') {
@@ -261,8 +266,8 @@ function createTestHandler(projectRoot, relay) {
 
         fs.writeFileSync(
           `${cacheKey}.meta.json`,
-          // `program` and `source` are written only when a program or a relay
-          // answered the request, so that a fixture a mock recorded keeps its bytes
+          // `program`, `source`, and `delay` are written only when set, so that a fixture
+          // without them keeps its bytes
           JSON.stringify({
             url,
             status,
@@ -272,6 +277,7 @@ function createTestHandler(projectRoot, relay) {
             requestBody: body,
             ...(program ? { program } : {}),
             ...(source ? { source } : {}),
+            ...(delay > 0 ? { delay } : {}),
           })
         );
         fs.writeFileSync(`${cacheKey}.body.br`, compressedResponse);

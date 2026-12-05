@@ -70,6 +70,12 @@ export interface RelayExperiment {
    */
   noRelay?: 'replay' | 'fail';
   /**
+   * Which ids a capture takes from an answer that creates several resources.
+   * - `all`: the id of each new resource, in the order of the answer. (selected)
+   * - `single`: no id, as the vision wrote it. The patch holds the new resources.
+   */
+  captureIds?: 'all' | 'single';
+  /**
    * Where a capture goes.
    * - `json`: one JSON file that `fromCapture` loads. (selected)
    * - `module`: one generated TypeScript module.
@@ -545,7 +551,7 @@ function startCapture(test: TestEntry, options: RelayOptions, capture: CaptureOp
         // The first mutation closes the seed, before the mutation applies.
         seed ??= read(store);
         // From here on, the upstream changes the program through behaviors:
-        // what the answer adds to the store is a patch, and one new resource gives an id.
+        // what the answer adds to the store is a patch, and each new resource gives an id.
         const created: SeedResource[] = [];
         const patch: Seed = [];
         for (const resource of resources) {
@@ -558,8 +564,11 @@ function startCapture(test: TestEntry, options: RelayOptions, capture: CaptureOp
             created.push(resource);
           }
         }
+        // the ids that the upstream gave, for the `mintId` calls of the handler
         if (created.length === 1) {
           behavior.id = created[0].id;
+        } else if (created.length > 1 && experiment.captureIds !== 'single') {
+          behavior.id = created.map((resource) => resource.id);
         }
         if (patch.length) {
           behavior.patch = patch;

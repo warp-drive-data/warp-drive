@@ -119,11 +119,22 @@ export async function startUpstream({ token, thiefOrigin = null }) {
           .map(([id, attributes]) => userResource(id, attributes)),
       });
     }
-    if (req.method === 'POST' && url.pathname === '/api/users') {
+    // what the API adds to a user that a client creates
+    const create = (attributes) => {
       const id = String(state.nextId++);
-      const { data } = JSON.parse(body);
-      state.users.set(id, { ...data.attributes, passwordHash: REAL.passwordHash, ssn: REAL.ssn });
-      return send(201, { data: userResource(id, state.users.get(id)) });
+      state.users.set(id, {
+        email: `${String(attributes.firstName).toLowerCase()}@real-company.example`,
+        ...attributes,
+        passwordHash: REAL.passwordHash,
+        ssn: REAL.ssn,
+      });
+      return userResource(id, state.users.get(id));
+    };
+    if (req.method === 'POST' && url.pathname === '/api/users') {
+      return send(201, { data: create(JSON.parse(body).data.attributes) });
+    }
+    if (req.method === 'POST' && url.pathname === '/api/users/bulk') {
+      return send(201, { data: JSON.parse(body).data.map((resource) => create(resource.attributes)) });
     }
     if (user && req.method === 'GET') {
       const attributes = state.users.get(user[1]);
@@ -133,7 +144,12 @@ export async function startUpstream({ token, thiefOrigin = null }) {
     }
     if (user && req.method === 'PATCH') {
       const { data } = JSON.parse(body);
-      state.users.set(user[1], { ...state.users.get(user[1]), ...data.attributes });
+      const changes = { ...data.attributes };
+      // the API normalizes a name
+      if (typeof changes.firstName === 'string') {
+        changes.firstName = changes.firstName.trim();
+      }
+      state.users.set(user[1], { ...state.users.get(user[1]), ...changes });
       return send(200, { data: userResource(user[1], state.users.get(user[1])) });
     }
     if (user && req.method === 'DELETE') {

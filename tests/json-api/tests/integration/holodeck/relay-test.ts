@@ -46,10 +46,8 @@ const readUser: RouteHandler = {
 
 const createUser: RouteHandler = {
   request(ctx) {
-    const id = ctx.desiredId() ?? 'new';
-    const { data } = ctx.body as UserDocument;
-    ctx.push({ type: 'user', id, attributes: data.attributes });
-    ctx.commitDesiredPatch();
+    const id = ctx.mintId('user');
+    ctx.push({ type: 'user', id, attributes: ctx.bodyResource().attributes });
     return { body: { data: ctx.find('user', id) } };
   },
   protocols: { response: userDocument },

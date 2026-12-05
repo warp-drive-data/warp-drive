@@ -39,7 +39,9 @@ route has no `sanitize` function, so each row shows what the schema alone does.
 
 What a schema does to a body that a route handler built. The handler returns a user with a
 `relationships` member that the schema does not list. This table calls each schema directly. It
-simulates the program path, because this branch has no program runtime.
+shows the output value only. On the program runtime, the test "`sanitize` does not run, and the
+output of the schema does not replace the handler body" in `tests/dynamic-relay.test.mjs` proves
+the selected rule.
 
 | Schema | Valid | `relationships` in the output value | `email` in the output value |
 | --- | --- | --- | --- |
@@ -200,3 +202,33 @@ runs the suite.
 | --- | --- | --- | --- | --- |
 | A. Each relayed request fails | 0 of 2 | 0 | yes | `Holodeck: This test started a relay, but the server was launched without `relay`. Add `relay: { target, headers }` to launchProgram.` |
 | B. The test reads its committed fixtures | 2 of 2 | 0 | yes | none |
+
+## Decision 7. The `id` and `patch` behaviors
+
+The HoloPrograms RFC reserves these two behaviors for this RFC. A route handler assigns an id with
+`ctx.mintId(type)`. The route handlers of this experiment are written as a hand-written program has
+them: no line knows about a capture.
+
+### When holodeck writes the patch to the store
+
+A dynamic relay captures a mutation. The patch holds what the answer of the upstream adds to the
+stored resources. Each cell shows if the response that the route handler builds is the same as the
+sanitized answer of the upstream.
+
+| The patch is written | A create. The upstream adds `email` to the new user | An update. The upstream removes the spaces around `firstName` | A create. The route handler answers 409 when the new id exists |
+| --- | --- | --- | --- |
+| A. After each write of the handler, and when the handler returns | yes | yes | yes |
+| B. Before the handler runs | yes | no | no |
+| C. After the handler returns | no | no | no |
+
+### Which ids a capture takes
+
+The test reads user 1, then creates two users in one request. The upstream gives them the ids 3 and
+4. The capture store holds user 1 only, so `ctx.mintId('user')` gives 2 and 3 when no id is scripted.
+The route handler then creates the users 2 and 3 from the request body, and the patch adds the users
+3 and 4.
+
+| The capture takes | `id` behavior of the request | Ids in the recorded response | Same as the upstream |
+| --- | --- | --- | --- |
+| A. The id of each new resource, in the order of the answer | `["3","4"]` | 3, 4 | yes |
+| B. An id only when the answer creates one resource | `null` | none: `Holodeck: the response of the route handler for POST /api/users/bulk to POST /api/users/bulk (status 201) failed its safety protocol and was not recorded.` | no |
