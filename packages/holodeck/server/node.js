@@ -62,7 +62,7 @@ async function replayRequest(context, cacheKey) {
     // A response with one of these statuses has no body, and `new Response()`
     // throws when it is given one, even an empty string.
     const hasNoBody = NULL_BODY_STATUS.has(metaJson.status);
-    const bodyInit = hasNoBody ? null : metaJson.status < 500 ? Readable.toWeb(fs.createReadStream(bodyPath)) : '';
+    const bodyInit = hasNoBody ? null : Readable.toWeb(fs.createReadStream(bodyPath));
 
     const headers = new Headers(metaJson.headers || {});
     if (hasNoBody) {

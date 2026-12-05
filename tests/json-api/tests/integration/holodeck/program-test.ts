@@ -780,6 +780,27 @@ module('Integration | holodeck | programs', function () {
     assert.equal(third.content.data.attributes?.firstName, 'Three', 'a request after the last entry has no behavior');
   });
 
+  test('an error behavior with status 503 and a body records and replays', async function (assert) {
+    const unavailable = { errors: [{ status: '503', title: 'Service Unavailable', detail: 'The API is down.' }] };
+    const program = createProgram({
+      name: 'down',
+      store: () => createStore(),
+      seed: () => seed,
+      router,
+      behaviors: (r) => {
+        r.GET('/api/user/:id', { error: { status: 503, body: unavailable } });
+      },
+    });
+    startProgram(this, program);
+
+    const failure: (Error & { status?: number; content?: unknown }) | null = await failureOf(
+      getUser(setupManager(this), '1')
+    );
+
+    assert.equal(failure?.status, 503, 'the request gets the error status');
+    assert.deepEqual(failure?.content, unavailable, 'the request gets the error body');
+  });
+
   test('a request before startProgram fails with a hint, while the suite records', async function (assert) {
     const error = await failureOf(setupManager(this).request({ url: urlFor('api/user/1'), method: 'GET' }));
 
