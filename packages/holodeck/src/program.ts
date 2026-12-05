@@ -5,6 +5,7 @@
  */
 import type { Store } from '@warp-drive/core';
 import { recordIdentifierFor } from '@warp-drive/core';
+import type { ResourceKey } from '@warp-drive/core/types/identifier';
 import type { ObjectValue } from '@warp-drive/core/types/json/raw';
 
 import { getIsRecording } from '.';
@@ -153,6 +154,11 @@ export interface ProgramContext<P extends string = string> {
   bodyResource(): BodyResource;
   find(type: string, id: string): SeedResource | null;
   findAll(type: string): SeedResource[];
+  /**
+   * The resources that one relationship of a resource points to, in the order of the relationship. A to-one
+   * relationship gives an array with one resource, or an empty array.
+   */
+  findRelated(type: string, id: string, relationship: string): SeedResource[];
   push(resources: SeedResource | Seed): void;
   remove(type: string, id: string): void;
   /** The id for a resource that the route handler creates: one more than the highest numeric id of the type. */
@@ -831,7 +837,8 @@ export class ProgramRun implements StartedProgram {
       ) {
         throw new Error(
           `Holodeck: the route handler for ${routeKey} in ${this.who()} must return an object with a "body", ` +
-            `such as return { body: { data: ctx.find('user', ctx.params.id) } }. Use body: null for a response with no content.`
+            `such as return { body: { data: resource } }. Use body: null for a response with no content. ` +
+            `Holodeck then records status 204 for a POST, PUT, PATCH, or DELETE.`
         );
       }
     }
@@ -966,6 +973,7 @@ export class ProgramRun implements StartedProgram {
       },
       find: (type, id) => findResource(store, type, id),
       findAll: (type) => findAllResources(store, type),
+      findRelated: (type, id, relationship) => findRelatedResources(store, type, id, relationship),
       push: (resources) => {
         pushResources(store, Array.isArray(resources) ? resources : [resources]);
         if (behavior.patch && PATCH_TIMING === 'write') {
@@ -1128,6 +1136,35 @@ function findAllResources(store: Store, type: string): SeedResource[] {
   return resources;
 }
 
+const RELATIONSHIP_KINDS = new Set<string>(['belongsTo', 'hasMany', 'resource', 'collection']);
+
+function findRelatedResources(store: Store, type: string, id: string, name: string): SeedResource[] {
+  checkType(store, type, 'ctx.findRelated()');
+  checkId(id, 'ctx.findRelated()');
+  const names: string[] = [];
+  for (const [field, schema] of store.schema.fields({ type })) {
+    if (RELATIONSHIP_KINDS.has(schema.kind)) {
+      names.push(field);
+    }
+  }
+  if (!names.includes(name)) {
+    throw new Error(
+      `Holodeck: ctx.findRelated() names the relationship ${JSON.stringify(name)}, and the schema of "${type}" has no such relationship. ` +
+        (names.length ? `Its relationships are: ${names.join(', ')}.` : `It has no relationships.`)
+    );
+  }
+  const data = findResource(store, type, id)?.relationships?.[name]?.data;
+  const identifiers = Array.isArray(data) ? data : data ? [data] : [];
+  const related: SeedResource[] = [];
+  for (const identifier of identifiers) {
+    const resource = findResource(store, identifier.type, identifier.id);
+    if (resource) {
+      related.push(resource);
+    }
+  }
+  return related;
+}
+
 function removeResource(store: Store, type: string, id: string): void {
   checkType(store, type, 'ctx.remove()');
   checkId(id, 'ctx.remove()');
@@ -1136,6 +1173,106 @@ function removeResource(store: Store, type: string, id: string): void {
     // A remote deletion: the cache also removes each reference to the resource.
     store.cache.patch({ op: 'remove', record: key } as Parameters<Store['cache']['patch']>[0]);
   }
+}
+
+/**
+ * PROOF OF CONCEPT ONLY. This reads a private member of the store.
+ *
+ * The store has no public API that lists each resource of its cache. `store.peekAll(type)` does not list a record
+ * that `store.createRecord` made, if the schema of the type is not a legacy schema. `JSONAPICache.dump()` throws
+ * "Not Implemented". The RFC asks for `dump()` in core before `serializeCache` ships.
+ */
+function resourceKeysOf(store: Store, type: string): ResourceKey[] {
+  const { _cache } = store.cacheKeyManager as unknown as {
+    _cache: { resourcesByType: Record<string, { lid: Map<string, ResourceKey> } | undefined> };
+  };
+  return Array.from(_cache.resourcesByType[type]?.lid.values() ?? []);
+}
+
+/**
+ * @summary The options of `serializeCache`.
+ * @public
+ */
+export interface SerializeCacheOptions {
+  /**
+   * Gives the id for a resource that has none. `ordinal` counts the resources of the type that have no id, from 1,
+   * in the order the store lists them. The default gives `<type>-<ordinal>`.
+   */
+  mintId?: (type: string, ordinal: number) => string;
+}
+
+/**
+ * Turns the content of a store into a seed. A seed can then come from `store.createRecord` calls, with records
+ * that have no id and relationships between them.
+ *
+ * ```ts
+ * export async function loadUsersAndPets(): Promise<Seed> {
+ *   const store = createStore();
+ *   const rey = store.createRecord('pet', { id: '1', name: 'Rey' });
+ *   const pixel = store.createRecord('pet', { name: 'Pixel' });
+ *   store.createRecord('user', { id: '1', firstName: 'Chris', pets: [rey, pixel] });
+ *   return serializeCache(store);
+ * }
+ * ```
+ *
+ * @summary Turns the content of a store into a seed, and gives an id to each resource that has none.
+ * @public
+ */
+export function serializeCache(store: Store, options: SerializeCacheOptions = {}): Promise<Seed> {
+  const mint = options.mintId ?? ((type: string, ordinal: number) => `${type}-${ordinal}`);
+  const ids = new Map<string, string>();
+  const ordinals = new Map<string, number>();
+  const found: { id: string; cached: CachedResource }[] = [];
+
+  // Pass one: list each resource, and give an id to each one that has none.
+  for (const type of store.schema.resourceTypes()) {
+    for (const key of resourceKeysOf(store, type)) {
+      if (store.cache.isEmpty(key) || store.cache.isDeleted(key)) {
+        continue;
+      }
+      const cached: CachedResource | null = store.cache.peek(key);
+      if (!cached) {
+        continue;
+      }
+      let id = key.id;
+      if (id === null) {
+        const ordinal = (ordinals.get(type) ?? 0) + 1;
+        ordinals.set(type, ordinal);
+        id = mint(type, ordinal);
+        if (typeof id !== 'string' || id === '') {
+          throw new Error(
+            `Holodeck: the mintId option of serializeCache() must return a string id. For ${type} #${ordinal} it returned ${JSON.stringify(id)}.`
+          );
+        }
+      }
+      ids.set(key.lid, id);
+      found.push({ id, cached });
+    }
+  }
+
+  // Pass two: a record with no id is known to its relationships by lid only, so name each reference by id.
+  const identify = (reference: { type: string; id: string | null; lid?: string }): SeedIdentifier => {
+    const id = reference.id ?? (reference.lid ? ids.get(reference.lid) : undefined);
+    if (!id) {
+      throw new Error(
+        `Holodeck: serializeCache() found a relationship that points to a ${reference.type} with no id, and the store does not hold that resource.`
+      );
+    }
+    return { type: reference.type, id };
+  };
+  const seed: Seed = found.map(({ id, cached }) => {
+    const resource = toSeedResource({ ...cached, id });
+    for (const [name, relationship] of Object.entries(cached.relationships ?? {})) {
+      const { data } = relationship as { data?: unknown };
+      if (data !== undefined && data !== null) {
+        resource.relationships![name]!.data = Array.isArray(data)
+          ? (data as { type: string; id: string | null; lid?: string }[]).map(identify)
+          : identify(data as { type: string; id: string | null; lid?: string });
+      }
+    }
+    return resource;
+  });
+  return Promise.resolve(seed);
 }
 
 function entryFor(context: object, caller: string): TestEntry {
@@ -1171,7 +1308,7 @@ export function startProgram(context: object, program: Program): void {
     throw new Error(
       `Holodeck: startProgram() needs the object that createProgram() returned` +
         (typeof program === 'string' ? `, not the name ${JSON.stringify(program)}` : '') +
-        `. Import the program and pass it, such as startProgram(this, usersAndPets).`
+        `. Import that object and pass it: startProgram(this, program).`
     );
   }
   if (test.program) {
