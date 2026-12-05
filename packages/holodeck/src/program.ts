@@ -1105,7 +1105,7 @@ export function serializeCache(store: Store, options: SerializeCacheOptions = {}
       if (store.cache.isEmpty(key) || store.cache.isDeleted(key)) {
         continue;
       }
-      const cached = store.cache.peek(key) as CachedResource | null;
+      const cached: CachedResource | null = store.cache.peek(key);
       if (!cached) {
         continue;
       }
