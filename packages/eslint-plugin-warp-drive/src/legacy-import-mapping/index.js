@@ -25,7 +25,7 @@ const datasets = new Map();
 /** @type {Map<string, ReturnType<typeof core.createMap>>} */
 const maps = new Map();
 /** @type {Map<string, string | null>} */
-const installedVersions = new Map();
+const packageFiles = new Map();
 
 /**
  * @param {string} file
@@ -87,31 +87,61 @@ function datasetFor(dataDir) {
 }
 
 /**
- * The version of `@warp-drive/core` installed for the project in `cwd`, or `null`.
+ * The `package.json` of `name` as Node finds it from `dir`, or `null`.
  *
- * `require.resolve('@warp-drive/core/package.json')` alone is not enough: the package's
- * `exports` map sends `./*` to `./dist/*.js`, so that request resolves to a file that does not
- * exist. When it fails, the package directory is looked up along Node's own lookup paths.
+ * `require.resolve('<name>/package.json')` alone is not enough: an `exports` map can send `./*`
+ * to `./dist/*.js`, so that request resolves to a file that does not exist. When it fails, the
+ * package directory is looked up along Node's own lookup paths.
+ * @param {string} name
+ * @param {string} dir
+ * @returns {string | null}
+ */
+function packageJsonOf(name, dir) {
+  const key = `${dir}\0${name}`;
+  if (packageFiles.has(key)) return /** @type {string | null} */ (packageFiles.get(key));
+  /** @type {string | null} */
+  let found = null;
+  try {
+    found = require.resolve(`${name}/package.json`, { paths: [dir] });
+  } catch {
+    const lookup = createRequire(path.join(dir, 'package.json')).resolve.paths(name) || [];
+    for (const modules of lookup) {
+      const file = path.join(modules, ...name.split('/'), 'package.json');
+      if (!fs.existsSync(file)) continue;
+      found = file;
+      break;
+    }
+  }
+  packageFiles.set(key, found);
+  return found;
+}
+
+/**
+ * The version of `@warp-drive/core` installed for the project in `cwd`, or `null`.
  * @param {string} cwd
  * @returns {string | null}
  */
 function installedCoreVersion(cwd) {
-  if (installedVersions.has(cwd)) return /** @type {string | null} */ (installedVersions.get(cwd));
-  /** @type {string | null} */
-  let version = null;
-  try {
-    version = readJson(require.resolve('@warp-drive/core/package.json', { paths: [cwd] })).version;
-  } catch {
-    const lookup = createRequire(path.join(cwd, 'package.json')).resolve.paths('@warp-drive/core') || [];
-    for (const dir of lookup) {
-      const file = path.join(dir, '@warp-drive', 'core', 'package.json');
-      if (!fs.existsSync(file)) continue;
-      version = readJson(file).version;
-      break;
-    }
-  }
-  installedVersions.set(cwd, version);
-  return version;
+  const file = packageJsonOf('@warp-drive/core', cwd);
+  return file ? readJson(file).version : null;
+}
+
+/**
+ * Whether the project in `cwd` has its packages installed and `name` is not one of them.
+ *
+ * It answers `false` when `@warp-drive/core` is not installed either: then nothing shows what
+ * the project has, and the caller must not conclude that a package is absent. A package that
+ * `ember-data` brings counts as installed when `ember-data` is, because a classic build makes
+ * the addons of an addon importable even where Node does not resolve them from the project.
+ * @param {string} name
+ * @param {string} [cwd]
+ * @returns {boolean}
+ */
+function isMissingPackage(name, cwd = process.cwd()) {
+  if (!packageJsonOf('@warp-drive/core', cwd)) return false;
+  if (packageJsonOf(name, cwd)) return false;
+  const emberData = name === 'ember-data' ? null : packageJsonOf('ember-data', cwd);
+  return !(emberData && packageJsonOf(name, path.dirname(emberData)));
 }
 
 /**
@@ -166,4 +196,4 @@ function listReleases(options = {}) {
   return [...datasetFor(options.dataDir || __dirname).versions];
 }
 
-module.exports = { HEAD_VERSION, NO_DATA, listReleases, loadMap };
+module.exports = { HEAD_VERSION, NO_DATA, isMissingPackage, listReleases, loadMap };

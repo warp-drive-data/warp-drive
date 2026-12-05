@@ -97,6 +97,13 @@ and side-effect imports like `import '...'`. Each imported name gets one of thes
   same one. The import would bring in a name with no runtime value, so it is left as written. Use
   `import type` if the name is only used as a type, and the rule then rewrites it when the type
   lives elsewhere. Otherwise it needs manual migration.
+- **Not installed** (`warp-drive.no-legacy-imports.not-installed`). In `to`, only `ember-data` or
+  an `@ember-data/*` package exports the name, and your project does not have that package. This
+  is the usual state after an in-place upgrade that removes `ember-data`. The import is left as
+  written, and the rule does not move an import into such a package. Install the package at the
+  `to` version, or change the code that uses the export. The rule looks for the package from the
+  folder ESLint runs in. It makes this report only when it finds `@warp-drive/core` there, and a
+  package that `ember-data` brings counts as installed when `ember-data` is.
 - **Side effect** (`warp-drive.no-legacy-imports.side-effect`). `ember-data` and
   `ember-data/store` set up things as a side effect of being imported, and no other module
   replaces them. No import of them is moved, and no import is moved into them: a name that only

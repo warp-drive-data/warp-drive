@@ -22,6 +22,7 @@ const MESSAGE_IDS = {
   untracked: `${REWRITE}.untracked`,
   'type-only-target': `${REWRITE}.type-only-target`,
   'side-effect': `${REWRITE}.side-effect`,
+  'not-installed': `${REWRITE}.not-installed`,
 };
 
 /**
@@ -35,6 +36,21 @@ function useDataDir(dataDir) {
   });
   after(() => {
     mapping.loadMap = loadMap;
+  });
+  useEveryPackage();
+}
+
+/**
+ * Runs the tests of the enclosing `describe` as a project that has every package installed. The
+ * packages this repository installs for the plugin must not decide what a test reports.
+ */
+function useEveryPackage() {
+  const { isMissingPackage } = mapping;
+  before(() => {
+    mapping.isMissingPackage = () => false;
+  });
+  after(() => {
+    mapping.isMissingPackage = isMissingPackage;
   });
 }
 
@@ -813,5 +829,124 @@ describe('no-legacy-imports without mapping data', () => {
   new RuleTester({ languageOptions: tsParser }).run('stays silent', rule, {
     valid: [`import Store from '@ember-data/store';`, `import 'ember-data';`],
     invalid: [],
+  });
+});
+
+describe('no-legacy-imports in a project that lacks a legacy package', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'no-legacy-imports-projects-'));
+  after(() => fs.rmSync(root, { recursive: true, force: true }));
+
+  /** A project directory whose node_modules has the given packages, each with a package.json. */
+  function project(name, packages) {
+    const dir = path.join(root, name);
+    fs.mkdirSync(dir, { recursive: true });
+    for (const [pkg, nested] of Object.entries(packages)) {
+      const at = path.join(dir, 'node_modules', ...pkg.split('/'));
+      fs.mkdirSync(at, { recursive: true });
+      fs.writeFileSync(path.join(at, 'package.json'), JSON.stringify({ name: pkg, version: '5.9.1' }));
+      for (const inner of nested) {
+        const innerAt = path.join(at, 'node_modules', ...inner.split('/'));
+        fs.mkdirSync(innerAt, { recursive: true });
+        fs.writeFileSync(path.join(innerAt, 'package.json'), JSON.stringify({ name: inner, version: '5.9.1' }));
+      }
+    }
+    return dir;
+  }
+
+  /** Lints `code` with the shipped data, as ESLint started in `cwd`. */
+  function lintIn(cwd, code) {
+    const config = {
+      languageOptions: tsParser,
+      plugins: { 'warp-drive': { rules: { 'no-legacy-imports': rule } } },
+      rules: { 'warp-drive/no-legacy-imports': ['error', { from: '4.12', to: '5.9' }] },
+    };
+    const previous = process.cwd();
+    process.chdir(cwd);
+    try {
+      return { messages: new Linter().verify(code, config), fixed: new Linter().verifyAndFix(code, config) };
+    } finally {
+      process.chdir(previous);
+    }
+  }
+
+  const swapped = project('swapped', { '@warp-drive/core': [], '@warp-drive/legacy': [] });
+  const kept = project('kept', { '@warp-drive/core': [], 'ember-data': ['@ember-data/debug'] });
+  const empty = project('empty', {});
+
+  it('reports an export that only a legacy package has, and leaves the import as written', () => {
+    const code = `import { render } from 'ember-data/test-support';`;
+    const { messages, fixed } = lintIn(swapped, code);
+    assert.deepStrictEqual(
+      messages.map((report) => [report.messageId, report.message]),
+      [
+        [
+          MESSAGE_IDS['not-installed'],
+          '"render" from "ember-data/test-support" has no home outside "ember-data" in 5.9.1, and "ember-data" is ' +
+            'not installed. The import is left as written. Install "ember-data" 5.9.1, or change the code that uses it.',
+        ],
+      ]
+    );
+    assert.strictEqual(fixed.output, code);
+  });
+
+  it('does not move an import into a legacy package that is not installed, and names the place', () => {
+    const code = `import { PromiseArray } from 'ember-data/-private';`;
+    const { messages, fixed } = lintIn(swapped, code);
+    assert.deepStrictEqual(
+      messages.map((report) => [report.messageId, report.message]),
+      [
+        [
+          MESSAGE_IDS['not-installed'],
+          '"PromiseArray" from "ember-data/-private" has no home outside "ember-data" in 5.9.1 (it is "PromiseArray" ' +
+            'in "ember-data/-private/index"), and "ember-data" is not installed. The import is left as written. ' +
+            'Install "ember-data" 5.9.1, or change the code that uses it.',
+        ],
+      ]
+    );
+    assert.strictEqual(fixed.output, code);
+  });
+
+  it('tells a namespace import of a module of a missing package to import the names one by one', () => {
+    const code = `import * as AdapterErrors from '@ember-data/adapter/error';`;
+    const { messages, fixed } = lintIn(swapped, code);
+    assert.deepStrictEqual(
+      messages.map((report) => [report.messageId, report.message]),
+      [
+        [
+          MESSAGE_IDS['not-installed'],
+          '"@ember-data/adapter/error" is a module of "@ember-data/adapter", and "@ember-data/adapter" is not ' +
+            'installed. The import is left as written. Import the names you use one by one, and the rule then ' +
+            'decides each name, or install "@ember-data/adapter" 5.9.1.',
+        ],
+      ]
+    );
+    assert.strictEqual(fixed.output, code);
+  });
+
+  it('still moves an import whose new home is not a legacy package', () => {
+    const { messages, fixed } = lintIn(swapped, `import Model, { attr } from '@ember-data/model';`);
+    assert.deepStrictEqual(
+      messages.map((report) => report.messageId),
+      [REWRITE]
+    );
+    assert.strictEqual(fixed.output, `import Model, { attr } from '@warp-drive/legacy/model';`);
+  });
+
+  it('stays silent, and moves into the legacy package, when the package is installed', () => {
+    assert.deepStrictEqual(lintIn(kept, `import { render } from 'ember-data/test-support';`).messages, []);
+    const { fixed } = lintIn(kept, `import { PromiseArray } from 'ember-data/-private';`);
+    assert.strictEqual(fixed.output, `import { PromiseArray } from 'ember-data/-private/index';`);
+  });
+
+  it('counts a package that ember-data brings as installed', () => {
+    assert.deepStrictEqual(lintIn(kept, `import setup from '@ember-data/debug';`).messages, []);
+    assert.deepStrictEqual(
+      lintIn(swapped, `import setup from '@ember-data/debug';`).messages.map((report) => report.messageId),
+      [MESSAGE_IDS['not-installed']]
+    );
+  });
+
+  it('concludes nothing when the project has no @warp-drive/core to look at', () => {
+    assert.deepStrictEqual(lintIn(empty, `import { render } from 'ember-data/test-support';`).messages, []);
   });
 });

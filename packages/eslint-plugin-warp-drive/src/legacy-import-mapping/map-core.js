@@ -1014,10 +1014,23 @@ function createMap(dataset, { from, to }) {
     return tokens;
   }
 
+  /**
+   * The old-contract package (`ember-data` or `@ember-data/*`) that owns `module` in the `to`
+   * release, or `null`. An import that stays in, or moves into, such a module works only while
+   * that package is installed.
+   * @param {string} module
+   * @returns {string | null}
+   */
+  function legacyPackageOf(module) {
+    const record = toSurface.modules[module];
+    return record && isOldContract(record.package) && !ignoredPackages.has(record.package) ? record.package : null;
+  }
+
   return {
     from,
     to,
     resolve,
+    legacyPackageOf,
     /** Entries of `decisions/<from>.json` that were not applied, and why. */
     get stale() {
       decisionIndex();

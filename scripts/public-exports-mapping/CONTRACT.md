@@ -448,8 +448,12 @@ minor, else the newest release. The reader rebuilds the `to` surface by applying
 diffs to the shipped baseline surface, once per `(from, to)`, and never calls the network or a
 model. The rule applies the decision; message ids are
 `warp-drive.no-legacy-imports` (rewrite), `...private-target`, `...removed`, `...unresolved`,
-`...untracked`, `...type-only-target`, `...side-effect`. Each message that leaves an import as
-written names the next step for the reader. `messages.json` is hand-written and carries what
+`...untracked`, `...type-only-target`, `...side-effect`, `...not-installed`. Each message that leaves an import as
+written names the next step for the reader. `not-installed` is the one report the rule
+decides and the map does not: the map answers `keep` or `rewrite` for an export whose only home
+in `to` is an old-contract package, which is right while that package is installed. The rule
+asks `map.legacyPackageOf(module)` for that package and `isMissingPackage(name)` whether the
+project lacks it, and reports in place of the keep or the rewrite when it does. `messages.json` is hand-written and carries what
 those messages print: `links` and, per reason, the links to list (`reasons`); `pulls`, the
 address prefix for a `removedIn` such as `#8550`; and `hints`, per module of
 `preferences.report` a list of `{ text, needs?, links? }`. The first hint without `needs`, or

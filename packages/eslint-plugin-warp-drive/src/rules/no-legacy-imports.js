@@ -13,6 +13,7 @@ const RULE_ID = 'warp-drive.no-legacy-imports';
 const PRIVATE_TARGET_ID = 'warp-drive.no-legacy-imports.private-target';
 const REMOVED_ID = 'warp-drive.no-legacy-imports.removed';
 const UNRESOLVED_ID = 'warp-drive.no-legacy-imports.unresolved';
+const NOT_INSTALLED_ID = 'warp-drive.no-legacy-imports.not-installed';
 const UNTRACKED_ID = 'warp-drive.no-legacy-imports.untracked';
 const TYPE_ONLY_TARGET_ID = 'warp-drive.no-legacy-imports.type-only-target';
 const SIDE_EFFECT_ID = 'warp-drive.no-legacy-imports.side-effect';
@@ -21,6 +22,7 @@ const SIDE_EFFECT_ID = 'warp-drive.no-legacy-imports.side-effect';
 const REPORT_MESSAGE = {
   removed: REMOVED_ID,
   unresolved: UNRESOLVED_ID,
+  'not-installed': NOT_INSTALLED_ID,
   untracked: UNTRACKED_ID,
   'type-only': TYPE_ONLY_TARGET_ID,
   'side-effect': SIDE_EFFECT_ID,
@@ -213,6 +215,8 @@ module.exports = {
         '"{{name}}" from "{{module}}" is a value, but {{to}} only has a type for it: {{target}}. The import is left as ' +
         'written. Use `import type` if it is only used as a type{{typeThen}}; otherwise it needs manual migration.',
       [SIDE_EFFECT_ID]: '{{subject}}{{hint}}{{links}}',
+      [NOT_INSTALLED_ID]:
+        '{{subject}}, and "{{package}}" is not installed. The import is left as written. {{next}}.{{links}}',
     },
   },
 
@@ -230,13 +234,34 @@ module.exports = {
     const versions = { from: label(map.from), to: label(map.to) };
 
     /**
+     * The decision of the map, checked against what the project has installed. An import that
+     * stays in, or moves into, a module of `ember-data` or `@ember-data/*` works only while that
+     * package is installed. When it is not, the import is reported and left as written.
+     * @param {string} module
+     * @param {string} name
+     * @param {boolean} typeOnly
+     */
+    function decide(module, name, typeOnly) {
+      const decision = map.resolve(module, name, { typeOnly });
+      const target = decision.action === 'rewrite' ? decision.to.module : decision.action === 'keep' ? module : null;
+      const pkg = target ? map.legacyPackageOf(target) : null;
+      if (!pkg || !mapping.isMissingPackage(pkg)) return decision;
+      return {
+        action: 'report',
+        reason: 'not-installed',
+        package: pkg,
+        ...(decision.action === 'rewrite' ? { to: decision.to } : {}),
+      };
+    }
+
+    /**
      * @param {any} node
      */
     function plan(node) {
       const module = String(node.source.value);
       const declarationType = node.importKind === 'type';
       if (!node.specifiers.length) {
-        const decision = map.resolve(module, '*', { typeOnly: declarationType });
+        const decision = decide(module, '*', declarationType);
         return { node, module, bare: true, decision, items: [], rewrites: decision.action === 'rewrite' };
       }
       /** @type {Item[]} */
@@ -248,7 +273,7 @@ module.exports = {
           name,
           local: spec.local.name,
           isType,
-          decision: map.resolve(module, name, { typeOnly: isType }),
+          decision: decide(module, name, isType),
         };
       });
       const rewrites = items.some((item) => item.decision.action === 'rewrite');
@@ -284,6 +309,24 @@ module.exports = {
             `and no other module replaces "${home}", so the import is left as written.`;
         }
       }
+      let next =
+        name === '*'
+          ? 'import the names you use one by one, and the rule then decides each name'
+          : 'change the code that uses it';
+      if (decision.reason === 'not-installed') {
+        const moved = decision.to && decision.to.module !== module;
+        const install = `install "${decision.package}" ${versions.to}`;
+        if (name === '*' && !moved) {
+          subject = `"${module}" is a module of "${decision.package}"`;
+          next = `Import the names you use one by one, and the rule then decides each name, or ${install}`;
+        } else {
+          const where = moved
+            ? ` (it is ${decision.to.export === '*' ? 'the module' : decision.to.export === 'default' ? 'the default export of' : `"${decision.to.export}" in`} "${decision.to.module}")`
+            : '';
+          subject = `${subject} has no home outside "${decision.package}" in ${versions.to}${where}`;
+          next = `${install[0].toUpperCase()}${install.slice(1)}, or change the code that uses it`;
+        }
+      }
       context.report({
         node: item ? item.spec : declaration.node,
         messageId: REPORT_MESSAGE[decision.reason] || REMOVED_ID,
@@ -297,10 +340,8 @@ module.exports = {
           ),
           explanation: sentence(decision.explanation),
           // a namespace or side-effect import of a module that is gone can still be split up
-          next:
-            name === '*'
-              ? 'import the names you use one by one, and the rule then decides each name'
-              : 'change the code that uses it',
+          next,
+          package: decision.package || '',
           last:
             decision.lastIn && decision.goneIn
               ? ` ${label(decision.lastIn)} exports it and ${label(decision.goneIn)} does not.`

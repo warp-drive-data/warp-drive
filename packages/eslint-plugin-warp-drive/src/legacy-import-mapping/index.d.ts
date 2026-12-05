@@ -67,6 +67,12 @@ export interface ExportMap {
    * `typeOnly` is true for an `import type` declaration or an inline `type` specifier.
    */
   resolve(module: string, name: string, options?: { typeOnly?: boolean }): Decision;
+  /**
+   * The old-contract package (`ember-data` or `@ember-data/*`) that owns `module` in the `to`
+   * release, or `null`. An import that stays in, or moves into, such a module works only while
+   * that package is installed.
+   */
+  legacyPackageOf(module: string): string | null;
 }
 
 export interface LoadMapOptions {
@@ -91,6 +97,14 @@ export function loadMap(options?: LoadMapOptions): ExportMap;
 
 /** The versions a map can name, oldest first, ending with `head` when the data reaches it. */
 export function listReleases(options?: { dataDir?: string }): string[];
+
+/**
+ * Whether the project in `cwd` (default: the working directory) has its packages installed and
+ * `name` is not one of them. `false` when `@warp-drive/core` is not installed either, because
+ * then nothing shows what the project has. A package that `ember-data` brings counts as
+ * installed when `ember-data` is.
+ */
+export function isMissingPackage(name: string, cwd?: string): boolean;
 
 /** The `code` of the error `loadMap` throws for a data directory without mapping data. */
 export const NO_DATA: 'ERR_WARP_DRIVE_NO_IMPORT_MAPPING_DATA';
