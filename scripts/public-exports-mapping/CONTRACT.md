@@ -344,7 +344,10 @@ lists where the probability went. `thread` is the project thread or a person: th
 bundles `--dry-run` writes and answer in a JSON file,
 `{ "<decl>": { "choice": { "module", "export" } | null, "confidence": 0.9, "reason": "..." } }`,
 which `--import <answers.json>` turns into decisions (a `null` choice gets `removedIn` and the
-`shim` from the bundle's history). `preferences.judge` names the judge of record: its run
+`shim` from the bundle's history). When history has no entry, the bundle names the removing
+commit that `git log -S` finds in the release pair where the export left, in the declaring file
+or in the entry file of a module that exported it. It names no commit of another pair: a later
+commit that moved the file did not remove the export. `preferences.judge` names the judge of record: its run
 writes `decisions/<from>.json`, any other judge writes
 `<out>/<from>-<to>/decisions.<judge>.json`, and `judge --compare <a.json> <b.json>` lists where
 two such files (decisions, review or answers) agree, differ and fall below the threshold, so a

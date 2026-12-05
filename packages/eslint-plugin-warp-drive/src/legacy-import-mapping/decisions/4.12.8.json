@@ -135,10 +135,9 @@
       "confidence": 0.85,
       "decl": "packages/model/src/-private/model-for-mixin.ts#default",
       "judge": "thread",
-      "reason": "modelForMixin moved into the legacy package with #10005 but is no longer exported: 5.9.1 exports no _modelForMixin from any model entry. It was an internal helper for mixin-based polymorphic lookups; nothing public replaces it.",
-      "removedIn": "#10005",
+      "reason": "#8499 (model hook support moved into the model package) removed the _modelForMixin export from @ember-data/model/-private: 5.0.1 exports it and 5.4.1 does not. It was an internal helper for mixin-based polymorphic lookups; nothing public replaces it.",
+      "removedIn": "#8499",
       "reviewed": false,
-      "shim": "/*\n    In case someone defined a relationship to a mixin, for example:\n    ```ts\n      class CommentModel extends Model {\n        @belongsTo('commentable', { polymorphic: true }) owner;\n      }\n\n      let Commentable = Mixin.create({\n        @hasMany('comment') comments;\n      });\n    ```\n    we want to look up a Commentable class which has all the necessary\n    relationship meta data. Thus, we look up the mixin and create a mock\n    Model, so we can access the relationship CPs of the mixin (`comments`)\n    in this case\n  */\nexport default function modelForMixin(store: Store, normalizedModelName: string): ModelFactory | undefined {\n  const owner = getOwner(store)!;\n  const MaybeMixin = owner.factoryFor(`mixin:${normalizedModelName}`);\n  const mixin = MaybeMixin && MaybeMixin.class;\n  if (mixin) {\n    const ModelForMixin = Model.extend(mixin) as unknown as { __isMixin: boolean; __mixin: typeof mixin };\n    ModelForMixin.__isMixin = true;\n    ModelForMixin.__mixin = mixin;\n    //Cache the class as a model\n    owner.register(`model:${normalizedModelName}`, ModelForMixin);\n  }\n  return owner.factoryFor(`model:${normalizedModelName}`) as ModelFactory | undefined;\n}",
       "source": {
         "export": "_modelForMixin",
         "module": "@ember-data/model/-private"
@@ -397,10 +396,8 @@
       "confidence": 0.85,
       "decl": "packages/tracking/src/-private.ts#Tag",
       "judge": "thread",
-      "reason": "The Tag type of the 4.x tracking package went away with #9965 (universal reactivity hooks); 5.x keeps its signal type internal and lets an app plug its reactivity in through SignalHooks and setupSignals from @warp-drive/core/configure.",
-      "removedIn": "#9965",
+      "reason": "5.0.1 keeps the Tag type internal to @ember-data/tracking/-private and no longer exports it. 5.x lets an app plug its reactivity in through SignalHooks and setupSignals from @warp-drive/core/configure.",
       "reviewed": false,
-      "shim": "export type Tag = { ref: null; t: boolean };",
       "source": {
         "export": "Tag",
         "module": "@ember-data/tracking/-private"

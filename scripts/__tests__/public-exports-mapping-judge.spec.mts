@@ -655,6 +655,49 @@ test('evidenceFor asks git log -S for the removing commit when history has no en
   assert.deepEqual(storeRequestInput.candidates, []);
 });
 
+test('evidenceFor takes the removing commit only from the pair where the export left', () => {
+  // The declaring file keeps the name in the pair; a later release moves the file.
+  const answers: Record<string, string> = {
+    'fetchManager v1.0.0..v2.0.0 packages/store/src/-private.ts':
+      '6666666666\tchore: stop exporting the fetch manager (#8600)',
+    'fetchManager v1.0.0..v3.0.0 packages/store/src/fetch-manager.ts':
+      '5555555555\tfeat: move the fetch manager to the legacy package (#9900)',
+  };
+  const stubbed = (entries: Record<string, string>) => {
+    const base = fakeGit();
+    const git = (args: string[]) => {
+      if (args[0] !== 'log') return base(args);
+      base.calls.push(args);
+      const [, pickaxe, , range, , file] = args;
+      const hit = entries[`${pickaxe.slice('-S'.length)} ${range} ${file}`];
+      return hit ? `${hit}\n` : '';
+    };
+    return Object.assign(git, { calls: base.calls });
+  };
+
+  // the entry file of the module that exported it names the commit
+  const first = fixtureContext(stubbed(answers));
+  assert.deepEqual(evidenceFor(itemOf(first.ctx, FETCH_MANAGER), first.ctx).removal, {
+    commit: '6666666666',
+    subject: 'chore: stop exporting the fetch manager (#8600)',
+    pr: '#8600',
+    name: 'fetchManager',
+    range: 'v1.0.0..v2.0.0',
+    path: 'packages/store/src/-private.ts',
+  });
+
+  // no commit in the pair: no answer, and the commit of a later release is not asked for
+  const second = fixtureContext(
+    stubbed({
+      'fetchManager v1.0.0..v3.0.0 packages/store/src/fetch-manager.ts':
+        answers['fetchManager v1.0.0..v3.0.0 packages/store/src/fetch-manager.ts'],
+    })
+  );
+  assert.equal(evidenceFor(itemOf(second.ctx, FETCH_MANAGER), second.ctx).removal, null);
+  const ranges = second.git.calls.filter((args) => args[0] === 'log').map((args) => args[3]);
+  assert.deepEqual([...new Set(ranges)], ['v1.0.0..v2.0.0']);
+});
+
 test('evidenceFor shows a candidate git already gives to another declaration by name only', () => {
   const { ctx } = fixtureContext();
   const bundle = evidenceFor(itemOf(ctx, ERRORS_ARRAY_TO_HASH), ctx);

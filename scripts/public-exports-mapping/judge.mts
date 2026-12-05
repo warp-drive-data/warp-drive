@@ -144,6 +144,7 @@ export type SurfaceDoc = {
     string,
     {
       package?: string;
+      entry?: string | null;
       exports?: Record<string, { kind: 'value' | 'type'; decl: string; deprecated?: boolean }>;
     }
   >;
@@ -1289,26 +1290,43 @@ function historyEntry(item: ResidueItem, ctx: Context) {
 
 /**
  * The commit that removed a declaration `history.symbols` has no entry for: the newest commit
- * `git log -S<name>` finds in the pair where its chain broke (on the file it had there), else in
+ * `git log -S<name>` finds in the pair where its chain broke. The last release of that pair still
+ * exports the declaration and the next one does not, so no commit outside the pair removed it.
+ * The search reads the file the declaration had there, then the entry file of each module that
+ * exported it there, by its export name: an export can leave a module while its declaring file
+ * stays. When neither names a commit, the answer is `null`. A declaration whose chain did not
+ * break (git follows it to an id that nothing exports) has no such pair, and is searched in
  * `v<from>..v<to>` on the file it had at `from`.
  */
 function searchRemovingCommit(item: ResidueItem, ctx: Context, names: string[]) {
   const { local, file } = parseDecl(item.decl);
   const name = local && local !== 'default' ? local : names[0];
   if (!name || !file) return null;
-  const searches = [];
+  const searches: { range: string; path: string; name: string }[] = [];
   const at = item.chain.brokeAt;
-  const fileThen = at && parseDecl(at.id).file;
-  if (at && fileThen) searches.push({ range: `${refOf(at.from)}..${refOf(at.to)}`, path: fileThen });
-  searches.push({ range: `${refOf(ctx.from)}..${refOf(ctx.to)}`, path: file });
+  if (at) {
+    const range = `${refOf(at.from)}..${refOf(at.to)}`;
+    const fileThen = parseDecl(at.id).file;
+    if (fileThen) searches.push({ range, path: fileThen, name });
+    const surfaces = ctx.surfaces;
+    const surface = Array.isArray(surfaces) ? surfaces.find((s) => s?.version === at.from) : surfaces?.[at.from];
+    for (const token of tokensOf(surface)) {
+      const entry = surface?.modules?.[token.module]?.entry;
+      if (token.decl === at.id && token.export !== 'default' && entry) {
+        searches.push({ range, path: entry, name: token.export });
+      }
+    }
+  } else {
+    searches.push({ range: `${refOf(ctx.from)}..${refOf(ctx.to)}`, path: file, name });
+  }
   const tried = new Set();
   for (const search of searches) {
-    const key = `${search.range} ${search.path}`;
+    const key = `${search.range} ${search.path} ${search.name}`;
     if (tried.has(key)) continue;
     tried.add(key);
     let out;
     try {
-      out = ctx.git(['log', `-S${name}`, '--format=%h%x09%s', search.range, '--', search.path]);
+      out = ctx.git(['log', `-S${search.name}`, '--format=%h%x09%s', search.range, '--', search.path]);
     } catch {
       continue;
     }
@@ -1316,7 +1334,7 @@ function searchRemovingCommit(item: ResidueItem, ctx: Context, names: string[]) 
     if (!line) continue;
     const [commit, ...rest] = line.split('\t');
     const subject = rest.join('\t');
-    return { commit, subject, pr: prOf(subject), name, range: search.range, path: search.path };
+    return { commit, subject, pr: prOf(subject), name: search.name, range: search.range, path: search.path };
   }
   return null;
 }
