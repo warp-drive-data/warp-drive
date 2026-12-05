@@ -7,7 +7,7 @@ description: Stay on ember-data 4.12 and adopt its request APIs in the store you
 
 # Adopting the Request APIs on 4.12
 
-<SinceBadge version="4.12.0" /> &nbsp; authored 2024-03-23, revised 2026-09-24
+<SinceBadge version="4.12.0" /> &nbsp; authored 2024-03-23, revised 2026-12-05
 
 This guide is for apps on `ember-data` that want to adopt the new request APIs incrementally,
 inside the store they already have, while staying on 4.12.
@@ -19,7 +19,9 @@ To move to the latest WarpDrive one route at a time instead, running it beside y
 
 This version of WarpDrive, published as the `ember-data` package, is the first version that supports the new APIs. It is also an LTS version, so you can stay on it for a while. See the [compatibility table](https://github.com/warp-drive-data/warp-drive/blob/main/README.md#ember-compatibility) for the Ember versions each WarpDrive release supports.
 
-Everything below is written against 4.12.8, the last 4.12 release. The request builders ([`findRecord`](/api/@warp-drive/utilities/json-api/functions/findRecord), [`query`](/api/@warp-drive/utilities/json-api/functions/query) and the rest) and the `@ember-data/rest` and `@ember-data/active-record` packages arrived in 5.3, so on 4.12 you build each request yourself.
+Everything below is written against 4.12.8, the last 4.12 release, so upgrade `ember-data` to 4.12.8 first. The request builders ([`findRecord`](/api/@warp-drive/utilities/json-api/functions/findRecord), [`query`](/api/@warp-drive/utilities/json-api/functions/query) and the rest) and the `@ember-data/rest` and `@ember-data/active-record` packages arrived in 5.3, so on 4.12 you build each request yourself. 4.12.8 does have `@ember-data/legacy-compat/builders`, but the requests those builders make carry no URL and still go through your adapters. This guide does not use them.
+
+The API links on this page go to the current docs, where each API has a `@warp-drive/*` name. On 4.12, import each one from the `@ember-data/*` package that the samples show.
 
 ## Step 2: Add a `Store` service to your application
 
@@ -34,15 +36,15 @@ export default class AppStore extends Store {}
 
 Import the [`Store`](/api/@warp-drive/core/classes/Store) class from `ember-data/store`, even if a lint rule tells you not to, and disable the rule for this import. That class keeps your models, adapters and serializers working while you start using the new APIs beside them.
 
-> Note: You can extend `@ember-data/store` instead, but then you have to configure the legacy APIs yourself. `ember-data/store` does it for you.
+> Note: You can extend `@ember-data/store` instead, but then you have to set up the `RequestManager` yourself, with `LegacyNetworkHandler` for the legacy APIs. Until you do, every request throws. `ember-data/store` does it for you.
 
-> Note: `ember-data/store` is a v1 addon and 4.12 ships no types for it, so keep this file as `store.js` even in a TypeScript app.
+> Note: 4.12 ships no types for `ember-data/store` or for the `@ember-data/*` packages this guide imports, so keep this file as `store.js` even in a TypeScript app.
 
 ## Step 3: Add your own handlers to the `RequestManager`
 
 The store sends requests through a [`RequestManager`](/api/@warp-drive/core/classes/RequestManager), which fulfills them with a chain-of-responsibility pipeline of handlers. The store from `ember-data/store` already sets one up with [`LegacyNetworkHandler`](/api/@warp-drive/legacy/compat/variables/LegacyNetworkHandler), [`Fetch`](/api/@warp-drive/core/variables/Fetch) and [`CacheHandler`](/api/@warp-drive/core/variables/CacheHandler). To add handlers of your own, you replace it with one that lists yours too.
 
-`ember-data` already depends on `@ember-data/request`, `@ember-data/legacy-compat` and `@ember-data/store`. Add them to your app's own `package.json`, at the same version as `ember-data`, so that your app can import from them:
+`ember-data` already depends on `@ember-data/request`, `@ember-data/legacy-compat` and `@ember-data/store`. Add them to your app's own `package.json`, at the same version as `ember-data`, so that your app declares each package it imports from:
 
 ```sh
 pnpm add @ember-data/request@4.12.8 @ember-data/legacy-compat@4.12.8 @ember-data/store@4.12.8
@@ -104,7 +106,7 @@ In 4.12 it provides the building blocks for URLs:
 - [`buildBaseURL`](/api/@warp-drive/utilities/functions/buildBaseURL) builds the URL for an operation on a resource type.
 - [`buildQueryParams`](/api/@warp-drive/utilities/functions/buildQueryParams) serializes query params in a stable order, so that the same query always produces the same URL and the same cache key.
 
-Configure the default host and namespace once, as the app boots. `app/app.js` is a good place:
+Configure the default host and namespace once, as the app boots. Use the `host` and `namespace` of your adapter, so that both kinds of request call the same API. `app/app.js` is a good place:
 
 ```diff [app/app.js]
  import Application from '@ember/application';
@@ -143,9 +145,15 @@ Now you can move code to the new APIs one call at a time. `findAll` is the easie
    }
 ```
 
-`buildBaseURL` uses the type as the path unless you pass `resourcePath`, and it doesn't pluralize, so pass `resourcePath` when your API's paths differ from your type names. `content.data` holds the records, the same ones `findAll` would return.
+`buildBaseURL` uses the type as the path unless you pass `resourcePath`, and it doesn't pluralize, so pass `resourcePath` when your API's paths differ from your type names. `content.data` holds the records from this response, the same instances `findAll` returns.
 
-To filter the list, add query params with `buildQueryParams`. In 4.12 it serializes strings, numbers, booleans and arrays but not nested objects, so write a JSON:API filter as a flat bracketed key:
+Unlike `findAll`, a repeated `store.request` for the same URL resolves from the cache and does not fetch again. To fetch again, add `cacheOptions` to the request:
+
+```js
+await this.store.request({ url, method: 'GET', cacheOptions: { reload: true } });
+```
+
+To filter the list, add query params with `buildQueryParams`. In 4.12 it serializes strings, numbers, booleans and arrays but not nested objects. A nested object becomes the text `[object Object]`, with no error. Write a JSON:API filter as a flat bracketed key:
 
 ```js
 import { buildBaseURL, buildQueryParams } from '@ember-data/request-utils';
@@ -155,7 +163,7 @@ const query = buildQueryParams({ 'filter[status]': 'active', include: ['owner'] 
 const { content } = await this.store.request({ url: `${url}?${query}`, method: 'GET' });
 ```
 
-Your API most likely needs an access token on each request. Say the token lives on a `session` service. A handler can add it:
+Your API most likely needs an access token on each request. Say the token lives on a `session` service. A handler can add it. In this version of the file it takes the place of `LogHandler`:
 
 ```js [app/services/store.js]
 // eslint-disable-next-line ember/use-ember-data-rfc-395-imports
@@ -171,7 +179,7 @@ function authHandler(owner) {
     request({ request }, next) {
       const session = owner.lookup('service:session');
       const headers = new Headers(request.headers);
-      headers.append('Authorization', `Bearer ${session.accessToken}`);
+      headers.set('Authorization', `Bearer ${session.accessToken}`);
       return next(Object.assign({}, request, { headers }));
     },
   };
