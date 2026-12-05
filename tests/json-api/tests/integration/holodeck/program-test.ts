@@ -1,4 +1,5 @@
-import { Fetch, recordIdentifierFor, RequestManager } from '@warp-drive/core';
+import { Fetch, recordIdentifierFor, RequestManager, useRecommendedStore } from '@warp-drive/core';
+import { withDefaults } from '@warp-drive/core/reactive';
 import { withReactiveResponse } from '@warp-drive/core/request';
 import type { Type } from '@warp-drive/core/types/symbols';
 import { module, test } from '@warp-drive/diagnostic';
@@ -6,6 +7,7 @@ import { getIsRecording, MockServerHandler, setTestId } from '@warp-drive/holode
 import { GET, PATCH } from '@warp-drive/holodeck/mock';
 import type { BehaviorMap, Program, RouteHandler, Seed, SeedResource } from '@warp-drive/holodeck/program';
 import { createProgram, Router, serializeCache, startProgram, updateProgram } from '@warp-drive/holodeck/program';
+import { JSONAPICache } from '@warp-drive/json-api';
 import { buildBaseURL } from '@warp-drive/utilities';
 
 import { router } from '../../programs/router';
@@ -683,6 +685,67 @@ module('Integration | holodeck | programs', function () {
 
     assert.equal(pet.content.data.attributes?.name, 'Pixel', 'the program serves the record by its minted id');
     assert.deepEqual(pet.content.data.relationships?.owner?.data, { type: 'user', id: '1' }, 'with its owner');
+  });
+
+  test('serializeCache does not give an id that the store already has', async function (assert) {
+    const store = createStore();
+    store.createRecord('pet', { id: 'pet-1', name: 'Rey' });
+    store.createRecord('pet', { name: 'Pixel' });
+    store.createRecord('pet', { name: 'Muffin' });
+
+    const made = await serializeCache(store);
+
+    assert.deepEqual(
+      made.map((resource) => `${resource.id}:${String(resource.attributes?.name)}`),
+      ['pet-1:Rey', 'pet-2:Pixel', 'pet-3:Muffin'],
+      'the default id skips the id that a record already has'
+    );
+
+    let message = '';
+    try {
+      await serializeCache(store, { mintId: () => 'pet-1' });
+    } catch (e) {
+      message = (e as Error).message;
+    }
+    assert.equal(
+      message,
+      'Holodeck: the mintId option of serializeCache() returned "pet-1" for pet #1, and another pet already has that id. ' +
+        'Return an id that no resource of the type has.',
+      'a mintId option that returns a used id fails'
+    );
+  });
+
+  test('a type and an id that join to the same text name two resources', async function (assert) {
+    const BlogStore = useRecommendedStore({
+      cache: JSONAPICache,
+      schemas: [
+        withDefaults({ type: 'blog', fields: [{ name: 'title', kind: 'field' }] }),
+        withDefaults({ type: 'blog-post', fields: [{ name: 'title', kind: 'field' }] }),
+      ],
+    });
+    const blogs = new Router((r) => {
+      r.GET('/api/both', {
+        request: (ctx) => ({ body: { data: [ctx.find('blog', 'post-1'), ctx.find('blog-post', '1')] } }),
+      });
+    });
+    const program = createProgram({
+      name: 'blogs',
+      store: () => new BlogStore(),
+      seed: () => [
+        { type: 'blog', id: 'post-1', attributes: { title: 'a blog' } },
+        { type: 'blog-post', id: '1', attributes: { title: 'a post' } },
+      ],
+      router: blogs,
+    });
+    startProgram(this, program);
+
+    const both = await setupManager(this).request<{ data: SeedResource[] }>({ url: urlFor('api/both'), method: 'GET' });
+
+    assert.deepEqual(
+      both.content.data.map((resource) => `${resource.type} ${resource.id}: ${String(resource.attributes?.title)}`),
+      ['blog post-1: a blog', 'blog-post 1: a post'],
+      'each resource keeps its own type, id, and attributes'
+    );
   });
 
   test('a QUERY request with a body records and replays', async function (assert) {

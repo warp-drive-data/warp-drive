@@ -883,7 +883,9 @@ class ProgramRun implements StartedProgram {
  * explicit lid, which core uses as given.
  */
 function lidFor(type: string, id: string): string {
-  return `@lid:${type}-${id}`;
+  // The separator cannot be in an encoded part, so a type and an id that join
+  // to the same text, such as `blog` + `post-1` and `blog-post` + `1`, get two lids.
+  return `@lid:${encodeURIComponent(type)}/${encodeURIComponent(id)}`;
 }
 
 function keyFor(store: Store, type: string, id: string): ReturnType<Store['cacheKeyManager']['peekResourceKey']> {
@@ -1071,7 +1073,8 @@ function resourceKeysOf(store: Store, type: string): ResourceKey[] {
 export interface SerializeCacheOptions {
   /**
    * Gives the id for a resource that has none. `ordinal` counts the resources of the type that have no id, from 1,
-   * in the order the store lists them. The default gives `<type>-<ordinal>`.
+   * in the order the store lists them. It must return an id that no resource of the type has. The default gives
+   * `<type>-<ordinal>`, and skips an ordinal whose id a resource of the type already has.
    */
   mintId?: (type: string, ordinal: number) => string;
 }
@@ -1094,31 +1097,48 @@ export interface SerializeCacheOptions {
  * @public
  */
 export function serializeCache(store: Store, options: SerializeCacheOptions = {}): Promise<Seed> {
-  const mint = options.mintId ?? ((type: string, ordinal: number) => `${type}-${ordinal}`);
   const ids = new Map<string, string>();
-  const ordinals = new Map<string, number>();
   const found: { id: string; cached: CachedResource }[] = [];
 
   // Pass one: list each resource, and give an id to each one that has none.
   for (const type of store.schema.resourceTypes()) {
+    const listed: { key: ResourceKey; cached: CachedResource }[] = [];
     for (const key of resourceKeysOf(store, type)) {
       if (store.cache.isEmpty(key) || store.cache.isDeleted(key)) {
         continue;
       }
       const cached: CachedResource | null = store.cache.peek(key);
-      if (!cached) {
-        continue;
+      if (cached) {
+        listed.push({ key, cached });
       }
+    }
+    const used = new Set(listed.map(({ key }) => key.id).filter((id) => id !== null));
+    let ordinal = 0;
+    for (const { key, cached } of listed) {
       let id = key.id;
       if (id === null) {
-        const ordinal = (ordinals.get(type) ?? 0) + 1;
-        ordinals.set(type, ordinal);
-        id = mint(type, ordinal);
-        if (typeof id !== 'string' || id === '') {
-          throw new Error(
-            `Holodeck: the mintId option of serializeCache() must return a string id. For ${type} #${ordinal} it returned ${JSON.stringify(id)}.`
-          );
+        ordinal++;
+        if (options.mintId) {
+          id = options.mintId(type, ordinal);
+          if (typeof id !== 'string' || id === '') {
+            throw new Error(
+              `Holodeck: the mintId option of serializeCache() must return a string id. For ${type} #${ordinal} it returned ${JSON.stringify(id)}.`
+            );
+          }
+          if (used.has(id)) {
+            throw new Error(
+              `Holodeck: the mintId option of serializeCache() returned ${JSON.stringify(id)} for ${type} #${ordinal}, and another ${type} already has that id. ` +
+                `Return an id that no resource of the type has.`
+            );
+          }
+        } else {
+          // The default id skips an id that a resource of the type already has.
+          while (used.has(`${type}-${ordinal}`)) {
+            ordinal++;
+          }
+          id = `${type}-${ordinal}`;
         }
+        used.add(id);
       }
       ids.set(key.lid, id);
       found.push({ id, cached });
