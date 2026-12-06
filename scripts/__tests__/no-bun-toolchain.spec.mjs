@@ -57,6 +57,11 @@ const CONTENT_ALLOWLIST = [
     why: 'Install instructions show a bun tab next to npm/pnpm/yarn for apps that use bun.',
   },
   {
+    path: /^upgrading\/ember-data\/in-place\.md$/,
+    lines: [/\bbun why\b/, /\bbun install\b/, /\bbun do this\b/, /With bun,/],
+    why: 'The in-place guide says how the package manager of an app, bun included, keeps an optional ember-data peer after the remove command.',
+  },
+  {
     path: /^packages\/-warp-drive\/src\/-private\/shared\/npm\.ts$/,
     lines: [/'bun'/, /bun\.lock/],
     why: "The warp-drive CLI detects the consuming app's package manager from its lockfile.",
