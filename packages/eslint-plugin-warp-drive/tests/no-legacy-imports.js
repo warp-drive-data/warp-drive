@@ -987,6 +987,31 @@ describe('no-legacy-imports with the data this plugin ships', () => {
     assert.match(registry.message, /Give each model class a \[Type\] brand/);
   });
 
+  it('knows the modules that only the DefinitelyTyped packages declare', () => {
+    // no release has these modules in its code: a 4.12 TypeScript app imports them for their types
+    const [registry] = run(`import type ModelRegistry from 'ember-data/types/registries/model';`, OPTIONS).messages;
+    assert.strictEqual(registry.messageId, MESSAGE_IDS.removed);
+    assert.match(registry.message, /^The default export of "ember-data\/types\/registries\/model" has no replacement/);
+    assert.match(registry.message, /Give each model class a \[Type\] brand/);
+    assert.strictEqual(
+      run(`import type BooleanTransform from 'ember-data/transforms/boolean';`, OPTIONS).fixed.output,
+      `import type { BooleanTransform } from '@warp-drive/legacy/serializer/transform';`
+    );
+  });
+
+  it('does not take a function that a type package still declares for an export of 5.0', () => {
+    // #8550 removed these functions before 5.0; the 4.x type packages that 5.0 apps use declare them
+    for (const code of [
+      `import { errorsArrayToHash } from '@ember-data/adapter/error';`,
+      `import { normalizeModelName } from '@ember-data/store';`,
+    ]) {
+      const [report] = run(code, { from: '5.0', to: '5.9' }).messages;
+      assert.strictEqual(report.messageId, MESSAGE_IDS.untracked, code);
+      assert.doesNotMatch(report.message, /5\.0\.1 exports it/, code);
+      assert.strictEqual(run(code, OPTIONS).messages[0].messageId, MESSAGE_IDS.removed, code);
+    }
+  });
+
   it('names a Store module that the to release has in the ember-data/store hint', () => {
     const hintIn = (to) => run(`import Store from 'ember-data/store';`, { from: '4.12', to }).messages[0].message;
     for (const to of ['5.0', '5.4', '5.5']) {

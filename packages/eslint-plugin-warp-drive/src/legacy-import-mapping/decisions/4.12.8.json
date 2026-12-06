@@ -53,6 +53,129 @@
     },
     {
       "choice": {
+        "export": "BooleanTransform",
+        "module": "@warp-drive/legacy/serializer/transform"
+      },
+      "confidence": 0.9,
+      "decl": "external:@types/ember-data/transforms/boolean#default",
+      "judge": "thread",
+      "reason": "@types/ember-data 4.4.16 declares this module with DS.BooleanTransform as its default export: the type of the boolean transform. ember-data 4.12 does not have the module at runtime, so only a type import of it works. 5.9.1 exports that class as BooleanTransform from @warp-drive/legacy/serializer/transform.",
+      "reviewed": false,
+      "source": {
+        "export": "default",
+        "module": "ember-data/transforms/boolean"
+      }
+    },
+    {
+      "choice": {
+        "export": "DateTransform",
+        "module": "@warp-drive/legacy/serializer/transform"
+      },
+      "confidence": 0.9,
+      "decl": "external:@types/ember-data/transforms/date#default",
+      "judge": "thread",
+      "reason": "@types/ember-data 4.4.16 declares this module with DS.DateTransform as its default export: the type of the date transform. ember-data 4.12 does not have the module at runtime, so only a type import of it works. 5.9.1 exports that class as DateTransform from @warp-drive/legacy/serializer/transform.",
+      "reviewed": false,
+      "source": {
+        "export": "default",
+        "module": "ember-data/transforms/date"
+      }
+    },
+    {
+      "choice": {
+        "export": "NumberTransform",
+        "module": "@warp-drive/legacy/serializer/transform"
+      },
+      "confidence": 0.9,
+      "decl": "external:@types/ember-data/transforms/number#default",
+      "judge": "thread",
+      "reason": "@types/ember-data 4.4.16 declares this module with DS.NumberTransform as its default export: the type of the number transform. ember-data 4.12 does not have the module at runtime, so only a type import of it works. 5.9.1 exports that class as NumberTransform from @warp-drive/legacy/serializer/transform.",
+      "reviewed": false,
+      "source": {
+        "export": "default",
+        "module": "ember-data/transforms/number"
+      }
+    },
+    {
+      "choice": {
+        "export": "StringTransform",
+        "module": "@warp-drive/legacy/serializer/transform"
+      },
+      "confidence": 0.9,
+      "decl": "external:@types/ember-data/transforms/string#default",
+      "judge": "thread",
+      "reason": "@types/ember-data 4.4.16 declares this module with DS.StringTransform as its default export: the type of the string transform. ember-data 4.12 does not have the module at runtime, so only a type import of it works. 5.9.1 exports that class as StringTransform from @warp-drive/legacy/serializer/transform.",
+      "reviewed": false,
+      "source": {
+        "export": "default",
+        "module": "ember-data/transforms/string"
+      }
+    },
+    {
+      "choice": {
+        "export": "Transform",
+        "module": "@warp-drive/legacy/serializer/transform"
+      },
+      "confidence": 0.9,
+      "decl": "external:@types/ember-data/transforms/transform#default",
+      "judge": "thread",
+      "reason": "@types/ember-data 4.4.16 declares this module with DS.Transform as its default export: the type of the base class of a transform. ember-data 4.12 does not have the module at runtime, so only a type import of it works. 5.9.1 exports that class as Transform from @warp-drive/legacy/serializer/transform.",
+      "reviewed": false,
+      "source": {
+        "export": "default",
+        "module": "ember-data/transforms/transform"
+      }
+    },
+    {
+      "choice": null,
+      "confidence": 0.85,
+      "decl": "external:@types/ember-data/types/registries/adapter#default",
+      "judge": "thread",
+      "reason": "AdapterRegistry is the interface of the DefinitelyTyped types that maps each adapter name to its class. The types that 5.x ships have no registry. Import the adapter class and use it as the type where the code named the registry.",
+      "reviewed": false,
+      "source": {
+        "export": "default",
+        "module": "ember-data/types/registries/adapter"
+      }
+    },
+    {
+      "choice": null,
+      "confidence": 0.85,
+      "decl": "external:@types/ember-data/types/registries/model#default",
+      "judge": "thread",
+      "reason": "ModelRegistry is the interface of the DefinitelyTyped types that maps each model name to its class. The types that 5.x ships have no registry. Give each model class a [Type] brand and pass the class as the type argument, as in store.findRecord<User>('user', '1'). The 4.x to 5.x migration guide shows it in the step \"replace registry usage with branded model usages\".",
+      "reviewed": false,
+      "source": {
+        "export": "default",
+        "module": "ember-data/types/registries/model"
+      }
+    },
+    {
+      "choice": null,
+      "confidence": 0.85,
+      "decl": "external:@types/ember-data/types/registries/serializer#default",
+      "judge": "thread",
+      "reason": "SerializerRegistry is the interface of the DefinitelyTyped types that maps each serializer name to its class. The types that 5.x ships have no registry. Import the serializer class and use it as the type where the code named the registry.",
+      "reviewed": false,
+      "source": {
+        "export": "default",
+        "module": "ember-data/types/registries/serializer"
+      }
+    },
+    {
+      "choice": null,
+      "confidence": 0.85,
+      "decl": "external:@types/ember-data/types/registries/transform#default",
+      "judge": "thread",
+      "reason": "TransformRegistry is the interface of the DefinitelyTyped types that maps each transform name to its class. The types that 5.x ships have no registry. Import the transform class and use it as the type where the code named the registry.",
+      "reviewed": false,
+      "source": {
+        "export": "default",
+        "module": "ember-data/types/registries/transform"
+      }
+    },
+    {
+      "choice": {
         "export": "AsyncBelongsTo",
         "module": "@warp-drive/legacy/model"
       },
@@ -104,7 +227,7 @@
       "confidence": 0.85,
       "decl": "external:@types/ember-data__store#Snapshot",
       "judge": "thread",
-      "reason": "Snapshot is the class of the snapshot that an adapter and a serializer receive. 5.9.1 exports that class only from the private module @warp-drive/legacy/compat/-private. Its type parameter is the record type, not a key of the model registry.",
+      "reason": "Snapshot is the class of the snapshot that an adapter and a serializer receive. 5.9.1 exports that class only from private modules, and @warp-drive/legacy/compat/-private is the one of a @warp-drive package. Its type parameter is the record type, not a key of the model registry.",
       "reviewed": false,
       "source": {
         "export": "Snapshot",

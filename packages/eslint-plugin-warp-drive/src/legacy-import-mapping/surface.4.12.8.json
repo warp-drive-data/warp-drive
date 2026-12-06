@@ -1079,6 +1079,105 @@
       },
       "forward": null,
       "package": "ember-data"
+    },
+    "ember-data/transforms/boolean": {
+      "entry": "external:@types/ember-data/transforms/boolean",
+      "exports": {
+        "default": {
+          "decl": "external:@types/ember-data/transforms/boolean#default",
+          "kind": "type"
+        }
+      },
+      "forward": null,
+      "package": "ember-data"
+    },
+    "ember-data/transforms/date": {
+      "entry": "external:@types/ember-data/transforms/date",
+      "exports": {
+        "default": {
+          "decl": "external:@types/ember-data/transforms/date#default",
+          "kind": "type"
+        }
+      },
+      "forward": null,
+      "package": "ember-data"
+    },
+    "ember-data/transforms/number": {
+      "entry": "external:@types/ember-data/transforms/number",
+      "exports": {
+        "default": {
+          "decl": "external:@types/ember-data/transforms/number#default",
+          "kind": "type"
+        }
+      },
+      "forward": null,
+      "package": "ember-data"
+    },
+    "ember-data/transforms/string": {
+      "entry": "external:@types/ember-data/transforms/string",
+      "exports": {
+        "default": {
+          "decl": "external:@types/ember-data/transforms/string#default",
+          "kind": "type"
+        }
+      },
+      "forward": null,
+      "package": "ember-data"
+    },
+    "ember-data/transforms/transform": {
+      "entry": "external:@types/ember-data/transforms/transform",
+      "exports": {
+        "default": {
+          "decl": "external:@types/ember-data/transforms/transform#default",
+          "kind": "type"
+        }
+      },
+      "forward": null,
+      "package": "ember-data"
+    },
+    "ember-data/types/registries/adapter": {
+      "entry": "external:@types/ember-data/types/registries/adapter",
+      "exports": {
+        "default": {
+          "decl": "external:@types/ember-data/types/registries/adapter#default",
+          "kind": "type"
+        }
+      },
+      "forward": null,
+      "package": "ember-data"
+    },
+    "ember-data/types/registries/model": {
+      "entry": "external:@types/ember-data/types/registries/model",
+      "exports": {
+        "default": {
+          "decl": "external:@types/ember-data/types/registries/model#default",
+          "kind": "type"
+        }
+      },
+      "forward": null,
+      "package": "ember-data"
+    },
+    "ember-data/types/registries/serializer": {
+      "entry": "external:@types/ember-data/types/registries/serializer",
+      "exports": {
+        "default": {
+          "decl": "external:@types/ember-data/types/registries/serializer#default",
+          "kind": "type"
+        }
+      },
+      "forward": null,
+      "package": "ember-data"
+    },
+    "ember-data/types/registries/transform": {
+      "entry": "external:@types/ember-data/types/registries/transform",
+      "exports": {
+        "default": {
+          "decl": "external:@types/ember-data/types/registries/transform#default",
+          "kind": "type"
+        }
+      },
+      "forward": null,
+      "package": "ember-data"
     }
   },
   "packages": {
@@ -1189,7 +1288,16 @@
         "ember-data/setup-container",
         "ember-data/store",
         "ember-data/test-support",
-        "ember-data/transform"
+        "ember-data/transform",
+        "ember-data/transforms/boolean",
+        "ember-data/transforms/date",
+        "ember-data/transforms/number",
+        "ember-data/transforms/string",
+        "ember-data/transforms/transform",
+        "ember-data/types/registries/adapter",
+        "ember-data/types/registries/model",
+        "ember-data/types/registries/serializer",
+        "ember-data/types/registries/transform"
       ]
     }
   },

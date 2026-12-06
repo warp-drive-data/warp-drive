@@ -82,8 +82,13 @@ error lists the versions the data covers.
 
 ember-data 4.12 and 5.0 ship no types. A TypeScript app on those releases takes its types from
 the DefinitelyTyped packages, such as `@types/ember-data__model`. For 4.12 and 5.0 the data also
-has the type names of those packages, so `import type { SyncHasMany } from '@ember-data/model'`
-moves to `HasMany` of `@warp-drive/legacy/model`.
+has the names of those packages that have a type meaning: each interface, type alias and class
+that the code of the release does not export. So
+`import type { SyncHasMany } from '@ember-data/model'` moves to `HasMany` of
+`@warp-drive/legacy/model`. The data also has the modules that only those packages declare, such
+as `ember-data/types/registries/model`. The registries have no successor, and the report says
+what to write in their place. One module is not covered: the data has no type names for
+`ember-data` itself, because the rule reports each import of that module.
 
 ## What the rule does with each import
 
