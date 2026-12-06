@@ -14,6 +14,7 @@ import {
 } from '../public-exports-mapping/cli.mts';
 import { run as release } from '../public-exports-mapping/commands/release.mts';
 import { run as surfaceCommand } from '../public-exports-mapping/commands/surface.mts';
+import { strayProductFiles } from '../public-exports-mapping/commands/update.mts';
 import { blankTemplateTags, exportsOfSource, type ExportRecord } from '../public-exports-mapping/exports.mts';
 import { createResolver } from '../public-exports-mapping/resolver.mts';
 import {
@@ -403,6 +404,23 @@ describe('resolver', () => {
       },
     ]);
   });
+
+  test('every module of an export * cycle exports what the cycle reaches, whichever is read first', (t) => {
+    const root = realpathSync(tempDir(t));
+    writeTree(root, {
+      'packages/pkg/package.json': { name: 'pkg', exports: { '.': './src/index.js', './b': './src/b.js' } },
+      // pkg is read first and reaches b while it is still resolving x
+      'packages/pkg/src/index.js': "export * from './b.js';\nexport * from './c.js';\n",
+      'packages/pkg/src/b.js': "export * from './index.js';\n",
+      'packages/pkg/src/c.js': 'export const x = 1;\n',
+    });
+    const diagnostics: { code: string; message: string }[] = [];
+    const surface = surfaceOf(root, { version: 'head', tag: null, diagnostics });
+    const x = { kind: 'value', decl: 'packages/pkg/src/c.js#x' };
+    assert.deepEqual(surface.modules.pkg.exports, { x });
+    assert.deepEqual(surface.modules['pkg/b'].exports, { x });
+    assert.deepEqual(diagnostics, []);
+  });
 });
 
 describe('exports of one file', () => {
@@ -513,18 +531,56 @@ describe('exports of one file', () => {
 
   test('<template> blocks become same-length code; comments and strings are left alone', () => {
     const cases = [
-      ['<template>\n  Hello\n</template>\n', 'export default 0; \n           \n'],
+      ['<template>\n  Hello\n</template>\n', 'export default 0;\n\n           \n'],
       [
         'export class A {\n  <template>{{this.x}}</template>\n}\n',
         'export class A {\n  0;                             \n}\n',
       ],
-      ['export const B = <template>hi</template>;\n', 'export const B = 0                      ;\n'],
+      ['export const B = <template>hi</template>;\n', 'export const B = (0                    );\n'],
       ['// <template>a</template>\nconst s = "<template>";\n', '// <template>a</template>\nconst s = "<template>";\n'],
     ];
     for (const [source, expected] of cases) {
       assert.equal(blankTemplateTags(source), expected);
       assert.equal(blankTemplateTags(source).length, source.length);
     }
+  });
+
+  test('every export of a valid .gts file is read: templates with satisfies or as, and after a regular expression', () => {
+    const source = [
+      "import type { TOC } from '@ember/component/template-only';",
+      'const QUOTES = /["\']/g;',
+      "export const strip = (s: string) => s.replace(QUOTES, '');",
+      'export const Spinner = <template>',
+      '  <span></span>',
+      '</template> satisfies TOC<{ Element: HTMLSpanElement }>;',
+      'export const Dots = <template>',
+      '  <div></div>',
+      '</template> as TOC<{ Element: HTMLDivElement }>;',
+      'export class Box {',
+      '  <template>{{this.x}}</template>',
+      '}',
+      '/** @deprecated */',
+      'export const after = 1;',
+      '<template>',
+      '  <Box />',
+      '</template> satisfies TOC<{}>;',
+      '',
+    ].join('\n');
+    const { exports, errors } = exportsOfSource('loading.gts', source);
+    assert.deepEqual(errors, []);
+    assert.deepEqual(
+      exports.map((record) => [record.form !== 'star' && record.name, record.form === 'local' && record.deprecated]),
+      [
+        ['strip', false],
+        ['Spinner', false],
+        ['Dots', false],
+        ['Box', false],
+        ['after', true],
+        ['default', false],
+      ]
+    );
+    const blanked = blankTemplateTags(source);
+    assert.equal(blanked.split('\n').length, source.split('\n').length, 'later code keeps its line');
   });
 });
 
@@ -700,6 +756,31 @@ describe('commands', () => {
     await assert.rejects(surfaceCommand(['--all', 'head'], { dataRoot }), /^Error: usage: surface/);
     await assert.rejects(release(['1.2.0'], { dataRoot }), /1\.2\.0 is not in releases\.json \(1\.0\.0, 1\.1\.0\)/);
     await assert.rejects(release([], { dataRoot }), /^Error: usage: release/);
+  });
+
+  test('update reports each diffs/ or decisions/ file that releases.json does not produce', (t) => {
+    const dataRoot = tempDir(t);
+    const listed = ['1.0.0', '1.1.0', '1.2.0'];
+    assert.deepEqual(strayProductFiles(listed, { dataRoot }), [], 'no folders, nothing stray');
+    const files = [
+      'diffs/1.0.0-1.1.0.json',
+      'diffs/1.1.0-1.2.0.json',
+      'diffs/1.2.0-head.json',
+      'diffs/1.1.0-head.json', // pruneHeadDiffs removes it
+      'diffs/1.1.0-1.0.0.json', // a reversed pair
+      'diffs/1.0.0-1.2.0.json', // not consecutive
+      'decisions/1.0.0.json',
+      'decisions/1.1.0.json',
+      'decisions/1.2.0.json', // nothing comes after the newest release to judge against
+      'decisions/0.9.0.json',
+    ];
+    writeTree(dataRoot, Object.fromEntries(files.map((file) => [file, {}])));
+    assert.deepEqual(strayProductFiles(listed, { dataRoot }), [
+      'diffs/1.0.0-1.2.0.json',
+      'diffs/1.1.0-1.0.0.json',
+      'decisions/0.9.0.json',
+      'decisions/1.2.0.json',
+    ]);
   });
 
   test('surface head writes into scratch, in check mode too, since nothing tracks that file', async (t) => {

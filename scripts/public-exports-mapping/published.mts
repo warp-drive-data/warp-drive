@@ -75,7 +75,8 @@ export type Pack = (request: { name: string; version: string; destination: strin
 
 export interface TypesTarget {
   file: string;
-  ambient: boolean;
+  /** the name of the `declare module` block that holds the types, null for a whole file */
+  ambient: string | null;
 }
 
 export interface ModuleTargets {
@@ -808,7 +809,7 @@ function exportsLayout(pkg: PublishedPackage, map: Record<string, unknown>): Omi
     const typesFile: TypesTarget | null =
       typeof types === 'string' && TYPES_FILE.test(types)
         ? pkg.has(resolve(types))
-          ? { file: resolve(types), ambient: false }
+          ? { file: resolve(types), ambient: null }
           : null
         : siblingOrAmbient(pkg, module, runtimeFile);
     modules.set(module, { runtime: runtimeFile, types: typesFile });
@@ -837,14 +838,18 @@ function isCodeModule(subpath: string, target: unknown) {
 
 /**
  * Types for a module with no `types` condition: a TypeScript source is its own types, else the
- * `.d.ts` beside its JS, else an ambient `declare module` of the module's name.
+ * `.d.ts` beside its JS, else an ambient `declare module` of the module's name. A module name
+ * and its block can differ by a trailing `/index`: a pattern key keeps it in the module name
+ * (`ember-data/-private/index`) while the block uses the short form (`ember-data/-private`), and
+ * a v1 addon drops it from the module name while a block may keep it.
  */
 function siblingOrAmbient(pkg: PublishedPackage, module: string, runtimeFile: string | null): TypesTarget | null {
-  if (runtimeFile && TYPES_FILE.test(runtimeFile)) return { file: runtimeFile, ambient: false };
+  if (runtimeFile && TYPES_FILE.test(runtimeFile)) return { file: runtimeFile, ambient: null };
   const sibling = runtimeFile ? siblingTypes(runtimeFile) : null;
-  if (sibling && pkg.has(sibling)) return { file: sibling, ambient: false };
-  const ambient = pkg.ambient.get(module);
-  return ambient ? { file: ambient.file, ambient: true } : null;
+  if (sibling && pkg.has(sibling)) return { file: sibling, ambient: null };
+  const names = [module, module.endsWith('/index') ? module.slice(0, -'/index'.length) : `${module}/index`];
+  const name = names.find((candidate) => pkg.ambient.has(candidate));
+  return name ? { file: (pkg.ambient.get(name) as { file: string }).file, ambient: name } : null;
 }
 
 function addonLayout(pkg: PublishedPackage): { chunks: string[]; modules: Map<string, ModuleTargets> } {
@@ -880,7 +885,7 @@ function mainLayout(pkg: PublishedPackage): Map<string, ModuleTargets> {
   const declared = pkg.manifest.types ?? pkg.manifest.typings;
   const declaredFile =
     typeof declared === 'string' ? typesCandidates(clean(declared)).find((file) => pkg.has(file)) : undefined;
-  const types = declaredFile ? { file: declaredFile, ambient: false } : siblingOrAmbient(pkg, pkg.name, runtime);
+  const types = declaredFile ? { file: declaredFile, ambient: null } : siblingOrAmbient(pkg, pkg.name, runtime);
   return runtime || types ? new Map([[pkg.name, { runtime, types }]]) : new Map();
 }
 
@@ -1087,7 +1092,7 @@ export class PublishedRelease {
     const entry = pkg?.layout.modules.get(specifier);
     if (pkg && entry) {
       if (flavor === 'runtime') return entry.runtime ? { pkg, file: entry.runtime, scope: null } : null;
-      if (entry.types) return typesRef(pkg, specifier, entry.types);
+      if (entry.types) return typesRef(pkg, entry.types);
     }
     if (flavor === 'runtime') return null;
     const owners = pkg
@@ -1221,8 +1226,8 @@ export class PublishedRelease {
         types: entry.types
           ? {
               file: entry.types.file,
-              names: names(typesRef(pkg, module, entry.types), 'types'),
-              ...(entry.types.ambient ? { ambient: true as const } : {}),
+              names: names(typesRef(pkg, entry.types), 'types'),
+              ...(entry.types.ambient !== null ? { ambient: true as const } : {}),
             }
           : null,
       };
@@ -1255,7 +1260,7 @@ export class PublishedRelease {
       const pkg = this.packages.get(name) as PublishedPackage;
       for (const [module, entry] of pkg.layout.modules) {
         if (!entry.types) continue;
-        const ref = typesRef(pkg, module, entry.types);
+        const ref = typesRef(pkg, entry.types);
         for (const exported of sorted(this.namesOf(ref, 'types').names)) {
           const declaration = this.declarationOf(ref, exported);
           if (!declaration) continue;
@@ -1271,8 +1276,8 @@ export class PublishedRelease {
   }
 }
 
-function typesRef(pkg: PublishedPackage, module: string, types: TypesTarget): Ref {
-  return { pkg, file: types.file, scope: types.ambient ? module : null };
+function typesRef(pkg: PublishedPackage, types: TypesTarget): Ref {
+  return { pkg, file: types.file, scope: types.ambient };
 }
 
 function refKey(ref: Ref) {

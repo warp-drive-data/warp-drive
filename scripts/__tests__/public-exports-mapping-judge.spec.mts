@@ -783,7 +783,7 @@ test('renderBundle notes a declaration that came back, and hides git entirely in
 });
 
 test('parseResult reads answers, refusals, missing tool calls and errors', () => {
-  const input = { choice: { module: '@warp-drive/core', export: 'Store' }, confidence: 1.4, reason: '  Same class.  ' };
+  const input = { choice: { module: '@warp-drive/core', export: 'Store' }, confidence: 1, reason: '  Same class.  ' };
   assert.deepEqual(parseResult({ custom_id: 'a', result: succeeded(input) }), {
     custom_id: 'a',
     choice: { module: '@warp-drive/core', export: 'Store' },
@@ -791,6 +791,15 @@ test('parseResult reads answers, refusals, missing tool calls and errors', () =>
     reason: 'Same class.',
     usage: USAGE,
   });
+  // a confidence off the 0 to 1 scale is a malformed answer, asked again like the other shape errors
+  for (const confidence of [1.4, -0.1]) {
+    assert.deepEqual(parseResult({ custom_id: 'a', result: succeeded({ ...input, confidence }) }), {
+      custom_id: 'a',
+      error: 'confidence is not between 0 and 1',
+      retryable: true,
+      usage: USAGE,
+    });
+  }
   assert.deepEqual(
     parseResult({
       custom_id: 'b',
@@ -1263,11 +1272,16 @@ test('parseJevChoice: the export of the chosen declaration, removed as null, a r
       usage: { input_tokens: 3000, output_tokens: 20 },
     }
   );
-  const removed = parseJevChoice(choiceAnswer(body, 'removed', { p: 1, confidence: 1.4 }).body, bundle);
+  const removed = parseJevChoice(choiceAnswer(body, 'removed', { p: 1, confidence: 1 }).body, bundle);
   assert.deepEqual(
     [removed.choice, removed.confidence, removed.reason],
     [null, 1, 'Jev (jev-1.13.0) put 1.00 on removed.']
   );
+  assert.deepEqual(parseJevChoice(choiceAnswer(body, 'removed', { p: 1, confidence: 1.4 }).body, bundle), {
+    error: 'confidence is not between 0 and 1',
+    retryable: false,
+    usage: { input_tokens: 3000, output_tokens: 20 },
+  });
 
   const answer = (fields: object) => ({ answers: { successor: { type: 'choice', ...fields } } });
   assert.deepEqual(
@@ -1926,12 +1940,14 @@ test('judge --import records the answers of the project thread through the same 
         confidence: 0.9,
         reason: 'Renamed.',
       },
+      [STORE_REQUEST_INPUT]: { choice: null, confidence: 7, reason: 'Sure, on a scale of 10.' },
       'packages/store/src/store-service.ts#default': { choice: null, confidence: 1, reason: 'Git settles it.' },
     })
   );
   const context = { dataRoot, scratchRoot, cwd, git: fakeGit(), env: {} };
   const reviewLines = [
     `  review ${IDENTIFIER_ARRAY} [below-threshold]: @warp-drive/core/types LiveArray at 0.5`,
+    `  review ${STORE_REQUEST_INPUT} [error]: confidence is not between 0 and 1`,
     `  review ${NORMALIZE_MODEL_NAME} [error]: choice is neither null nor { module, export }`,
     `  review ${PEEK_RECORDS} [choice-not-in-to]: @warp-drive/core peekRecords at 0.9`,
   ];
@@ -1939,8 +1955,8 @@ test('judge --import records the answers of the project thread through the same 
   assert.equal(await run(['--from', '1.0.0', '--import', 'answers.json', '--dry-run', '--out', out], context), 0);
   assert.deepEqual(output.log, [
     'judge --import: skipped packages/store/src/store-service.ts#default: not residue of this pair',
-    'judge --import 1.0.0 -> 3.0.0: 5 answers for 6 open declarations, 1 skipped',
-    'judge: 2 decisions at or above 0.8, 3 for review',
+    'judge --import 1.0.0 -> 3.0.0: 6 answers for 6 open declarations, 1 skipped',
+    'judge: 2 decisions at or above 0.8, 4 for review',
     ...reviewLines,
     'judge: dry run, nothing written',
   ]);
@@ -1978,12 +1994,13 @@ test('judge --import records the answers of the project thread through the same 
     review.map((r: any) => [r.decl, r.why]),
     [
       [IDENTIFIER_ARRAY, ['below-threshold']],
+      [STORE_REQUEST_INPUT, ['error']],
       [NORMALIZE_MODEL_NAME, ['error']],
       [PEEK_RECORDS, ['choice-not-in-to']],
     ]
   );
   assert.deepEqual(output.log.slice(2), [
-    'judge: 2 decisions at or above 0.8, 3 for review',
+    'judge: 2 decisions at or above 0.8, 4 for review',
     ...reviewLines,
     '  see out/1.0.0-3.0.0/judge-review.thread.json',
     'judge: wrote out/1.0.0-3.0.0/decisions.thread.json (2 entries); decisions/1.0.0.json belongs to claude (preferences.json "judge")',
@@ -1996,7 +2013,7 @@ test('judge --import records the answers of the project thread through the same 
     `judge --import: skipped ${ERRORS_ARRAY_TO_HASH}: already decided; delete its entry to replace it`,
     `judge --import: skipped ${FETCH_MANAGER}: already decided; delete its entry to replace it`,
     'judge --import: skipped packages/store/src/store-service.ts#default: not residue of this pair',
-    'judge --import 1.0.0 -> 3.0.0: 3 answers for 4 open declarations, 3 skipped',
+    'judge --import 1.0.0 -> 3.0.0: 4 answers for 4 open declarations, 3 skipped',
   ]);
   await assert.rejects(
     run(['--from', '1.0.0', '--import', 'missing.json'], context),
@@ -2005,8 +2022,85 @@ test('judge --import records the answers of the project thread through the same 
   writeFileSync(path.join(cwd, 'list.json'), '[]');
   await assert.rejects(
     run(['--from', '1.0.0', '--import', 'list.json'], context),
-    /the answers are not an object keyed by declaration id/
+    /^Error: judge --import: list\.json: the answers are not an object keyed by declaration id$/
   );
+});
+
+test('judge against a release older than the newest leaves decisions/<from>.json alone', async (t) => {
+  const { cwd, dataRoot, scratchRoot, out, decisions } = copyData(t);
+  const preferencesFile = path.join(dataRoot, 'preferences.json');
+  const preferences = JSON.parse(readFileSync(preferencesFile, 'utf8'));
+  writeFileSync(preferencesFile, canonical({ ...preferences, judge: 'thread' }));
+  const before = readFileSync(decisions, 'utf8');
+  const output = capture(t);
+  writeFileSync(path.join(cwd, 'answers.json'), '{}');
+  const context = { dataRoot, scratchRoot, cwd, git: fakeGit(), env: {} };
+
+  // the judge of record, but --to is not the newest release: the decisions go to scratch
+  assert.equal(await run(['--from', '1.0.0', '--to', '2.0.0', '--import', 'answers.json', '--out', 'out'], context), 0);
+  assert.equal(readFileSync(decisions, 'utf8'), before);
+  const scratchFile = path.join(out, '1.0.0-2.0.0', 'decisions.thread.json');
+  assert.deepEqual(JSON.parse(readFileSync(scratchFile, 'utf8')), {
+    schema: 1,
+    kind: 'decisions',
+    from: '1.0.0',
+    to: '2.0.0',
+    entries: [],
+  });
+  assert.equal(
+    output.log.at(-1),
+    'judge: wrote out/1.0.0-2.0.0/decisions.thread.json (0 entries); decisions/1.0.0.json is judged against 3.0.0, the newest release'
+  );
+
+  // A file that was judged before a newer release was added passes --check: the reader follows
+  // its choices forward. A `to` that is not a listed release at or after `from` does not.
+  writeFileSync(decisions, canonical({ ...JSON.parse(before), to: '2.0.0' }));
+  output.log.length = 0;
+  assert.equal(await run(['--check'], context), 0);
+  for (const to of ['head', '9.9.9']) {
+    writeFileSync(decisions, canonical({ ...JSON.parse(before), to }));
+    output.log.length = 0;
+    assert.equal(await run(['--check'], context), 1);
+    assert.equal(
+      output.log[0],
+      `judge --check: data/decisions/1.0.0.json: to is ${to}, which is not a release of releases.json at or after 1.0.0`
+    );
+  }
+});
+
+test('judge --check fails a decision whose source is not a token of its declaration in the from surface', async (t) => {
+  const { cwd, dataRoot, scratchRoot, decisions } = copyData(t);
+  const output = capture(t);
+  const entry = (decl: string, source: TokenRef) => ({
+    decl,
+    source,
+    choice: null,
+    confidence: 0.9,
+    reason: 'Checked.',
+    judge: JUDGE_MODEL,
+    reviewed: false,
+  });
+  writeFileSync(
+    decisions,
+    canonical({
+      schema: 1,
+      kind: 'decisions',
+      from: '1.0.0',
+      to: '3.0.0',
+      entries: [
+        entry(ERRORS_ARRAY_TO_HASH, { module: '@ember-data/adapter/error', export: 'errorsArrayToHash' }),
+        entry(FETCH_MANAGER, { module: '@ember-data/nope', export: 'NotAToken' }),
+        // a real token, but of another declaration
+        entry(IDENTIFIER_ARRAY, { module: '@ember-data/store/-private', export: 'fetchManager' }),
+      ],
+    })
+  );
+  assert.equal(await run(['--check'], { dataRoot, scratchRoot, cwd }), 1);
+  assert.deepEqual(output.log, [
+    `judge --check: data/decisions/1.0.0.json: ${FETCH_MANAGER}: stale, source @ember-data/nope NotAToken is not a token of this declaration in the 1.0.0 surface`,
+    `judge --check: data/decisions/1.0.0.json: ${IDENTIFIER_ARRAY}: stale, source @ember-data/store/-private fetchManager is not a token of this declaration in the 1.0.0 surface`,
+    'judge --check: 1 decision files, 2 problems',
+  ]);
 });
 
 test('judge --compare prints agreement, then the disagreements and low-confidence entries for a person', async (t) => {
@@ -2079,6 +2173,28 @@ test('judge --compare prints agreement, then the disagreements and low-confidenc
     `    ${STORE_REQUEST_INPUT}`,
     '      A: no entry',
     '      B: removed at 0.85: jev says so.',
+  ]);
+
+  // an answers file as --import reads it: keyed by declaration
+  writeFileSync(
+    path.join(cwd, 'answers.json'),
+    canonical({
+      [ERRORS_ARRAY_TO_HASH]: { choice: null, confidence: 0.9, reason: 'Gone.' },
+      [FETCH_MANAGER]: {
+        choice: { module: '@warp-drive/legacy/compat/-private', export: 'FetchManager' },
+        confidence: 0.9,
+        reason: 'A class now.',
+      },
+    })
+  );
+  output.log.length = 0;
+  assert.equal(await run(['--compare', 'a.json', 'answers.json'], { dataRoot, scratchRoot, cwd }), 0);
+  assert.deepEqual(output.log.slice(0, 5), [
+    'judge --compare',
+    '  A: a.json, 5 entries (claude-opus-5-5)',
+    '  B: answers.json, 2 entries',
+    '  both answered 2: agree 2 (100%), same declaration through another export 0, disagree 0',
+    '  only A answered 3, only B answered 0',
   ]);
   await assert.rejects(run(['--compare', 'a.json'], { dataRoot, scratchRoot, cwd }), /--compare takes two files/);
   await assert.rejects(

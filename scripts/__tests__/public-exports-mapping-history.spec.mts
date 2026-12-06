@@ -489,10 +489,27 @@ test('declaredExports reads .gts files around their <template> tags', () => {
 
   const blanked = withoutTemplateTags('request.gts', source);
   assert.equal(blanked.split('\n').length, source.split('\n').length, 'line breaks are kept');
-  assert.match(blanked, /static \{\}/);
-  assert.match(blanked, /export const Inline = 0;/);
   assert.deepEqual(declaredExports('request.gts', source), ['Inline', 'Request', 'default', 'helper']);
   assert.equal(withoutTemplateTags('request.ts', source), source, 'other files are left alone');
+});
+
+test('declaredExports reads a .gts file whose templates carry satisfies or as, or follow a regular expression', () => {
+  const source = [
+    "import type { TOC } from '@ember/component/template-only';",
+    'const QUOTES = /["\']/g;',
+    'export const Spinner = <template>',
+    '  <span></span>',
+    '</template> satisfies TOC<{ Element: HTMLSpanElement }>;',
+    'export const Dots = <template>',
+    '  <div></div>',
+    '</template> as TOC<{ Element: HTMLDivElement }>;',
+    'export class Box {',
+    '  <template>{{this.x}}</template>',
+    '}',
+    'export const after = 1;',
+    '',
+  ].join('\n');
+  assert.deepEqual(declaredExports('loading.gts', source), ['Box', 'Dots', 'Spinner', 'after']);
 });
 
 test('historyOf finds the commit that removed each declaration and what it added', (t) => {
@@ -622,6 +639,25 @@ test('historyOf diffs the working tree for head', (t) => {
 
   assert.deepEqual(historyOf('1.1.0', 'head', { cwd: repo }).files, { 'packages/lib/src/b.ts': [] });
   assert.throws(() => historyOf('head', '1.1.0', { cwd: repo }), /head can only be the newer side/);
+});
+
+test('historyOf gives the same history from any directory of the repository, and refuses a directory outside one', (t) => {
+  const { repo } = fixtureRepo(t);
+  const { surfaceA, surfaceB } = libSurfaces();
+  const fromRoot = canonical(historyOf('1.0.0', '1.1.0', { surfaceA, surfaceB, cwd: repo }));
+
+  for (const dir of ['packages', 'packages/lib/src']) {
+    assert.equal(
+      canonical(historyOf('1.0.0', '1.1.0', { surfaceA, surfaceB, cwd: path.join(repo, dir) })),
+      fromRoot,
+      dir
+    );
+  }
+  const outside = tempDir(t, 'public-exports-mapping-outside-');
+  assert.throws(
+    () => historyOf('1.0.0', '1.1.0', { cwd: outside }),
+    (error: Error) => error.message === `history: ${outside} is not inside a git work tree`
+  );
 });
 
 test('historyOf refuses to search symbols in a range a shallow clone cuts', (t) => {
@@ -844,6 +880,35 @@ test('the diff command warns when the history was written before the surfaces ex
 
   assert.equal(await diffCommand.run(['1.0.0', '1.1.0'], { dataRoot: root, scratchRoot: root }), 0);
   assert.match(output(), /has no symbols although some declarations of 1\.0\.0 are not in 1\.1\.0/);
+});
+
+test('history and diff refuse a pair releases.json does not order; diff takes consecutive releases only', async (t) => {
+  const root = dataRoot(t, {
+    'releases.json': { schema: 1, baseline: '1.0.0', releases: ['1.0.0', '1.1.0', '1.2.0'] },
+  });
+  const roots = { dataRoot: root, scratchRoot: root, cwd: root };
+  for (const command of [historyCommand, diffCommand]) {
+    await assert.rejects(
+      command.run(['1.1.0', '1.0.0'], roots),
+      new RegExp(
+        `^Error: ${command.name} 1\\.1\\.0 1\\.0\\.0: 1\\.1\\.0 does not come before 1\\.0\\.0 in releases\\.json\\nusage:`
+      )
+    );
+    await assert.rejects(command.run(['1.0.0', '1.0.0'], roots), /1\.0\.0 does not come before 1\.0\.0/);
+    await assert.rejects(
+      command.run(['1.0.0', '9.9.9'], roots),
+      /9\.9\.9 is not in releases\.json \(1\.0\.0, 1\.1\.0, 1\.2\.0\)\nusage:/
+    );
+  }
+  await assert.rejects(
+    diffCommand.run(['1.0.0', '1.2.0'], roots),
+    /1\.2\.0 does not come right after 1\.0\.0 in releases\.json; diffs\/ holds consecutive pairs only\nusage:/
+  );
+  await assert.rejects(diffCommand.run(['1.1.0', 'head'], roots), /head does not come right after 1\.1\.0/);
+  // an ordered pair gets past the check, to the inputs it lacks
+  await assert.rejects(diffCommand.run(['1.2.0', 'head'], roots), /^Error: missing surface\.1\.0\.0\.json/);
+  assert.equal(existsSync(path.join(root, 'diffs')), false);
+  assert.equal(existsSync(path.join(root, 'history')), false);
 });
 
 test('the commands describe themselves and refuse wrong arguments', async () => {

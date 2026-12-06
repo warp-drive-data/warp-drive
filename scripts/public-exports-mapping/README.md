@@ -49,12 +49,12 @@ the release tags, git and npm in seconds, so nothing in it is committed.
 node scripts/public-exports-mapping/cli.mts <command> [...args] [--check]
 
 surface <version|head> | --all     surfaces from the release tags (detached worktrees, removed after)
-history <a> <b>                    file renames and symbol moves between two releases, from git
-diff <a> <b>                       the diff between two surfaces, using the history
+history <a> <b>                    file renames and symbol moves between two releases, from git (a before b in releases.json)
+diff <a> <b>                       the diff between two surfaces, using the history (b right after a in releases.json)
 audit <version> | --all            the published packages against the surface (npm tarballs, cached)
 judge --from <v> [--to <v>]        evidence bundles and a judge for the residue; --dry-run, --import, --calibrate
 judge --compare <a> <b>            where two judges' decisions agree and differ
-update                             surface head, history and diff from the newest release, judge --check
+update                             surface head, history and diff from the newest release, judge --check, stray product files
 release <version>                  everything for a newly listed release
 ```
 
@@ -80,7 +80,9 @@ there is no build). The plugin's reader and rule are tested with `pnpm test:lega
    package does not ship, or a token that disagrees, means the surface rules or the build config
    need a look.
 4. `judge --from 4.12.8` (and any other `from` that has decisions) with `--check` first: a
-   decision whose choice no longer exists at the newest release is stale and is re-judged.
+   decision whose choice no longer exists at its `to` is stale and is judged again. A file that
+   was judged against the release before stays valid, because the reader follows each choice
+   forward. A judge run against the new release moves the `to` of the file to it.
 5. Commit the data directory with the code that produced it; scratch stays out of git.
 
 ## Judging the residue
@@ -100,9 +102,11 @@ node scripts/public-exports-mapping/cli.mts judge --from 4.12.8 --import answers
 ```
 
 An answers file maps each declaration id to `{ "choice": { "module", "export" } | null,
-"confidence", "reason" }`; a `null` choice is "removed", and the import adds the removing PR and
-the shim drafted from its diff. Two model judges read the same bundles and write next to them,
-for comparison:
+"confidence", "reason" }`, with `confidence` from 0 to 1. A `null` choice is "removed". The
+import adds the removing PR when the bundle names the removing commit, and the shim when one can
+be drafted from that commit's diff. A run with a `--to` other than the newest release writes its
+decisions into the output directory, not into `decisions/`. Two model judges read the same
+bundles and write next to them, for comparison:
 
 ```
 export ANTHROPIC_API_KEY=...                                                  # Claude, Message Batches API
@@ -121,6 +125,8 @@ the hardest kind, because the residue is harder than the average calibration ite
 above the threshold become decisions with `reviewed: false`; answers below it, and any choice
 the newest surface does not contain, go to `judge-review.json` in the output directory for a
 person. `--compare` lists where two judges differ: those entries are the ones to read first.
+It reads decisions files, review files and answers files, an answers file keyed by declaration
+id included.
 Flip `reviewed` to `true` after reading an entry.
 
 ## How the lint rule reads it

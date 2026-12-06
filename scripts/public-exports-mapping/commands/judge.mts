@@ -95,8 +95,9 @@ const USAGE = `${SYNOPSIS}
   --poll       seconds between batch status checks (default ${DEFAULT_POLL_SECONDS}) (claude)
   --out        scratch output directory (default ${path.relative(REPO_ROOT, DEFAULT_OUT)})
 
-The judge preferences.json names ("judge", default claude) writes decisions/<from>.json; any
-other writes <out>/<from>-<to>/decisions.<judge>.json. A live run reads ANTHROPIC_API_KEY
+The judge preferences.json names ("judge", default claude) writes decisions/<from>.json when
+--to is the newest release; any other run writes <out>/<from>-<to>/decisions.<judge>.json.
+A live run reads ANTHROPIC_API_KEY
 (claude) or ${JEV_KEY} (jev) from the environment.`;
 
 const OPTIONS: ParseArgsConfig['options'] = {
@@ -195,8 +196,9 @@ export async function run(argv: string[], context: JudgeContext = {}): Promise<n
   if (!(poll > 0)) throw usageError('--poll takes a number of seconds');
 
   const versions = releaseList(dataRoot);
+  const newest = newestOf(versions);
   const from = args.from;
-  const to = args.to ?? versions.filter((v) => v !== 'head').at(-1);
+  const to = args.to ?? newest;
   let inputs;
   try {
     inputs = loadInputs({ from, to, versions, dataRoot, scratchRoot, cwd: REPO_ROOT });
@@ -284,8 +286,11 @@ export async function run(argv: string[], context: JudgeContext = {}): Promise<n
     return 0;
   }
 
-  const decisionsFile = official ? decisionsPath(from, roots) : path.join(outDir, `decisions.${judgeName}.json`);
-  const existing = official ? (inputs.decisions?.entries ?? []) : entriesIn(decisionsFile);
+  // decisions/<from>.json is judged against the newest release; a run against another `to` keeps
+  // its decisions in scratch, as a second judge does
+  const ofRecord = official && to === newest;
+  const decisionsFile = ofRecord ? decisionsPath(from, roots) : path.join(outDir, `decisions.${judgeName}.json`);
+  const existing = ofRecord ? (inputs.decisions?.entries ?? []) : entriesIn(decisionsFile);
   const stale = staleDecisions({
     decisions: { from, to, entries: existing },
     fromSurface: inputs.surfaces[from],
@@ -300,10 +305,15 @@ export async function run(argv: string[], context: JudgeContext = {}): Promise<n
   let bundles: Bundle[];
   let answers: Answer[];
   if (judgeName === 'thread') {
-    const imported = importedAnswers(readJsonInput(path.resolve(cwd, args.import), cwd), {
-      residue: ctx.residue.map((item) => item.decl),
-      decided,
-    });
+    const answersFile = path.resolve(cwd, args.import);
+    const answersDoc = readJsonInput(answersFile, cwd);
+    let imported;
+    try {
+      imported = importedAnswers(answersDoc, { residue: ctx.residue.map((item) => item.decl), decided });
+    } catch (error) {
+      if (!(error instanceof InputError)) throw error;
+      throw new InputError(`judge --import: ${display(answersFile, cwd)}: ${error.message}`);
+    }
     for (const s of imported.skipped) console.log(`judge --import: skipped ${s.decl}: ${s.why}`);
     const answeredDecls = new Set(imported.answers.map((a) => a.decl));
     bundles = open.filter((item) => answeredDecls.has(item.decl)).map((item) => evidenceFor(item, ctx));
@@ -364,15 +374,16 @@ export async function run(argv: string[], context: JudgeContext = {}): Promise<n
   scratch(outDir, named('judge-review.json'), canonical(review));
   const merged = [...kept, ...entries].sort((a, b) => (a.decl < b.decl ? -1 : a.decl > b.decl ? 1 : 0));
   const doc = { schema: 1, kind: 'decisions', from, to, entries: merged };
-  const written = official ? writeArtifact(decisionsFile, doc) : null;
-  if (!official) scratch(outDir, named('decisions.json'), canonical(doc));
+  const written = ofRecord ? writeArtifact(decisionsFile, doc) : null;
+  if (!ofRecord) scratch(outDir, path.basename(decisionsFile), canonical(doc));
   printDecided(entries.length, review, threshold);
   if (review.length) console.log(`  see ${shown}/${named('judge-review.json')}`);
   printUsage(answers, judgeName);
   if (written) return report([written], { command: 'judge' });
-  console.log(
-    `judge: wrote ${shown}/${named('decisions.json')} (${merged.length} entries); decisions/${from}.json belongs to ${preferred} (preferences.json "judge")`
-  );
+  const why = official
+    ? `decisions/${from}.json is judged against ${newest}, the newest release`
+    : `decisions/${from}.json belongs to ${preferred} (preferences.json "judge")`;
+  console.log(`judge: wrote ${shown}/${path.basename(decisionsFile)} (${merged.length} entries); ${why}`);
   return 0;
 }
 
@@ -390,6 +401,11 @@ function releaseList(dataRoot: string): string[] {
   const file = path.join(dataRoot, 'releases.json');
   const doc = existsSync(file) ? readJson(file) : releases();
   return [...doc.releases, 'head'];
+}
+
+/** The newest release: the release that decisions/<from>.json is judged against. */
+function newestOf(versions: string[]) {
+  return versions.filter((v) => v !== 'head').at(-1) as string;
 }
 
 function scratch(dir: string, file: string, text: string) {
@@ -569,7 +585,7 @@ function compare({
   const [a, b] = files.map((file) => {
     const absolute = path.resolve(cwd, file);
     const doc = readJsonInput(absolute, cwd);
-    const entries = Array.isArray(doc) ? doc : doc?.entries;
+    const entries = Array.isArray(doc) ? doc : isKeyedAnswers(doc) ? keyedEntries(doc) : doc?.entries;
     if (!Array.isArray(entries)) {
       throw new InputError(
         `judge --compare: ${display(absolute, cwd)} has no entries (a decisions, review or answers file)`
@@ -633,6 +649,21 @@ function compare({
   return 0;
 }
 
+const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+  Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+
+/**
+ * An answers file as `--import` reads it, `{ "<decl>": { choice, confidence, reason } }`: an
+ * object of objects. A decisions document has `schema` and `kind`, which are not objects.
+ */
+function isKeyedAnswers(doc: unknown): doc is Record<string, Record<string, unknown>> {
+  return isPlainObject(doc) && Object.values(doc).every(isPlainObject);
+}
+
+function keyedEntries(doc: Record<string, Record<string, unknown>>) {
+  return Object.entries(doc).map(([decl, answer]) => ({ ...answer, decl }));
+}
+
 /**
  * `--check`: every decisions file (or the one for `--from`) is canonical, well formed, and not
  * stale against its surfaces. A missing file or surface is a missing input and throws.
@@ -646,9 +677,10 @@ function check({ from, roots, cwd }: { from?: string; roots: Roots; cwd: string 
           .filter((f) => f.endsWith('.json'))
           .sort()
       : [];
+  const listed = releaseList(roots.dataRoot ?? DATA_ROOT).filter((v) => v !== 'head');
   let problems = 0;
   for (const file of files) {
-    const issues = checkFile(path.join(dir, file), file.slice(0, -'.json'.length), roots);
+    const issues = checkFile(path.join(dir, file), file.slice(0, -'.json'.length), listed, roots);
     for (const issue of issues) console.log(`judge --check: ${display(path.join(dir, file), cwd)}: ${issue}`);
     problems += issues.length;
   }
@@ -656,7 +688,7 @@ function check({ from, roots, cwd }: { from?: string; roots: Roots; cwd: string 
   return problems ? 1 : 0;
 }
 
-function checkFile(file: string, from: string, roots: Roots): string[] {
+function checkFile(file: string, from: string, listed: string[], roots: Roots): string[] {
   const shown = path.relative(roots.dataRoot ?? DATA_ROOT, file);
   if (!existsSync(file)) throw new InputError(`judge --check: ${shown} does not exist`);
   const text = readFileSync(file, 'utf8');
@@ -670,6 +702,11 @@ function checkFile(file: string, from: string, roots: Roots): string[] {
   if (doc.schema !== 1 || doc.kind !== 'decisions') issues.push('not a schema 1 decisions document');
   if (doc.from !== from) issues.push(`from is ${doc.from} but the file is named for ${from}`);
   if (typeof doc.to !== 'string') issues.push('to is not a version');
+  else if (!listed.includes(doc.to) || listed.indexOf(doc.to) < listed.indexOf(from)) {
+    // The newest release at the time of the run. A release that came later does not make the file
+    // wrong: the reader follows each choice forward. Only a judge run writes this field.
+    issues.push(`to is ${doc.to}, which is not a release of releases.json at or after ${from}`);
+  }
   if (!Array.isArray(doc.entries)) return [...issues, 'entries is not an array'];
   if (text !== canonical(doc)) issues.push('not canonical: keys sorted, two-space indent, trailing newline');
   const seen = new Set();

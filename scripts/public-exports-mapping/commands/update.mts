@@ -3,7 +3,8 @@
  * `update [--check]`: refreshes what the working tree changes. The surface of head and the
  * history from the newest release to it (both scratch), then the product diff from the newest
  * release to head, then `judge --check`; finally the `*-head.json` diff of an older release, left
- * behind when a release lands, is removed.
+ * behind when a release lands, is removed, and any other file in `diffs/` or `decisions/` that
+ * `releases.json` does not produce fails the run.
  */
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
@@ -20,14 +21,41 @@ export async function run(
   { dataRoot = DATA_ROOT, scratchRoot = SCRATCH_ROOT, cwd = process.cwd() }: Partial<Context> = {}
 ): Promise<number> {
   const { values } = parseArgs({ args: argv, options: { check: { type: 'boolean', default: false } } });
-  const newest = releases(dataRoot).releases.at(-1);
+  const listed = releases(dataRoot).releases;
+  const newest = listed.at(-1);
   if (!newest) throw new Error(`update: ${path.join(dataRoot, 'releases.json')} lists no release`);
   const code = await runSteps('update', steps(newest), {
     check: values.check,
     context: { dataRoot, scratchRoot, cwd },
   });
   if (code && !values.check) return code;
-  return Math.max(code, pruneHeadDiffs(newest, { dataRoot, check: values.check }));
+  const pruned = pruneHeadDiffs(newest, { dataRoot, check: values.check });
+  const stray = strayProductFiles(listed, { dataRoot });
+  for (const file of stray) console.log(`update: releases.json does not produce ${file}; remove it`);
+  return Math.max(code, pruned, stray.length ? 1 : 0);
+}
+
+/**
+ * The files in `diffs/` and `decisions/` that `releases.json` does not produce. The diffs are the
+ * pairs of consecutive releases, then the newest release and head; decisions are for a release
+ * before the newest. A `*-head.json` diff is left to `pruneHeadDiffs`. These files are reported
+ * and never removed, because nothing tells a mistyped command from a hand-made file.
+ * @param listed  the releases, oldest first
+ */
+export function strayProductFiles(listed: string[], { dataRoot }: { dataRoot: string }): string[] {
+  const order = [...listed, 'head'];
+  const produced = {
+    diffs: new Set(order.slice(1).map((b, i) => `${order[i]}-${b}.json`)),
+    decisions: new Set(listed.slice(0, -1).map((version) => `${version}.json`)),
+  };
+  return Object.entries(produced).flatMap(([folder, files]) => {
+    const dir = path.join(dataRoot, folder);
+    if (!existsSync(dir)) return [];
+    return readdirSync(dir)
+      .filter((file) => !files.has(file) && !(folder === 'diffs' && file.endsWith('-head.json')))
+      .sort()
+      .map((file) => `${folder}/${file}`);
+  });
 }
 
 /**

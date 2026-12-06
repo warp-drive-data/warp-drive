@@ -1,7 +1,7 @@
 import { parseArgs } from 'node:util';
 
 import { DATA_ROOT, REPO_ROOT, report, SCRATCH_ROOT, writeArtifact } from '../artifacts.mts';
-import { historyPath, loadSurface, surfaceName } from '../data.mts';
+import { historyPath, loadSurface, pairProblem, surfaceName } from '../data.mts';
 import { historyOf } from '../history.mts';
 
 export const name = 'history';
@@ -30,10 +30,11 @@ export async function run(
     allowPositionals: true,
     options: { check: { type: 'boolean', default: false } },
   });
-  if (positionals.length !== 2 || positionals[0] === 'head') {
-    throw new Error('usage: history <a> <b> [--check], where <a> is a release and <b> a later release or head');
-  }
+  const usage = 'usage: history <a> <b> [--check], where <a> is a release and <b> a later release or head';
+  if (positionals.length !== 2 || positionals[0] === 'head') throw new Error(usage);
   const [a, b] = positionals;
+  const problem = pairProblem(a, b, { dataRoot });
+  if (problem) throw new Error(`history ${a} ${b}: ${problem}\n${usage}`);
   const roots = { dataRoot, scratchRoot };
   const [surfaceA, surfaceB] = [a, b].map((version) => loadSurface(version, roots, { optional: true }));
   const missing = [a, b].filter((_, i) => ![surfaceA, surfaceB][i]).map((version) => surfaceName(version, dataRoot));

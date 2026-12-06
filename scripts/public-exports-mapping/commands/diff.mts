@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 
 import { DATA_ROOT, readJson, report, SCRATCH_ROOT, writeArtifact } from '../artifacts.mts';
-import { diffPath, historyPath, loadSurface, surfaceName } from '../data.mts';
+import { diffPath, historyPath, loadSurface, pairProblem, surfaceName } from '../data.mts';
 import { diffSurfaces } from '../diff.mts';
 import { discontinued } from '../history.mts';
 
@@ -26,10 +26,11 @@ export async function run(
     allowPositionals: true,
     options: { check: { type: 'boolean', default: false } },
   });
-  if (positionals.length !== 2 || positionals[0] === 'head') {
-    throw new Error('usage: diff <a> <b> [--check], where <a> is a release and <b> a later release or head');
-  }
+  const usage = 'usage: diff <a> <b> [--check], where <b> is the release after <a> in releases.json, or head';
+  if (positionals.length !== 2 || positionals[0] === 'head') throw new Error(usage);
   const [a, b] = positionals;
+  const problem = pairProblem(a, b, { dataRoot, consecutive: true });
+  if (problem) throw new Error(`diff ${a} ${b}: ${problem}\n${usage}`);
   const roots = { dataRoot, scratchRoot };
   const history = historyPath(a, b, roots);
   const inputs = [

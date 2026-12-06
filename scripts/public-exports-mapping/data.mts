@@ -32,6 +32,31 @@ export function releasesIn(dataRoot: string = DATA_ROOT): { schema: 1; baseline:
   return existsSync(file) ? readJson(file) : null;
 }
 
+/**
+ * Why `releases.json` does not order `a` before `b`, or null when it does. `head` comes after
+ * every release. With `consecutive`, `b` must come right after `a`: the product's diffs are the
+ * pairs of consecutive entries. A data directory without `releases.json` (tests build bare ones)
+ * has no order to break.
+ */
+export function pairProblem(
+  a: string,
+  b: string,
+  { dataRoot = DATA_ROOT, consecutive = false }: { dataRoot?: string; consecutive?: boolean } = {}
+): string | null {
+  const listed = releasesIn(dataRoot);
+  if (!listed) return null;
+  const order = [...listed.releases, 'head'];
+  for (const version of [a, b]) {
+    if (!order.includes(version)) return `${version} is not in releases.json (${listed.releases.join(', ')})`;
+  }
+  const [i, j] = [order.indexOf(a), order.indexOf(b)];
+  if (j <= i) return `${a} does not come before ${b} in releases.json`;
+  if (consecutive && j !== i + 1) {
+    return `${b} does not come right after ${a} in releases.json; diffs/ holds consecutive pairs only`;
+  }
+  return null;
+}
+
 export function isBaseline(version: string, dataRoot: string = DATA_ROOT) {
   return releasesIn(dataRoot)?.baseline === version;
 }

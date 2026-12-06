@@ -20,6 +20,10 @@ that removed or moved a public export (plus the latest minor), and its git tag i
 
 The working tree is the version `head`; its `major.minor` comes from the root `package.json`.
 Consecutive entries form the pairs `4.12.8-5.0.1`, `5.0.1-5.4.1`, ..., `5.9.1-head`.
+`history <a> <b>` refuses a pair unless `releases.json` lists `a` before `b`, with `head` after
+every release. `diff <a> <b>` refuses a pair unless `b` comes right after `a`, because `diffs/`
+holds the consecutive pairs only. `update` fails on a file in `diffs/` or `decisions/` that the
+list does not produce.
 
 ## Layout and ownership
 
@@ -170,9 +174,11 @@ and `data.mts` derives it from the baseline and the diffs when no scan is on dis
 ```
 
 `forward` is the specifier when the entry file's only statements are `export *` (and
-`export type *`) of one specifier, else `null`. `deprecated` appears only when the declaring
-statement's leading JSDoc carries `@deprecated`. `version` is `head` for the working tree, with
-`tag` null.
+`export type *`) of one specifier, else `null`. `deprecated` appears only when a leading JSDoc
+block carries `@deprecated`: on the declaring statement, or on an export specifier of the chain
+from the module to the declaration. A specifier marks only the name it exports, so
+`/** @deprecated */ type LegacyLiveArray as LiveArray` marks `LiveArray` and leaves
+`LegacyLiveArray` as it is. `version` is `head` for the working tree, with `tag` null.
 
 ### `history/<a>-<b>.json` (area B, scratch)
 
@@ -199,7 +205,8 @@ heuristic that a deleted file whose `.ts` twin (or `src/` twin of an `addon/` fi
 the same pair is a rename. A copy whose source survives includes the source in its sorted list:
 `old -> [copy, old]`. Git runs with `-l0`, `core.quotePath=false`, `--literal-pathspecs`,
 `--no-textconv`, `--no-show-signature` and a cleared git environment, so `cwd` alone decides the
-repository.
+repository. Git runs at the top level of the work tree that holds `cwd`, so every directory of
+the repository gives the same history. Outside a work tree, `history` throws.
 
 `symbols` has one entry per declaration of surface `a` that has no same-id declaration in surface
 `b` after `files`, when a commit in `v<a>..v<b>` removed that exported binding from its file: the
@@ -315,14 +322,25 @@ the registry and release tags.
 }
 ```
 
-`choice` names a token of the `to` surface or is `null` for "removed, no replacement". `shim`
-is the smallest code that restores a removed token, drafted from the removing commit's diff
-for a human to trim; the reader returns it and the rule does not print it. `reason` is written
+`to` is the newest release of `releases.json` at the time of the judge run. A run with another
+`--to` writes `<out>/<from>-<to>/decisions.<judge>.json` and leaves `decisions/<from>.json` as
+it is. A release that is added later does not make the file wrong, because the reader follows
+each choice forward to a later `to`. `judge --check` fails a decisions file whose `to` is not a
+release of `releases.json` at or after `from`.
+
+`source` is the token of the `from` surface that the entry was judged for, and that token's
+`decl` is the entry's `decl`. `choice` names a token of the `to` surface or is `null` for
+"removed, no replacement". Only a `null` choice has `removedIn` and `shim`, and each is optional.
+`removedIn` is present when the evidence names the removing commit: its pull request, else the
+commit hash. `shim` is present when a shim can be drafted from that commit's diff. `shim` is
+the smallest code that restores a removed token, for a human to trim; the reader returns it and
+the rule does not print it. `reason` is written
 for the app developer as well as for the reviewer: the rule prints it in the `removed` message,
 so it says what apps do instead when something exists. `reviewed` flips to `true` by hand. Entries are sorted by `decl`. Decisions
-are keyed by `decl` so they survive a module rename; a decision whose `decl` is not in the
-`from` surface, or whose `choice` is not in the `to` surface, is stale: `judge --check` fails on
-it, and a live `judge` run drops it and judges the declaration again.
+are keyed by `decl` so they survive a module rename. A decision is stale when its `decl` is not
+in the `from` surface, when its `source` is not a token of that `decl` in the `from` surface, or
+when its `choice` is not in the `to` surface: `judge --check` fails on it, and a live `judge`
+run drops it and judges the declaration again.
 
 The judge asks `claude-opus-5-5` through the Message Batches API, one request per residue
 declaration: a cached system prompt stating the ranking, the evidence bundle as the user turn,
@@ -333,7 +351,9 @@ truth hidden among the candidates, and reports agreement per confidence bucket a
 (`files`, `symbols`, `same`); the threshold is read from the `symbols` row, the hardest kind.
 Below the threshold, or when the choice is not a token of `to`, the answer goes to
 `judge-review.json` in the output directory (`tmp/public-exports-mapping/judge/<from>-<to>/`,
-git ignored) for a person. No model runs in CI.
+git ignored) for a person. An answer of the wrong shape is an error, and a `confidence` that is
+not between 0 and 1 is the wrong shape. The model is asked again; an answer that is still an
+error, and an imported one, goes to review with `why: ["error"]`. No model runs in CI.
 
 Three judges read the same evidence bundles, and a decision's `judge` field says which one
 answered: `claude-opus-5-5` (above), `jev` and `thread`. `--judge jev` asks TypeSafe AI's Jev
@@ -343,15 +363,17 @@ Jev returns a probability per option and a confidence and no text, so the reason
 lists where the probability went. `thread` is the project thread or a person: they read the
 bundles `--dry-run` writes and answer in a JSON file,
 `{ "<decl>": { "choice": { "module", "export" } | null, "confidence": 0.9, "reason": "..." } }`,
-which `--import <answers.json>` turns into decisions (a `null` choice gets `removedIn` and the
-`shim` from the bundle's history). When history has no entry, the bundle names the removing
+which `--import <answers.json>` turns into decisions. A `null` choice gets `removedIn` when the
+bundle names the removing commit, and `shim` when a shim can be drafted from that commit's
+diff. When history has no entry, the bundle names the removing
 commit that `git log -S` finds in the release pair where the export left, in the declaring file
 or in the entry file of a module that exported it. It names no commit of another pair: a later
 commit that moved the file did not remove the export. `preferences.judge` names the judge of record: its run
-writes `decisions/<from>.json`, any other judge writes
-`<out>/<from>-<to>/decisions.<judge>.json`, and `judge --compare <a.json> <b.json>` lists where
+against the newest release writes `decisions/<from>.json`, and any other run writes
+`<out>/<from>-<to>/decisions.<judge>.json`. `judge --compare <a.json> <b.json>` lists where
 two such files (decisions, review or answers) agree, differ and fall below the threshold, so a
-second judge's disagreements go to a person before a shipped decision changes.
+second judge's disagreements go to a person before a shipped decision changes. An answers file
+can be a list of entries or the object keyed by `decl` that `--import` reads.
 
 ### `preferences.json` (shared, data)
 
@@ -420,8 +442,8 @@ The decision for an import of `(module, name)` written against `from`:
   module, then `rewrite` to `(forward, name)`,
   or the module exports the name in `to` (`keep`: the import is written for `to` already, as the
   fix writes it);
-- no candidate and a decision that says removed: `report removed` with `removedIn`,
-  `explanation` (the entry's `reason`) and `shim`;
+- no candidate and a decision that says removed: `report removed` with `explanation` (the
+  entry's `reason`), and with `removedIn` and `shim` when the entry has them;
 - no candidate and no decision: `report unresolved` with `lastIn`, the last release from `from`
   to `to` whose surface exports the declaration, and `goneIn`, the release after it;
 - winner (or the forward of a shim module) in a module `preferences.report` names: `report`
@@ -481,13 +503,19 @@ cli.mts diff <a> <b> [--check]                  area B
 cli.mts audit <version> [--check]               area C
 cli.mts judge --from <v> [--to <v>] [--dry-run] [--calibrate] [--threshold 0.8] [--judge claude|jev|thread] [--import answers.json] [--limit n] [--effort e] [--batch id] [--out dir] [--check]   area E
 cli.mts judge --compare <a.json> <b.json> [--threshold 0.8]   area E: where two judges agree and differ
-cli.mts update [--check]                        area A: surface head, history and diff <newest>-head, judge --check; drops a stale head diff
+cli.mts update [--check]                        area A: surface head, history and diff <newest>-head, judge --check; drops a stale head diff; fails on another file in diffs/ or decisions/ that releases.json does not produce
 cli.mts release <version> [--keep]              area A: surface + history + diff + audit for a newly tagged version, then the update steps when it is the newest
 ```
 
 `cli.mts` discovers `commands/*.mts`; a command module that is missing is reported as "not
 implemented yet" (exit 2) rather than failing the loader. Area A writes `cli.mts` and the loader;
 every other area adds only its own `commands/<name>.mts`.
+
+`surface <version>` checks out `v<version>` as a detached worktree at
+`<main checkout>/../warp-drive-worktrees/releases/<version>` and removes it after the run unless
+`--keep` is given. A tree already at that path is reused or replaced only when it is a detached,
+unlocked worktree of this repository with no uncommitted and no untracked files. For anything
+else at that path the command throws and names the path, and a person removes or moves it.
 
 A command exports `run(argv, context)`: `argv` is the argument list after the command name,
 `context` is `{ dataRoot, scratchRoot, cwd }` with defaults of the data directory, the scratch

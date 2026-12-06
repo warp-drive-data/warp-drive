@@ -20,6 +20,7 @@ import {
   type Surface,
   type SymbolMove,
 } from './diff.mts';
+import { blankTemplateTags } from './exports.mts';
 
 /**
  * One line of `git diff --name-status`: the status letter, the similarity score of a rename
@@ -79,6 +80,19 @@ export function git(
   } catch (error) {
     const stderr = String((error as { stderr?: unknown }).stderr ?? '').trim();
     throw new Error(`git ${args.join(' ')} failed in ${cwd}${stderr ? `:\n${stderr}` : ''}`, { cause: error });
+  }
+}
+
+/**
+ * The top level of the work tree that holds `cwd`. Git reads pathspecs relative to the
+ * directory it runs in, so a history computed from a subdirectory would see only that part of
+ * the packages; every git call of a history runs here instead.
+ */
+export function repositoryRoot(cwd: string): string {
+  try {
+    return git(['rev-parse', '--show-toplevel'], { cwd }).trim();
+  } catch {
+    throw new Error(`history: ${cwd} is not inside a git work tree`);
   }
 }
 
@@ -222,31 +236,12 @@ function langOf(filename: string): 'js' | 'jsx' | 'ts' | 'tsx' | 'dts' {
 }
 
 /**
- * Whether `before`, the source preceding a `<template>` tag, leaves the tag inside a class body.
- * Counts braces without reading strings or comments, which is enough for component files.
- */
-function insideClassBody(before: string) {
-  let depth = 0;
-  for (let i = before.length - 1; i >= 0; i--) {
-    if (before[i] === '}') depth++;
-    else if (before[i] === '{' && depth-- === 0) return /\bclass\b[^{};]*$/.test(before.slice(0, i));
-  }
-  return false;
-}
-
-/**
  * Replaces the `<template>` tags of a `.gjs`/`.gts` file, which oxc-parser cannot read, with
- * code of the same shape: an expression, a class member, or (at the top level) the module's
- * default export, as content-tag compiles them. Line breaks are kept.
+ * code of the same shape, as the surface scan reads them (`blankTemplateTags`). Line breaks are
+ * kept.
  */
 export function withoutTemplateTags(filename: string, source: string) {
-  if (!/\.g[jt]s$/.test(filename)) return source;
-  return source.replace(/<template>[\s\S]*?<\/template>/g, (tag, offset: number) => {
-    const before = source.slice(0, offset);
-    const lines = '\n'.repeat(tag.split('\n').length - 1);
-    if (/(?:[=(,:?[!&|]|=>|\breturn|\bdefault|\byield|\bawait)\s*$/.test(before)) return `0${lines}`;
-    return insideClassBody(before) ? `static {}${lines}` : `export default 0;${lines}`;
-  });
+  return /\.g[jt]s$/.test(filename) ? blankTemplateTags(source) : source;
 }
 
 /**
@@ -460,6 +455,7 @@ export function symbolMoves(
 /**
  * The history object for the pair `a`-`b` (`b` may be `head`). Without both surfaces only
  * `files` is computed and `symbols` is empty.
+ * @param options  `cwd` is any directory of the repository git reads; each gives the same history
  */
 export function historyOf(
   a: string,
@@ -476,7 +472,8 @@ export function historyOf(
   if (surfaceB && surfaceB.version !== b) {
     throw new Error(`history ${a}-${b}: the surface given for ${b} is the surface of ${surfaceB.version}`);
   }
-  const { files } = filesBetween(a, b, { cwd });
-  const symbols = surfaceA && surfaceB ? symbolMoves(a, b, files, surfaceA, surfaceB, { cwd }) : {};
+  const root = repositoryRoot(cwd);
+  const { files } = filesBetween(a, b, { cwd: root });
+  const symbols = surfaceA && surfaceB ? symbolMoves(a, b, files, surfaceA, surfaceB, { cwd: root }) : {};
   return { schema: 1, kind: 'history', from: a, to: b, files, symbols };
 }

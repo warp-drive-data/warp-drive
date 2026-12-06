@@ -446,7 +446,7 @@ class ExportGraph {
   moduleExports(entry: string, module: string): Record<string, SurfaceExport> {
     const out: Record<string, SurfaceExport> = {};
     for (const name of this.exportedNames(entry, new Set())) {
-      const token = this.resolveExport(entry, name, new Set());
+      const { token } = this.resolveExport(entry, name, new Map());
       if (!token) {
         this.report('unresolved-export', `${module}: export '${name}' does not resolve (circular or missing)`);
         continue;
@@ -484,19 +484,27 @@ class ExportGraph {
 
   /**
    * ECMAScript ResolveExport: the declaration behind `name` as `file` exports it.
-   * @param resolveSet the (file, name) pairs on the current chain
+   * @param chain the (file, name) pairs on the current chain, each with its depth
+   * @returns `cut`, the depth of the shallowest pair on the chain that a cycle led back to
+   *   (Infinity when none did). A cycle answers null for its own route only, so a pair whose
+   *   result a cycle above it cut short holds only for this chain and is not cached.
    */
-  resolveExport(file: string, name: string, resolveSet: Set<string>): Token | null {
+  resolveExport(file: string, name: string, chain: Map<string, number>): { token: Token | null; cut: number } {
     const key = `${file}\0${name}`;
-    if (this.resolved.has(key)) return this.resolved.get(key) as Token | null;
-    if (resolveSet.has(key)) return null;
-    resolveSet.add(key);
+    if (this.resolved.has(key)) return { token: this.resolved.get(key) as Token | null, cut: Infinity };
+    const onChain = chain.get(key);
+    if (onChain !== undefined) return { token: null, cut: onChain };
+    const depth = chain.size;
+    chain.set(key, depth);
     const { exports } = this.fileExports(file);
 
     let token: Token | null = null;
+    let cut = Infinity;
     for (const record of exports) {
       if (record.form === 'star' || record.name !== name) continue;
-      token = mergeSameName(token, this.tokenOf(file, record, resolveSet));
+      const found = this.tokenOf(file, record, chain);
+      cut = Math.min(cut, found.cut);
+      token = mergeSameName(token, found.token);
     }
     if (!token && name !== 'default') {
       let opaque: string | null = null;
@@ -507,7 +515,9 @@ class ExportGraph {
           opaque ??= record.from;
           continue;
         }
-        const found = this.resolveExport(target.path, name, resolveSet);
+        const result = this.resolveExport(target.path, name, chain);
+        cut = Math.min(cut, result.cut);
+        const found = result.token;
         if (!found) continue;
         const typed = record.kind === 'type' ? { ...found, kind: 'type' as ExportKind } : found;
         if (token && token.decl !== typed.decl) {
@@ -524,48 +534,45 @@ class ExportGraph {
         token = { kind: 'value', decl: `external:${opaque}#${name}`, deprecated: false };
       }
     }
-    resolveSet.delete(key);
-    this.resolved.set(key, token);
-    return token;
+    chain.delete(key);
+    if (cut >= depth) this.resolved.set(key, token);
+    return { token, cut };
   }
 
-  tokenOf(file: string, record: Exclude<ExportRecord, { form: 'star' }>, resolveSet: Set<string>): Token | null {
+  tokenOf(
+    file: string,
+    record: Exclude<ExportRecord, { form: 'star' }>,
+    chain: Map<string, number>
+  ): { token: Token | null; cut: number } {
     if (record.form === 'local') {
-      return { kind: record.kind, decl: `${relative(this.root, file)}#${record.local}`, deprecated: record.deprecated };
+      const decl = `${relative(this.root, file)}#${record.local}`;
+      return { token: { kind: record.kind, decl, deprecated: record.deprecated }, cut: Infinity };
     }
     const target = this.resolve(file, record.from);
+    if ('error' in target) {
+      this.report(
+        'unresolved-specifier',
+        `${relative(this.root, file)}: '${record.from}' does not resolve (${target.error})`
+      );
+    }
     if (record.form === 'namespace') {
       const decl = 'path' in target ? `${relative(this.root, target.path)}#*ns` : `external:${record.from}#*ns`;
-      if ('error' in target) {
-        this.report(
-          'unresolved-specifier',
-          `${relative(this.root, file)}: '${record.from}' does not resolve (${target.error})`
-        );
-      }
-      return { kind: record.kind, decl, deprecated: record.deprecated };
+      return { token: { kind: record.kind, decl, deprecated: record.deprecated }, cut: Infinity };
     }
     if (!('path' in target)) {
-      if ('error' in target) {
-        this.report(
-          'unresolved-specifier',
-          `${relative(this.root, file)}: '${record.from}' does not resolve (${target.error})`
-        );
-      }
-      return { kind: record.kind, decl: `external:${record.from}#${record.imported}`, deprecated: record.deprecated };
+      const decl = `external:${record.from}#${record.imported}`;
+      return { token: { kind: record.kind, decl, deprecated: record.deprecated }, cut: Infinity };
     }
-    const found = this.resolveExport(target.path, record.imported, resolveSet);
+    const { token: found, cut } = this.resolveExport(target.path, record.imported, chain);
     if (!found) {
       this.report(
         'missing-export',
         `${relative(this.root, file)}: '${record.imported}' is not exported by ${relative(this.root, target.path)}`
       );
-      return null;
+      return { token: null, cut };
     }
-    return {
-      kind: record.kind === 'type' || found.kind === 'type' ? 'type' : 'value',
-      decl: found.decl,
-      deprecated: record.deprecated || found.deprecated,
-    };
+    const kind: ExportKind = record.kind === 'type' || found.kind === 'type' ? 'type' : 'value';
+    return { token: { kind, decl: found.decl, deprecated: record.deprecated || found.deprecated }, cut };
   }
 }
 

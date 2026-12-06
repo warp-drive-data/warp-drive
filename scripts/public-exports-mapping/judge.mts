@@ -1655,11 +1655,12 @@ export function validateAnswer(
     choice === null || (choice && typeof choice.module === 'string' && typeof choice.export === 'string');
   if (!choiceOk) return { error: 'choice is neither null nor { module, export }' };
   if (typeof confidence !== 'number' || !Number.isFinite(confidence)) return { error: 'confidence is not a number' };
+  if (confidence < 0 || confidence > 1) return { error: 'confidence is not between 0 and 1' };
   if (typeof reason !== 'string') return { error: 'reason is not a string' };
   return {
     value: {
       choice: choice === null ? null : { module: choice.module, export: choice.export },
-      confidence: Math.min(1, Math.max(0, confidence)),
+      confidence,
       reason: reason.trim(),
     },
   };
@@ -1859,24 +1860,37 @@ export function decide({
 }
 
 /**
- * Decisions that no longer hold: a `decl` the `from` surface does not have, or a `choice` the
- * `to` surface does not have.
+ * Decisions that no longer hold: a `decl` the `from` surface does not have, a `source` that is
+ * not a token of that declaration in the `from` surface, or a `choice` the `to` surface does not
+ * have.
  */
 export function staleDecisions({
   decisions,
   fromSurface,
   toSurface,
 }: {
-  decisions: { from?: string; to?: string; entries?: Array<{ decl: string; choice?: TokenRef | null }> };
+  decisions: {
+    from?: string;
+    to?: string;
+    entries?: Array<{ decl: string; source?: TokenRef; choice?: TokenRef | null }>;
+  };
   fromSurface: SurfaceDoc;
   toSurface: SurfaceDoc;
 }): Array<{ decl: string; problem: string }> {
-  const fromDecls = new Set(tokensOf(fromSurface).map((t) => t.decl));
+  const fromTokens = tokensOf(fromSurface);
+  const fromDecls = new Set(fromTokens.map((t) => t.decl));
+  const declOfToken = new Map(fromTokens.map((t) => [tokenKey(t.module, t.export), t.decl]));
   const toIndex = indexSurface(toSurface);
   const problems = [];
   for (const entry of decisions.entries ?? []) {
+    const { source } = entry;
     if (!fromDecls.has(entry.decl)) {
       problems.push({ decl: entry.decl, problem: `not a declaration of the ${decisions.from} surface` });
+    } else if (source && declOfToken.get(tokenKey(source.module, source.export)) !== entry.decl) {
+      problems.push({
+        decl: entry.decl,
+        problem: `source ${source.module} ${source.export} is not a token of this declaration in the ${decisions.from} surface`,
+      });
     }
     if (entry.choice && !toIndex.has(entry.choice.module, entry.choice.export)) {
       problems.push({

@@ -33,6 +33,7 @@ export interface RunOptions {
 /**
  * @param argv  the arguments after the command name
  * @returns the exit code
+ * @throws on a usage error, which the loader prints and exits 1 on
  */
 export async function run(argv: string[], options: RunOptions = {}): Promise<number> {
   // eslint-disable-next-line no-console
@@ -45,14 +46,10 @@ export async function run(argv: string[], options: RunOptions = {}): Promise<num
       options: { all: { type: 'boolean', default: false }, check: { type: 'boolean', default: false } },
     });
   } catch (error) {
-    log(`audit: ${(error as Error).message}\n${USAGE}`);
-    return 2;
+    throw new Error(`audit: ${(error as Error).message}\n${USAGE}`);
   }
   const { values, positionals } = parsed;
-  if (values.all ? positionals.length > 0 : positionals.length === 0) {
-    log(USAGE);
-    return 2;
-  }
+  if (values.all ? positionals.length > 0 : positionals.length === 0) throw new Error(USAGE);
   const roots = { dataRoot: options.dataRoot ?? DATA_ROOT, scratchRoot: options.scratchRoot ?? SCRATCH_ROOT };
   const versions = values.all ? (options.releases ?? (() => releases(roots.dataRoot)))().releases : positionals;
   const check = values.check;

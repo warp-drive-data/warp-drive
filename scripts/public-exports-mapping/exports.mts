@@ -464,11 +464,12 @@ function deprecationReader(comments: { type: string; value: string; start: numbe
 
 /**
  * Replaces each `<template>...</template>` block of a `.gjs`/`.gts` file with code of the same
- * length, so every offset (and the JSDoc lookup that uses them) still matches the original; the
- * block's newlines are kept wherever the replacement text does not cover them:
- * `0` where an expression is expected, `0;` in a class body or a block, and
+ * length and the same number of line breaks, so the code after a block keeps its offset and its
+ * line: `(0 )` where an expression is expected, `0;` in a class body or a block, and
  * `export default 0;` for a template-only component at the top level, which `content-tag`
- * turns into the module's default export.
+ * turns into the module's default export (`export default (0 )` when `satisfies` or `as`
+ * follows). The parentheses hold the block's newlines, because TypeScript reads `satisfies` or
+ * `as` after a line break as the start of a new statement.
  */
 export function blankTemplateTags(source: string): string {
   const out = source.split('');
@@ -522,6 +523,22 @@ export function blankTemplateTags(source: string): string {
     return j + 1;
   };
 
+  /** A regular expression literal, flags included; a quote or a brace inside it is not code. */
+  const skipRegExp = (from: number) => {
+    let j = from + 1;
+    let inClass = false;
+    while (j < n && source[j] !== '\n') {
+      if (source[j] === '\\') j++;
+      else if (source[j] === '[') inClass = true;
+      else if (source[j] === ']') inClass = false;
+      else if (source[j] === '/' && !inClass) break;
+      j++;
+    }
+    j++;
+    while (j < n && /[a-z]/i.test(source[j])) j++;
+    return j;
+  };
+
   while (i < n) {
     const ch = source[i];
     const next = source[i + 1];
@@ -538,6 +555,21 @@ export function blankTemplateTags(source: string): string {
     if (ch === '"' || ch === "'") {
       i = skipString(i);
       lastSignificant = ch;
+      lastWord = '';
+      continue;
+    }
+    // a slash where an operand is expected starts a regular expression, else it divides
+    const operandExpected =
+      lastSignificant === '' ||
+      lastSignificant === ';' ||
+      lastSignificant === '{' ||
+      lastSignificant === '}' ||
+      EXPRESSION_BEFORE.has(lastSignificant) ||
+      EXPRESSION_WORDS.has(lastWord);
+    if (ch === '/' && operandExpected) {
+      i = skipRegExp(i);
+      // a regular expression is an operand, as a closing parenthesis ends one
+      lastSignificant = ')';
       lastWord = '';
       continue;
     }
@@ -586,9 +618,15 @@ export function blankTemplateTags(source: string): string {
       const end = close + '</template>'.length;
       const expression = EXPRESSION_BEFORE.has(lastSignificant) || EXPRESSION_WORDS.has(lastWord);
       const topLevel = stack.length === 0 && !expression;
-      const replacement = expression ? '0' : topLevel ? 'export default 0;' : '0;';
-      for (let k = i; k < end; k++) out[k] = source[k] === '\n' ? '\n' : ' ';
-      for (let k = 0; k < replacement.length; k++) out[i + k] = replacement[k];
+      // `<template>...</template> satisfies TOC<...>;` is a typed default export at the top level
+      const typed = /^[ \t]*(?:satisfies|as)\b/.test(source.slice(end));
+      const parenthesized = expression || (topLevel && typed);
+      const replacement = expression ? '(0' : topLevel ? (typed ? 'export default (0' : 'export default 0;') : '0;';
+      // the block's line breaks follow the replacement, so the code after it keeps its line
+      const lines = '\n'.repeat(source.slice(i, end).split('\n').length - 1);
+      const paren = parenthesized ? ')' : '';
+      const blank = `${replacement}${lines}`.padEnd(end - i - paren.length, ' ') + paren;
+      for (let k = 0; k < blank.length; k++) out[i + k] = blank[k];
       i = end;
       lastSignificant = ';';
       lastWord = '';

@@ -15,6 +15,7 @@ import { test } from 'node:test';
 
 import { canonical, REPO_ROOT, writeArtifact } from '../public-exports-mapping/artifacts.mts';
 import { auditRelease, compareWithSurface, publishedKinds } from '../public-exports-mapping/audit.mts';
+import { main } from '../public-exports-mapping/cli.mts';
 import { run } from '../public-exports-mapping/commands/audit.mts';
 import {
   fetchTarball,
@@ -350,6 +351,51 @@ test('names and declarations reached through an export * cycle are complete from
   assert.equal(shapes.get('@fixture/cycle/c.d.ts#c'), 'const c: 3');
 });
 
+test('a declare module block serves the module whose name differs from it by a trailing /index', () => {
+  const files = new Map(
+    Object.entries({
+      'package.json': JSON.stringify({
+        name: '@fixture/preview',
+        version: '1.0.0',
+        exports: { '.': { default: './dist/index.js' }, './*': { default: './dist/*.js' } },
+      }),
+      'dist/index.js': 'export const run = 1;\n',
+      'dist/-private/index.js': 'export class Thing {}\n',
+      'dist/utils.js': 'export const util = 1;\n',
+      'unstable-preview-types/index.d.ts': "declare module '@fixture/preview' {\n  export const run: 1;\n}\n",
+      // the pattern key keeps /index in the module name; the block uses the short form
+      'unstable-preview-types/-private/index.d.ts':
+        "declare module '@fixture/preview/-private' {\n  export class Thing {}\n  export type Hidden = string;\n}\n",
+      // the reverse: the module name is short and the block keeps /index
+      'unstable-preview-types/utils.d.ts':
+        "declare module '@fixture/preview/utils/index' {\n  export const util: 1;\n}\n",
+    }).map(([file, text]) => [file, Buffer.from(text)])
+  );
+  const pkg = new PublishedPackage(files);
+  const release = new PublishedRelease([pkg]);
+  const { modules } = release.describe(pkg);
+  assert.deepEqual(Object.keys(modules), [
+    '@fixture/preview',
+    '@fixture/preview/-private/index',
+    '@fixture/preview/utils',
+  ]);
+  assert.deepEqual(modules['@fixture/preview/-private/index'].types, {
+    file: 'unstable-preview-types/-private/index.d.ts',
+    names: ['Hidden', 'Thing'],
+    ambient: true,
+  });
+  assert.deepEqual(modules['@fixture/preview/utils'].types, {
+    file: 'unstable-preview-types/utils.d.ts',
+    names: ['util'],
+    ambient: true,
+  });
+  const { declarations } = release.shapes();
+  assert.equal(
+    declarations.get('@fixture/preview/-private/index\0Thing')?.file,
+    'unstable-preview-types/-private/index.d.ts'
+  );
+});
+
 test('fetchTarball packs once into the cache and remembers a version the registry lacks as unpublished', async (t) => {
   const cacheDir = tempDir(t);
   const { pack, calls } = fixturePack();
@@ -574,10 +620,22 @@ test('run writes the scratch audits/ and shapes/, in check mode too', async (t) 
   writeFileSync(auditFile, readFileSync(auditFile, 'utf8').replace('"removed"', '"renamed"'));
   assert.equal(await run(['audit', '1.2.3', '--check'], options), 0, 'scratch is never drift');
   assert.match(readFileSync(auditFile, 'utf8'), /"removed"/, 'and is written in check mode too');
+});
 
-  assert.equal(await run([], options), 2);
-  assert.equal(await run(['--all', '1.2.3'], options), 2);
-  assert.equal(await run(['--bogus'], options), 2);
+test('a usage error of audit throws, and the loader prints it and exits 1', async (t) => {
+  const usage = 'usage: audit <version>... [--check] | audit --all [--check]';
+  await assert.rejects(run([]), (error: Error) => error.message === usage);
+  await assert.rejects(run(['--all', '1.2.3']), (error: Error) => error.message === usage);
+  await assert.rejects(run(['--bogus']), (error: Error) => /^audit: Unknown option '--bogus'/.test(error.message));
+
+  const printed = t.mock.method(console, 'error', () => {});
+  const dataRoot = tempDir(t);
+  assert.equal(await main(['audit'], { context: { dataRoot, scratchRoot: dataRoot, cwd: dataRoot } }), 1);
+  assert.deepEqual(
+    printed.mock.calls.map((call) => call.arguments.join(' ')),
+    [usage]
+  );
+  assert.deepEqual(readdirSync(dataRoot), [], 'a usage error writes nothing');
 });
 
 test('isChunk tells content-hashed build chunks from entries', () => {
