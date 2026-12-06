@@ -54,6 +54,7 @@ import {
   shimFor,
   shimFromDiff,
   staleDecisions,
+  systemPrompt,
   type BatchStatus,
   type Bundle,
   type Context,
@@ -61,6 +62,7 @@ import {
   type SurfaceDoc,
   type TokenRef,
 } from '../public-exports-mapping/judge.mts';
+import { RANKING, SOURCE_TIE_RULE } from '../public-exports-mapping/map.mts';
 import { tempDir } from './-run-script.mjs';
 import { tree as JUDGE_TREE } from './fixtures/public-exports-mapping/judge.mts';
 import { materialize, writeTree } from './fixtures/public-exports-mapping/tree.mts';
@@ -571,7 +573,7 @@ test('evidenceFor: source, git history, and per candidate its tokens, text and s
       package: '@ember-data/store',
       public: true,
       oldContract: true,
-      segments: 2,
+      segments: 0,
     },
     {
       module: '@ember-data/store/-private',
@@ -580,7 +582,7 @@ test('evidenceFor: source, git history, and per candidate its tokens, text and s
       package: '@ember-data/store',
       public: false,
       oldContract: true,
-      segments: 3,
+      segments: 1,
     },
   ]);
   assert.equal(source.file, 'packages/store/src/identifier-array.ts');
@@ -618,7 +620,7 @@ test('evidenceFor: source, git history, and per candidate its tokens, text and s
     package: '@warp-drive/core',
     public: true,
     oldContract: false,
-    segments: 3,
+    segments: 1,
   });
   // one read per file and version; history named the removing commit, so no git log
   assert.deepEqual(git.calls, [
@@ -747,8 +749,11 @@ test('requestFor: claude-opus-5-5, the answer tool, auto tool_choice, the bundle
   assert.deepEqual(params.messages, [{ role: 'user', content: renderBundle(bundle) }]);
   assert.equal(params.system.length, 1);
   assert.deepEqual(params.system[0].cache_control, { type: 'ephemeral' });
-  assert.match(params.system[0].text, /^1\. a public module before a private one/m);
-  assert.match(params.system[0].text, /^7\. a module listed here, in this order: @warp-drive\/ember;$/m);
+  assert.match(params.system[0].text, /^1\. public: a public module before a private one/m);
+  assert.match(
+    params.system[0].text,
+    /^7\. tie-break: a module of a package listed here, in this order: @warp-drive\/ember;$/m
+  );
   assert.match(params.system[0].text, /Answer by calling record_successor exactly once\.$/);
 
   assert.equal(SUCCESSOR_TOOL.name, TOOL_NAME);
@@ -1095,6 +1100,86 @@ test('the judge ranks with the reader: a home before a shim, and a scope is no p
     entries.map((e) => e.source),
     [{ module: '@ember-data/request/-private', export: 'ResponseInfo' }]
   );
+});
+
+test('decide reads the shim fact of a bundle: a home before a shim names the source', () => {
+  const RESPONSE_INFO = 'request/src/-private/types.ts#ResponseInfo';
+  const NEW_RESPONSE_INFO = 'core/src/types/response.ts#ResponseInfo';
+  const types = (decl: string) => ({ ResponseInfo: { kind: 'type' as const, decl } });
+  const ctx = buildContext({
+    from: '1.0.0',
+    to: '2.0.0',
+    surfaces: {
+      '1.0.0': {
+        version: '1.0.0',
+        modules: {
+          // rule 1 puts the public shim first, so only rule 0 makes the private home the source
+          '@ember-data/request': {
+            package: '@ember-data/request',
+            forward: '@ember-data/request/-private',
+            exports: types(RESPONSE_INFO),
+          },
+          '@ember-data/request/-private': {
+            package: '@ember-data/request',
+            forward: null,
+            exports: types(RESPONSE_INFO),
+          },
+        },
+      },
+      '2.0.0': {
+        version: '2.0.0',
+        modules: {
+          '@warp-drive/core/types/request': { package: '@warp-drive/core', exports: types(NEW_RESPONSE_INFO) },
+        },
+      },
+    },
+    diffs: [{ from: '1.0.0', to: '2.0.0', declarations: { [RESPONSE_INFO]: null } }],
+    history: [{ from: '1.0.0', to: '2.0.0', files: {}, symbols: {} }],
+    git: () => {
+      throw new Error('fatal: no repository');
+    },
+  });
+
+  const bundle = evidenceFor(itemOf(ctx, RESPONSE_INFO), ctx);
+  const { entries } = decide({
+    residue: [bundle],
+    answers: [
+      {
+        decl: RESPONSE_INFO,
+        id: bundle.id,
+        choice: { module: '@warp-drive/core/types/request', export: 'ResponseInfo' },
+        confidence: 0.95,
+        reason: 'Moved.',
+      },
+    ],
+    toSurface: ctx.toIndex,
+  });
+  assert.deepEqual(
+    entries.map((e) => e.source),
+    [{ module: '@ember-data/request/-private', export: 'ResponseInfo' }]
+  );
+  assert.deepEqual(
+    bundle.source.tokens.map((t) => [t.module, t.segments, t.shim]),
+    [
+      ['@ember-data/request', 0, true],
+      ['@ember-data/request/-private', 1, undefined],
+    ]
+  );
+  assert.ok(
+    renderEvidence(bundle).includes(
+      '- `@ember-data/request` exports `ResponseInfo` (type, public, old contract, 0 segments below the package, shim)'
+    )
+  );
+});
+
+test('the system prompt states each rule of the reader ranking, in its order', () => {
+  const prompt = systemPrompt({ tieBreak: ['@warp-drive/ember'] });
+  assert.deepEqual(
+    [...prompt.matchAll(/^(\d+)\. ([a-z-]+): /gm)].map((m) => [Number(m[1]), m[2]]),
+    RANKING.map((r) => [r.rule, r.name])
+  );
+  assert.match(prompt, /^3\. fewer-segments: fewer path segments below the package name/m);
+  assert.match(prompt, new RegExp(`rules 0 to ${SOURCE_TIE_RULE} do not separate it from the winner`));
 });
 
 test('staleDecisions: a decl the from surface lacks, a choice the to surface lacks', () => {

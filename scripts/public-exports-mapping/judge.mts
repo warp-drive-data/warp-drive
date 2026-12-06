@@ -88,7 +88,17 @@ import { DATA_ROOT, REPO_ROOT, readJson, SCRATCH_ROOT, writeArtifact } from './a
 import { decisionsPath, diffPath, historyPath, loadSurface, shapesPath } from './data.mts';
 import type { History, Surface } from './diff.mts';
 import { historyOf } from './history.mts';
-import { compareCandidates, isOldContract, isPublicModule, isShimForward, packageOf, rankCandidates } from './map.mts';
+import {
+  RANKING,
+  SOURCE_TIE_RULE,
+  compareCandidates,
+  isOldContract,
+  isPublicModule,
+  isShimForward,
+  packageOf,
+  pathSegments,
+  rankCandidates,
+} from './map.mts';
 import { isTypePackageDecl } from './type-packages.mts';
 
 export const JUDGE_MODEL = 'claude-opus-5-5';
@@ -1226,8 +1236,10 @@ export type TokenFacts = {
   package: string;
   public: boolean;
   oldContract: boolean;
+  /** Path segments below the package name, as rule 3 counts them. */
   segments: number;
   deprecated?: true;
+  shim?: true;
 };
 
 function describeToken(t: Token): TokenFacts {
@@ -1238,10 +1250,10 @@ function describeToken(t: Token): TokenFacts {
     package: t.package,
     public: isPublicModule(t.module),
     oldContract: isOldContract(t.package),
-    // every segment of the module name, as the system prompt's rule 3 counts them
-    segments: t.module.split('/').length,
+    segments: pathSegments(t.module, t.package),
   };
   if (t.deprecated) out.deprecated = true;
+  if (t.shim) out.shim = true;
   return out;
 }
 
@@ -1402,8 +1414,35 @@ export type Bundle = ReturnType<typeof evidenceFor>;
 // ---------------------------------------------------------------------------------------------
 // The question
 
+/** What each rule of the reader's `RANKING` says, by rule name, as the system prompt states it. */
+const RULE_TEXT: Record<string, (tieBreak: string[]) => string> = {
+  home: () =>
+    'a module that is a home before a shim (a shim: its entry only re-exports another module with `export *`; its exports say "shim")',
+  public: () => 'a public module before a private one (private: a path segment starts with "-", as in "-private")',
+  modern: () => 'a modern package before an old-contract one (old contract: ember-data and @ember-data/*)',
+  'fewer-segments': () =>
+    'fewer path segments below the package name (@warp-drive/core has none, @warp-drive/core/store/-private has two)',
+  'not-deprecated': () => 'not deprecated',
+  value: () => 'a value export before a type-only one',
+  'same-name': () => 'the same export name as the old export',
+  'tie-break': (tieBreak) => `a module of a package listed here, in this order: ${tieBreak.join(', ')}`,
+  alphabetical: () => 'module name, then export name, alphabetical',
+};
+
 /**
- * The system prompt: the task, what a successor is, and the contract's ranking.
+ * The reader's ranking as numbered lines. A rule of `RANKING` without a text throws, so the
+ * prompt cannot leave out a rule that the reader applies.
+ */
+function rankingLines(tieBreak: string[]) {
+  return RANKING.map(({ rule, name }, index) => {
+    const text = RULE_TEXT[name];
+    if (!text) throw new Error(`systemPrompt: ranking rule ${rule} (${name}) has no text`);
+    return `${rule}. ${name}: ${text(tieBreak)}${index === RANKING.length - 1 ? '.' : ';'}`;
+  });
+}
+
+/**
+ * The system prompt: the task, what a successor is, and the reader's ranking.
  */
 export function systemPrompt({ tieBreak = DEFAULT_TIE_BREAK }: { tieBreak?: string[] } = {}) {
   return [
@@ -1414,14 +1453,8 @@ export function systemPrompt({ tieBreak = DEFAULT_TIE_BREAK }: { tieBreak?: stri
     'Decide which candidate continues the declaration: the same thing renamed or moved, or a direct replacement with the same role that an import rewrite can switch to. Something merely related, a replacement that needs different calling code, or one that covers only part of the old behavior is not a successor; answer null then and name the replacement in the reason. Answer null as well when the declaration was removed without a replacement, for example when a major release dropped deprecated APIs.',
     '',
     'When several candidate exports carry the successor, or several are equally good, pick one by this ranking; the first rule that separates them wins:',
-    '1. a public module before a private one (private: a path segment starts with "-", as in "-private");',
-    '2. a modern package before an old-contract one (old contract: ember-data and @ember-data/*);',
-    '3. fewer path segments in the module name;',
-    '4. not deprecated;',
-    '5. a value export before a type-only one;',
-    '6. the same export name as the old export;',
-    `7. a module listed here, in this order: ${tieBreak.join(', ')};`,
-    '8. module name, then export name, alphabetical.',
+    ...rankingLines(tieBreak),
+    `When the old export itself is a candidate and rules 0 to ${SOURCE_TIE_RULE} do not separate it from the winner, the old export wins.`,
     '',
     'Choose only among the listed candidates and copy module and export exactly. If you believe the real successor is not listed, answer null with a low confidence and name it in the reason.',
     'confidence is your probability that the answer is right. Reserve 0.9 and above for answers the source and the history make plain: matching members or signature, or a commit that states the rename or the removal.',
@@ -1472,8 +1505,9 @@ function tokenLine(t: TokenFacts) {
     t.kind,
     t.public ? 'public' : 'private',
     t.oldContract ? 'old contract' : 'modern',
-    `${t.segments} segments`,
+    `${t.segments} segments below the package`,
     ...(t.deprecated ? ['deprecated'] : []),
+    ...(t.shim ? ['shim'] : []),
   ];
   return `\`${t.module}\` exports \`${t.export}\` (${flags.join(', ')})`;
 }
@@ -1801,12 +1835,11 @@ export function decide({
     if (!item) continue;
     const tokens: Token[] =
       item.tokens ??
-      // a bundle does not say which module is a shim, so rule 0 separates none of its tokens
       (item.source?.tokens ?? []).map((t) => ({
         ...t,
         decl: item.decl,
         deprecated: t.deprecated === true,
-        shim: false,
+        shim: t.shim === true,
       }));
     const best = representative(tokens, tieBreak);
     const source = { module: best.module, export: best.export };
