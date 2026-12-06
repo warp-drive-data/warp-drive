@@ -84,7 +84,8 @@ there is no build). The plugin's reader and rule are tested with `pnpm test:lega
    already listed, run `release` for that release and for the release after it.
 2. `node scripts/public-exports-mapping/cli.mts release <version>`: surfaces the tag, derives
    history and diff from its predecessor, audits the published packages and, when the version is
-   the newest, refreshes `head` the way `update` does.
+   the newest, refreshes `head` the way `update` does. If `surface` names a package that turned
+   private, add it to `ignorePackages` in `preferences.json` and run `release` again.
 3. Read `tmp/public-exports-mapping/audits/<version>.json`: a module the surface has and the
    package does not ship, or a token that disagrees, means the surface rules or the build config
    need a look.

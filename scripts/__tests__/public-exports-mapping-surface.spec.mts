@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { readdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { describe, test, type TestContext } from 'node:test';
@@ -15,7 +15,12 @@ import {
   type Context,
 } from '../public-exports-mapping/cli.mts';
 import { run as release } from '../public-exports-mapping/commands/release.mts';
-import { run as surfaceCommand, surfaceOfRelease } from '../public-exports-mapping/commands/surface.mts';
+import {
+  run as surfaceCommand,
+  surfaceOfRelease,
+  turnedPrivate,
+  writeSurface,
+} from '../public-exports-mapping/commands/surface.mts';
 import { pruneHeadDiffs, strayProductFiles } from '../public-exports-mapping/commands/update.mts';
 import { blankTemplateTags, exportsOfSource, type ExportRecord } from '../public-exports-mapping/exports.mts';
 import { openPublished } from '../public-exports-mapping/published.mts';
@@ -1012,6 +1017,60 @@ describe('commands', () => {
     assert.equal(JSON.parse(readFileSync(file, 'utf8')).version, 'head', 'rewritten');
     assert.ok(out.log.some((line) => /^surface: wrote .*surfaces\/head\.json/.test(line)));
     assert.ok(out.log.includes('surface: 1 artifacts, 0 drifted'));
+  });
+
+  /**
+   * A repository whose `@fx/kit` has `"private": true`, and data whose releases 1.0.0 and 1.1.0
+   * have it as public. `scan` returns what `surface head` reports for the repository.
+   */
+  function turnedPrivateFixture(t: TestContext, { ignorePackages = [] as string[] } = {}) {
+    const repo = tempDir(t);
+    writeTree(repo, {
+      'package.json': { name: 'fixture-repo', private: true },
+      'packages/kit/package.json': { name: '@fx/kit', version: '2.0.0', private: true },
+      'packages/kit/index.js': 'export default {};\n',
+    });
+    const surface = (version: string) => ({
+      schema: 1,
+      kind: 'surface',
+      version,
+      tag: `v${version}`,
+      packages: { '@fx/kit': { dir: 'packages/kit', modules: ['@fx/kit'] } },
+      modules: {},
+    });
+    const roots = { dataRoot: tempDir(t), scratchRoot: tempDir(t) };
+    writeTree(roots.dataRoot, {
+      'releases.json': { schema: 1, baseline: '1.0.0', releases: ['1.0.0', '1.1.0'] },
+      'surface.1.0.0.json': surface('1.0.0'),
+      'preferences.json': { schema: 1, ignorePackages },
+    });
+    writeTree(roots.scratchRoot, { 'surfaces/1.1.0.json': surface('1.1.0') });
+    captureConsole(t);
+    const scan = async () => (await writeSurface('head', { ...roots, repo })).turnedPrivate;
+    return { repo, roots, scan };
+  }
+  const KIT_TURNED_PRIVATE = (version: string, release: string) =>
+    `surface ${version}: @fx/kit is a private workspace package, and ${release} is the last listed release that has it as public. ` +
+    'Add it to ignorePackages in preferences.json, because the rule else reports each import of it as unresolved.';
+
+  test('surface fails on a package that turned private and that preferences.ignorePackages lacks', async (t) => {
+    const { repo, roots, scan } = turnedPrivateFixture(t);
+    assert.deepEqual(await scan(), [KIT_TURNED_PRIVATE('head', '1.1.0')]);
+    // the tree of a release counts the releases before it only
+    assert.deepEqual(turnedPrivate(repo, '1.1.0', roots), [KIT_TURNED_PRIVATE('1.1.0', '1.0.0')]);
+    assert.deepEqual(turnedPrivate(repo, '1.0.0', roots), [], 'nothing comes before the first release');
+  });
+
+  test('a package that turned private passes when preferences.ignorePackages lists it', async (t) => {
+    assert.deepEqual(await turnedPrivateFixture(t).scan(), [KIT_TURNED_PRIVATE('head', '1.1.0')]);
+    assert.deepEqual(await turnedPrivateFixture(t, { ignorePackages: ['@fx/kit'] }).scan(), []);
+  });
+
+  test('a package that the workspace no longer has passes, because the data is right that it went away', async (t) => {
+    const { repo, scan } = turnedPrivateFixture(t);
+    assert.deepEqual(await scan(), [KIT_TURNED_PRIVATE('head', '1.1.0')]);
+    rmSync(path.join(repo, 'packages', 'kit'), { recursive: true });
+    assert.deepEqual(await scan(), []);
   });
 
   test('release trees live next to the main checkout, never inside it', () => {
