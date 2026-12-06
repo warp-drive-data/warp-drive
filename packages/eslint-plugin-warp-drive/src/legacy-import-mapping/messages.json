@@ -1,0 +1,75 @@
+{
+  "hints": {
+    "ember-data": [
+      {
+        "links": [
+          "upgrade-guide"
+        ],
+        "text": "Its default export is the DS namespace, one object that holds every class of ember-data. Import each class from its own module (DS.Model is the default export of \"@ember-data/model\"; DS.attr, DS.belongsTo and DS.hasMany are named exports of that module), then run this rule again: it rewrites those imports."
+      }
+    ],
+    "ember-data/store": [
+      {
+        "links": [
+          "configure-the-store"
+        ],
+        "needs": {
+          "export": "useLegacyStore",
+          "module": "@warp-drive/legacy"
+        },
+        "text": "It exports a store that ember-data configures for you: the cache, Model support, adapters and serializers. Create that store in your app: call useLegacyStore({ linksMode: false, legacyRequests: true, cache: JSONAPICache, schemas: [], handlers: [] }) from \"@warp-drive/legacy\", with JSONAPICache from \"@warp-drive/json-api\", and export the class it returns (or a class that extends it) as your store service. The linked step explains each option."
+      },
+      {
+        "links": [
+          "upgrade-guide"
+        ],
+        "needs": {
+          "export": "Store",
+          "module": "@warp-drive/core"
+        },
+        "text": "It exports a store that ember-data configures for you: the cache, Model support, adapters and serializers. Create that store in your app: write a store service that extends Store from \"@warp-drive/core\" and configures the cache, the schemas and the request handlers. The linked guide shows how."
+      },
+      {
+        "links": [
+          "upgrade-guide"
+        ],
+        "text": "It exports a store that ember-data configures for you: the cache, Model support, adapters and serializers. Create that store in your app: write a store service that extends Store from \"@ember-data/store\" and configures the cache and the request handlers. The linked guide shows how."
+      }
+    ]
+  },
+  "kind": "messages",
+  "links": {
+    "api-docs": {
+      "title": "API docs",
+      "url": "https://warp-drive.io/api/"
+    },
+    "changelog": {
+      "title": "Changelog",
+      "url": "https://github.com/warp-drive-data/warp-drive/blob/main/CHANGELOG.md"
+    },
+    "configure-the-store": {
+      "title": "Configure the Store",
+      "url": "https://warp-drive.io/upgrading/v5/#step-4-configure-the-store"
+    },
+    "upgrade-guide": {
+      "before": "5.0",
+      "title": "4.x to 5.x migration guide",
+      "url": "https://warp-drive.io/upgrading/v5/"
+    }
+  },
+  "pulls": "https://github.com/warp-drive-data/warp-drive/pull/",
+  "reasons": {
+    "removed": [
+      "upgrade-guide",
+      "api-docs"
+    ],
+    "side-effect": [
+      "upgrade-guide"
+    ],
+    "unresolved": [
+      "changelog",
+      "api-docs"
+    ]
+  },
+  "schema": 1
+}

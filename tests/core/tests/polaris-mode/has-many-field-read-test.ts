@@ -1,7 +1,6 @@
 import { recordIdentifierFor, useRecommendedStore } from '@warp-drive/core';
-import { withDefaults } from '@warp-drive/core/reactive';
+import { withDefaults, type LegacyManyArray as RelatedCollection } from '@warp-drive/core/reactive';
 import type { Context } from '@warp-drive/core/request';
-import type { RelatedCollection } from '@warp-drive/core/store/-private';
 import type { Type } from '@warp-drive/core/types/symbols';
 import { module, setupTest, skip, test } from '@warp-drive/diagnostic/ember';
 import { JSONAPICache } from '@warp-drive/json-api';
