@@ -88,6 +88,8 @@ export function replayScene(context: object): void {
 
 // --- the two behaviors and the capture
 
+export const scriptedForEachType: Behavior = { id: { user: '3', pet: ['7', '8'] } };
+
 export const scripted: Behavior = {
   id: ['3', '4'],
   patch: [{ type: 'user', id: '3', attributes: { firstName: 'Rey' } }],

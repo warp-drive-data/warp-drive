@@ -3,6 +3,7 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { HTTPException } from 'hono/http-exception';
 import fs from 'node:fs';
+import { STATUS_CODES } from 'node:http';
 import { createSecureServer } from 'node:http2';
 import { Readable } from 'node:stream';
 import { pathToFileURL } from 'node:url';
@@ -20,7 +21,17 @@ import {
   getCertInfo,
   getNiceUrl,
 } from './utils.js';
-import { RelayError, checkOrigin, createRelay, findSecret, forward, redactRelayOptions, writeCapture } from './relay.js';
+import {
+  RelayError,
+  checkOrigin,
+  createRelay,
+  findSecret,
+  forward,
+  mediaType,
+  redactRelayOptions,
+  redactSecrets,
+  writeCapture,
+} from './relay.js';
 
 const NULL_BODY_STATUS = new Set([204, 205, 304]);
 
@@ -172,7 +183,7 @@ function createTestHandler(projectRoot, relay, hostname) {
             throw e;
           }
           context.status(e.status);
-          return context.body(JSON.stringify(e));
+          return context.body(redactSecrets(relay, JSON.stringify(e)));
         }
       }
 
@@ -190,14 +201,26 @@ function createTestHandler(projectRoot, relay, hostname) {
             throw e;
           }
           context.status(e.status);
-          return context.body(JSON.stringify(e));
+          return context.body(redactSecrets(relay, JSON.stringify(e)));
         }
       }
 
       if (req.method === 'POST' && niceUrl === '__record') {
         const payload = await req.json();
-        const { url, method, status, statusText, body, response, source, program, delay } = payload;
-        let { headers } = payload;
+        const { url, method, status, body, response, source, program, delay } = payload;
+        let { headers, statusText } = payload;
+
+        // On a server with a relay, a fixture can hold what the upstream
+        // answered. The page that writes it passes the check of the relay routes.
+        if (relay) {
+          try {
+            checkOrigin(relay, req.header('origin'), hostname);
+          } catch (e) {
+            context.header('Content-Type', 'application/vnd.api+json');
+            context.status(e.status);
+            return context.body(JSON.stringify(e));
+          }
+        }
 
         if (source !== undefined && source !== 'relay') {
           context.header('Content-Type', 'application/vnd.api+json');
@@ -220,7 +243,10 @@ function createTestHandler(projectRoot, relay, hostname) {
         // the browser sent. This endpoint is the only writer of fixtures, so
         // the rule holds here even if the client has a defect.
         if (source === 'relay') {
-          headers = headers?.['Content-Type'] ? { 'Content-Type': headers['Content-Type'] } : {};
+          const type = mediaType(headers?.['Content-Type']);
+          headers = type ? { 'Content-Type': type } : {};
+          // the standard text of the status, as the relay route answers it
+          statusText = STATUS_CODES[status] ?? '';
         }
 
         // A relayed fixture does not store the request text. The name of the
@@ -230,7 +256,10 @@ function createTestHandler(projectRoot, relay, hostname) {
         // While a relay is configured, no fixture may contain a configured
         // header value: not in the url, the request text, or the response.
         const leaked = relay
-          ? findSecret(relay, JSON.stringify({ url, headers, body: storesRequestText ? body : null, response }))
+          ? findSecret(
+              relay,
+              JSON.stringify({ url, method, statusText, headers, program, body: storesRequestText ? body : null, response })
+            )
           : null;
         if (leaked) {
           context.header('Content-Type', 'application/vnd.api+json');
@@ -242,7 +271,10 @@ function createTestHandler(projectRoot, relay, hostname) {
                   status: '422',
                   code: 'RELAY_SECRET_IN_FIXTURE',
                   title: 'Fixture contains a relay credential',
-                  detail: `The fixture for ${method} ${url} contains the value of the relay header "${leaked}", so it was not written. Remove the value in \`sanitize\`, or do not send it in the request.`,
+                  detail: redactSecrets(
+                    relay,
+                    `The fixture for ${method} ${url} contains the value of the relay header "${leaked}", so it was not written. Remove the value in \`sanitize\`, or do not send it in the request.`
+                  ),
                 },
               ],
             })
@@ -432,7 +464,14 @@ async function _createServer(options) {
       // The two override headers let a test send a query as a POST. A browser
       // sends a preflight for a request that carries one, and the preflight
       // fails unless the header is listed here.
-      allowHeaders: ['Accept', 'Content-Type', 'X-HTTP-Method-Override', 'Http-Method-Override'],
+      allowHeaders: [
+        'Accept',
+        'Content-Type',
+        'X-HTTP-Method-Override',
+        'Http-Method-Override',
+        'X-HTTP-Method',
+        'X-Method-Override',
+      ],
       allowMethods: ['GET', 'HEAD', 'PUT', 'POST', 'DELETE', 'PATCH', 'QUERY'],
       exposeHeaders: ['Content-Length', 'Content-Type'],
       maxAge: 60_000,

@@ -244,7 +244,7 @@ describe('the page that asks', () => {
         assert.equal(response.status, 403, origin);
         const { errors } = await response.json();
         assert.equal(errors[0].code, 'RELAY_ORIGIN_REFUSED', origin);
-        assert.match(errors[0].detail, /It answers a page on localhost, a page on the hostname of the holodeck server/);
+        assert.match(errors[0].detail, /It answers a page on localhost, 127\.0\.0\.1, \[::1\], a name that ends in \.localhost, and the hostname of the holodeck server/);
       }
       assert.deepEqual(world.upstream.log, []);
 
@@ -259,14 +259,36 @@ describe('the page that asks', () => {
     }
   });
 
-  test('the relay answers a page on localhost and a page in `relay.origins`', async () => {
-    const world = await startWorld({ origins: ['https://app.test:4200'] });
+  test('with no `relay.origins`, the relay answers a local page', async () => {
+    const world = await startWorld();
     try {
-      for (const origin of ['https://localhost:4200', 'http://127.0.0.1:7357', 'https://my-app.localhost', 'https://app.test:4200', undefined]) {
+      for (const origin of ['https://localhost:4200', 'http://127.0.0.1:7357', 'http://[::1]:7357', 'https://my-app.localhost', undefined]) {
         const response = await ask(world.holodeck, origin);
         assert.equal(response.status, 200, String(origin));
       }
-      assert.equal((await ask(world.holodeck, 'https://app.test:4201')).status, 403);
+      // the list of the RFC is exact: another loopback address is not in it
+      for (const origin of ['http://127.0.0.2:4200', 'http://[::ffff:127.0.0.1]:4200', 'http://0.0.0.0:4200', 'https://localhost.']) {
+        assert.equal((await ask(world.holodeck, origin)).status, 403, origin);
+      }
+    } finally {
+      await world.close();
+    }
+  });
+
+  test('with `relay.origins`, the relay answers only a page in the list', async () => {
+    const world = await startWorld({ origins: ['https://app.test:4200', 'https://localhost:7357'] });
+    try {
+      for (const origin of ['https://app.test:4200', 'https://localhost:7357', undefined]) {
+        assert.equal((await ask(world.holodeck, origin)).status, 200, String(origin));
+      }
+      const before = world.upstream.log.length;
+      // the dev server of another project on this machine is refused
+      for (const origin of ['https://localhost:3999', 'https://app.localhost:8443', 'https://app.test:4201', 'https://evil.example']) {
+        const response = await ask(world.holodeck, origin);
+        assert.equal(response.status, 403, origin);
+        assert.match((await response.json()).errors[0].detail, /It answers only a page whose origin is in `relay\.origins`/);
+      }
+      assert.equal(world.upstream.log.length, before);
     } finally {
       await world.close();
     }

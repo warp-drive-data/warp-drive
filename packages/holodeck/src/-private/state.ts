@@ -110,8 +110,11 @@ export async function recordFixture(test: TestEntry, number: number, payload: Fi
   });
 
   if (!response.ok) {
+    // The server refuses a fixture with status 422 when it holds a relay credential, which can be
+    // in the query. The browser does not know the credential, so the message prints the path only.
+    const shown = response.status === 422 ? payload.url.split('?')[0] : payload.url;
     throw new Error(
-      `MockError: Holodeck failed to record ${payload.method} ${payload.url} (${response.status} ${response.statusText}). ${await getRecordFailureDetail(response)}`
+      `MockError: Holodeck failed to record ${payload.method} ${shown} (${response.status} ${response.statusText}). ${await getRecordFailureDetail(response)}`
     );
   }
 }

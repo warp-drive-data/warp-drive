@@ -5,6 +5,7 @@
  */
 import type { Store } from '@warp-drive/core';
 
+import { isMutation } from './-private/mutation';
 import type { ProtocolMembers, SafetyProtocols } from './-private/protocols';
 import { canGuard, formatIssues, responseProtocols, validateRequest } from './-private/protocols';
 import {
@@ -138,7 +139,21 @@ export interface CapturedBehaviors {
   each: Behavior[];
 }
 
-const CAPTURE_NAME = /^[a-z0-9][a-z0-9-]*$/;
+const CAPTURE_NAME = /^[a-z0-9][a-z0-9-]{0,99}$/;
+
+/**
+ * Each test writes the whole file of its capture, so one test owns a capture
+ * name. The map lives as long as the page.
+ */
+const CAPTURE_OWNERS = new Map<string, string>();
+
+/**
+ * The experiments capture one scene in each option, under one name.
+ * @internal
+ */
+export function __forgetCaptureOwners(): void {
+  CAPTURE_OWNERS.clear();
+}
 
 function entryFor(context: object): TestEntry {
   const test = TEST_IDS.get(context);
@@ -163,6 +178,16 @@ function entryFor(context: object): TestEntry {
  * @public
  */
 export function startRelay(context: object, options: RelayOptions): void {
+  // The experiments of the proof of concept select the options that the design did not take, so one
+  // of them can turn a rule off. `experiments/run.mjs` and the control tests set the flag.
+  if (
+    options?.__experiment !== undefined &&
+    (globalThis as { __HOLODECK_RELAY_EXPERIMENT__?: boolean }).__HOLODECK_RELAY_EXPERIMENT__ !== true
+  ) {
+    throw new Error(
+      'Holodeck: `__experiment` is not a relay option. The options are router, allowUnguarded, and capture.'
+    );
+  }
   if (!(options?.router instanceof Router)) {
     throw new Error('Holodeck: startRelay needs a router. Call startRelay(this, { router }).');
   }
@@ -170,7 +195,7 @@ export function startRelay(context: object, options: RelayOptions): void {
   if (capture !== undefined) {
     if (!capture || typeof capture.name !== 'string' || !CAPTURE_NAME.test(capture.name)) {
       throw new Error(
-        `Holodeck: \`capture.name\` is the file name of the capture. Use lower-case letters, digits, and hyphens, such as "users-scene". Received ${JSON.stringify(capture?.name)}.`
+        `Holodeck: \`capture.name\` is the file name of the capture. Use lower-case letters, digits, and hyphens, 100 characters at most, such as "users-scene". Received ${JSON.stringify(capture?.name)}.`
       );
     }
     if (typeof capture.store !== 'function') {
@@ -189,6 +214,15 @@ export function startRelay(context: object, options: RelayOptions): void {
     if (Object.keys(counts).length) {
       throw new Error(`Holodeck: cannot start a relay after the test issued a request. Start the relay first.`);
     }
+  }
+  if (capture) {
+    const owner = CAPTURE_OWNERS.get(capture.name);
+    if (owner !== undefined && owner !== test.id) {
+      throw new Error(
+        `Holodeck: another test of this run already uses the capture name "${capture.name}". Each test writes the whole file of its capture, so one test owns a capture name. Use another name.`
+      );
+    }
+    CAPTURE_OWNERS.set(capture.name, test.id);
   }
   test.program = capture ? startCapture(test, options, capture) : new StaticRelay(test, options);
 }
@@ -233,12 +267,12 @@ class RelayOff extends Error {}
 /** A relay has no `after` behavior of its own, and the browser did not wait. */
 const NOT_SERVED: ProgramServed = { waited: 0 };
 
-/** The hosts whose server answered that it has no `relay`. */
+/**
+ * The hosts whose server answered that it has no `relay`. The set prints the
+ * note once. It does not stop a later request: the server can launch again
+ * with a relay while the page stays open.
+ */
 const HOSTS_WITH_NO_RELAY = new Set<string>();
-
-function relayIsOff(options: RelayOptions): boolean {
-  return options.__experiment?.noRelay !== 'fail' && HOSTS_WITH_NO_RELAY.has(config.host);
-}
 
 async function getRelayFailure(response: Response, label: string, options?: RelayOptions): Promise<string> {
   try {
@@ -336,7 +370,7 @@ async function askUpstream(relayed: RelayedRequest): Promise<UpstreamAnswer> {
     const result = await protocols.response['~standard'].validate(body);
     if (result.issues) {
       throw new Error(
-        `Holodeck: the response to ${label} (status ${upstream.status}) failed its safety protocol and was not recorded.\n${formatIssues(result.issues)}`
+        `Holodeck: the response to ${label} (status ${upstream.status}) failed its safety protocol and was not recorded.\n${formatIssues(result.issues, body)}`
       );
     }
     // The output of the schema replaces the body of a real response, so a
@@ -347,6 +381,19 @@ async function askUpstream(relayed: RelayedRequest): Promise<UpstreamAnswer> {
   }
   if (protocols?.sanitize) {
     body = await protocols.sanitize(body, request);
+    // A fixture holds a JSON object. A sanitizer with no `return` gives `undefined`.
+    let json: string | undefined;
+    try {
+      json = JSON.stringify(body);
+    } catch {
+      // reported below
+    }
+    if (body !== null && (typeof body !== 'object' || json === undefined)) {
+      throw new Error(
+        `Holodeck: \`sanitize\` of the route handler for ${routeKey ?? label} returned ${body === undefined ? 'undefined' : 'a value that is not a JSON object'} for ${label}. Nothing was recorded. Return the body from \`sanitize\`.`
+      );
+    }
+    body = json === undefined ? null : (JSON.parse(json) as unknown);
   }
 
   return { status: upstream.status, statusText: upstream.statusText, headers: upstream.headers, body };
@@ -370,9 +417,6 @@ class StaticRelay implements StartedProgram {
   }
 
   async serve(slot: ProgramSlot): Promise<ProgramServed> {
-    if (relayIsOff(this.options)) {
-      return NOT_SERVED;
-    }
     try {
       await this.relay(slot);
     } catch (e) {
@@ -433,27 +477,6 @@ class StaticRelay implements StartedProgram {
 // ---------------------------------------------------------------------------
 // Dynamic relay
 // ---------------------------------------------------------------------------
-
-const METHOD_OVERRIDE_HEADERS = ['x-http-method-override', 'http-method-override'];
-
-/**
- * The rule of the server, in the browser. A capture closes its seed at the
- * first mutation.
- */
-function isMutation(request: Request): boolean {
-  const { method } = request;
-  let override: string | undefined;
-  for (const name of METHOD_OVERRIDE_HEADERS) {
-    override = request.headers.get(name)?.toUpperCase() ?? override;
-  }
-  if (override !== undefined && override !== 'QUERY' && override !== method) {
-    return true;
-  }
-  if (method === 'POST') {
-    return override !== 'QUERY';
-  }
-  return method === 'PUT' || method === 'PATCH' || method === 'DELETE';
-}
 
 function isResource(value: unknown): value is SeedResource {
   return (
@@ -623,11 +646,16 @@ function startCapture(test: TestEntry, options: RelayOptions, capture: CaptureOp
             created.push(resource);
           }
         }
-        // the ids that the upstream gave, for the `mintId` calls of the handler
-        if (created.length === 1) {
-          behavior.id = created[0].id;
-        } else if (created.length > 1 && experiment.captureIds !== 'single') {
-          behavior.id = created.map((resource) => resource.id);
+        // The ids that the upstream gave, for the `mintId` calls of the handler,
+        // for each type: a handler can mint the id of another type first. A read
+        // creates no resource, so it gets no id.
+        if (isMutation(request) && created.length && !(created.length > 1 && experiment.captureIds === 'single')) {
+          const ids: Record<string, string | string[]> = {};
+          for (const { type, id } of created) {
+            const known = ids[type];
+            ids[type] = known === undefined ? id : [...(Array.isArray(known) ? known : [known]), id];
+          }
+          behavior.id = ids;
         }
         if (patch.length) {
           behavior.patch = patch;
@@ -661,9 +689,6 @@ function startCapture(test: TestEntry, options: RelayOptions, capture: CaptureOp
     name: run.name,
     label: run.label,
     async serve(slot) {
-      if (relayIsOff(options)) {
-        return NOT_SERVED;
-      }
       try {
         return await run.serve(slot);
       } catch (e) {
@@ -693,7 +718,7 @@ async function writeCapture(
     console.log(`Holodeck capture "${name}":\n${JSON.stringify(capture, null, 2)}`);
     return;
   }
-  const response = await postToHolodeck(test, '__generate', number, JSON.stringify({ name, format, capture }));
+  const response = await postToHolodeck(test, '__generate', number, JSON.stringify({ name, capture }));
   if (!response.ok) {
     throw new Error(`Holodeck: ${await getRelayFailure(response, `the capture "${name}"`)}`);
   }

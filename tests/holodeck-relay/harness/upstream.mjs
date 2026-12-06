@@ -11,7 +11,8 @@ import http from 'node:http';
 
 export const UPSTREAM_HEADERS = {
   'Set-Cookie': 'session=UPSTREAM-SESSION-COOKIE-7f3a; HttpOnly; Path=/',
-  'X-RateLimit-Remaining': '41',
+  // a value that a hash or a time stamp does not contain by accident
+  'X-RateLimit-Remaining': '418529630274',
   'X-Request-Id': 'req-upstream-0001',
   'X-Powered-By': 'real-api/1.0',
   ETag: '"upstream-etag-9c1b"',

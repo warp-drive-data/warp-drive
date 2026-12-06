@@ -8,23 +8,33 @@
  */
 
 import fs from 'node:fs';
+import { STATUS_CODES } from 'node:http';
 import path from 'node:path';
 
 const MUTATION_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
-const CAPTURE_NAME = /^[a-z0-9][a-z0-9-]*$/;
+const CAPTURE_NAME = /^[a-z0-9][a-z0-9-]{0,99}$/;
 const CAPTURE_FORMATS = { json: 'json', module: 'ts' };
 const RELAY_METHODS = new Set(['GET', 'HEAD', 'QUERY', 'POST', 'PUT', 'PATCH', 'DELETE']);
-const METHOD_OVERRIDE_HEADERS = ['x-http-method-override', 'http-method-override'];
+/** The headers that an upstream can read the method from. The same list is in `src/-private/mutation.ts`. */
+const METHOD_OVERRIDE_HEADERS = ['x-http-method-override', 'http-method-override', 'x-http-method', 'x-method-override'];
 const MAX_REDIRECTS = 5;
 const MIN_SECRET_LENGTH = 8;
 const RELAY_OPTIONS = ['target', 'headers', 'allowMutations', 'origins'];
-/** Read by the experiments only. It selects the option that the design did not take. */
+/**
+ * Read by the experiments of the proof of concept only. It selects the option
+ * that the design did not take, so it can turn a rule off. The launch accepts
+ * it only with `HOLODECK_RELAY_EXPERIMENT=1` in the environment, which
+ * `experiments/run.mjs` and the control tests set. The RFC has no such option.
+ */
 const EXPERIMENT_OPTION = '__experiment';
+const experimentsAllowed = () => process.env.HOLODECK_RELAY_EXPERIMENT === '1';
 
 /**
  * Headers the relay never copies from the browser's description. The first
  * group belongs to the connection. The second group would let a test replace
- * what the server is configured to send.
+ * what the server is configured to send. The third group tells an upstream
+ * behind a proxy which host and client it serves. The relay also drops each
+ * header that `Connection` names, and each `X-Forwarded-*` header.
  */
 const DROPPED_REQUEST_HEADERS = new Set([
   'connection',
@@ -33,6 +43,7 @@ const DROPPED_REQUEST_HEADERS = new Set([
   'keep-alive',
   'proxy-authenticate',
   'proxy-authorization',
+  'proxy-connection',
   'te',
   'trailer',
   'transfer-encoding',
@@ -40,6 +51,7 @@ const DROPPED_REQUEST_HEADERS = new Set([
   'cookie',
   'origin',
   'referer',
+  'forwarded',
 ]);
 
 export class RelayError extends Error {
@@ -74,34 +86,51 @@ export function createRelay(options) {
     throw new Error('Holodeck: `relay` must be an object like `{ target, headers }`.');
   }
   for (const key of Object.keys(options)) {
-    if (!RELAY_OPTIONS.includes(key) && key !== EXPERIMENT_OPTION) {
+    if (!RELAY_OPTIONS.includes(key) && !(key === EXPERIMENT_OPTION && experimentsAllowed())) {
       throw new Error(
         `Holodeck: \`relay.${key}\` is not a relay option. The options are ${RELAY_OPTIONS.join(', ')}. They cross to the server worker as data, so a function cannot be one of them.`
       );
     }
   }
 
+  // No message below prints the value of the target or of a header: a
+  // developer can put a credential in either one.
   let target;
   try {
     target = new URL(options.target);
   } catch {
     throw new Error(
-      `Holodeck: \`relay.target\` must be an absolute URL such as "https://api.example.com". Received ${JSON.stringify(options.target)}.`
+      `Holodeck: \`relay.target\` must be an absolute URL such as "https://api.example.com". Received a ${typeof options.target} that is not a URL. This message does not print it, because it can hold a credential.`
     );
   }
   if (target.protocol !== 'https:' && target.protocol !== 'http:') {
     throw new Error(`Holodeck: \`relay.target\` must use http or https. Received "${target.protocol}".`);
   }
-  if (target.pathname !== '/' || target.search || target.hash || target.username || target.password) {
+  const extra = [
+    target.username || target.password ? 'credentials' : null,
+    target.pathname !== '/' ? 'a path' : null,
+    target.search ? 'a query' : null,
+    target.hash ? 'a fragment' : null,
+  ].filter(Boolean);
+  if (extra.length) {
     throw new Error(
-      `Holodeck: \`relay.target\` must be an origin only, with no path, query, or credentials. Received "${options.target}". Use "${target.origin}".`
+      `Holodeck: \`relay.target\` must be an origin only. The value has ${extra.join(', ')}. Use "${target.origin}", and put a credential in \`relay.headers\`.`
     );
   }
 
   const headers = {};
-  for (const [name, value] of Object.entries(options.headers ?? {})) {
+  for (let [name, value] of Object.entries(options.headers ?? {})) {
     if (typeof value !== 'string') {
       throw new Error(`Holodeck: \`relay.headers["${name}"]\` must be a string. Is the environment variable set?`);
+    }
+    try {
+      // `fetch` sends a value without the white space around it, and an upstream echoes it in that form
+      value = value.replace(/^[\t\n\r ]+|[\t\n\r ]+$/g, '');
+      new Headers().append(name, value);
+    } catch {
+      throw new Error(
+        `Holodeck: \`relay.headers["${name}"]\` is not a valid HTTP header. A header value has no line break and no NUL character. Does the environment variable end with a line break?`
+      );
     }
     headers[name.toLowerCase()] = value;
   }
@@ -157,12 +186,22 @@ export function checkOrigin(relay, origin, serverHostname) {
   } catch {
     // an opaque origin, "null"
   }
+  // With `relay.origins`, the list is the whole rule: a page of another local
+  // server, such as the dev server of another project, is refused too.
+  if (relay.origins.length) {
+    if (relay.origins.includes(origin)) {
+      return;
+    }
+    throw new RelayError(
+      403,
+      'RELAY_ORIGIN_REFUSED',
+      'Relay refused the origin of the page',
+      `The relay refused a request from the origin "${origin}". It answers only a page whose origin is in \`relay.origins\`: ${relay.origins.join(', ')}.`
+    );
+  }
   if (
     hostname !== null &&
-    (LOOPBACK_HOSTS.has(hostname) ||
-      hostname.endsWith('.localhost') ||
-      hostname === serverHostname ||
-      relay.origins.includes(origin))
+    (LOOPBACK_HOSTS.has(hostname) || hostname.endsWith('.localhost') || hostname === serverHostname)
   ) {
     return;
   }
@@ -170,7 +209,7 @@ export function checkOrigin(relay, origin, serverHostname) {
     403,
     'RELAY_ORIGIN_REFUSED',
     'Relay refused the origin of the page',
-    `The relay refused a request from the origin "${origin}". It answers a page on localhost, a page on the hostname of the holodeck server, and a page whose origin is in \`relay.origins\`.`
+    `The relay refused a request from the origin "${origin}". It answers a page on localhost, 127.0.0.1, [::1], a name that ends in .localhost, and the hostname of the holodeck server. To name the pages, set \`relay.origins\`.`
   );
 }
 
@@ -178,20 +217,40 @@ export function checkOrigin(relay, origin, serverHostname) {
  * Every configured header value is a credential by definition: the browser's
  * own headers already carry everything else. A value in the form
  * `<scheme> <token>` also yields its token, because an API that echoes a
- * credential usually echoes the token alone.
+ * credential usually echoes the token alone. A value with parameters, such as
+ * `Token token="abc", realm="x"`, also yields the value of each parameter.
  */
 function collectSecrets(headers) {
   const secrets = [];
-  for (const [name, value] of Object.entries(headers)) {
-    if (value.length >= MIN_SECRET_LENGTH) {
+  const add = (name, value) => {
+    if (value && value.length >= MIN_SECRET_LENGTH && !secrets.some((secret) => secret.value === value)) {
       secrets.push({ name, value });
     }
-    const token = /^\S+\s+(\S.*)$/.exec(value)?.[1];
-    if (token && token.length >= MIN_SECRET_LENGTH) {
-      secrets.push({ name, value: token });
+  };
+  for (const [name, value] of Object.entries(headers)) {
+    add(name, value);
+    add(name, /^\S+\s+(\S.*)$/.exec(value)?.[1]);
+    for (const parameter of value.matchAll(/=\s*(?:"([^"]*)"|([^\s,;"]+))/g)) {
+      add(name, parameter[1] ?? parameter[2]);
     }
   }
-  return secrets;
+  // the longest value first, so that a redaction removes a whole value before a part of it
+  return secrets.sort((a, b) => b.value.length - a.value.length);
+}
+
+/**
+ * Replaces each relay credential in a text. Each error that the server sends
+ * for a relay route goes through it, so a refusal never prints what it refused.
+ */
+export function redactSecrets(relay, text) {
+  if (!relay) {
+    return text;
+  }
+  // an error document is JSON, so a credential with a quote or a backslash is there in its escaped form
+  for (const { value } of relay.secrets) {
+    text = text.split(value).join('[redacted]').split(JSON.stringify(value).slice(1, -1)).join('[redacted]');
+  }
+  return text;
 }
 
 /**
@@ -217,23 +276,34 @@ export function redactRelayOptions(config) {
  */
 export function findSecret(relay, text) {
   for (const secret of relay.secrets) {
-    if (text.includes(secret.value)) {
+    // the text is JSON, so a value with a quote or a backslash is there in its escaped form
+    if (text.includes(secret.value) || text.includes(JSON.stringify(secret.value).slice(1, -1))) {
       return secret.name;
     }
   }
   return null;
 }
 
+/**
+ * The media type of a `Content-Type` value, without its parameters. A
+ * parameter is free text of the upstream that no safety protocol sees.
+ */
+export function mediaType(contentType) {
+  const type = typeof contentType === 'string' ? contentType.split(';')[0].trim().toLowerCase() : '';
+  return /^[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]+$/.test(type) ? type : null;
+}
+
 function isMutation(method, headers, relay) {
-  let override;
+  const overrides = [];
   for (const name of METHOD_OVERRIDE_HEADERS) {
     if (typeof headers[name] === 'string') {
-      override = headers[name].toUpperCase();
+      overrides.push(headers[name].trim().toUpperCase());
     }
   }
   // An override header can turn a GET into a DELETE at the upstream. Each
-  // override is a mutation, except the one form that WarpDrive teaches.
-  if (override !== undefined && override !== 'QUERY' && override !== method) {
+  // override is a mutation, except the one form that WarpDrive teaches. The
+  // upstream decides which header it reads, so each header counts.
+  if (overrides.some((override) => override !== 'QUERY' && override !== method)) {
     return true;
   }
   if (relay.experiment.override === 'mutation' && method === 'POST') {
@@ -242,7 +312,7 @@ function isMutation(method, headers, relay) {
   if (!MUTATION_METHODS.has(method)) {
     return false;
   }
-  return !(method === 'POST' && override === 'QUERY');
+  return !(method === 'POST' && overrides.length > 0 && overrides.every((override) => override === 'QUERY'));
 }
 
 function isJSONContentType(contentType) {
@@ -289,10 +359,17 @@ export async function forward(relay, description) {
     );
   }
 
+  const described = Object.entries(description.headers ?? {}).filter(([, value]) => typeof value === 'string');
+  // `Connection` names more headers that belong to one connection
+  const named = new Set(
+    described
+      .filter(([name]) => name.toLowerCase() === 'connection')
+      .flatMap(([, value]) => value.split(',').map((token) => token.trim().toLowerCase()))
+  );
   const headers = {};
-  for (const [name, value] of Object.entries(description.headers ?? {})) {
+  for (const [name, value] of described) {
     const lower = name.toLowerCase();
-    if (!DROPPED_REQUEST_HEADERS.has(lower) && typeof value === 'string') {
+    if (!DROPPED_REQUEST_HEADERS.has(lower) && !named.has(lower) && !lower.startsWith('x-forwarded-')) {
       headers[lower] = value;
     }
   }
@@ -332,8 +409,18 @@ export async function forward(relay, description) {
 
     // `fetch` would follow this redirect and take the configured headers with
     // it. Follow it only where it cannot leave the target.
-    const next = new URL(location, current);
     await response.body?.cancel();
+    let next;
+    try {
+      next = new URL(location, current);
+    } catch {
+      throw new RelayError(
+        502,
+        'RELAY_REDIRECT_REFUSED',
+        'Relay refused a redirect',
+        `The upstream answered ${method} ${url.pathname}${url.search} with a redirect to a location that is not a URL. The relay did not follow it.`
+      );
+    }
     if (next.origin !== relay.origin) {
       throw new RelayError(
         502,
@@ -379,8 +466,10 @@ export async function forward(relay, description) {
 
   return {
     status: response.status,
-    statusText: response.statusText,
-    headers: contentType ? { 'Content-Type': contentType } : {},
+    // The reason phrase of the upstream is free text that no safety protocol
+    // sees. The answer holds the standard text of the status in its place.
+    statusText: STATUS_CODES[response.status] ?? '',
+    headers: mediaType(contentType) ? { 'Content-Type': mediaType(contentType) } : {},
     body: text.length > 0 ? text : null,
   };
 }
@@ -403,14 +492,16 @@ export function writeCapture(projectRoot, relay, payload) {
     );
   }
   const { name, capture } = payload ?? {};
-  const format = payload?.format ?? 'json';
+  // The page does not select the format. The `module` format is the option
+  // that the design did not take, and only an experiment of the launch selects it.
+  const format = relay.experiment.captureFormat ?? 'json';
   // the name becomes a file name, so it holds no separator and no dot
   if (typeof name !== 'string' || !CAPTURE_NAME.test(name)) {
     throw new RelayError(
       400,
       'RELAY_BAD_CAPTURE',
       'Capture is malformed',
-      `The name of a capture is its file name. Use lower-case letters, digits, and hyphens. Received ${JSON.stringify(name)}.`
+      `The name of a capture is its file name. Use lower-case letters, digits, and hyphens, 100 characters at most. Received ${JSON.stringify(typeof name === 'string' ? name.slice(0, 120) : name)}.`
     );
   }
   if (!Object.hasOwn(CAPTURE_FORMATS, format)) {
@@ -423,6 +514,16 @@ export function writeCapture(projectRoot, relay, payload) {
       'Capture is malformed',
       'A capture holds `seed` and `behaviors`, and each is an array.'
     );
+  }
+  for (const entry of capture.behaviors) {
+    if (!entry || !RELAY_METHODS.has(entry.method) || typeof entry.route !== 'string' || !Array.isArray(entry.each)) {
+      throw new RelayError(
+        400,
+        'RELAY_BAD_CAPTURE',
+        'Capture is malformed',
+        'Each entry of `behaviors` holds a `method` that a program has, a `route`, and an array `each`.'
+      );
+    }
   }
 
   const json = JSON.stringify({ seed: capture.seed, behaviors: capture.behaviors }, null, 2);

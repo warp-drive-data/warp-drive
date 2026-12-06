@@ -95,15 +95,41 @@ export interface ProtocolMembers {
  * A schema library puts the value it received in an issue. Holodeck prints
  * the path keys and the message only.
  */
-export function formatIssues(issues: ReadonlyArray<StandardIssue>): string {
+export function formatIssues(issues: ReadonlyArray<StandardIssue>, body?: unknown): string {
   return issues
     .map((issue) => {
-      const path = (issue.path ?? [])
-        .map((segment) => String(typeof segment === 'object' ? segment.key : segment))
-        .join('.');
-      return `  ${path ? `${path}: ` : ''}${issue.message}`;
+      const keys = (issue.path ?? []).map((segment) => (typeof segment === 'object' ? segment.key : segment));
+      const path = keys.map(String).join('.');
+      return `  ${path ? `${path}: ` : ''}${withoutValue(issue.message, valueAt(body, keys))}`;
     })
     .join('\n');
+}
+
+function valueAt(body: unknown, keys: PropertyKey[]): unknown {
+  let value = body;
+  for (const key of keys) {
+    if (typeof value !== 'object' || value === null) {
+      return undefined;
+    }
+    value = (value as Record<PropertyKey, unknown>)[key];
+  }
+  return value;
+}
+
+/**
+ * Some schema libraries put the value that they received in the message. For
+ * a real response that value is production data, or a credential that the
+ * upstream echoes. The message keeps its words and loses the value.
+ */
+function withoutValue(message: string, value: unknown): string {
+  if (typeof value !== 'string' && typeof value !== 'number') {
+    return message;
+  }
+  const forms = [JSON.stringify(value), String(value)].filter((form) => form.length >= 4);
+  for (const form of forms) {
+    message = message.split(form).join('<value>');
+  }
+  return message;
 }
 
 const PROTOCOL_MEMBERS = ['request', 'response', 'sanitize'];
@@ -219,17 +245,18 @@ function pickProtocol(
   if (isSingleProtocol(protocols)) {
     return protocols;
   }
-  const name = pick();
-  if (name === undefined) {
+  // A selector with no handler function has nothing to pick: `checkProtocols` allows that only
+  // for `requestProtocol`, when no protocol has a `request` schema.
+  if (!handler?.[selector]) {
     return null;
   }
-  const picked = protocols[name];
-  if (!picked) {
+  const name: unknown = pick();
+  if (typeof name !== 'string' || !Object.hasOwn(protocols, name)) {
     throw new Error(
-      `Holodeck: \`${selector}\` of the route handler for ${routeLabel} returned "${name}", which is not one of its protocols: ${Object.keys(protocols).join(', ')}.`
+      `Holodeck: \`${selector}\` of the route handler for ${routeLabel} returned ${JSON.stringify(name) ?? 'undefined'}, which is not one of its protocols: ${Object.keys(protocols).join(', ')}.`
     );
   }
-  return picked;
+  return protocols[name];
 }
 
 /**
@@ -266,7 +293,8 @@ export async function validateRequest(
     return;
   }
   let body: unknown = null;
-  if (text !== null) {
+  // an empty body is `null` for a schema
+  if (text !== null && text.trim() !== '') {
     try {
       body = JSON.parse(text);
     } catch {
@@ -275,7 +303,7 @@ export async function validateRequest(
   }
   const result = await protocols.request['~standard'].validate(body);
   if (result.issues) {
-    throw new Error(`${failure}\n${formatIssues(result.issues)}`);
+    throw new Error(`${failure}\n${formatIssues(result.issues, body)}`);
   }
 }
 

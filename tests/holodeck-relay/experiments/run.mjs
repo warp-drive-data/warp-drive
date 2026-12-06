@@ -15,7 +15,13 @@ import { REAL } from '../harness/upstream.mjs';
 import { startWorld, TOKEN } from '../harness/world.mjs';
 import { SCHEMAS } from './schemas.mjs';
 
-const { protocol, startRelay } = relay;
+const { protocol } = relay;
+
+// Each experiment captures one scene in each option, under one name, so it owns the name each time.
+function startRelay(context, options) {
+  relay.__forgetCaptureOwners();
+  relay.startRelay(context, options);
+}
 const { Router } = program;
 const version = (name) =>
   JSON.parse(fs.readFileSync(new URL(`../node_modules/${name}/package.json`, import.meta.url), 'utf8')).version;
@@ -205,7 +211,8 @@ ${table(
 
   /** Captures the scene in one format. Returns the fixtures and what the console received. */
   async function captureScene(format) {
-    const world = await startWorld({ allowMutations: true });
+    // the launch selects the file format, and the page selects only the console
+    const world = await startWorld({ allowMutations: true, __experiment: format === 'console' ? {} : { captureFormat: format } });
     const testId = `experiment-capture-${format}`;
     removeFixtures(testId);
     const printed = [];
@@ -711,11 +718,25 @@ ${table(
       options: { refuseExisting: true },
       same: (answer) => answer?.data?.id === '3',
     },
+    {
+      label: 'A read after a mutation. The test did not read user 2 before',
+      requests: [
+        { url: '/api/users/1' },
+        {
+          url: '/api/users/1',
+          method: 'PATCH',
+          body: JSON.stringify({ data: { type: 'user', id: '1', attributes: { firstName: 'Chris' } } }),
+        },
+        { url: '/api/users/2' },
+      ],
+      same: (answer) => answer?.data?.id === '2' && answer.data.attributes.firstName === 'Wesley',
+    },
   ];
   const TIMINGS = [
-    ['write', 'A. After each write of the handler, and when the handler returns'],
-    ['before', 'B. Before the handler runs'],
-    ['after', 'C. After the handler returns'],
+    ['split', 'A. For a read, before the handler. For a mutation, after each write of the handler and when it returns'],
+    ['write', 'B. After each write of the handler, and when the handler returns'],
+    ['before', 'C. Before the handler runs'],
+    ['after', 'D. After the handler returns'],
   ];
   const timingRows = [];
   for (const [timing, label] of TIMINGS) {
@@ -726,7 +747,7 @@ ${table(
     }
     timingRows.push(row);
   }
-  program.__setPatchTiming('write');
+  program.__setPatchTiming('split');
 
   const bulk = {
     url: '/api/users/bulk',

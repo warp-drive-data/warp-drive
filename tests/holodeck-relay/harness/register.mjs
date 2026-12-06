@@ -9,6 +9,11 @@ const STUBS = {
   '@ember/debug': new URL('./ember-debug-stub.mjs', import.meta.url).href,
 };
 
+// The harness measures both options of each decision, so it allows the experiment options of the
+// proof of concept, in the client and in the server. Two tests remove the flags to prove the refusal.
+globalThis.__HOLODECK_RELAY_EXPERIMENT__ = true;
+process.env.HOLODECK_RELAY_EXPERIMENT = '1';
+
 // core reads `window` without a guard
 globalThis.window ??= globalThis;
 // the client resolves a request url against the page, as a browser does

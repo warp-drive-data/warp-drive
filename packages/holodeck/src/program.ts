@@ -9,6 +9,7 @@ import type { ResourceKey } from '@warp-drive/core/types/identifier';
 import type { ObjectValue } from '@warp-drive/core/types/json/raw';
 
 import { getIsRecording } from '.';
+import { isMutation } from './-private/mutation';
 import {
   checkProtocols,
   formatIssues,
@@ -220,10 +221,11 @@ export interface Behavior {
    */
   after?: (ctx: ProgramContext, request: Request) => void | Promise<void>;
   /**
-   * The ids that `ctx.mintId` returns for this request, in the order of its calls. A capture
-   * sets it to the ids that the upstream gave.
+   * The ids that `ctx.mintId` returns for this request, in the order of its calls. One id or a
+   * list applies to each type. A record gives the ids of each type: `{ user: '3', pet: ['7', '8'] }`.
+   * A capture writes the record, with the ids that the upstream gave.
    */
-  id?: string | string[];
+  id?: string | string[] | Record<string, string | string[]>;
   /**
    * What the upstream answered for this request, as resources. For this request the patch wins
    * over the route handler: holodeck writes it to the program store after each write of the
@@ -475,8 +477,8 @@ export type Feed = (fed: FedRequest) => Promise<Behavior>;
  * When holodeck writes a `patch` behavior to the store. The proof of concept
  * runs each option, to measure the decision. `write` is the selected option.
  */
-export type PatchTiming = 'write' | 'before' | 'after';
-let PATCH_TIMING: PatchTiming = 'write';
+export type PatchTiming = 'split' | 'write' | 'before' | 'after';
+let PATCH_TIMING: PatchTiming = 'split';
 
 /** @internal */
 export function __setPatchTiming(timing: PatchTiming): void {
@@ -752,11 +754,14 @@ export class ProgramRun implements StartedProgram {
             }
           }
           if (entry.id !== undefined) {
-            const ids: unknown[] = Array.isArray(entry.id) ? entry.id : [entry.id];
-            if (!ids.every((id) => typeof id === 'string' && id !== '')) {
+            const value: unknown = entry.id;
+            const lists: unknown[] =
+              typeof value === 'object' && value !== null && !Array.isArray(value) ? Object.values(value) : [value];
+            const ids = lists.flatMap((list) => (Array.isArray(list) ? (list as unknown[]) : [list]));
+            if (!lists.length || !ids.every((id) => typeof id === 'string' && id !== '')) {
               throw new Error(
                 `Holodeck: ${describe(this.name)} sets the behavior "id" to ${JSON.stringify(entry.id)} for ${method} ${normalized}. ` +
-                  `An id behavior is one id or a list of ids, and each id is a string that is not empty.`
+                  `An id behavior is one id, a list of ids, or a record of them for each type, and each id is a string that is not empty.`
               );
             }
           }
@@ -855,6 +860,15 @@ export class ProgramRun implements StartedProgram {
       `Holodeck: the request ${label} failed its safety protocol${this.feed ? ' and was not sent to the upstream' : ', so nothing was recorded'}.`
     );
 
+    // A dynamic relay sends the request to the upstream next. A handler that
+    // cannot answer fails before that, so that no mutation reaches the upstream.
+    if (this.feed && typeof handler.request !== 'function') {
+      throw new Error(
+        `Holodeck: the route handler for ${routeKey} has no "request" function, so ${this.who()} cannot answer ${label}. Nothing was sent to the upstream. ` +
+          `Add request(ctx, request) and return the response, such as request(ctx) { return { body: { data: ctx.find('user', ctx.params.id) } }; }.`
+      );
+    }
+
     // the upstream of a dynamic relay decides the behavior of the request
     const behavior: Behavior = this.feed
       ? await this.feed({ slot, routeKey, routeRequestNumber, handler, request: sent, text, store })
@@ -877,8 +891,9 @@ export class ProgramRun implements StartedProgram {
             `Add request(ctx, request) and return the response, such as request(ctx) { return { body: { data: ctx.find('user', ctx.params.id) } }; }.`
         );
       }
+      // A read does not write, so its patch is in the store before the handler reads.
       const { patch } = behavior;
-      if (patch && PATCH_TIMING === 'before') {
+      if (patch && (PATCH_TIMING === 'before' || (PATCH_TIMING === 'split' && !isMutation(sent)))) {
         pushResources(store, patch);
       }
       try {
@@ -943,7 +958,7 @@ export class ProgramRun implements StartedProgram {
         const checked = await protocols.response['~standard'].validate(result.body);
         if (checked.issues) {
           throw new Error(
-            `Holodeck: the response of the route handler for ${routeKey} to ${label} (status ${status}) failed its safety protocol and was not recorded.\n${formatIssues(checked.issues)}`
+            `Holodeck: the response of the route handler for ${routeKey} to ${label} (status ${status}) failed its safety protocol and was not recorded.\n${formatIssues(checked.issues, result.body)}`
           );
         }
       }
@@ -1005,7 +1020,7 @@ export class ProgramRun implements StartedProgram {
     }
     const routeKey = `${route.method} ${route.pattern}`;
     // the ids that a capture took from the upstream, in the order of the `mintId` calls
-    const scriptedIds = behavior.id === undefined ? [] : Array.isArray(behavior.id) ? [...behavior.id] : [behavior.id];
+    const scriptedIds = scriptOf(behavior.id);
     return {
       store,
       // A wrong name gives `undefined`, and a handler that reads it records a wrong fixture with no error.
@@ -1047,13 +1062,13 @@ export class ProgramRun implements StartedProgram {
       findRelated: (type, id, relationship) => findRelatedResources(store, type, id, relationship),
       push: (resources) => {
         pushResources(store, Array.isArray(resources) ? resources : [resources]);
-        if (behavior.patch && PATCH_TIMING === 'write') {
+        if (behavior.patch && (PATCH_TIMING === 'write' || PATCH_TIMING === 'split')) {
           pushResources(store, behavior.patch);
         }
       },
       remove: (type, id) => removeResource(store, type, id),
       mintId: (type) => {
-        const scripted = scriptedIds.shift();
+        const scripted = (scriptedIds.get(type) ?? scriptedIds.get(null))?.shift();
         if (scripted !== undefined) {
           return scripted;
         }
@@ -1093,6 +1108,25 @@ const RESOURCE_EXTRAS = new WeakMap<Store, Map<string, { links?: ObjectValue; me
  * A URL can carry a percent escape that is not valid, such as `%E0%A4%A`. The
  * param then keeps the text of the URL.
  */
+/**
+ * The scripted ids of one request, for each type. The key `null` holds the
+ * ids of one id or a list, which apply to each type.
+ */
+function scriptOf(id: Behavior['id']): Map<string | null, string[]> {
+  const script = new Map<string | null, string[]>();
+  if (id === undefined) {
+    return script;
+  }
+  if (typeof id === 'string' || Array.isArray(id)) {
+    script.set(null, Array.isArray(id) ? [...id] : [id]);
+    return script;
+  }
+  for (const [type, ids] of Object.entries(id)) {
+    script.set(type, Array.isArray(ids) ? [...ids] : [ids]);
+  }
+  return script;
+}
+
 function decodeParam(value: string): string {
   try {
     return decodeURIComponent(value);

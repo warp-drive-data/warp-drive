@@ -71,7 +71,7 @@ same three requests.
 | --- | --- | --- | --- | --- | --- |
 | A. One JSON file, loaded by `fromCapture` | `holodeck/generated/experiment-format.json` | 0 of 3 | yes | 0 (1 while recording) | none |
 | B. One generated TypeScript module | `holodeck/generated/experiment-format.ts` | 0 of 3 | no | each time the test file loads, because `behaviors` is synchronous and the import is static | none |
-| C. The console | none | not measured: no file exists to start a program from | - | - | the author copies 45 lines from the log of the test runner, which printed the capture 3 times |
+| C. The console | none | not measured: no file exists to start a program from | - | - | the author copies 47 lines from the log of the test runner, which printed the capture 3 times |
 
 The capture in format A:
 
@@ -103,7 +103,9 @@ The capture in format A:
       "route": "/api/users",
       "each": [
         {
-          "id": "3",
+          "id": {
+            "user": "3"
+          },
           "patch": [
             {
               "type": "user",
@@ -152,7 +154,9 @@ export const seed: Seed = [
 export function behaviors(r: BehaviorMap): void {
   r.POST("/api/users", [
     {
-      "id": "3",
+      "id": {
+        "user": "3"
+      },
       "patch": [
         {
           "type": "user",
@@ -216,11 +220,12 @@ A dynamic relay captures a mutation. The patch holds what the answer of the upst
 stored resources. Each cell shows if the response that the route handler builds is the same as the
 sanitized answer of the upstream.
 
-| The patch is written | A create. The upstream adds `email` to the new user | An update. The upstream removes the spaces around `firstName` | A create. The route handler answers 409 when the new id exists |
-| --- | --- | --- | --- |
-| A. After each write of the handler, and when the handler returns | yes | yes | yes |
-| B. Before the handler runs | yes | no | no |
-| C. After the handler returns | no | no | no |
+| The patch is written | A create. The upstream adds `email` to the new user | An update. The upstream removes the spaces around `firstName` | A create. The route handler answers 409 when the new id exists | A read after a mutation. The test did not read user 2 before |
+| --- | --- | --- | --- | --- |
+| A. For a read, before the handler. For a mutation, after each write of the handler and when it returns | yes | yes | yes | yes |
+| B. After each write of the handler, and when the handler returns | yes | yes | yes | no |
+| C. Before the handler runs | yes | no | no | yes |
+| D. After the handler returns | no | no | no | no |
 
 ### Which ids a capture takes
 
@@ -231,7 +236,7 @@ The route handler then creates the users 2 and 3 from the request body, and the 
 
 | The capture takes | `id` behavior of the request | Ids in the recorded response | Same as the upstream |
 | --- | --- | --- | --- |
-| A. The id of each new resource, in the order of the answer | `["3","4"]` | 3, 4 | yes |
+| A. The id of each new resource, in the order of the answer | `{"user":["3","4"]}` | 3, 4 | yes |
 | B. An id only when the answer creates one resource | `null` | none: `Holodeck: the response of the route handler for POST /api/users/bulk to POST /api/users/bulk (status 201) failed its safety protocol and was not recorded.` | no |
 
 ## Decision 8. Which page can use the relay

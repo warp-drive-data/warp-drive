@@ -237,7 +237,7 @@ describe('dynamic relay', () => {
 
     assert.deepEqual(readCapture('users-scene'), {
       seed: [chris, wesley],
-      behaviors: [{ method: 'POST', route: '/api/users', each: [{ id: '3', patch: [rey] }] }],
+      behaviors: [{ method: 'POST', route: '/api/users', each: [{ id: { user: '3' }, patch: [rey] }] }],
     });
 
     const fixtures = readFixtures('dynamic-scene');
@@ -272,7 +272,7 @@ describe('dynamic relay', () => {
 
   test('an id or a patch behavior with a wrong shape fails when the program boots', async () => {
     const cases = [
-      [{ id: 7 }, /sets the behavior "id" to 7 for POST \/api\/users\. An id behavior is one id or a list of ids, and each id is a string that is not empty\./],
+      [{ id: 7 }, /sets the behavior "id" to 7 for POST \/api\/users\. An id behavior is one id, a list of ids, or a record of them for each type, and each id is a string that is not empty\./],
       [{ id: ['3', ''] }, /sets the behavior "id" to \["3",""\] for POST \/api\/users\./],
       [{ patch: {} }, /sets the behavior "patch" to \{\} for POST \/api\/users\. A patch behavior is an array of resource objects, and each one has a "type" and an "id"\./],
       [{ patch: [{ type: 'user' }] }, /sets the behavior "patch" to \[\{"type":"user"\}\] for POST \/api\/users\./],
@@ -420,7 +420,7 @@ describe('dynamic relay', () => {
     await assert.rejects(t.request({ url: '/api/users/1' }), (e) => {
       assert.equal(
         e.message,
-        'Holodeck: the route handler for GET /api/users/:id has no "request" function, so this relay cannot answer GET /api/users/1. ' +
+        'Holodeck: the route handler for GET /api/users/:id has no "request" function, so this relay cannot answer GET /api/users/1. Nothing was sent to the upstream. ' +
           `Add request(ctx, request) and return the response, such as request(ctx) { return { body: { data: ctx.find('user', ctx.params.id) } }; }.`
       );
       return true;
