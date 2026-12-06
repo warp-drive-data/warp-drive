@@ -116,6 +116,8 @@ async function replayRequest(context, cacheKey) {
 }
 
 function createTestHandler(projectRoot, relay, hostname) {
+  /** The test that owns each capture name, for the life of this server. */
+  const captureOwners = new Map();
   const TestHandler = async (context) => {
     try {
       const { req } = context;
@@ -193,7 +195,7 @@ function createTestHandler(projectRoot, relay, hostname) {
           if (relay) {
             checkOrigin(relay, req.header('origin'), hostname);
           }
-          const file = writeCapture(projectRoot, relay, await req.json());
+          const file = writeCapture(projectRoot, relay, await req.json(), testId, captureOwners);
           context.status(201);
           return context.body(JSON.stringify({ data: { type: 'capture', id: file } }));
         } catch (e) {

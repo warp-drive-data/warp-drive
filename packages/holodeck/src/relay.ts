@@ -79,6 +79,12 @@ export interface RelayExperiment {
    */
   captureIds?: 'all' | 'single';
   /**
+   * What the patch of a mutation holds.
+   * - `answer`: each member of the answer. (selected)
+   * - `delta`: each member that differs from the store before the handler runs.
+   */
+  capturePatch?: 'answer' | 'delta';
+  /**
    * Where a capture goes.
    * - `json`: one JSON file that `fromCapture` loads. (selected)
    * - `module`: one generated TypeScript module.
@@ -568,12 +574,12 @@ function startCapture(test: TestEntry, options: RelayOptions, capture: CaptureOp
   // The capture store starts empty. The upstream fills it.
   const program = createProgram({ name: capture.name, store: capture.store, seed: () => [], router: options.router });
 
-  const captured = new Map<string, { type: string; id: string }>();
+  // Each resource as the test first saw it. A later answer for it is a patch of its request, so a
+  // program from the capture answers each read with the state of that moment.
+  const firstSeen = new Map<string, SeedResource>();
   const behaviors = new Map<string, CapturedBehaviors>();
   let seed: Seed | null = null;
-
-  const read = (store: Store): Seed =>
-    [...captured.values()].map(({ type, id }) => findResource(store, type, id)).filter((r) => r !== null);
+  const seedOf = (): Seed => [...firstSeen.values()];
 
   function remember(routeKey: string, routeRequestNumber: number, behavior: Behavior): void {
     if (!Object.keys(behavior).length) {
@@ -623,22 +629,35 @@ function startCapture(test: TestEntry, options: RelayOptions, capture: CaptureOp
       const resources = resourcesOf(answer.body).map((resource) =>
         knownMembers(store, resource, label, routeKey, experiment.captureFields === 'drop')
       );
-      if (seed === null && !isMutation(request)) {
-        // a read before the first mutation extends the seed
-        pushResources(store, resources);
-        for (const { type, id } of resources) {
-          captured.set(`${type}:${id}`, { type, id });
+      const mutation = isMutation(request);
+      const created: SeedResource[] = [];
+      const patch: Seed = [];
+      if (seed === null && !mutation) {
+        // A read before the first mutation extends the seed with each resource that is new. A
+        // resource that the store has and that the answer changes is a patch of this read.
+        for (const resource of resources) {
+          const existing = findResource(store, resource.type, resource.id);
+          if (!existing) {
+            pushResources(store, [resource]);
+            firstSeen.set(`${resource.type}:${resource.id}`, JSON.parse(JSON.stringify(findResource(store, resource.type, resource.id))) as SeedResource);
+            continue;
+          }
+          const delta = deltaOf(existing, resource);
+          if (delta) {
+            patch.push(delta);
+            pushResources(store, [delta]);
+          }
         }
       } else {
         // The first mutation closes the seed, before the mutation applies.
-        seed ??= read(store);
-        // From here on, the upstream changes the program through behaviors:
-        // what the answer adds to the store is a patch, and each new resource gives an id.
-        const created: SeedResource[] = [];
-        const patch: Seed = [];
+        seed ??= seedOf();
+        // From here on, the upstream changes the program through behaviors. For a mutation, the
+        // patch holds each resource of the answer as the answer gives it: the handler writes
+        // first, and the patch then sets each member that the upstream answered, also a member
+        // that the upstream kept and the handler changed. For a read, the patch holds what changed.
         for (const resource of resources) {
           const existing = findResource(store, resource.type, resource.id);
-          const delta = deltaOf(existing, resource);
+          const delta = mutation && experiment.capturePatch !== 'delta' ? resource : deltaOf(existing, resource);
           if (delta) {
             patch.push(delta);
           }
@@ -649,7 +668,7 @@ function startCapture(test: TestEntry, options: RelayOptions, capture: CaptureOp
         // The ids that the upstream gave, for the `mintId` calls of the handler,
         // for each type: a handler can mint the id of another type first. A read
         // creates no resource, so it gets no id.
-        if (isMutation(request) && created.length && !(created.length > 1 && experiment.captureIds === 'single')) {
+        if (mutation && created.length && !(created.length > 1 && experiment.captureIds === 'single')) {
           const ids: Record<string, string | string[]> = {};
           for (const { type, id } of created) {
             const known = ids[type];
@@ -657,15 +676,15 @@ function startCapture(test: TestEntry, options: RelayOptions, capture: CaptureOp
           }
           behavior.id = ids;
         }
-        if (patch.length) {
-          behavior.patch = patch;
-        }
+      }
+      if (patch.length) {
+        behavior.patch = patch;
       }
     }
 
     remember(routeKey, routeRequestNumber, behavior);
     await writeCapture(test, slot.number, capture.name, experiment.captureFormat ?? 'json', {
-      seed: seed ?? read(store),
+      seed: seed ?? seedOf(),
       behaviors: [...behaviors.values()],
     });
 

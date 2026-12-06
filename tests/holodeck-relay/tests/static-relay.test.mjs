@@ -490,9 +490,9 @@ describe('guards', () => {
   test('a body that is not JSON is refused with its reason', async () => {
     await assert.rejects(
       record(world, 'not-json', { router }, [{ url: '/api/report.csv' }]),
-      /answered GET \/api\/report\.csv with status 200 and Content-Type "text\/csv"\. Holodeck stores JSON bodies only, so nothing was recorded\./
+      /answered GET \/api\/report\.csv with status 200 and the media type "text\/csv"\. Holodeck stores JSON bodies only, so nothing was recorded\./
     );
-    await assert.rejects(record(world, 'not-json', { router }, [{ url: '/api/gateway-error' }]), /status 502 and Content-Type "text\/html"/);
+    await assert.rejects(record(world, 'not-json', { router }, [{ url: '/api/gateway-error' }]), /status 502 and the media type "text\/html"/);
     assert.deepEqual(readFixtures('not-json'), []);
   });
 });
@@ -693,7 +693,7 @@ describe('launch options', () => {
     const { launchHolodeck } = await import('../harness/holodeck.mjs');
     await assert.rejects(
       launchHolodeck({ relay: { target: 'https://api.example.com', origins: ['https://app.test:4200/tests'] } }),
-      /each value of `relay\.origins` must be an origin such as "https:\/\/app\.test:4200"\. Received "https:\/\/app\.test:4200\/tests"/
+      /each value of `relay\.origins` must be an origin such as "https:\/\/app\.test:4200", with no path\. Value 0 is not\. This message does not print it/
     );
   });
 

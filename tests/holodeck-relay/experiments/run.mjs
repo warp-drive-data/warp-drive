@@ -713,6 +713,18 @@ ${table(
       same: (answer) => answer?.data?.attributes.firstName === 'Wes',
     },
     {
+      label: 'An update. The handler writes `email`, and the upstream keeps it',
+      requests: [
+        { url: '/api/users/2' },
+        {
+          url: '/api/users/2',
+          method: 'PATCH',
+          body: JSON.stringify({ data: { type: 'user', id: '2', attributes: { email: 'new@example.com' } } }),
+        },
+      ],
+      same: (answer) => answer?.data?.attributes.email === 'user-2@example.com',
+    },
+    {
       label: 'A create. The route handler answers 409 when the new id exists',
       requests: [{ url: '/api/users/1' }, { url: '/api/users/2' }, post(rey)],
       options: { refuseExisting: true },
@@ -748,6 +760,19 @@ ${table(
     timingRows.push(row);
   }
   program.__setPatchTiming('split');
+
+  // what the patch of a mutation holds, with the timing of option A
+  const patchRows = [];
+  for (const [capturePatch, label] of [
+    ['answer', 'A. Each member of the answer'],
+    ['delta', 'B. Each member that differs from the store before the handler runs'],
+  ]) {
+    const row = [label];
+    for (const scenario of SCENARIOS.slice(0, 3)) {
+      row.push(mark(scenario.same(await lastAnswer(scenario.requests, { ...scenario.options, experiment: { capturePatch } }))));
+    }
+    patchRows.push(row);
+  }
 
   const bulk = {
     url: '/api/users/bulk',
@@ -787,11 +812,19 @@ them: no line knows about a capture.
 
 ### When holodeck writes the patch to the store
 
-A dynamic relay captures a mutation. The patch holds what the answer of the upstream adds to the
-stored resources. Each cell shows if the response that the route handler builds is the same as the
-sanitized answer of the upstream.
+A dynamic relay captures a mutation. The patch of a mutation holds each resource of the answer of
+the upstream. The patch of a read holds what the answer changes in the stored resources. Each
+cell shows if the response that the route handler builds is the same as the sanitized answer of the
+upstream.
 
 ${table(['The patch is written', ...SCENARIOS.map((scenario) => scenario.label)], timingRows)}
+
+### What the patch of a mutation holds
+
+The sanitizer of this experiment gives each user the email \`user-<id>@example.com\`, so the upstream
+keeps the email that a test sends. The route handler writes the email of the request body.
+
+${table(['The patch holds', ...SCENARIOS.slice(0, 3).map((scenario) => scenario.label)], patchRows)}
 
 ### Which ids a capture takes
 

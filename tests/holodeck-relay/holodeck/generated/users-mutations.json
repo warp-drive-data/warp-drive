@@ -30,7 +30,9 @@
               "type": "user",
               "id": "2",
               "attributes": {
-                "firstName": "Wes"
+                "firstName": "Wes",
+                "lastName": "Thoburn",
+                "email": "user-2@example.com"
               }
             }
           ]

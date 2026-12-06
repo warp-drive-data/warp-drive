@@ -216,16 +216,27 @@ them: no line knows about a capture.
 
 ### When holodeck writes the patch to the store
 
-A dynamic relay captures a mutation. The patch holds what the answer of the upstream adds to the
-stored resources. Each cell shows if the response that the route handler builds is the same as the
-sanitized answer of the upstream.
+A dynamic relay captures a mutation. The patch of a mutation holds each resource of the answer of
+the upstream. The patch of a read holds what the answer changes in the stored resources. Each
+cell shows if the response that the route handler builds is the same as the sanitized answer of the
+upstream.
 
-| The patch is written | A create. The upstream adds `email` to the new user | An update. The upstream removes the spaces around `firstName` | A create. The route handler answers 409 when the new id exists | A read after a mutation. The test did not read user 2 before |
-| --- | --- | --- | --- | --- |
-| A. For a read, before the handler. For a mutation, after each write of the handler and when it returns | yes | yes | yes | yes |
-| B. After each write of the handler, and when the handler returns | yes | yes | yes | no |
-| C. Before the handler runs | yes | no | no | yes |
-| D. After the handler returns | no | no | no | no |
+| The patch is written | A create. The upstream adds `email` to the new user | An update. The upstream removes the spaces around `firstName` | An update. The handler writes `email`, and the upstream keeps it | A create. The route handler answers 409 when the new id exists | A read after a mutation. The test did not read user 2 before |
+| --- | --- | --- | --- | --- | --- |
+| A. For a read, before the handler. For a mutation, after each write of the handler and when it returns | yes | yes | yes | yes | yes |
+| B. After each write of the handler, and when the handler returns | yes | yes | yes | yes | no |
+| C. Before the handler runs | yes | no | no | no | yes |
+| D. After the handler returns | no | no | no | no | no |
+
+### What the patch of a mutation holds
+
+The sanitizer of this experiment gives each user the email `user-<id>@example.com`, so the upstream
+keeps the email that a test sends. The route handler writes the email of the request body.
+
+| The patch holds | A create. The upstream adds `email` to the new user | An update. The upstream removes the spaces around `firstName` | An update. The handler writes `email`, and the upstream keeps it |
+| --- | --- | --- | --- |
+| A. Each member of the answer | yes | yes | yes |
+| B. Each member that differs from the store before the handler runs | yes | yes | no |
 
 ### Which ids a capture takes
 

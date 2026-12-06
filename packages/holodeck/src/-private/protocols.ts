@@ -99,37 +99,62 @@ export function formatIssues(issues: ReadonlyArray<StandardIssue>, body?: unknow
   return issues
     .map((issue) => {
       const keys = (issue.path ?? []).map((segment) => (typeof segment === 'object' ? segment.key : segment));
-      const path = keys.map(String).join('.');
-      return `  ${path ? `${path}: ` : ''}${withoutValue(issue.message, valueAt(body, keys))}`;
+      // A key of a record is data of the body, such as an email. A plain name is a member of the schema.
+      const dataKeys = keys.filter((key): key is string => typeof key === 'string' && !PLAIN_KEY.test(key));
+      const path = keys.map((key) => (dataKeys.includes(key as string) ? '<key>' : String(key))).join('.');
+      const subjects = [...subjectsAt(body, keys), ...dataKeys];
+      return `  ${path ? `${path}: ` : ''}${withoutData(issue.message, subjects)}`;
     })
     .join('\n');
 }
 
-function valueAt(body: unknown, keys: PropertyKey[]): unknown {
+const PLAIN_KEY = /^[A-Za-z_$][\w$-]{0,63}$/;
+const MIN_QUOTED = 3;
+
+/**
+ * The value at the path of an issue, and the nearest string on the way to it. A library reports a
+ * value after its transforms: a trim, or the parse of a JSON string. Both start from that string.
+ */
+function subjectsAt(body: unknown, keys: PropertyKey[]): string[] {
   let value = body;
+  let nearestString: string | null = null;
   for (const key of keys) {
+    if (typeof value === 'string') {
+      nearestString = value;
+    }
     if (typeof value !== 'object' || value === null) {
-      return undefined;
+      value = undefined;
+      break;
     }
     value = (value as Record<PropertyKey, unknown>)[key];
   }
-  return value;
+  const subjects: string[] = [];
+  if (typeof value === 'string' || typeof value === 'number') {
+    subjects.push(String(value));
+  }
+  if (nearestString !== null) {
+    subjects.push(nearestString);
+  }
+  return subjects;
 }
 
 /**
- * Some schema libraries put the value that they received in the message. For
- * a real response that value is production data, or a credential that the
- * upstream echoes. The message keeps its words and loses the value.
+ * Some schema libraries put the value that they received in the message, or a part of it, as
+ * `endsWith` does. For a real response that value is production data, or a credential that the
+ * upstream echoes. The message keeps its words and loses each quoted or bare form of the subject,
+ * and each quoted text that is a part of it.
  */
-function withoutValue(message: string, value: unknown): string {
-  if (typeof value !== 'string' && typeof value !== 'number') {
-    return message;
+function withoutData(message: string, subjects: string[]): string {
+  for (const subject of subjects) {
+    for (const form of [JSON.stringify(subject), subject]) {
+      if (form.length >= 4) {
+        message = message.split(form).join('<value>');
+      }
+    }
   }
-  const forms = [JSON.stringify(value), String(value)].filter((form) => form.length >= 4);
-  for (const form of forms) {
-    message = message.split(form).join('<value>');
-  }
-  return message;
+  return message.replace(/"([^"]*)"/g, (quoted, inner: string) =>
+    inner.length >= MIN_QUOTED && subjects.some((subject) => subject.includes(inner)) ? '<value>' : quoted
+  );
 }
 
 const PROTOCOL_MEMBERS = ['request', 'response', 'sanitize'];

@@ -104,7 +104,7 @@ export function createRelay(options) {
     );
   }
   if (target.protocol !== 'https:' && target.protocol !== 'http:') {
-    throw new Error(`Holodeck: \`relay.target\` must use http or https. Received "${target.protocol}".`);
+    throw new Error(`Holodeck: \`relay.target\` must use http or https. This message does not print the value, because it can hold a credential.`);
   }
   const extra = [
     target.username || target.password ? 'credentials' : null,
@@ -139,7 +139,7 @@ export function createRelay(options) {
   if (options.origins !== undefined && !Array.isArray(options.origins)) {
     throw new Error('Holodeck: `relay.origins` must be a list of origins such as ["https://app.test:4200"].');
   }
-  for (const value of options.origins ?? []) {
+  for (const [index, value] of (options.origins ?? []).entries()) {
     let origin = null;
     try {
       origin = new URL(value).origin;
@@ -148,7 +148,7 @@ export function createRelay(options) {
     }
     if (origin === null || origin !== value) {
       throw new Error(
-        `Holodeck: each value of \`relay.origins\` must be an origin such as "https://app.test:4200". Received ${JSON.stringify(value)}.`
+        `Holodeck: each value of \`relay.origins\` must be an origin such as "https://app.test:4200", with no path. Value ${index} is not. This message does not print it, because it can hold a credential.`
       );
     }
     origins.push(origin);
@@ -398,7 +398,8 @@ export async function forward(relay, description) {
         502,
         'RELAY_UPSTREAM_UNREACHABLE',
         'Relay could not reach the upstream',
-        `The relay could not reach ${relay.origin} for ${method} ${url.pathname}${url.search}: ${e?.cause?.code ?? e?.cause?.message ?? e?.message}.`
+        // the message of `fetch` can quote a header value or a URL with user info, so only its code is printed
+        `The relay could not reach ${relay.origin} for ${method} ${url.pathname}${url.search}: ${e?.cause?.code ?? e?.name ?? 'Error'}.`
       );
     }
 
@@ -421,6 +422,14 @@ export async function forward(relay, description) {
         `The upstream answered ${method} ${url.pathname}${url.search} with a redirect to a location that is not a URL. The relay did not follow it.`
       );
     }
+    if (next.username || next.password) {
+      throw new RelayError(
+        502,
+        'RELAY_REDIRECT_REFUSED',
+        'Relay refused a redirect',
+        `The upstream answered ${method} ${url.pathname}${url.search} with a redirect to a URL with credentials. The relay did not follow it.`
+      );
+    }
     if (next.origin !== relay.origin) {
       throw new RelayError(
         502,
@@ -434,7 +443,7 @@ export async function forward(relay, description) {
         502,
         'RELAY_REDIRECT_REFUSED',
         'Relay refused a redirect',
-        `The upstream answered ${method} ${url.pathname}${url.search} with a redirect to ${next.pathname}. The relay follows a redirect only for GET and HEAD, and at most ${MAX_REDIRECTS} times.`
+        `The upstream answered ${method} ${url.pathname}${url.search} with a redirect inside the target. The relay follows a redirect only for GET and HEAD, and at most ${MAX_REDIRECTS} times.`
       );
     }
     current = next;
@@ -460,7 +469,7 @@ export async function forward(relay, description) {
       502,
       'RELAY_BODY_NOT_JSON',
       'Relay received a body that is not JSON',
-      `The upstream answered ${method} ${url.pathname}${url.search} with status ${response.status} and Content-Type ${JSON.stringify(contentType)}. Holodeck stores JSON bodies only, so nothing was recorded.`
+      `The upstream answered ${method} ${url.pathname}${url.search} with status ${response.status} and the media type ${JSON.stringify(mediaType(contentType) ?? 'none')}. Holodeck stores JSON bodies only, so nothing was recorded.`
     );
   }
 
@@ -482,7 +491,7 @@ export async function forward(relay, description) {
  * fixture and the record endpoint does not write it. The same rule holds for
  * both: no file may contain a configured header value.
  */
-export function writeCapture(projectRoot, relay, payload) {
+export function writeCapture(projectRoot, relay, payload, testId, owners) {
   if (!relay) {
     throw new RelayError(
       400,
@@ -526,6 +535,17 @@ export function writeCapture(projectRoot, relay, payload) {
     }
   }
 
+  // One test owns a capture name for the life of the server, also when the tests run in more than one page.
+  const owner = owners.get(name);
+  if (owner !== undefined && owner !== testId) {
+    throw new RelayError(
+      409,
+      'RELAY_CAPTURE_OWNED',
+      'Capture name belongs to another test',
+      `Another test of this run already wrote the capture "${name}". Each test writes the whole file of its capture, so one test owns a capture name. Use another name.`
+    );
+  }
+
   const json = JSON.stringify({ seed: capture.seed, behaviors: capture.behaviors }, null, 2);
   const leaked = findSecret(relay, json);
   if (leaked) {
@@ -539,6 +559,7 @@ export function writeCapture(projectRoot, relay, payload) {
 
   const directory = path.join(projectRoot, 'holodeck', 'generated');
   const file = path.join(directory, `${name}.${CAPTURE_FORMATS[format]}`);
+  owners.set(name, testId);
   fs.mkdirSync(directory, { recursive: true });
   fs.writeFileSync(file, format === 'json' ? `${json}\n` : captureModule(name, capture));
   return path.relative(projectRoot, file);

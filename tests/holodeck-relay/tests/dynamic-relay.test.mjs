@@ -352,8 +352,8 @@ describe('dynamic relay', () => {
     const { seed, behaviors } = readCapture('users-mutations');
     assert.deepEqual(seed, [chris, wesley]);
     assert.deepEqual(behaviors, [
-      // what the answer of the upstream added to the stored user
-      { method: 'PATCH', route: '/api/users/:id', each: [{ patch: [{ type: 'user', id: '2', attributes: { firstName: 'Wes' } }] }] },
+      // the user as the upstream answered the mutation
+      { method: 'PATCH', route: '/api/users/:id', each: [{ patch: [{ type: 'user', id: '2', attributes: { firstName: 'Wes', lastName: 'Thoburn', email: 'user-2@example.com' } }] }] },
       {
         method: 'GET',
         route: '/api/users/:id',
