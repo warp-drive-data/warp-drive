@@ -26,8 +26,11 @@ export type Roots = { dataRoot?: string; scratchRoot?: string };
 
 /**
  * `releases.json` of `dataRoot`, or null while the directory has none (tests build bare ones).
+ * `typePackages` is read and checked by `type-packages.mts`.
  */
-export function releasesIn(dataRoot: string = DATA_ROOT): { schema: 1; baseline: string; releases: string[] } | null {
+export function releasesIn(
+  dataRoot: string = DATA_ROOT
+): { schema: 1; baseline: string; releases: string[]; typePackages?: unknown } | null {
   const file = path.join(dataRoot, 'releases.json');
   return existsSync(file) ? readJson(file) : null;
 }

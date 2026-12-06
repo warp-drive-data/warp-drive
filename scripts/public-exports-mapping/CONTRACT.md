@@ -25,6 +25,18 @@ every release. `diff <a> <b>` refuses a pair unless `b` comes right after `a`, b
 holds the consecutive pairs only. `update` fails on a file in `diffs/` or `decisions/` that the
 list does not produce.
 
+The optional key `typePackages` maps a listed release to a sorted list of
+`"@types/<name>@<major.minor.patch>"`. Each entry is a DefinitelyTyped package that gave apps on
+that release its types, at an exact version. Only a release that publishes no types of its own
+needs the key. The packages of 4.12.8 and 5.0.1 have no `types`, `typings`, `typesVersions` or
+`exports` field; 5.4.1 publishes `unstable-preview-types`. Every command that reads the key throws
+on a key that is not a listed release, an entry of another form, or an unsorted list. The reader
+in the plugin does not read the key.
+
+```json
+"typePackages": { "4.12.8": ["@types/ember-data@4.4.16", "@types/ember-data__adapter@4.0.7", "@types/ember-data__model@4.0.6", "@types/ember-data__serializer@4.0.7", "@types/ember-data__store@4.0.8"] }
+```
+
 ## Layout and ownership
 
 ```
@@ -38,6 +50,7 @@ scripts/public-exports-mapping/
   exports.mts       what one source file exports, from the oxc-parser module record     area A
   worktrees.mts     a git worktree per release tag, disposed after use                  area A
   surface.mts       entry discovery per era; the surface of one release                 area A
+  type-packages.mts the `@types` packages of a release: their names, ids and evidence  area A
   history.mts       file renames and symbol moves between two releases, from git        area B
   diff.mts          `diffs/<a>-<b>.json` from two surfaces and a history                area B
   published.mts     the package as published on npm, from a cached tarball              area C
@@ -110,7 +123,10 @@ the binding, `#`, and the local binding name in that file, for example
 in `#default` whatever its local name. A re-export (`export { a as b } from './x'`,
 `export * from './x'`, `import { a } from './x'; export { a }`) resolves through the chain to
 the declaring file. A declaration that resolves outside the tree (an npm dependency, a
-`@embroider/macros` import) gets `external:<specifier>#<name>`. A namespace re-export
+`@embroider/macros` import) gets `external:<specifier>#<name>`. An export that a type package
+gives (see "Releases") gets `external:<file of the type package as a specifier>#<name>`:
+`external:@types/ember-data__model#SyncHasMany`, `external:@types/ember-data/model#ModelRegistry`.
+A namespace re-export
 (`export * as ns from`) gets `<file>#*ns`.
 
 `kind` is `value` when a runtime binding exists and `type` when the export is type-only
@@ -179,6 +195,20 @@ block carries `@deprecated`: on the declaring statement, or on an export specifi
 from the module to the declaration. A specifier marks only the name it exports, so
 `/** @deprecated */ type LegacyLiveArray as LiveArray` marks `LiveArray` and leaves
 `LegacyLiveArray` as it is. `version` is `head` for the working tree, with `tag` null.
+
+`surface <version>` reads the type packages that `releases.json#typePackages` lists for the
+version after the scan of the source tree. It fetches them through the tarball cache of area C.
+A type package `@types/<name>` gives types to the package `<name>`, and
+`@types/<scope>__<name>` to `@<scope>/<name>`. Each `.d.ts` file gives types to the module
+TypeScript resolves to it: `index.d.ts` to the package, `rest.d.ts` or `rest/index.d.ts` to
+`<package>/rest`. For each name that such a file exports and that the module does not export, the
+module gets an export of `kind` `type` with the type package id above. The JavaScript of the
+release has no such export, so the kind is always `type`. A name that the module exports keeps the
+export the scan wrote. A module that the surface does not have gets nothing. A module that
+`preferences.report` names gets nothing, because the rule reports it whole. The run prints a note
+for each of these modules. The id continues through a diff while the next release lists the same type package
+file, and maps to `null` in the first diff whose `to` does not list it. `history` never searches
+git for an `external:` id.
 
 ### `history/<a>-<b>.json` (area B, scratch)
 
@@ -294,7 +324,14 @@ ids are `<package>/<file in tarball>#<local name>` (`#default` only for an anony
 `shapes/<version>.json` is `{ schema, kind: "shapes", version, shapes: { <id>: <string> } }`
 and maps each of them, plus the source declaration id when the local names match, to one
 string: the declaration's signature or member list as the `.d.ts` prints it, for the judge's
-evidence. `audit` runs at release time and on backports, not in CI, because it needs
+evidence. The audit also fetches the type packages of the version. A token with a type package
+id is not compared with the package of its module, which did not declare it. It is compared with
+its type package instead: `typePackages` in the audit records, per type package, its version,
+the modules its files give types to with their names, and `tokensNotShipped`, the tokens with an
+id in that package that its file does not export. Such a token's shape names the type package,
+its version, the file and the statement that exports the name, then the declaration it aliases
+(`DS.SyncHasMany` in `@types/ember-data`). The judge reads these shapes from
+`shapes/<from>.json` as the source text of the token. `audit` runs at release time and on backports, not in CI, because it needs
 the registry and release tags.
 
 ### `decisions/<from>.json` (area E, read by D)

@@ -63,7 +63,7 @@ import {
 } from '../public-exports-mapping/judge.mts';
 import { tempDir } from './-run-script.mjs';
 import { tree as JUDGE_TREE } from './fixtures/public-exports-mapping/judge.mts';
-import { materialize } from './fixtures/public-exports-mapping/tree.mts';
+import { materialize, writeTree } from './fixtures/public-exports-mapping/tree.mts';
 
 /** The fixtures, written to disk once for this file. */
 const FIXTURES = materialize(JUDGE_TREE, 'warp-drive-judge-fixtures-');
@@ -2322,4 +2322,70 @@ test('judge: usage errors and missing inputs throw', async (t) => {
   output.log.length = 0;
   assert.equal(await run(['--help'], context), 0);
   assert.match(output.log[0], /^usage: cli\.mts judge --from <version>/);
+});
+
+test('a type package token takes its evidence from the shapes of audit <from>, and no git', (t) => {
+  const data = tempDir(t);
+  const SNAPSHOT = 'external:@types/fixture__store#Snapshot';
+  const STORE = 'packages/store/src/store.ts#default';
+  const evidence = [
+    '@types/fixture__store@1.0.0 index.d.ts: export import Snapshot = NS.Snapshot;',
+    '@types/fixture@1.0.0 index.d.ts, NS.Snapshot: class Snapshot',
+    '  id: string',
+  ].join('\n');
+  const store = (exports: Record<string, unknown>) => ({
+    '@fixture/store': { package: '@fixture/store', entry: 'packages/store/src/index.ts', forward: null, exports },
+  });
+  writeTree(data, {
+    'releases.json': { schema: 1, baseline: '1.0.0', releases: ['1.0.0', '2.0.0'] },
+    'surface.1.0.0.json': {
+      schema: 1,
+      kind: 'surface',
+      version: '1.0.0',
+      tag: 'v1.0.0',
+      packages: { '@fixture/store': { dir: 'packages/store', modules: ['@fixture/store'] } },
+      modules: store({ default: { kind: 'value', decl: STORE }, Snapshot: { kind: 'type', decl: SNAPSHOT } }),
+    },
+    'diffs/1.0.0-2.0.0.json': {
+      schema: 1,
+      kind: 'diff',
+      from: '1.0.0',
+      to: '2.0.0',
+      packages: {},
+      modules: {},
+      exports: { '@fixture/store': { removed: ['Snapshot'] } },
+      declarations: { [SNAPSHOT]: null },
+    },
+    'history/1.0.0-2.0.0.json': { schema: 1, kind: 'history', from: '1.0.0', to: '2.0.0', files: {}, symbols: {} },
+    'shapes/1.0.0.json': {
+      schema: 1,
+      kind: 'shapes',
+      version: '1.0.0',
+      tag: 'v1.0.0',
+      shapes: { [SNAPSHOT]: evidence, [STORE]: 'class Store' },
+    },
+  });
+  const inputs = loadInputs({
+    from: '1.0.0',
+    to: '2.0.0',
+    versions: ['1.0.0', '2.0.0'],
+    dataRoot: data,
+    scratchRoot: data,
+  });
+  assert.equal(inputs.shapes[STORE], undefined, 'the shapes of from give type package ids only');
+  const calls: string[][] = [];
+  const ctx = buildContext({
+    ...inputs,
+    git: (args: string[]) => {
+      calls.push(args);
+      throw new Error('fatal: no repository');
+    },
+  });
+  const bundle = evidenceFor(itemOf(ctx, SNAPSHOT), ctx);
+  assert.equal(bundle.source.text, evidence);
+  assert.ok(
+    renderEvidence(bundle).includes(`Source at v1.0.0 (\`@types/fixture__store\`):\n\`\`\`js\n${evidence}\n\`\`\``),
+    'the bundle names the type package and shows where the name comes from'
+  );
+  assert.deepEqual(calls, [], 'a type package declaration needs no git');
 });

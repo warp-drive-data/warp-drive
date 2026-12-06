@@ -13,9 +13,10 @@ import {
   type Context,
 } from '../public-exports-mapping/cli.mts';
 import { run as release } from '../public-exports-mapping/commands/release.mts';
-import { run as surfaceCommand } from '../public-exports-mapping/commands/surface.mts';
+import { run as surfaceCommand, surfaceOfRelease } from '../public-exports-mapping/commands/surface.mts';
 import { strayProductFiles } from '../public-exports-mapping/commands/update.mts';
 import { blankTemplateTags, exportsOfSource, type ExportRecord } from '../public-exports-mapping/exports.mts';
+import { openPublished } from '../public-exports-mapping/published.mts';
 import { createResolver } from '../public-exports-mapping/resolver.mts';
 import {
   bestExportsKey,
@@ -24,10 +25,12 @@ import {
   surfaceOf,
   type Surface,
 } from '../public-exports-mapping/surface.mts';
+import { moduleOfTypeFile, typeDecl, typeEvidence, typePackagesOf } from '../public-exports-mapping/type-packages.mts';
 import { releaseTreeDir, tagOf } from '../public-exports-mapping/worktrees.mts';
 import { tempDir } from './-run-script.mjs';
 import { tree as SURFACE_TREE } from './fixtures/public-exports-mapping/surface.mts';
 import { materialize, writeTree } from './fixtures/public-exports-mapping/tree.mts';
+import { tree as TYPE_PACKAGES_TREE, typePack } from './fixtures/public-exports-mapping/type-packages.mts';
 
 /** The fixture trees, written to disk once for this file. */
 const FIXTURES = materialize(SURFACE_TREE, 'warp-drive-surface-fixtures-');
@@ -807,5 +810,156 @@ describe('commands', () => {
     const dir = releaseTreeDir('5.9.1');
     assert.ok(dir.endsWith(path.join('warp-drive-worktrees', 'releases', '5.9.1')), dir);
     assert.ok(path.relative(REPO_ROOT, dir).startsWith('..'), dir);
+  });
+});
+
+describe('type packages', () => {
+  const TYPE_PACKAGES = materialize(TYPE_PACKAGES_TREE, 'warp-drive-type-packages-read-');
+  const opened = () => ['fixture', 'kit'].map((folder) => openPublished(path.join(TYPE_PACKAGES, folder, 'package')));
+
+  test('releases.json#typePackages lists exact versions of @types packages per listed release', (t) => {
+    const dataRoot = tempDir(t);
+    const write = (typePackages: unknown) =>
+      writeTree(dataRoot, {
+        'releases.json': { schema: 1, baseline: '1.0.0', releases: ['1.0.0', '2.0.0'], typePackages },
+      });
+    write({ '1.0.0': ['@types/fixture@2.0.0', '@types/fixture__kit@1.0.0'] });
+    assert.deepEqual(typePackagesOf('1.0.0', dataRoot), [
+      { name: '@types/fixture', version: '2.0.0' },
+      { name: '@types/fixture__kit', version: '1.0.0' },
+    ]);
+    assert.deepEqual(typePackagesOf('2.0.0', dataRoot), [], 'a release the key does not list has none');
+    write({ '3.0.0': [] });
+    assert.throws(() => typePackagesOf('1.0.0', dataRoot), /typePackages: 3\.0\.0 is not a listed release/);
+    write({ '1.0.0': ['@types/fixture@^2.0.0'] });
+    assert.throws(() => typePackagesOf('1.0.0', dataRoot), /each entry is "@types\/<name>@<major\.minor\.patch>"/);
+    write({ '1.0.0': ['@fixture/kit@1.0.0'] });
+    assert.throws(() => typePackagesOf('1.0.0', dataRoot), /each entry is/);
+    write({ '1.0.0': ['@types/fixture__kit@1.0.0', '@types/fixture@2.0.0'] });
+    assert.throws(() => typePackagesOf('1.0.0', dataRoot), /not sorted, or it lists a package twice/);
+    writeTree(dataRoot, { 'releases.json': { schema: 1, baseline: '1.0.0', releases: ['1.0.0'] } });
+    assert.deepEqual(typePackagesOf('1.0.0', dataRoot), [], 'the key is optional');
+  });
+
+  test('a file of a type package gives types to the module TypeScript resolves to it', () => {
+    assert.equal(moduleOfTypeFile('@types/ember-data__model', 'index.d.ts'), '@ember-data/model');
+    assert.equal(moduleOfTypeFile('@types/ember-data__adapter', 'rest.d.ts'), '@ember-data/adapter/rest');
+    assert.equal(moduleOfTypeFile('@types/ember-data', 'model.d.ts'), 'ember-data/model');
+    assert.equal(moduleOfTypeFile('@types/ember-data', 'types/registries/index.d.ts'), 'ember-data/types/registries');
+    assert.equal(moduleOfTypeFile('@types/ember-data', 'README.md'), null);
+    assert.equal(
+      typeDecl('@types/ember-data__model', 'index.d.ts', 'SyncHasMany'),
+      'external:@types/ember-data__model#SyncHasMany'
+    );
+    assert.equal(
+      typeDecl('@types/ember-data__adapter', 'rest.d.ts', 'default'),
+      'external:@types/ember-data__adapter/rest#default'
+    );
+  });
+
+  test('the surface of a release adds the names its type packages give a module it has', async (t) => {
+    const tree = tempDir(t);
+    writeTree(tree, {
+      'package.json': { name: 'fixture-repo', private: true },
+      'packages/kit/package.json': { name: '@fixture/kit', version: '1.0.0' },
+      'packages/kit/addon/index.js': 'export default class Thing {}\nexport class Kept {}\n',
+      'packages/kit/addon/rest.js': 'export {};\n',
+      'packages/fixture/package.json': { name: 'fixture', version: '2.0.0' },
+      'packages/fixture/index.js': 'export default {};\n',
+    });
+    const dataRoot = tempDir(t);
+    writeTree(dataRoot, {
+      'releases.json': {
+        schema: 1,
+        baseline: '1.0.0',
+        releases: ['1.0.0'],
+        typePackages: { '1.0.0': ['@types/fixture@2.0.0', '@types/fixture__kit@1.0.0'] },
+      },
+      'preferences.json': { schema: 1, report: { fixture: 'side-effect' } },
+    });
+    const { pack, calls } = typePack();
+    const diagnostics: { code: string; message: string }[] = [];
+    const surface = await surfaceOfRelease(tree, {
+      version: '1.0.0',
+      diagnostics,
+      dataRoot,
+      cacheDir: tempDir(t),
+      pack,
+    });
+    const type = (decl: string) => ({ kind: 'type', decl });
+    assert.deepEqual(surface.modules['@fixture/kit'].exports, {
+      // the source scan keeps the names it has, whatever the types say
+      default: { kind: 'value', decl: 'packages/kit/addon/index.js#default' },
+      Kept: { kind: 'value', decl: 'packages/kit/addon/index.js#Kept' },
+      Alias: type('external:@types/fixture__kit#Alias'),
+      helper: type('external:@types/fixture__kit#helper'),
+      mixin: type('external:@types/fixture__kit#mixin'),
+    });
+    assert.deepEqual(surface.modules['@fixture/kit/rest'].exports, {
+      Registry: type('external:@types/fixture__kit/rest#Registry'),
+    });
+    assert.deepEqual(surface.modules.fixture.exports, {
+      default: { kind: 'value', decl: 'packages/fixture/index.js#default' },
+    });
+    assert.deepEqual(
+      diagnostics.filter((d) => d.code.startsWith('type-')),
+      [
+        {
+          code: 'type-module-reported',
+          message: 'fixture: the rule reports this module whole; 2 names of @types/fixture not added',
+        },
+        {
+          code: 'type-module-not-in-surface',
+          message: 'fixture/other: @types/fixture@2.0.0 other.d.ts gives it types; the release has no such module',
+        },
+        {
+          code: 'type-module-not-in-surface',
+          message:
+            'fixture/registry: @types/fixture@2.0.0 registry.d.ts gives it types; the release has no such module',
+        },
+      ]
+    );
+    assert.deepEqual(calls, ['@types/fixture@2.0.0', '@types/fixture__kit@1.0.0']);
+
+    const plain = await surfaceOfRelease(tree, { version: '1.0.0', dataRoot: tempDir(t), pack });
+    assert.deepEqual(Object.keys(plain.modules['@fixture/kit'].exports), ['default', 'Kept'], 'no key, no names');
+    assert.equal(calls.length, 2, 'and no fetch');
+  });
+
+  test('the evidence of a type package name follows its alias to the declaration', () => {
+    const packages = opened();
+    assert.equal(
+      typeEvidence(packages, 'external:@types/fixture__kit#Alias'),
+      [
+        '@types/fixture__kit@1.0.0 index.d.ts: export import Alias = NS.Alias;',
+        '@types/fixture@2.0.0 index.d.ts, NS.Alias: type Alias<T> = T[]',
+      ].join('\n')
+    );
+    assert.equal(
+      typeEvidence(packages, 'external:@types/fixture__kit#Kept'),
+      [
+        '@types/fixture__kit@1.0.0 index.d.ts: export import Kept = NS.Thing;',
+        '@types/fixture@2.0.0 index.d.ts, NS.Thing: class Thing extends Base',
+        '  name: string',
+        '  save(): Promise<this>',
+      ].join('\n')
+    );
+    assert.equal(
+      typeEvidence(packages, 'external:@types/fixture__kit#helper'),
+      [
+        '@types/fixture__kit@1.0.0 index.d.ts: export const helper: typeof NS.helper;',
+        '@types/fixture@2.0.0 index.d.ts, NS.helper: function helper(value: string): number',
+      ].join('\n')
+    );
+    assert.equal(
+      typeEvidence(packages, 'external:@types/fixture__kit/rest#Registry'),
+      [
+        '@types/fixture__kit@1.0.0 rest.d.ts: export { default as Registry } from "fixture/registry";',
+        '@types/fixture@2.0.0 registry.d.ts: export default Registry;',
+        '@types/fixture@2.0.0 registry.d.ts, Registry: interface Registry {}',
+      ].join('\n')
+    );
+    assert.equal(typeEvidence(packages, 'external:@types/fixture__kit#Missing'), null);
+    assert.equal(typeEvidence(packages, 'external:@ember/object#default'), null);
   });
 });

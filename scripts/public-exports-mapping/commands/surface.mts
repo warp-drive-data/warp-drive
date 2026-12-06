@@ -6,12 +6,16 @@
  * The baseline's surface is a product file, `surface.<baseline>.json`, which `--check` compares;
  * every other surface is scratch and is written whatever the mode.
  */
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { DATA_ROOT, releases, report, SCRATCH_ROOT, writeArtifact } from '../artifacts.mts';
+import { DATA_ROOT, readJson, releases, report, SCRATCH_ROOT, writeArtifact } from '../artifacts.mts';
 import type { Context } from '../cli.mts';
 import { isBaseline, surfacePath } from '../data.mts';
+import type { Pack } from '../published.mts';
 import { surfaceOf, type Diagnostic, type Surface } from '../surface.mts';
+import { addTypePackages, openTypePackages, typePackagesOf } from '../type-packages.mts';
 import { tagOf, withReleaseTree } from '../worktrees.mts';
 
 export const name = 'surface';
@@ -53,6 +57,31 @@ export async function run(
 }
 
 /**
+ * The surface of the tree at `dir` for `version`: the scan of its source, then the names of the
+ * type packages `releases.json` lists for it (`type-packages.mts`). The modules of
+ * `preferences.report` get no such names, because the rule reports them whole. Fetches a type
+ * package that the tarball cache lacks; a version without type packages needs no network.
+ */
+export async function surfaceOfRelease(
+  dir: string,
+  {
+    version,
+    diagnostics = [],
+    dataRoot = DATA_ROOT,
+    cacheDir,
+    pack,
+  }: { version: string; diagnostics?: Diagnostic[]; dataRoot?: string; cacheDir?: string; pack?: Pack }
+): Promise<Surface> {
+  const typePackages = await openTypePackages(typePackagesOf(version, dataRoot), { cacheDir, pack });
+  const surface = surfaceOf(dir, { version, tag: tagOf(version), diagnostics });
+  if (!typePackages.length) return surface;
+  const preferencesFile = path.join(dataRoot, 'preferences.json');
+  const skip = existsSync(preferencesFile) ? Object.keys(readJson(preferencesFile).report ?? {}) : [];
+  const report = (code: string, message: string) => diagnostics.push({ code, message });
+  return addTypePackages(surface, typePackages, { skip, report });
+}
+
+/**
  * Computes the surface of `version` and writes its file (the baseline's is compared instead with
  * `check`).
  */
@@ -68,9 +97,9 @@ export async function writeSurface(
 ) {
   return withReleaseTree(
     version,
-    (dir) => {
+    async (dir) => {
       const diagnostics: Diagnostic[] = [];
-      const surface = surfaceOf(dir, { version, tag: tagOf(version), diagnostics });
+      const surface = await surfaceOfRelease(dir, { version, diagnostics, dataRoot });
       printSummary(version, surface, diagnostics, verbose);
       const roots = { dataRoot, scratchRoot };
       return writeArtifact(surfacePath(version, roots), surface, { check, scratch: !isBaseline(version, dataRoot) });

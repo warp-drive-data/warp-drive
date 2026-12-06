@@ -18,9 +18,16 @@
  * nothing else, are not expected to ship. A package the surface does not cover is listed under
  * `packagesNotInSurface` and not compared.
  *
+ * A token whose declaration is in a type package (`releases.json#typePackages`, see
+ * `type-packages.mts`) is not expected from the package of its module, because that package did
+ * not declare it. `typePackages` records each type package of the release, the modules its files
+ * give types to with their names, and `tokensNotShipped`: per module, the surface's tokens with a
+ * declaration in that package that its file does not export.
+ *
  * The shapes map each declaration the published types export to its shape, by
  * `<package>/<file in the package>#<local name>` and, when a surface is given, also by the
- * surface's source declaration id when the local names match.
+ * surface's source declaration id when the local names match. A surface token with a type package
+ * declaration gets where its name comes from (`typeEvidence`) under its own id.
  */
 import path from 'node:path';
 
@@ -40,6 +47,15 @@ import {
   PublishedRelease,
   type Tarball,
 } from './published.mts';
+import {
+  isTypePackageDecl,
+  openTypePackages,
+  typeDecl,
+  typeEvidence,
+  type TypeModule,
+  typeModules,
+  type TypePackageRef,
+} from './type-packages.mts';
 
 export interface SurfaceExport {
   kind: 'value' | 'type';
@@ -75,6 +91,12 @@ export type PackageAudit = ({ dir: string } & PublishedRecord) | { dir: string; 
 
 export type PackageEntry = PackageAudit & { differences?: Differences };
 
+export interface TypePackageAudit {
+  version: string;
+  modules: Record<string, TypeModule>;
+  differences?: { tokensNotShipped: Record<string, string[]> };
+}
+
 export interface Audit {
   schema: 1;
   kind: 'audit';
@@ -84,6 +106,7 @@ export interface Audit {
   packages: Record<string, PackageEntry>;
   packagesNotInSurface?: string[];
   surfacePackagesNotInRelease?: string[];
+  typePackages?: Record<string, TypePackageAudit>;
 }
 
 export interface Shapes {
@@ -98,6 +121,8 @@ export interface AuditOptions {
   surface?: Surface | null;
   surfaceFile?: string;
   packages?: PackageRef[];
+  /** the type packages of the release, fetched through the same cache */
+  typePackages?: TypePackageRef[];
   cacheDir?: string;
   pack?: Pack;
   concurrency?: number;
@@ -132,6 +157,7 @@ export async function auditRelease(
     opened.set(ref.name, pkg);
   }
   const release = new PublishedRelease([...opened.values()]);
+  const typed = await openTypePackages(options.typePackages ?? [], { cacheDir, pack });
 
   const records: Record<string, PackageEntry> = {};
   for (const ref of packages) {
@@ -151,11 +177,18 @@ export async function auditRelease(
     audit.packagesNotInSurface = notInSurface;
     audit.surfacePackagesNotInRelease = surfaceOnly;
   }
+  if (typed.length) audit.typePackages = auditTypePackages(typed, surface);
 
   const { shapes, declarations } = release.shapes();
   const all: Map<string, string> = new Map(shapes);
   if (surface) {
     for (const [id, shape] of sourceShapes(surface, shapes, declarations)) if (!all.has(id)) all.set(id, shape);
+    for (const module of Object.values(surface.modules)) {
+      for (const { decl } of Object.values(module.exports)) {
+        const evidence = isTypePackageDecl(decl) && !all.has(decl) ? typeEvidence(typed, decl) : null;
+        if (evidence) all.set(decl, evidence);
+      }
+    }
   }
   const shapesFile: Shapes = { schema: 1, kind: 'shapes', version, tag, shapes: Object.fromEntries(all) };
   return { audit, shapes: shapesFile, tarballs };
@@ -167,6 +200,40 @@ export async function auditRelease(
  */
 export async function auditOf(version: string, options: AuditOptions = {}): Promise<Audit> {
   return (await auditRelease(version, options)).audit;
+}
+
+/**
+ * Each type package of a release: its version, the modules its files give types to with their
+ * names, and with a surface, per module the surface's tokens with a declaration in that package
+ * that its file does not export.
+ */
+export function auditTypePackages(
+  packages: PublishedPackage[],
+  surface: Surface | null
+): Record<string, TypePackageAudit> {
+  const out: Record<string, TypePackageAudit> = {};
+  for (const pkg of [...packages].sort((a, b) => compare(a.name, b.name))) {
+    const modules = typeModules(pkg);
+    const record: TypePackageAudit = { version: pkg.version, modules: Object.fromEntries(modules) };
+    if (surface) {
+      const declared = new Set(
+        [...modules.values()].flatMap(({ file, names }) => names.map((name) => typeDecl(pkg.name, file, name)))
+      );
+      const owns = (decl: string) =>
+        decl.startsWith(`external:${pkg.name}/`) || decl.startsWith(`external:${pkg.name}#`);
+      const tokensNotShipped: Record<string, string[]> = {};
+      for (const module of Object.keys(surface.modules).sort(compare)) {
+        const { exports } = surface.modules[module];
+        const missing = Object.keys(exports)
+          .filter((name) => owns(exports[name].decl) && !declared.has(exports[name].decl))
+          .sort(compare);
+        if (missing.length) tokensNotShipped[module] = missing;
+      }
+      record.differences = { tokensNotShipped };
+    }
+    out[pkg.name] = record;
+  }
+  return out;
 }
 
 /**
@@ -204,11 +271,13 @@ export function compareWithSurface(
       continue;
     }
     // without published types only values can be checked: a type export, or a module that exports
-    // types and nothing else, is not expected to ship
+    // types and nothing else, is not expected to ship. A token a type package declares is compared
+    // with that package (auditTypePackages), not with this one.
     const valuesOnly = record.published && record.types === 'not published';
-    const expected = (entry: SurfaceExport) => !valuesOnly || entry.kind === 'value';
+    const expected = (entry: SurfaceExport) =>
+      !isTypePackageDecl(entry.decl) && (!valuesOnly || entry.kind === 'value');
     const expectedModule = (module: string) => {
-      const exports = Object.values(surface.modules[module].exports);
+      const exports = Object.values(surface.modules[module].exports).filter((e) => !isTypePackageDecl(e.decl));
       return exports.length === 0 || exports.some(expected);
     };
     const surfaceModules = new Set(byPackage.get(name) ?? []);

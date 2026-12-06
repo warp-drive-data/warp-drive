@@ -89,6 +89,7 @@ import { decisionsPath, diffPath, historyPath, loadSurface, shapesPath } from '.
 import type { History, Surface } from './diff.mts';
 import { historyOf } from './history.mts';
 import { compareCandidates, isOldContract, isPublicModule, isShimForward, packageOf, rankCandidates } from './map.mts';
+import { isTypePackageDecl } from './type-packages.mts';
 
 export const JUDGE_MODEL = 'claude-opus-5-5';
 export const TOOL_NAME = 'record_successor';
@@ -418,10 +419,14 @@ export function loadInputs({
     writeArtifact(file, doc, { scratch: true });
     return doc;
   });
-  const shapes = optional(shapesPath(to, roots));
+  // `audit <from>` prints where each name of a type package comes from, under its id
+  const typeShapes = Object.entries(shapeMap(optional(shapesPath(from, roots)))).filter(([id]) =>
+    isTypePackageDecl(id)
+  );
+  const shapes = { ...Object.fromEntries(typeShapes), ...shapeMap(optional(shapesPath(to, roots))) };
   const preferences: Preferences | null = optional(path.join(dataRoot, 'preferences.json'));
   const decisions: DecisionsDoc | null = optional(decisionsPath(from, roots));
-  return { from, to, versions: list, surfaces, diffs, history, shapes: shapeMap(shapes), preferences, decisions };
+  return { from, to, versions: list, surfaces, diffs, history, shapes, preferences, decisions };
 }
 
 /**
@@ -1163,7 +1168,10 @@ type DeclarationSource = {
  */
 function declarationAt(ctx: Context, version: string, decl: string): DeclarationSource {
   const { file, local, namespace, specifier } = parseDecl(decl);
-  if (!file) return { file: null, text: null, note: `declared outside this repository, in ${specifier}` };
+  if (!file) {
+    const text = ctx.shapes[decl] ?? null;
+    return { file: null, text, note: text ? undefined : `declared outside this repository, in ${specifier}` };
+  }
   let sourceText;
   try {
     sourceText = ctx.git(['show', `${refOf(version)}:${file}`]);
@@ -1497,7 +1505,7 @@ export function renderEvidence(bundle: Bundle) {
   out.push('');
   if (bundle.source.text) {
     out.push(
-      `Source at ${refOf(bundle.from)} (\`${bundle.source.file}\`):`,
+      `Source at ${refOf(bundle.from)} (\`${bundle.source.file ?? bundle.source.external}\`):`,
       ...codeBlock(bundle.source.text, bundle.source.file),
       ''
     );

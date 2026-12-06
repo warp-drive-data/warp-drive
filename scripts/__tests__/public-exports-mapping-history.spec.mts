@@ -16,6 +16,7 @@ import {
 } from '../public-exports-mapping/diff.mts';
 import {
   declaredExports,
+  discontinued,
   fileMoves,
   historyOf,
   mapForward,
@@ -734,6 +735,28 @@ test('diffSurfaces writes the expected diff, and applyDiff rebuilds surface b fr
   assert.deepEqual(diff, fixtureJson('diff-1.0.0-1.1.0.json'));
   assert.equal(canonical(applyDiff(surfaceA, diff)), canonical(surfaceB));
   assert.equal(canonical(surfaceA), canonical(handWrittenPair().surfaceA), 'surface a is left untouched');
+});
+
+test('a type package declaration continues while the next release lists the package, then ends with null, and git is never asked', () => {
+  const SYNC = 'external:@types/acme__lib#Sync';
+  const store = { kind: 'value' as const, decl: 'packages/lib/src/store.ts#default' };
+  const listed = (version: string) => libSurface(version, { default: store, Sync: { kind: 'type', decl: SYNC } });
+  const [a, b, c] = [listed('1.0.0'), listed('1.1.0'), libSurface('1.2.0', { default: store })];
+  const history = (from: string, to: string): History => ({
+    schema: 1,
+    kind: 'history',
+    from,
+    to,
+    files: {},
+    symbols: {},
+  });
+  // history searches git only for what `discontinued` returns
+  assert.deepEqual(discontinued({}, b, c), []);
+  const kept = diffSurfaces(a, b, history('1.0.0', '1.1.0'));
+  assert.deepEqual([kept.declarations, kept.exports], [{}, {}]);
+  const ended = diffSurfaces(b, c, history('1.1.0', '1.2.0'));
+  assert.deepEqual(ended.declarations, { [SYNC]: null });
+  assert.deepEqual(ended.exports, { '@acme/lib': { removed: ['Sync'] } });
 });
 
 test('applyDiff rebuilds surface b for the reverse pair and for a pair without changes', () => {

@@ -34,6 +34,7 @@ import {
 import { tempDir } from './-run-script.mjs';
 import { tree as AUDIT_TREE } from './fixtures/public-exports-mapping/audit.mts';
 import { materialize } from './fixtures/public-exports-mapping/tree.mts';
+import { typePack } from './fixtures/public-exports-mapping/type-packages.mts';
 
 /** The fixture packages, written to disk once for this file. */
 const FIXTURES = materialize(AUDIT_TREE, 'warp-drive-audit-fixtures-');
@@ -620,6 +621,52 @@ test('run writes the scratch audits/ and shapes/, in check mode too', async (t) 
   writeFileSync(auditFile, readFileSync(auditFile, 'utf8').replace('"removed"', '"renamed"'));
   assert.equal(await run(['audit', '1.2.3', '--check'], options), 0, 'scratch is never drift');
   assert.match(readFileSync(auditFile, 'utf8'), /"removed"/, 'and is written in check mode too');
+});
+
+test('a token a type package declares is compared with that package, not with the package of its module', async (t) => {
+  t.mock.method(console, 'log', () => {});
+  const dataRoot = tempDir(t);
+  const surface = fixtureSurface();
+  const kit = surface.modules['@fixture/kit'].exports as Record<string, { kind: string; decl: string }>;
+  kit.Alias = { kind: 'type', decl: 'external:@types/fixture__kit#Alias' };
+  kit.Dropped = { kind: 'type', decl: 'external:@types/fixture__kit#Dropped' };
+  mkdirSync(path.join(dataRoot, 'surfaces'), { recursive: true });
+  writeFileSync(path.join(dataRoot, 'surfaces', '1.2.3.json'), canonical(surface));
+  writeFileSync(
+    path.join(dataRoot, 'releases.json'),
+    canonical({
+      schema: 1,
+      baseline: '1.0.0',
+      releases: ['1.0.0', '1.2.3'],
+      typePackages: { '1.2.3': ['@types/fixture@2.0.0', '@types/fixture__kit@1.0.0'] },
+    })
+  );
+  const kitPack = fixturePack().pack;
+  const types = typePack();
+  const pack: Pack = (request) => (request.name.startsWith('@types/') ? types.pack(request) : kitPack(request));
+  assert.equal(
+    await run(['1.2.3'], { dataRoot, scratchRoot: dataRoot, cacheDir: tempDir(t), pack, packages: () => [KIT] }),
+    0
+  );
+  const audit = JSON.parse(readFileSync(path.join(dataRoot, 'audits', '1.2.3.json'), 'utf8'));
+  // @fixture/kit publishes types, and neither Alias nor Dropped is one of them
+  assert.deepEqual(audit.packages['@fixture/kit'].differences.tokensNotShipped, { '@fixture/kit': ['removed'] });
+  assert.deepEqual(audit.typePackages['@types/fixture__kit'], {
+    version: '1.0.0',
+    modules: {
+      '@fixture/kit': { file: 'index.d.ts', names: ['Alias', 'Kept', 'default', 'helper', 'mixin'] },
+      '@fixture/kit/rest': { file: 'rest.d.ts', names: ['Registry'] },
+    },
+    differences: { tokensNotShipped: { '@fixture/kit': ['Dropped'] } },
+  });
+  assert.deepEqual(audit.typePackages['@types/fixture'].differences, { tokensNotShipped: {} });
+  assert.deepEqual(types.calls, ['@types/fixture@2.0.0', '@types/fixture__kit@1.0.0']);
+  const { shapes } = JSON.parse(readFileSync(path.join(dataRoot, 'shapes', '1.2.3.json'), 'utf8'));
+  assert.equal(
+    shapes['external:@types/fixture__kit#Alias'],
+    '@types/fixture__kit@1.0.0 index.d.ts: export import Alias = NS.Alias;\n@types/fixture@2.0.0 index.d.ts, NS.Alias: type Alias<T> = T[]'
+  );
+  assert.equal(shapes['external:@types/fixture__kit#Dropped'], undefined);
 });
 
 test('a usage error of audit throws, and the loader prints it and exits 1', async (t) => {

@@ -1329,6 +1329,21 @@ class Printer {
   }
 }
 
+/**
+ * A declaration node as a shape prints it, else (an `import X = A.B`, an export statement) its
+ * text without comments and with whitespace collapsed, capped at `MAX_BODY` characters.
+ * @param comments  the comments of `source`, sorted by start
+ */
+export function printDeclaration(
+  source: string,
+  comments: { start: number; end: number }[],
+  node: any,
+  name: string
+): string {
+  const printer = new Printer(source, comments);
+  return shapeOf(printer, node, name) ?? cap(printer.of(node));
+}
+
 function cap(text: string, limit = MAX_BODY) {
   return text.length > limit ? `${text.slice(0, limit)}…` : text;
 }

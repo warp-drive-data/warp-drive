@@ -2,7 +2,8 @@
  * `cli.mts audit <version>... [--check]` and `cli.mts audit --all [--check]`: writes the scratch
  * `audits/<version>.json` and `shapes/<version>.json` for each version (every release of
  * `releases.json` with `--all`) from the packages npm has at that version, compared with the
- * version's surface (scanned or derived from the diffs) when there is one. Both files are
+ * version's surface (scanned or derived from the diffs) when there is one, and from the type
+ * packages `releases.json#typePackages` lists for the version. Both files are
  * scratch, so `--check` writes them like any run; it reports drift only through `update` and
  * `release`, whose product steps it reaches.
  */
@@ -12,6 +13,7 @@ import { DATA_ROOT, releases, report, SCRATCH_ROOT, writeArtifact } from '../art
 import { auditRelease, summarize } from '../audit.mts';
 import { auditPath, loadSurface, shapesPath, surfacePath } from '../data.mts';
 import type { Pack, PackageRef } from '../published.mts';
+import { typePackagesOf } from '../type-packages.mts';
 
 export const name = 'audit';
 export const describe =
@@ -61,6 +63,7 @@ export async function run(argv: string[], options: RunOptions = {}): Promise<num
       surface,
       surfaceFile: surfacePath(version, roots),
       packages: options.packages?.(version),
+      typePackages: typePackagesOf(version, roots.dataRoot),
       cacheDir: options.cacheDir,
       pack: options.pack,
     });
