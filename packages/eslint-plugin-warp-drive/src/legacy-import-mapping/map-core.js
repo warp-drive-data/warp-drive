@@ -913,8 +913,11 @@ function createMap(dataset, { from, to }) {
    * fix of this rule writes it, and it stays. Else it is read as code of the first release after
    * `from`, up to `to`, that has it, and the map from that release decides. So a project that
    * leaves `from` at its default gets the answer of its own release for each legacy import that
-   * is newer than the default. A value import that first was a value and is only a type in `to`
-   * does not stay either: that map reports it.
+   * is newer than the default. A name that first was a value and is only a type in `to` does not
+   * stay either: that map reports the value import and decides the type import.
+   *
+   * A name that no release has stays without a report when the module is new after `from` and
+   * modern in `to`, because the project can be newer than the data.
    *
    * For a module that is new after `from`, the first release that has the module decides, also
    * when the name came later or never: that map looks again from its own release, and it reports
@@ -943,9 +946,10 @@ function createMap(dataset, { from, to }) {
     const modern = moduleOf(toSurface, module) && !shimTarget(module) && !legacyPackageOf(module);
     const now = exportIn(toSurface);
     if (modern && now) {
-      const lostValue =
-        !typeOnly && first && first.kind === 'value' && /** @type {ExportRecord} */ (now).kind === 'type';
-      if (!lostValue) return KEEP;
+      // A value that is only a type in `to` does not stay, also for a type import: the later
+      // map moves the type import to the home of the type, as the report of the value says.
+      const becameType = first && first.kind === 'value' && /** @type {ExportRecord} */ (now).kind === 'type';
+      if (!becameType) return KEEP;
     }
     // A name that no release has, in a modern module that is new after `from`: the project can be
     // on a release that is newer than the data, so this is no finding.
@@ -1106,10 +1110,26 @@ function createMap(dataset, { from, to }) {
     return record && isOldContract(record.package) && !ignoredPackages.has(record.package) ? record.package : null;
   }
 
+  /**
+   * The export names of `module` in the release that `resolve` reads its imports as: `from`, or
+   * the first release after `from`, up to `to`, that has the module. None when no release of
+   * that range has it.
+   * @param {string} module
+   * @returns {string[]}
+   */
+  function exportNamesOf(module) {
+    for (let index = fromIndex; index <= toIndex; index++) {
+      const record = moduleOf(surfaceAt(dataset, dataset.versions[index]), module);
+      if (record) return Object.keys(record.exports).sort(compareText);
+    }
+    return [];
+  }
+
   return {
     from,
     to,
     resolve,
+    exportNamesOf,
     legacyPackageOf,
     /** Entries of `decisions/<from>.json` that were not applied, and why. */
     get stale() {

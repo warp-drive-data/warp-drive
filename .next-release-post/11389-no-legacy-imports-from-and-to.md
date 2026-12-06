@@ -14,6 +14,8 @@ release to move them to. `to` defaults to the installed `@warp-drive/core`.
 - An import that the rule cannot rewrite gets a message that names the next step: the pull
   request that removed the export and the reason, the last release that exports it, or the code
   to write in place of `ember-data/store` and the `DS` namespace.
+- For a TypeScript app on 4.12 or 5.0, the fix also moves the type names that the
+  DefinitelyTyped packages give, such as `AsyncHasMany`, `SyncHasMany` and `Snapshot`.
 - After an in-place upgrade that removes `ember-data`, the rule reports each import that only
   `ember-data` or an `@ember-data/*` package can satisfy.
 - An app that uses `recommended` can see different reports, because the rule decides from the

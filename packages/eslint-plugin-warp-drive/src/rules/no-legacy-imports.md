@@ -101,7 +101,7 @@ and side-effect imports like `import '...'`. Each imported name gets one of thes
   the address of the pull request that removed the export and the reason, which names what apps
   do instead when something exists. Change the code that uses the export. A namespace import of
   a module that is gone gets this report too: import the names you use one by one, and the rule
-  then decides each name.
+  then decides each name. A side-effect import of such a module is told to remove the import.
 - **Unresolved** (`warp-drive.no-legacy-imports.unresolved`). Nothing in `to` continues the
   export, and nobody has judged what happened to it. It can have a new name that the data does
   not know. The import is left as written. The message names the last release that exports it
@@ -113,7 +113,9 @@ and side-effect imports like `import '...'`. Each imported name gets one of thes
 - **Untracked** (`warp-drive.no-legacy-imports.untracked`). No release from `from` to `to`
   exports this name from the module, so the data has no record of where it went. Check the
   name, or set `from` to the release the code was written against. The rule does not send such
-  a name anywhere, also when the module only re-exports another module in `to`.
+  a name anywhere, also when the module only re-exports another module in `to`. One case gets
+  no report: a name that no release has, in a `@warp-drive/*` module that is newer than `from`
+  and holds its own exports in `to`. The project can be on a release that is newer than the data.
 - **Type-only target** (`warp-drive.no-legacy-imports.type-only-target`). A value import of
   something that was a value in `from` and is only a type in `to`, in another module or in the
   same one. The import would bring in a name with no runtime value, so it is left as written. Use
@@ -130,7 +132,8 @@ and side-effect imports like `import '...'`. Each imported name gets one of thes
   `@ember-data/*` package that it brings counts as installed. The rule looks each time it runs,
   so an editor shows the result of an install without a restart. A namespace import gets this
   report for its module. The message tells you to import the names one by one only when one of
-  them has a home outside the package.
+  them has a home outside the package. A side-effect import uses no name, so its message says to
+  remove the import or to install the package.
 - **Side effect** (`warp-drive.no-legacy-imports.side-effect`). `ember-data` and
   `ember-data/store` set up things as a side effect of being imported, and no other module
   replaces them. No import of them is moved, and no import is moved into them: a name whose
@@ -143,17 +146,20 @@ and side-effect imports like `import '...'`. Each imported name gets one of thes
   direct import is reported once for the declaration. `@ember-data/store` is another module: an
   import of it sets nothing up, and the rule rewrites its imports. When `to` is older than 5.6,
   the `Store` class is still in `@ember-data/store`, and the message names that module.
-- **Keep**. The export did not move, or no release has the module. Third-party packages are
-  never touched.
+- **Keep**. The export did not move, or no release from `from` to `to` has the module.
+  Third-party packages are never touched.
 
 An import can be newer than `from`: the module came later, or the module did not export the
 name in `from`. The rule reads such an import as code of the first later release, up to `to`,
 that has it, and that release decides the outcome. So with the default `from`, an app that is
 on 5.5 gets the right move for `import { getPromiseState } from '@ember-data/store/-private'`,
 a name that 5.5 added. One kind of import stays as written without that step: an import that
-`to` has in a `@warp-drive/*` module, because the fix of this rule writes such imports. Set
-`from` when a name that `from` has means another thing in the release your code was written
-for.
+`to` has in a `@warp-drive/*` module that holds the export itself, because the fix of this rule
+writes such imports. Two kinds of import do not stay. A module that only re-exports another
+module, such as `@warp-drive/core-types/symbols` in 5.9, is a shim, and its imports move. A name
+that was a value when its module first had it, and that is only a type in `to`, gets the
+outcome of the release that added it. Set `from` when a name that `from` has means another
+thing in the release your code was written for.
 
 When an export has several homes in `to`, the rule picks one by these rules, in order:
 
@@ -203,7 +209,9 @@ although rule 7 prefers `@warp-drive/ember/experiments`.
 `import * as ns from '...'` and `import '...'` depend on the whole module. They follow the
 module's re-export target in `to` when the module only re-exports another one, or the move of
 the whole module when every export moved to one other module under the same names. They stay as
-written while the module exists in `to`, and are reported as removed when it does not.
+written while the module exists in `to`, and are reported as removed when it does not. The
+report of a namespace import says to import the names one by one. A side-effect import uses no
+name, so its report says to remove the import if nothing needs the module to load.
 
 ## What the rule ignores
 

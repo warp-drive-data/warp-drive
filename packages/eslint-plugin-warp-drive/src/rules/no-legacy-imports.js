@@ -315,8 +315,11 @@ module.exports = {
             `and no other module replaces "${home}", so the import is left as written.`;
         }
       }
-      let next =
-        name === '*'
+      // `import '...'` uses no name of the module, so there is no name to import one by one
+      const bare = declaration.bare;
+      let next = bare
+        ? 'remove the import if nothing needs the module to load'
+        : name === '*'
           ? 'import the names you use one by one, and the rule then decides each name'
           : 'change the code that uses it';
       if (decision.reason === 'not-installed') {
@@ -324,13 +327,17 @@ module.exports = {
         const install = `install "${decision.package}" ${versions.to}`;
         if (name === '*' && !moved) {
           // To name the exports helps only when one of them has a home outside the package.
-          const splits = map.tokens.some(
-            (token) => token.module === module && decide(module, token.export, false).action === 'rewrite'
-          );
+          const splits =
+            !bare &&
+            map
+              .exportNamesOf(module)
+              .some((/** @type {string} */ exported) => decide(module, exported, false).action === 'rewrite');
           subject = `No module outside "${decision.package}" replaces "${module}" in ${versions.to}`;
-          next = splits
-            ? `Import the names you use one by one, and the rule then decides each name, or ${install}`
-            : `${install[0].toUpperCase()}${install.slice(1)}, or change the code that uses it`;
+          next = bare
+            ? `Remove the import if nothing needs the module to load, or ${install}`
+            : splits
+              ? `Import the names you use one by one, and the rule then decides each name, or ${install}`
+              : `${install[0].toUpperCase()}${install.slice(1)}, or change the code that uses it`;
         } else {
           const where = moved
             ? ` (it is ${decision.to.export === '*' ? 'the module' : decision.to.export === 'default' ? 'the default export of' : `"${decision.to.export}" in`} "${decision.to.module}")`
@@ -509,7 +516,8 @@ module.exports = {
         const brace = sourceCode.getTokenBefore(firstNamed);
         const multiline = brace.loc.start.line !== lastNamed.loc.start.line;
         const indent = multiline ? /^\s*/u.exec(sourceCode.lines[lastNamed.loc.start.line - 1])[0] : '';
-        const separator = multiline ? `,\n${indent}` : ', ';
+        const eol = sourceCode.text.includes('\r\n') ? '\r\n' : '\n';
+        const separator = multiline ? `,${eol}${indent}` : ', ';
         ops.push(fixer.insertTextAfter(lastNamed, named.map((text) => `${separator}${text}`).join('')));
       } else if (named.length) {
         ops.push(fixer.insertTextAfter(specs[specs.length - 1], `, { ${named.join(', ')} }`));

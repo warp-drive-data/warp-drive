@@ -71,6 +71,12 @@ export interface ExportMap {
    */
   resolve(module: string, name: string, options?: { typeOnly?: boolean }): Decision;
   /**
+   * The export names of `module` in the release that `resolve` reads its imports as: `from`, or
+   * the first release after `from`, up to `to`, that has the module. Empty when no release of
+   * that range has it.
+   */
+  exportNamesOf(module: string): string[];
+  /**
    * The old-contract package (`ember-data` or `@ember-data/*`) that owns `module` in the `to`
    * release, or `null`. An import that stays in, or moves into, such a module works only while
    * that package is installed.

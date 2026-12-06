@@ -536,10 +536,14 @@ describe('no-legacy-imports', () => {
       leftAsWritten(code);
     });
 
-    it('reports a namespace or a bare import of a module that is gone, and says to import the names one by one', () => {
-      for (const code of [
-        `import * as adapter from 'ember-data/adapters/json-api';`,
-        `import 'ember-data/adapters/json-api';`,
+    it('reports a namespace import and a bare import of a module that is gone, each with its own next step', () => {
+      // a bare import uses no name of the module, so it has no name to import one by one
+      for (const [code, next] of [
+        [
+          `import * as adapter from 'ember-data/adapters/json-api';`,
+          'import the names you use one by one, and the rule then decides each name',
+        ],
+        [`import 'ember-data/adapters/json-api';`, 'remove the import if nothing needs the module to load'],
       ]) {
         const messages = messagesFor(code);
         assert.strictEqual(messages.length, 1, code);
@@ -547,7 +551,7 @@ describe('no-legacy-imports', () => {
         assert.strictEqual(
           messages[0].message,
           '"ember-data/adapters/json-api" has no replacement in 5.9.1. ' +
-            'The import is left as written: import the names you use one by one, and the rule then decides each name. ' +
+            `The import is left as written: ${next}. ` +
             'See: 4.x to 5.x migration guide (https://warp-drive.io/upgrading/v5/), API docs (https://warp-drive.io/api/).'
         );
         leftAsWritten(code);
@@ -789,6 +793,56 @@ describe('no-legacy-imports with the data this plugin ships', () => {
       run(code, OPTIONS).fixed.output,
       `import Model, { attr } from '@warp-drive/legacy/model';\r\nimport { Unknown } from '@ember-data/model';\r\nfoo();\r\n`
     );
+  });
+
+  it('does what the rule docs say about an import that from lacks', () => {
+    // a shim of a @warp-drive package is not a home: its imports move
+    assert.strictEqual(
+      run(`import { Type } from '@warp-drive/core-types/symbols';`, OPTIONS).fixed.output,
+      `import { Type } from '@warp-drive/core/types/symbols';`
+    );
+    // a name that no release has: no report in a modern module that is newer than from
+    const unknown = `import { Nope } from '@warp-drive/core';`;
+    assert.deepStrictEqual(run(unknown, OPTIONS).messages, []);
+    assert.deepStrictEqual(
+      run(unknown, { from: '5.6', to: '5.9' }).messages.map((report) => report.messageId),
+      [MESSAGE_IDS.untracked]
+    );
+    // a module that only a release before from has is no module of the range: keep
+    const gone = `import setup from '@ember-data/debug/setup';`;
+    assert.deepStrictEqual(run(gone, { from: '5.9', to: '5.9' }).messages, []);
+    assert.deepStrictEqual(
+      run(gone, OPTIONS).messages.map((report) => report.messageId),
+      [MESSAGE_IDS.removed]
+    );
+  });
+
+  it('adds a name to a multi-line import with the line ending of the file', () => {
+    const code = `import { attr } from '@ember-data/model';\r\nimport {\r\n  hasMany,\r\n  belongsTo,\r\n} from '@warp-drive/legacy/model';\r\n`;
+    assert.strictEqual(
+      run(code, OPTIONS).fixed.output,
+      `import {\r\n  hasMany,\r\n  belongsTo,\r\n  attr,\r\n} from '@warp-drive/legacy/model';\r\n`
+    );
+  });
+
+  it('moves the type import that the type-only report tells the developer to write, for each from', () => {
+    // LiveArray of this module is a class in 5.6 and only a type in 5.9; 4.12 does not have the module
+    const value = `import { LiveArray } from '@warp-drive/core/store/-private';`;
+    const type = `import type { LiveArray } from '@warp-drive/core/store/-private';`;
+    for (const from of ['4.12', '5.6']) {
+      const [report] = run(value, { from, to: '5.9' }).messages;
+      assert.strictEqual(report.messageId, MESSAGE_IDS['type-only-target'], from);
+      assert.match(
+        report.message,
+        /Use `import type` if it is only used as a type, and the rule then rewrites it;/,
+        from
+      );
+      assert.strictEqual(
+        run(type, { from, to: '5.9' }).fixed.output,
+        `import type { LegacyLiveArray as LiveArray } from '@warp-drive/core/reactive';`,
+        from
+      );
+    }
   });
 
   it('keeps an import that is already at a home, although a tie-break rule prefers another one', () => {
@@ -1138,6 +1192,37 @@ describe('no-legacy-imports in a project that lacks a legacy package', () => {
       ]
     );
     assert.strictEqual(fixed.output, code);
+  });
+
+  it('gives a namespace import of a module that is newer than from the same next step as its own release', () => {
+    // 4.12 has ember-data/-private and not ember-data/-private/index; 4 of its 5 names move out
+    const code = `import * as Private from 'ember-data/-private/index';`;
+    const texts = ['4.12', '5.6'].map((from) => {
+      const config = {
+        languageOptions: tsParser,
+        plugins: { 'warp-drive': { rules: { 'no-legacy-imports': rule } } },
+        rules: { 'warp-drive/no-legacy-imports': ['error', { from, to: '5.9' }] },
+      };
+      return new Linter({ cwd: swapped }).verify(code, config).map((report) => report.message);
+    });
+    assert.deepStrictEqual(texts[0], [
+      'No module outside "ember-data" replaces "ember-data/-private/index" in 5.9.1, and "ember-data" is not ' +
+        'installed. The import is left as written. Import the names you use one by one, and the rule then ' +
+        'decides each name, or install "ember-data" 5.9.1.',
+    ]);
+    assert.deepStrictEqual(texts[1], texts[0]);
+  });
+
+  it('tells a bare import of a module of a missing package to remove the import or to install the package', () => {
+    const { messages } = lintIn(swapped, `import '@ember-data/model';`);
+    assert.deepStrictEqual(
+      messages.map((report) => report.message),
+      [
+        'No module outside "@ember-data/model" replaces "@ember-data/model" in 5.9.1, and "@ember-data/model" is ' +
+          'not installed. The import is left as written. Remove the import if nothing needs the module to load, ' +
+          'or install "@ember-data/model" 5.9.1.',
+      ]
+    );
   });
 
   it('does not tell a namespace import to name its exports when each export needs the missing package', () => {
