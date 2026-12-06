@@ -3,7 +3,9 @@
   "ignorePackages": [
     "eslint-plugin-warp-drive",
     "@ember-data/codemods",
-    "warp-drive"
+    "warp-drive",
+    "@warp-drive/diagnostic",
+    "@warp-drive/holodeck"
   ],
   "judge": "thread",
   "report": {

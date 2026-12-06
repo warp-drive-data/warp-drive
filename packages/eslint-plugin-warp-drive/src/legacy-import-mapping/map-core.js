@@ -894,6 +894,50 @@ function createMap(dataset, { from, to }) {
     return after && isShimForward(after.forward) ? /** @type {string} */ (after.forward) : null;
   }
 
+  /** @type {Map<string, boolean>} */
+  const facades = new Map();
+  /**
+   * Whether `module` is a facade at `to`: a module of a modern package that only re-exports a
+   * module of another package, and that no release of the data has as a module with its own
+   * exports. `@warp-drive/core/build-config/deprecations` is one.
+   *
+   * A compatibility shim once held its exports, and its imports move to the module that holds
+   * them now. A facade never held them: its package offers it as an entry point, so that a
+   * project does not need the other package as a dependency of its own. Its imports stay.
+   * @param {string} module
+   */
+  function isFacade(module) {
+    let known = facades.get(module);
+    if (known === undefined) {
+      const target = shimTarget(module);
+      const record = moduleOf(toSurface, module);
+      const pkg = record ? record.package || packageOf(module) : '';
+      known =
+        target !== null &&
+        packageOf(target) !== pkg &&
+        !isOldContract(pkg) &&
+        dataset.versions.every((version) => {
+          const then = moduleOf(surfaceAt(dataset, version), module);
+          return !then || isShimForward(then.forward);
+        });
+      facades.set(module, known);
+    }
+    return known;
+  }
+
+  /**
+   * Whether an import of the facade `module` stays as written: `to` has the name there, and the
+   * name did not turn from a value into a type since `from`.
+   * @param {string} module
+   * @param {string} name
+   */
+  function staysInFacade(module, name) {
+    if (name === '*') return true;
+    const now = exportOf(toSurface, { module, export: name });
+    const then = exportOf(fromSurface, { module, export: name });
+    return Boolean(now) && !(then && then.kind === 'value' && /** @type {ExportRecord} */ (now).kind === 'type');
+  }
+
   /**
    * Whether `module` of the `from` surface belongs to a package `preferences.ignorePackages` names.
    * @param {string} module
@@ -943,7 +987,7 @@ function createMap(dataset, { from, to }) {
       else if (found) break;
     }
     if (!reader) return null;
-    const modern = moduleOf(toSurface, module) && !shimTarget(module) && !legacyPackageOf(module);
+    const modern = moduleOf(toSurface, module) && (!shimTarget(module) || isFacade(module)) && !legacyPackageOf(module);
     const now = exportIn(toSurface);
     if (modern && now) {
       // A value that is only a type in `to` does not stay, also for a type import: the later
@@ -1054,6 +1098,7 @@ function createMap(dataset, { from, to }) {
       if (!Object.hasOwn(fromSurface.modules, module)) decision = decideLater(module, name, typeOnly, true) || KEEP;
       else if (isIgnored(module)) decision = KEEP;
       else if (Object.hasOwn(reported, module)) decision = reportModule(module);
+      else if (isFacade(module) && staysInFacade(module, name)) decision = KEEP;
       else if (name === '*') decision = decideModule(module, typeOnly);
       else decision = decideName(module, name, typeOnly);
       decisions.set(key, decision);

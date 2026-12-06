@@ -162,7 +162,16 @@ package is `ember-data` or `@ember-data/*`. `@warp-drive/legacy/*` is modern. No
 packages that are public on npm but not application API (`eslint-plugin-warp-drive`,
 `@ember-data/codemods`, `warp-drive`) stay in the surfaces and are listed in
 `preferences.ignorePackages`: the map answers `keep` for their tokens, neither the map nor the
-judge takes a candidate from them, and the judge never lists them as residue.
+judge takes a candidate from them, and the judge never lists them as residue. A package that a
+listed release has as public and that a later tree has as a workspace package with
+`"private": true` goes into `preferences.ignorePackages` too. The surface of that tree leaves the
+package out, so the diffs say that its modules went away, and the rule reports each import of it
+as unresolved. `surface <version|head>` fails on each such package that the list lacks. Its
+message names the package and the last listed release that has it as public. Only the listed
+releases before the version count, and for `head` every listed release counts. A package that the
+tree does not have is not a finding, because it went away as the diffs say
+(`@ember-data/request-utils` in 5.0.1). Two packages are in the list for this reason:
+`@warp-drive/diagnostic` and `@warp-drive/holodeck` are public in 5.4.1 and private in 5.5.0.
 
 ## Files
 
@@ -438,7 +447,8 @@ can be a list of entries or the object keyed by `decl` that `--import` reads.
 
 ```json
 { "schema": 1, "audience": "ember", "tieBreak": ["@warp-drive/ember"],
-  "ignorePackages": ["eslint-plugin-warp-drive", "@ember-data/codemods", "warp-drive"],
+  "ignorePackages": ["eslint-plugin-warp-drive", "@ember-data/codemods", "warp-drive",
+                     "@warp-drive/diagnostic", "@warp-drive/holodeck"],
   "report": { "ember-data/store": "side-effect", "ember-data": "side-effect" },
   "judge": "thread" }
 ```
@@ -500,6 +510,8 @@ The decision for an import of `(module, name)` written against `from`:
 - module not in the `from` surface, or name not in the module: the import is code of a later
   release, see "An import that `from` lacks" below;
 - module in `preferences.report`: `report` with that reason;
+- module is a facade in `to` (see "A facade" below) and `to` exports the name from it (for `*`:
+  always): `keep`, unless the name was a `value` at `from` and is `kind` `type` in `to`;
 - no candidate and a decision that says removed: `report removed` with `explanation` (the
   entry's `reason`), and with `removedIn` and `shim` when the entry has them;
 - no candidate and no decision: `report unresolved` with `lastIn`, the last release from `from`
@@ -523,7 +535,8 @@ An import that `from` lacks. The module is new after `from`, or the module did n
 name in `from`. The reader does not guess where such a name went:
 
 1. `to` exports the name from that module (for `*`: `to` has the module), the module is not a
-   shim in `to`, and its package is not `ember-data` or `@ember-data/*`: `keep`. The import is
+   shim in `to` or it is a facade, and its package is not `ember-data` or `@ember-data/*`:
+   `keep`. The import is
    written for `to` already, as the fix writes it. One case does not stay: a name that was a
    `value` in the first release that has it and is `kind` `type` in `to`. Step 2 then reports the
    value import and decides the type import, so the type import moves to the home of the type.
@@ -538,6 +551,25 @@ name in `from`. The reader does not guess where such a name went:
 So a project that leaves `from` at its default gets, for each legacy import that is newer than
 the default, the decision of the release that added it. A shim in `to` does not carry a name
 that no release exports: `(forward, name)` is never written without a token of the `to` surface.
+
+A facade. A module is a facade in `to` when each of these holds:
+
+- it is a shim in `to` (`forward` is a bare specifier);
+- `forward` names a module of another package;
+- its package is not `ember-data` or `@ember-data/*`;
+- in each release of the data, the module is absent or is a shim.
+
+`@warp-drive/core/build-config/deprecations` is a facade: it re-exports
+`@warp-drive/build-config/deprecations` since its first release. A shim once held its exports,
+and its imports move to the module that holds them now. A facade never held them. Its package
+offers it as an entry point, so that a project does not need the other package as a dependency
+of its own. An import of a facade stays, because a move can write an import that does not
+resolve. For ranking, a facade is a shim: rule 0 puts each home before it, so the reader never
+moves an import into a facade.
+
+The data is the only evidence. The list of releases skips each minor that moved or removed no
+export. A module that held its exports only in such a minor looks like a facade, and its imports
+stay. That is the safe side: the import still resolves in `to`.
 
 A module name is any text of an import, also `constructor` or `__proto__`: each lookup of a
 module or a name reads own properties only.
@@ -588,8 +620,8 @@ cli.mts diff <a> <b> [--check]                  area B
 cli.mts audit <version> [--check]               area C
 cli.mts judge --from <v> [--to <v>] [--dry-run] [--calibrate] [--threshold 0.8] [--judge claude|jev|thread] [--import answers.json] [--limit n] [--effort e] [--batch id] [--out dir] [--check]   area E
 cli.mts judge --compare <a.json> <b.json> [--threshold 0.8]   area E: where two judges agree and differ
-cli.mts update [--check]                        area A: surface head, history and diff <newest>-head, judge --check; drops the head diff of a listed release before the newest; fails on another file in diffs/ or decisions/ that releases.json does not produce
-cli.mts release <version> [--keep]              area A: surface + history + diff + audit for a newly tagged version, then the update steps when it is the newest
+cli.mts update [--check]                        area A: surface head, history and diff <newest>-head, judge --check; drops the head diff of a listed release before the newest; fails on another file in diffs/ or decisions/ that releases.json does not produce; fails on a package that is private at head, public in a listed release, and not in preferences.ignorePackages
+cli.mts release <version> [--keep]              area A: surface + history + diff + audit for a newly tagged version, then the update steps when it is the newest; fails on a package that is private at the version, public in an earlier listed release, and not in preferences.ignorePackages
 ```
 
 `cli.mts` discovers `commands/*.mts`; a command module that is missing is reported as "not

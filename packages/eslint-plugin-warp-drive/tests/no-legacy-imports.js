@@ -74,6 +74,8 @@ const babelParser = {
  * The fixture data (tests/fixtures/legacy-import-mapping, kept by hand; the mapping spec of
  * scripts/__tests__ reads it too) has the releases 4.12.8, 5.0.1, 5.6.0, 5.9.1 and head, and a
  * judged decision for three declarations of 4.12.8.
+ * `@warp-drive/core-types/request` holds its export in 5.0.1 of the fixture, as it does in the real
+ * 5.4.1. So it is a shim in 5.6.0, and not a module that only ever re-exports.
  */
 const TABLE = [
   // default import of a class that became a named export
@@ -814,6 +816,65 @@ describe('no-legacy-imports with the data this plugin ships', () => {
     assert.deepStrictEqual(
       run(gone, OPTIONS).messages.map((report) => report.messageId),
       [MESSAGE_IDS.removed]
+    );
+  });
+
+  it('keeps an import of a module that its package offers as an entry point to another package', () => {
+    // @warp-drive/core/build-config/* re-exports @warp-drive/build-config/* since its first release.
+    // It never held the exports, so it is a facade and not a shim. A project can lack
+    // @warp-drive/build-config as a dependency of its own, so a move would not resolve.
+    const named = `import { ENABLE_LEGACY_REQUEST_METHODS } from '@warp-drive/core/build-config/deprecations';`;
+    const namespace = `import * as flags from '@warp-drive/core/build-config/debugging';`;
+    const bare = `import '@warp-drive/core/build-config/canary-features';`;
+    for (const options of [
+      { from: '4.12', to: '5.9' },
+      { from: '4.12', to: 'head' },
+      { from: '5.6', to: '5.9' },
+      { from: '5.9', to: 'head' },
+      { from: 'head', to: 'head' },
+    ]) {
+      for (const code of [named, namespace, bare]) {
+        assert.deepStrictEqual(run(code, options).messages, [], `${options.from} to ${options.to}: ${code}`);
+      }
+    }
+    // a name that no release has is still a finding when from has the module, and nothing moves it
+    const unknown = run(`import { Nope } from '@warp-drive/core/build-config/deprecations';`, {
+      from: '5.6',
+      to: '5.9',
+    });
+    assert.deepStrictEqual(
+      unknown.messages.map((report) => report.messageId),
+      [MESSAGE_IDS.untracked]
+    );
+    assert.strictEqual(unknown.fixed.fixed, false);
+    // a module that held its exports in an earlier release is a shim: its imports move
+    assert.strictEqual(
+      run(`import type { RequestInfo } from '@warp-drive/core-types/request';`, { from: '5.6', to: '5.9' }).fixed
+        .output,
+      `import type { RequestInfo } from '@warp-drive/core/types/request';`
+    );
+  });
+
+  it('reports nothing for the test packages that left the released packages in 5.5', () => {
+    // 5.4.1 has @warp-drive/diagnostic and @warp-drive/holodeck as public packages. Later releases
+    // mark them private, so their surfaces lack them. The modules did not go away.
+    const diagnostic = `import { module, setupTest, test } from '@warp-drive/diagnostic/ember';`;
+    const holodeck = `import { GET } from '@warp-drive/holodeck/mock';\nimport { setConfig } from '@warp-drive/holodeck';`;
+    for (const from of ['4.12', '5.4', '5.5', '5.9']) {
+      for (const to of ['5.9', 'head']) {
+        for (const code of [diagnostic, holodeck]) {
+          assert.deepStrictEqual(run(code, { from, to }).messages, [], `${from} to ${to}: ${code}`);
+        }
+      }
+    }
+  });
+
+  it('moves a type import from a private module to the public module that has the type', () => {
+    // RelatedCollection is a class in 5.6 and a type name for LegacyManyArray in later releases
+    assert.strictEqual(
+      run(`import type { RelatedCollection } from '@warp-drive/core/store/-private';`, { from: '4.12', to: 'head' })
+        .fixed.output,
+      `import type { LegacyManyArray as RelatedCollection } from '@warp-drive/core/reactive';`
     );
   });
 

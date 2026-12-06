@@ -166,9 +166,18 @@ that was a value when its module first had it, and that is only a type in `to`, 
 outcome of the release that added it. Set `from` when a name that `from` has means another
 thing in the release your code was written for.
 
+One kind of module that only re-exports is not a shim. A facade is a module of a `@warp-drive/*`
+package that re-exports a module of another package and that never held the exports itself.
+`@warp-drive/core/build-config/deprecations` is a facade for
+`@warp-drive/build-config/deprecations`: `@warp-drive/core` offers it, so that a project does
+not need `@warp-drive/build-config` as a dependency of its own. An import of a facade stays as
+written for each `from`, because the other package can be missing from the project. A shim is
+different: it held the exports in an earlier release, and it stays only to keep old imports
+alive.
+
 When an export has several homes in `to`, the rule picks one by these rules, in order:
 
-0. a module that holds the export before a shim, a module whose entry is a single
+0. a module that holds the export before a shim or a facade, a module whose entry is a single
    `export * from` another module;
 1. a public module before a private one;
 2. a `@warp-drive/*` (or other modern) package before `ember-data` and `@ember-data/*`;
@@ -212,7 +221,7 @@ although rule 7 prefers `@warp-drive/ember/experiments`.
 ## Namespace and side-effect imports
 
 `import * as ns from '...'` and `import '...'` depend on the whole module. They follow the
-module's re-export target in `to` when the module only re-exports another one, or the move of
+module's re-export target in `to` when the module is a shim, or the move of
 the whole module when every export moved to one other module under the same names. They stay as
 written while the module exists in `to`, and are reported as removed when it does not. The
 report of a namespace import says to import the names one by one. A side-effect import uses no
@@ -222,6 +231,8 @@ name, so its report says to remove the import if nothing needs the module to loa
 
 - Imports from `warp-drive`, `@ember-data/codemods` and `eslint-plugin-warp-drive`, the packages
   the data does not map. The fix never moves an import into them either.
+- Imports from `@warp-drive/diagnostic` and `@warp-drive/holodeck`. These test tools have their
+  own versions, and they are not a part of each release.
 - Re-exports, such as `export { attr } from '@ember-data/model'` and `export * from '...'`.
 - Dynamic `import()` and CommonJS `require()`.
 - Imports nested in a TypeScript `declare module` block.

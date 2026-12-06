@@ -5,6 +5,7 @@
     "packages/adapter/src/error.js#InvalidError": "warp-drive-packages/legacy/src/adapter/error.ts#InvalidError",
     "packages/adapter/src/error.js#default": "warp-drive-packages/legacy/src/adapter/error.ts#AdapterError",
     "packages/adapter/src/json-api.ts#default": "warp-drive-packages/legacy/src/adapter/json-api.ts#JSONAPIAdapter",
+    "packages/core-types/src/request.ts#RequestInfo": "warp-drive-packages/core/src/types/request/info.ts#RequestInfo",
     "packages/legacy-compat/src/legacy-network-handler/legacy-network-handler.ts#LegacyNetworkHandler": "warp-drive-packages/legacy/src/compat/legacy-network-handler/legacy-network-handler.ts#LegacyNetworkHandler",
     "packages/legacy-compat/src/legacy-network-handler/snapshot-record-array.ts#default": "warp-drive-packages/legacy/src/compat/legacy-network-handler/snapshot-record-array.ts#SnapshotRecordArray",
     "packages/model/src/-private/attr.ts#default": "warp-drive-packages/legacy/src/model/-private/attr.ts#attr",
@@ -200,10 +201,9 @@
       }
     },
     "@warp-drive/core-types/request": {
-      "added": {
+      "changed": {
         "RequestInfo": {
-          "decl": "warp-drive-packages/core/src/types/request/info.ts#RequestInfo",
-          "kind": "type"
+          "decl": "warp-drive-packages/core/src/types/request/info.ts#RequestInfo"
         }
       }
     },
@@ -391,11 +391,6 @@
         "forward": null,
         "package": "@warp-drive/core"
       },
-      "@warp-drive/core-types/request": {
-        "entry": "packages/core-types/src/request.ts",
-        "forward": "@warp-drive/core/types/request",
-        "package": "@warp-drive/core-types"
-      },
       "@warp-drive/core/request": {
         "entry": "warp-drive-packages/core/src/request.ts",
         "forward": null,
@@ -460,6 +455,9 @@
       "@ember-data/store/-private": {
         "forward": "@warp-drive/core/store/-private"
       },
+      "@warp-drive/core-types/request": {
+        "forward": "@warp-drive/core/types/request"
+      },
       "ember-data": {
         "entry": "packages/-ember-data/src/index.ts"
       },
@@ -479,10 +477,6 @@
           "@warp-drive/core/store/-private",
           "@warp-drive/core/types/request"
         ]
-      },
-      "@warp-drive/core-types": {
-        "dir": "packages/core-types",
-        "modules": ["@warp-drive/core-types/request"]
       },
       "@warp-drive/legacy": {
         "dir": "warp-drive-packages/legacy",
