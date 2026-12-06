@@ -338,11 +338,12 @@ test('tokens of preferences.ignorePackages are never residue and never candidate
       .filter((c) => c.export === 'LiveArray')
       .map((c) => c.module);
   assert.deepEqual(liveArrays(ctx), ['@warp-drive/core/types', '@warp-drive/core/store/-private']);
-  // without the preference, the umbrella package's shorter module would rank first
+  // without the preference, the umbrella package's module is a candidate too: one segment below
+  // its package, as `@warp-drive/core/types` is, so the alphabetical rule puts it second
   const unfiltered = buildContext({ ...inputs, preferences: null, git: fakeGit() });
   assert.deepEqual(liveArrays(unfiltered), [
-    'warp-drive/types',
     '@warp-drive/core/types',
+    'warp-drive/types',
     '@warp-drive/core/store/-private',
   ]);
 });
@@ -416,6 +417,8 @@ test('name candidates: exact names before case-insensitive ones; an edit needs s
         kind: 'value' as const,
         decl: `old/x.ts#${local}`,
         package: '@old/pkg',
+        deprecated: false,
+        shim: false,
       },
     ],
     chain: { id: null, brokeAt: null },
@@ -457,6 +460,8 @@ test('a broad commit cannot flood a bundle: each source keeps at most its cap an
         kind: 'value' as const,
         decl: 'old/x.ts#gone',
         package: '@old/pkg',
+        deprecated: false,
+        shim: false,
       },
     ],
     chain: { id: null, brokeAt: { index: 0, from: '1.0.0', to: '2.0.0', id: 'old/x.ts#gone' } },
@@ -1014,6 +1019,81 @@ test('decide ranks the source tokens of an evidence bundle like tokens, old cont
   assert.deepEqual(
     entries.map((e) => e.source),
     [{ module: '@ember-data/adapter/error', export: 'errorsArrayToHash' }]
+  );
+});
+
+test('the judge ranks with the reader: a home before a shim, and a scope is no path segment', () => {
+  // `RequestInfo` stays on its declaration (calibration); `ResponseInfo` loses its own (residue)
+  const REQUEST_INFO = 'core/src/types/request.ts#RequestInfo';
+  const RESPONSE_INFO = 'request/src/-private/types.ts#ResponseInfo';
+  const NEW_RESPONSE_INFO = 'core/src/types/response.ts#ResponseInfo';
+  const types = (exports: Record<string, string>) =>
+    Object.fromEntries(Object.entries(exports).map(([name, decl]) => [name, { kind: 'type' as const, decl }]));
+  const moved = { RequestInfo: REQUEST_INFO, ResponseInfo: NEW_RESPONSE_INFO };
+  const ctx = buildContext({
+    from: '1.0.0',
+    to: '2.0.0',
+    surfaces: {
+      '1.0.0': {
+        version: '1.0.0',
+        modules: {
+          '@ember-data/request': { package: '@ember-data/request', exports: types({ RequestInfo: REQUEST_INFO }) },
+          // by full name, the unscoped module has one segment fewer; below the package, both have one
+          '@ember-data/request/-private': {
+            package: '@ember-data/request',
+            exports: types({ ResponseInfo: RESPONSE_INFO }),
+          },
+          'ember-data/-private': { package: 'ember-data', exports: types({ ResponseInfo: RESPONSE_INFO }) },
+        },
+      },
+      '2.0.0': {
+        version: '2.0.0',
+        modules: {
+          // the shim has fewer segments, so only rule 0 puts the home first
+          '@warp-drive/core-types/request': {
+            package: '@warp-drive/core-types',
+            forward: '@warp-drive/core/types/request',
+            exports: types(moved),
+          },
+          '@warp-drive/core/types/request': { package: '@warp-drive/core', forward: null, exports: types(moved) },
+        },
+      },
+    },
+    diffs: [{ from: '1.0.0', to: '2.0.0', declarations: { [RESPONSE_INFO]: null } }],
+    history: [{ from: '1.0.0', to: '2.0.0', files: {}, symbols: {} }],
+    git: () => {
+      throw new Error('fatal: no repository');
+    },
+  });
+
+  const { bundles, truth } = calibrationBundles(ctx);
+  assert.deepEqual(
+    bundles.map((b) => truth[b.id].winner),
+    [{ module: '@warp-drive/core/types/request', export: 'RequestInfo' }]
+  );
+
+  const bundle = evidenceFor(itemOf(ctx, RESPONSE_INFO), ctx);
+  assert.deepEqual(
+    bundle.candidates.map((c) => c.tokens.map((t) => t.module)),
+    [['@warp-drive/core/types/request', '@warp-drive/core-types/request']]
+  );
+  const { entries } = decide({
+    residue: [bundle],
+    answers: [
+      {
+        decl: RESPONSE_INFO,
+        id: bundle.id,
+        choice: { module: '@warp-drive/core/types/request', export: 'ResponseInfo' },
+        confidence: 0.95,
+        reason: 'Moved.',
+      },
+    ],
+    toSurface: ctx.toIndex,
+  });
+  // the scoped and the unscoped module tie up to rule 8, which takes the scoped one
+  assert.deepEqual(
+    entries.map((e) => e.source),
+    [{ module: '@ember-data/request/-private', export: 'ResponseInfo' }]
   );
 });
 

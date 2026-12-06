@@ -329,7 +329,9 @@ each choice forward to a later `to`. `judge --check` fails a decisions file whos
 release of `releases.json` at or after `from`.
 
 `source` is the token of the `from` surface that the entry was judged for, and that token's
-`decl` is the entry's `decl`. `choice` names a token of the `to` surface or is `null` for
+`decl` is the entry's `decl`. When several tokens of `from` have that `decl`, a judge run names
+the one that the ranking of the reader puts first without rule 6, which needs a source. The
+judge ranks with the code of the reader (`map-core.js`), not with a copy. `choice` names a token of the `to` surface or is `null` for
 "removed, no replacement". Only a `null` choice has `removedIn` and `shim`, and each is optional.
 `removedIn` is present when the evidence names the removing commit: its pull request, else the
 commit hash. `shim` is present when a shim can be drafted from that commit's diff. `shim` is

@@ -88,6 +88,7 @@ import { DATA_ROOT, REPO_ROOT, readJson, SCRATCH_ROOT, writeArtifact } from './a
 import { decisionsPath, diffPath, historyPath, loadSurface, shapesPath } from './data.mts';
 import type { History, Surface } from './diff.mts';
 import { historyOf } from './history.mts';
+import { compareCandidates, isOldContract, isPublicModule, isShimForward, packageOf, rankCandidates } from './map.mts';
 
 export const JUDGE_MODEL = 'claude-opus-5-5';
 export const TOOL_NAME = 'record_successor';
@@ -101,13 +102,15 @@ export const DEFAULT_CAPS = { history: 8, name: 8, file: 8 };
 export const DEFAULT_OUT = path.join(SCRATCH_ROOT, 'judge');
 const MAX_TOKENS = 16000;
 
+/** A token as the reader's `map-core.js` ranks it; `shim`: its module forwards to another one. */
 export type Token = {
   module: string;
   export: string;
   kind: 'value' | 'type';
   decl: string;
   package: string;
-  deprecated?: boolean;
+  deprecated: boolean;
+  shim: boolean;
 };
 /** Where a chain hit `null` for good. */
 export type Break = { index: number; from: string; to: string; id: string };
@@ -145,6 +148,7 @@ export type SurfaceDoc = {
     {
       package?: string;
       entry?: string | null;
+      forward?: string | null;
       exports?: Record<string, { kind: 'value' | 'type'; decl: string; deprecated?: boolean }>;
     }
   >;
@@ -216,58 +220,20 @@ export function parseDecl(id: string): {
   return { file: head, specifier: null, local, namespace };
 }
 
-export function packageName(module: string) {
-  const parts = module.split('/');
-  return module.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0];
+/** `preferences` as the reader's ranking reads them. */
+const rankingPreferences = (tieBreak: string[]) => ({ schema: 1 as const, tieBreak });
+
+/** The tokens in the order of the reader's ranking for `source`, best first. */
+function ranked<T extends Token>(tokens: T[], source: TokenRef, tieBreak: string[]): T[] {
+  return rankCandidates(tokens, source, rankingPreferences(tieBreak)) as T[];
 }
 
-/** A module is public unless a path segment is `-private` or starts with `-`. */
-export function isPublicModule(module: string) {
-  return !module.split('/').some((segment) => segment.startsWith('-'));
-}
+/** No token has this name, so rule 6 (the same export name) separates no two tokens. */
+const NO_SOURCE: TokenRef = { module: '', export: '' };
 
-/** `ember-data` and `@ember-data/*` are the old contract. */
-export function isOldContract(pkg: string) {
-  return pkg === 'ember-data' || pkg.startsWith('@ember-data/');
-}
-
-export function segmentsOf(module: string) {
-  return module.split('/').length;
-}
-
-/**
- * What the ranking reads of a token: a `Token`, or the `TokenFacts` of an evidence bundle.
- */
-export type RankedToken = Pick<Token, 'module' | 'export' | 'kind' | 'package' | 'deprecated'>;
-
-/**
- * The contract's ranking: the first rule that separates two tokens wins.
- */
-export function compareTokens(
-  a: RankedToken,
-  b: RankedToken,
-  { sourceName, tieBreak = DEFAULT_TIE_BREAK }: { sourceName?: string; tieBreak?: string[] } = {}
-) {
-  const tie = (module: string) => {
-    const i = tieBreak.findIndex((entry) => module === entry || module.startsWith(`${entry}/`));
-    return i === -1 ? tieBreak.length : i;
-  };
-  return (
-    Number(!isPublicModule(a.module)) - Number(!isPublicModule(b.module)) ||
-    Number(isOldContract(a.package)) - Number(isOldContract(b.package)) ||
-    segmentsOf(a.module) - segmentsOf(b.module) ||
-    Number(Boolean(a.deprecated)) - Number(Boolean(b.deprecated)) ||
-    Number(a.kind === 'type') - Number(b.kind === 'type') ||
-    (sourceName === undefined ? 0 : Number(a.export !== sourceName) - Number(b.export !== sourceName)) ||
-    tie(a.module) - tie(b.module) ||
-    compareStrings(a.module, b.module) ||
-    compareStrings(a.export, b.export)
-  );
-}
-
-/** The source token a decision names: the best-ranked token of its declaration. */
-export function representative<T extends RankedToken>(tokens: T[], tieBreak: string[] = DEFAULT_TIE_BREAK): T {
-  return [...tokens].sort((a, b) => compareTokens(a, b, { tieBreak }))[0];
+/** The source token a decision names: its declaration's token that the ranking puts first. */
+export function representative<T extends Token>(tokens: T[], tieBreak: string[] = DEFAULT_TIE_BREAK): T {
+  return ranked(tokens, NO_SOURCE, tieBreak)[0];
 }
 
 /**
@@ -278,15 +244,15 @@ export function tokensOf(surface: SurfaceDoc | null | undefined): Token[] {
   const out: Token[] = [];
   for (const [module, mod] of Object.entries(surface?.modules ?? {})) {
     for (const [name, entry] of Object.entries(mod.exports ?? {})) {
-      const token: Token = {
+      out.push({
         module,
         export: name,
         kind: entry.kind,
         decl: entry.decl,
-        package: mod.package ?? packageName(module),
-      };
-      if (entry.deprecated) token.deprecated = true;
-      out.push(token);
+        package: mod.package ?? packageOf(module),
+        deprecated: entry.deprecated === true,
+        shim: isShimForward(mod.forward),
+      });
     }
   }
   return out.sort((a, b) => compareStrings(a.module, b.module) || compareStrings(a.export, b.export));
@@ -854,7 +820,7 @@ function fileDecls(item: ResidueItem, ctx: Context) {
  */
 function discover(item: ResidueItem, ctx: Context, names: string[]) {
   const continuesOthers = (decl: string) => (ctx.continues.get(decl) ?? []).some((other) => other !== item.decl);
-  const sourceName = representative(item.tokens, ctx.tieBreak)?.export;
+  const source = representative(item.tokens, ctx.tieBreak);
   const history = historyDecls(item, ctx, names);
   const order = (decls: string[]) =>
     decls
@@ -869,7 +835,7 @@ function discover(item: ResidueItem, ctx: Context, names: string[]) {
           sameFile: h?.sameFile ?? false,
           continued: continuesOthers(decl),
           score,
-          best: representative(ctx.toIndex.byDecl.get(decl) ?? [], ctx.tieBreak),
+          best: ranked(ctx.toIndex.byDecl.get(decl) ?? [], source, ctx.tieBreak)[0],
         };
       })
       .sort(
@@ -880,7 +846,7 @@ function discover(item: ResidueItem, ctx: Context, names: string[]) {
           Number(b.sameFile) - Number(a.sameFile) ||
           Number(a.continued) - Number(b.continued) ||
           b.score - a.score ||
-          compareTokens(a.best, b.best, { sourceName, tieBreak: ctx.tieBreak }) ||
+          compareCandidates(a.best, b.best, source, rankingPreferences(ctx.tieBreak)) ||
           compareStrings(a.decl, b.decl)
       )
       .map((entry) => entry.decl);
@@ -916,11 +882,9 @@ function discover(item: ResidueItem, ctx: Context, names: string[]) {
 export function candidatesFor(item: ResidueItem, ctx: ContextInput & { names?: string[] }): Candidate[] {
   const c = withDefaults(ctx);
   const names = ctx.names ?? sourceNames(item);
-  const sourceName = representative(item.tokens, c.tieBreak)?.export;
+  const source = representative(item.tokens, c.tieBreak);
   return discover(item, c, names).groups.flatMap(({ decl, via }) =>
-    [...(c.toIndex.byDecl.get(decl) ?? [])]
-      .sort((a, b) => compareTokens(a, b, { sourceName, tieBreak: c.tieBreak }))
-      .map((token) => ({ ...token, via: [...via] }))
+    ranked(c.toIndex.byDecl.get(decl) ?? [], source, c.tieBreak).map((token) => ({ ...token, via: [...via] }))
   );
 }
 
@@ -1244,8 +1208,8 @@ export function customIdFor(decl: string) {
 }
 
 /**
- * A token as the evidence shows it: where it is exported and the facts the ranking reads, with
- * its package, so `compareTokens` can rank these as it ranks tokens.
+ * A token as the evidence shows it: where it is exported, its package, and facts the system
+ * prompt's ranking names.
  */
 export type TokenFacts = {
   module: string;
@@ -1266,7 +1230,8 @@ function describeToken(t: Token): TokenFacts {
     package: t.package,
     public: isPublicModule(t.module),
     oldContract: isOldContract(t.package),
-    segments: segmentsOf(t.module),
+    // every segment of the module name, as the system prompt's rule 3 counts them
+    segments: t.module.split('/').length,
   };
   if (t.deprecated) out.deprecated = true;
   return out;
@@ -1355,12 +1320,10 @@ function candidateGroup(
   { decl, via }: { decl: string; via?: string[] },
   ctx: Context,
   item: ResidueItem,
-  sourceName: string | undefined
+  source: TokenRef
 ): CandidateEvidence {
   const continues = (ctx.continues.get(decl) ?? []).filter((other) => other !== item.decl);
-  const tokens = [...(ctx.toIndex.byDecl.get(decl) ?? [])].sort((a, b) =>
-    compareTokens(a, b, { sourceName, tieBreak: ctx.tieBreak })
-  );
+  const tokens = ranked(ctx.toIndex.byDecl.get(decl) ?? [], source, ctx.tieBreak);
   // a declaration git already continues from another one is shown by name only
   const at = continues.length
     ? { text: null, truncated: 0, note: 'not shown, git continues another declaration with it' }
@@ -1390,7 +1353,7 @@ export function evidenceFor(item: ResidueItem, ctx: ContextInput & Pick<Context,
   const parsed = parseDecl(item.decl);
   const at = declarationAt(c, c.from, item.decl);
   const names = sourceNames(item, [at.declaredName]);
-  const sourceName = representative(item.tokens, c.tieBreak)?.export;
+  const source = representative(item.tokens, c.tieBreak);
   const { groups, omitted } = discover(item, c, names);
   const history = c.blind ? null : historyEntry(item, c);
   const removal = c.blind || history?.recorded ? null : searchRemovingCommit(item, c, names);
@@ -1421,7 +1384,7 @@ export function evidenceFor(item: ResidueItem, ctx: ContextInput & Pick<Context,
     files: moved ? { from: parsed.file, to: moved.files, moved: moved.moved } : undefined,
     history,
     removal,
-    candidates: groups.map((group) => candidateGroup(group, c, item, sourceName)),
+    candidates: groups.map((group) => candidateGroup(group, c, item, source)),
     omitted,
   };
 }
@@ -1828,7 +1791,15 @@ export function decide({
   for (const answer of answers) {
     const item = items.get(answer.decl);
     if (!item) continue;
-    const tokens: RankedToken[] = item.tokens ?? item.source?.tokens ?? [];
+    const tokens: Token[] =
+      item.tokens ??
+      // a bundle does not say which module is a shim, so rule 0 separates none of its tokens
+      (item.source?.tokens ?? []).map((t) => ({
+        ...t,
+        decl: item.decl,
+        deprecated: t.deprecated === true,
+        shim: false,
+      }));
     const best = representative(tokens, tieBreak);
     const source = { module: best.module, export: best.export };
     if (answer.error !== undefined) {
@@ -2117,9 +2088,9 @@ export function calibrationBundles(ctx: Context, { limit }: { limit?: number } =
     const successor = item.chain.id as string;
     const residueLike = { ...item, chain: { id: null, brokeAt: symbolsBreak(item, ctx) } };
     const bundle = evidenceFor(residueLike, blind);
+    const source = representative(item.tokens, ctx.tieBreak);
     if (!bundle.candidates.some((c) => c.decl === successor)) {
-      const sourceName = representative(item.tokens, ctx.tieBreak)?.export;
-      bundle.candidates.push(candidateGroup({ decl: successor }, blind, item, sourceName));
+      bundle.candidates.push(candidateGroup({ decl: successor }, blind, item, source));
     }
     for (const c of bundle.candidates) delete c.via;
     bundle.omitted = {};
@@ -2127,8 +2098,7 @@ export function calibrationBundles(ctx: Context, { limit }: { limit?: number } =
       compareStrings(shortHash(`${item.decl} ${a.decl}`), shortHash(`${item.decl} ${b.decl}`))
     );
     const tokens = ctx.toIndex.byDecl.get(successor) as Token[];
-    const sourceName = representative(item.tokens, ctx.tieBreak)?.export;
-    const winner = [...tokens].sort((a, b) => compareTokens(a, b, { sourceName, tieBreak: ctx.tieBreak }))[0];
+    const [winner] = ranked(tokens, source, ctx.tieBreak);
     truth[bundle.id] = {
       decl: successor,
       settledBy: settledBy(item, ctx),
