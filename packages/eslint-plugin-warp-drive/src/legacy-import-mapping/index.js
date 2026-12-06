@@ -117,18 +117,26 @@ function packageJsonOf(name, dir) {
       break;
     }
   }
+  // The real path, as `require.resolve` gives it. An install with a store of symlinks has the
+  // dependencies of a package beside its real directory, not beside the link in the project.
+  if (found) found = fs.realpathSync(found);
   if (found) packageFiles.set(key, found);
   else packageFiles.delete(key);
   return found;
 }
 
 /**
- * The version of `@warp-drive/core` installed for the project in `cwd`, or `null`.
+ * The version of `@warp-drive/core` installed for the project in `cwd`, or `null`. A project that
+ * depends only on `ember-data` has the `@warp-drive/core` that `ember-data` brings.
  * @param {string} cwd
  * @returns {string | null}
  */
 function installedCoreVersion(cwd) {
-  const file = packageJsonOf('@warp-drive/core', cwd);
+  let file = packageJsonOf('@warp-drive/core', cwd);
+  if (!file) {
+    const emberData = packageJsonOf('ember-data', cwd);
+    if (emberData) file = packageJsonOf('@warp-drive/core', path.dirname(emberData));
+  }
   return file ? readJson(file).version : null;
 }
 
@@ -153,9 +161,10 @@ function isMissingPackage(name, cwd = process.cwd()) {
 /**
  * The installed `@warp-drive/core` version's release, else the newest release.
  * @param {import('./map-core.js').Dataset} dataset
+ * @param {string} cwd
  */
-function defaultTo(dataset) {
-  const installed = installedCoreVersion(process.cwd());
+function defaultTo(dataset, cwd) {
+  const installed = installedCoreVersion(cwd);
   if (installed) {
     try {
       return core.resolveVersion(dataset, installed);
@@ -171,17 +180,21 @@ function defaultTo(dataset) {
  * The map from release `from` to release `to`.
  *
  * `from` defaults to the baseline release and `to` to the release of the installed
- * `@warp-drive/core` (looked up from `process.cwd()`), else the newest release. Both accept a
+ * `@warp-drive/core` (looked up from `cwd`), else the newest release. Both accept a
  * full version, a `major.minor`, or `head`; a minor between two shipped releases means the older
  * one. When `to` is defaulted and older than `from`, the map is from `from` to `from`.
- * @param {{ from?: string, to?: string, dataDir?: string }} [options]  `dataDir` defaults to the data
- *   this plugin ships.
+ * @param {{ from?: string, to?: string, dataDir?: string, cwd?: string }} [options]  `dataDir` defaults
+ *   to the data this plugin ships, and `cwd` to `process.cwd()`. A lint rule passes the folder
+ *   ESLint runs in, which is not always the folder of the process.
  */
 function loadMap(options = {}) {
   const dataset = datasetFor(options.dataDir || __dirname);
   const from =
     options.from === undefined ? dataset.releases.baseline : core.resolveVersion(dataset, String(options.from));
-  let to = options.to === undefined ? defaultTo(dataset) : core.resolveVersion(dataset, String(options.to));
+  let to =
+    options.to === undefined
+      ? defaultTo(dataset, options.cwd || process.cwd())
+      : core.resolveVersion(dataset, String(options.to));
   if (options.to === undefined && dataset.versions.indexOf(to) < dataset.versions.indexOf(from)) to = from;
   const key = `${path.resolve(options.dataDir || __dirname)}\0${from}\0${to}`;
   let map = maps.get(key);

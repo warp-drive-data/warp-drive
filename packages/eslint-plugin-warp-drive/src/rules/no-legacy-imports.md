@@ -64,9 +64,12 @@ rules: {
   release the data covers. Set it to the release your app was on before the upgrade: the same
   module path can mean different things in different releases.
 - `to` is the release to rewrite the imports for. The default is the version of
-  `@warp-drive/core` that resolves from the directory ESLint runs in, or the newest release in
-  the data when none resolves or the data does not cover it. When that version is older than
-  `from`, the default is `from`.
+  `@warp-drive/core` that resolves from the directory ESLint runs in, or the one that
+  `ember-data` brings when the project depends only on `ember-data`. When none resolves, or the
+  data does not cover it, the default is the newest release in the data. When that version is
+  older than `from`, the default is `from`. Set `to` when the project is not yet on the release
+  you move to: a package manager can put the `@warp-drive/core` of this plugin where the rule
+  finds it.
 
 Both take a version (`'5.9.1'`), its minor (`'5.9'`), any patch or prerelease of a minor
 (`'5.9.0'`, `'5.10.0-alpha.1'`) or `'head'`, the unreleased version this plugin was built with.
@@ -100,12 +103,10 @@ and side-effect imports like `import '...'`. Each imported name gets one of thes
   export have none yet: an export that first appeared in a 5.x release and then went away, and
   an export of 4.12 that an older `to` does not have. 4.12 got some code after 5.0 was released,
   so `to: '5.0'` gives this report for 30 names of 4.12.
-- **Untracked** (`warp-drive.no-legacy-imports.untracked`). The module existed in `from` but did
-  not export this name, and it does not export it in `to` either, so the data has no record of
-  where it went. A name that the module exports in `to` is kept without a report: that import is
-  already written for `to`. Check the name, or set `from`
-  to the release the code was written against. When the module is a shim in `to`, a single
-  `export * from` another module, the name follows that module instead, as a rewrite.
+- **Untracked** (`warp-drive.no-legacy-imports.untracked`). No release from `from` to `to`
+  exports this name from the module, so the data has no record of where it went. Check the
+  name, or set `from` to the release the code was written against. The rule does not send such
+  a name anywhere, also when the module only re-exports another module in `to`.
 - **Type-only target** (`warp-drive.no-legacy-imports.type-only-target`). A value import of
   something that was a value in `from` and is only a type in `to`, in another module or in the
   same one. The import would bring in a name with no runtime value, so it is left as written. Use
@@ -125,8 +126,9 @@ and side-effect imports like `import '...'`. Each imported name gets one of thes
   them has a home outside the package.
 - **Side effect** (`warp-drive.no-legacy-imports.side-effect`). `ember-data` and
   `ember-data/store` set up things as a side effect of being imported, and no other module
-  replaces them. No import of them is moved, and no import is moved into them: a name that only
-  one of them exports in `to`, such as `Store` from `ember-data/-private`, gets this report too.
+  replaces them. No import of them is moved, and no import is moved into them: a name whose
+  best home in `to` is one of them, such as `Store` from `ember-data/-private`, gets this report
+  too.
   The message says what to do instead. For `ember-data/store`, create the store in your app:
   when `to` has `useLegacyStore` in `@warp-drive/legacy`, the message shows the call, and
   [Configure the Store](https://warp-drive.io/upgrading/v5/#step-4-configure-the-store) explains
@@ -134,8 +136,17 @@ and side-effect imports like `import '...'`. Each imported name gets one of thes
   direct import is reported once for the declaration. `@ember-data/store` is another module: an
   import of it sets nothing up, and the rule rewrites its imports. When `to` is older than 5.6,
   the `Store` class is still in `@ember-data/store`, and the message names that module.
-- **Keep**. The export did not move, or the module is not one the `from` release had. Third-party
-  packages and modules that were new after `from` are never touched.
+- **Keep**. The export did not move, or no release has the module. Third-party packages are
+  never touched.
+
+An import can be newer than `from`: the module came later, or the module did not export the
+name in `from`. The rule reads such an import as code of the first later release, up to `to`,
+that has it, and that release decides the outcome. So with the default `from`, an app that is
+on 5.5 gets the right move for `import { getPromiseState } from '@ember-data/store/-private'`,
+a name that 5.5 added. One kind of import stays as written without that step: an import that
+`to` has in a `@warp-drive/*` module, because the fix of this rule writes such imports. Set
+`from` when a name that `from` has means another thing in the release your code was written
+for.
 
 When an export has several homes in `to`, the rule picks one by these rules, in order:
 

@@ -209,7 +209,7 @@ module.exports = {
         '{{subject}} has no known replacement in {{to}}.{{last}} The import is left as written. {{search}}: if it ' +
         'names a replacement, import that; if it names none, change the code that uses it.{{links}}',
       [UNTRACKED_ID]:
-        '"{{module}}" did not export "{{name}}" in {{from}}, so there is no record of where it went. The import is left ' +
+        '"{{module}}" did not export "{{name}}" in {{releases}}, so there is no record of where it went. The import is left ' +
         'as written. Check the name, or set the `from` option to the release this code was written against.',
       [TYPE_ONLY_TARGET_ID]:
         '"{{name}}" from "{{module}}" is a value, but {{to}} only has a type for it: {{target}}. The import is left as ' +
@@ -222,9 +222,11 @@ module.exports = {
 
   create(context) {
     const options = context.options[0] || {};
+    // the folder ESLint runs in: an editor or a script can lint a project from another folder
+    const cwd = context.cwd || (context.getCwd ? context.getCwd() : process.cwd());
     let map;
     try {
-      map = mapping.loadMap({ from: options.from, to: options.to });
+      map = mapping.loadMap({ from: options.from, to: options.to, cwd });
     } catch (error) {
       // Without shipped data there is nothing to check against; the rule stays silent.
       if (error && /** @type {any} */ (error).code === mapping.NO_DATA) return {};
@@ -233,6 +235,9 @@ module.exports = {
     const sourceCode = context.sourceCode || context.getSourceCode();
     const javascript = /\.(?:[cm]?js|gjs|jsx)$/u.test(context.filename || '');
     const versions = { from: label(map.from), to: label(map.to) };
+    // an untracked name is in no release of the range, not only absent from `from`
+    const releases =
+      versions.from === versions.to ? versions.from : `a release from ${versions.from} to ${versions.to}`;
 
     /**
      * The decision of the map, checked against what the project has installed. An import that
@@ -246,7 +251,7 @@ module.exports = {
       const decision = map.resolve(module, name, { typeOnly });
       const target = decision.action === 'rewrite' ? decision.to.module : decision.action === 'keep' ? module : null;
       const pkg = target ? map.legacyPackageOf(target) : null;
-      if (!pkg || !mapping.isMissingPackage(pkg)) return decision;
+      if (!pkg || !mapping.isMissingPackage(pkg, cwd)) return decision;
       return {
         action: 'report',
         reason: 'not-installed',
@@ -339,6 +344,7 @@ module.exports = {
         messageId: REPORT_MESSAGE[decision.reason] || REMOVED_ID,
         data: {
           ...versions,
+          releases,
           module,
           name,
           subject,

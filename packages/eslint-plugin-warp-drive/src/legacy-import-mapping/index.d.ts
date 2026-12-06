@@ -22,13 +22,16 @@ export interface Link {
  *     the removing commit for a person to trim.
  *   - `unresolved`: nothing in `to` continues the export, and no decision says why. `lastIn` is
  *     the last release that exports it and `goneIn` the release after that one.
- *   - `untracked`: the module did not export the name in the `from` release.
+ *   - `untracked`: no release from `from` to `to` exports the name from the module.
  *   - `type-only`: a value import of a value that is only a type in `to`; `to` names that type.
  *   - `side-effect`: the import is in, or would move into, a module that `preferences.json`
  *     reports as a whole, because importing it also sets things up. `to` is set when the import
  *     comes from another module and names where it would move. `hint` says what to do instead.
- * - `keep`: nothing to do. The module is not one the `from` release had, or the export did not
- *   move.
+ * - `keep`: nothing to do. The export did not move, no release has the module, or the import is
+ *   written for `to` already.
+ *
+ * An import that `from` lacks, because the module or the name is newer, is read as code of the
+ * first later release, up to `to`, that has it. The map from that release decides.
  */
 export type Decision =
   | { action: 'rewrite'; to: Target; reason?: 'private-target' }
@@ -85,6 +88,11 @@ export interface LoadMapOptions {
   to?: string;
   /** Where the mapping data lives. Defaults to the data this plugin ships. */
   dataDir?: string;
+  /**
+   * The folder to look for the installed `@warp-drive/core` in, for the default `to`. Defaults
+   * to the working directory. A lint rule passes the folder that ESLint runs in.
+   */
+  cwd?: string;
 }
 
 /**
@@ -102,7 +110,7 @@ export function listReleases(options?: { dataDir?: string }): string[];
  * Whether the project in `cwd` (default: the working directory) has its packages installed and
  * `name` is not one of them. `false` when `@warp-drive/core` is not installed either, because
  * then nothing shows what the project has. A package that `ember-data` brings counts as
- * installed when `ember-data` is.
+ * installed when `ember-data` is, also in an install that links packages from a store.
  */
 export function isMissingPackage(name: string, cwd?: string): boolean;
 

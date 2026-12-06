@@ -410,17 +410,54 @@ describe('buildMap', () => {
     assert.deepEqual(decide('ember-data/store', 'Whatever'), { action: 'report', reason: 'side-effect' });
   });
 
-  test('name not in the module: untracked, unless the module forwards at to', () => {
-    assert.deepEqual(decide('@ember-data/store', 'Nope'), { action: 'report', reason: 'untracked' });
-    assert.deepEqual(decide('@ember-data/legacy-compat', 'Nope'), {
+  test('a name from lacks is read as code of the first later release that has it, else it is untracked', () => {
+    const untracked = { action: 'report', reason: 'untracked' };
+    assert.deepEqual(decide('@ember-data/store', 'Nope'), untracked);
+    // a shim at `to` does not carry a name that no release has
+    assert.deepEqual(decide('@ember-data/legacy-compat', 'Nope'), untracked);
+    assert.deepEqual(decide('@ember-data/store/-private', 'Nope'), untracked);
+    assert.deepEqual(decide('@ember-data/store/-private', 'default'), untracked);
+    // 5.6 has these names in the module: the map from 5.6 decides
+    for (const name of ['CacheHandler', 'getPromiseState', 'LiveArray']) {
+      assert.deepEqual(
+        decide('@ember-data/store/-private', name),
+        fixtureMap('5.6', '5.9').resolve('@ember-data/store/-private', name)
+      );
+    }
+    assert.deepEqual(decide('@ember-data/store/-private', 'CacheHandler'), {
       action: 'rewrite',
-      to: { module: '@warp-drive/legacy/compat', export: 'Nope' },
+      to: { module: '@warp-drive/core', export: 'CacheHandler' },
     });
-    assert.deepEqual(decide('@ember-data/store/-private', 'Nope'), {
+  });
+
+  test('a module from lacks: a modern home in to stays, a legacy module or a lost export is read from its first release', () => {
+    // 5.9 holds the export in this module
+    assert.deepEqual(decide('@warp-drive/core', 'CacheHandler'), { action: 'keep' });
+    // 5.6 has the name in this module and 5.9 does not
+    assert.deepEqual(decide('@warp-drive/core/store/-private', 'getPromiseState'), {
       action: 'rewrite',
-      to: { module: '@warp-drive/core/store/-private', export: 'Nope' },
-      reason: 'private-target',
+      to: { module: '@warp-drive/ember/reactive', export: 'getPromiseState' },
     });
+    // a shim in 5.9
+    assert.deepEqual(decide('@warp-drive/core-types/request', 'RequestInfo'), {
+      action: 'rewrite',
+      to: { module: '@warp-drive/core/types/request', export: 'RequestInfo' },
+    });
+    assert.deepEqual(decide('@warp-drive/core-types/request', 'Nope'), { action: 'report', reason: 'untracked' });
+    // a value in 5.6 that is only a type in 5.9 does not stay without a report
+    assert.deepEqual(decide('@warp-drive/core', 'ConfiguredStore'), {
+      action: 'report',
+      reason: 'type-only',
+      to: { module: '@warp-drive/core', export: 'ConfiguredStore' },
+    });
+    assert.deepEqual(map.resolve('@warp-drive/core', 'ConfiguredStore', { typeOnly: true }), { action: 'keep' });
+    // a name that no release has, in a modern module: the project can be newer than the data
+    assert.deepEqual(decide('@warp-drive/core', 'Nope'), { action: 'keep' });
+    // no release has the module, and an import source is any text
+    for (const module of ['lodash', 'constructor', '__proto__', 'toString']) {
+      assert.deepEqual(decide(module, 'default'), { action: 'keep' });
+      assert.deepEqual(decide(module, '*'), { action: 'keep' });
+    }
   });
 
   test('no candidate and no decision: unresolved with the releases around its end, and residue for the judge', () => {
@@ -675,11 +712,7 @@ describe('buildMap', () => {
     });
     // the forward of a shim, for a name and for the namespace
     const compat = reporting('@warp-drive/legacy/compat', 'removed');
-    assert.deepEqual(compat.resolve('@ember-data/legacy-compat', 'Nope'), {
-      action: 'report',
-      reason: 'removed',
-      to: { module: '@warp-drive/legacy/compat', export: 'Nope' },
-    });
+    assert.deepEqual(compat.resolve('@ember-data/legacy-compat', 'Nope'), { action: 'report', reason: 'untracked' });
     assert.deepEqual(compat.resolve('@ember-data/legacy-compat', '*'), {
       action: 'report',
       reason: 'removed',
@@ -873,11 +906,11 @@ describe('buildMap', () => {
     );
   });
 
-  test('only a shim forwards names and namespaces; a relative forward is a home', () => {
+  test('only a shim forwards namespaces, and no forward carries a name that no release has; a relative forward is a home', () => {
     const map56 = fixtureMap('5.6', '5.9');
     assert.deepEqual(map56.resolve('@warp-drive/core-types/request', 'Unknown'), {
-      action: 'rewrite',
-      to: { module: '@warp-drive/core/types/request', export: 'Unknown' },
+      action: 'report',
+      reason: 'untracked',
     });
     assert.deepEqual(map56.resolve('@warp-drive/core-types/request', '*'), {
       action: 'rewrite',

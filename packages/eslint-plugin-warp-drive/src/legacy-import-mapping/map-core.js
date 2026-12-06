@@ -555,8 +555,18 @@ function tokensByDecl(dataset, surface) {
  * @param {Target} target
  */
 function exportOf(surface, target) {
-  const record = surface.modules[target.module];
+  const record = moduleOf(surface, target.module);
   return record && Object.hasOwn(record.exports, target.export) ? record.exports[target.export] : undefined;
+}
+
+/**
+ * The record of `module` in `surface`. An import source is any text, also `constructor` or
+ * `__proto__`, so the lookup reads own properties only.
+ * @param {Surface} surface
+ * @param {string} module
+ */
+function moduleOf(surface, module) {
+  return Object.hasOwn(surface.modules, module) ? surface.modules[module] : undefined;
 }
 
 /**
@@ -880,7 +890,7 @@ function createMap(dataset, { from, to }) {
    * @returns {string | null}
    */
   function shimTarget(module) {
-    const after = toSurface.modules[module];
+    const after = moduleOf(toSurface, module);
     return after && isShimForward(after.forward) ? /** @type {string} */ (after.forward) : null;
   }
 
@@ -889,8 +899,63 @@ function createMap(dataset, { from, to }) {
    * @param {string} module
    */
   function isIgnored(module) {
-    const record = fromSurface.modules[module];
+    const record = moduleOf(fromSurface, module);
     return Boolean(record) && ignoredPackages.has(record.package || packageOf(module));
+  }
+
+  /** @type {Map<string, ReturnType<typeof createMap>>} */
+  const laterMaps = new Map();
+  /**
+   * The decision for an import that `from` does not have: the module is new after `from`, or it
+   * did not export the name then. Such an import is code of a later release.
+   *
+   * When a modern module holds the export in `to`, the import is written for `to` already, as the
+   * fix of this rule writes it, and it stays. Else it is read as code of the first release after
+   * `from`, up to `to`, that has it, and the map from that release decides. So a project that
+   * leaves `from` at its default gets the answer of its own release for each legacy import that
+   * is newer than the default. A value import that first was a value and is only a type in `to`
+   * does not stay either: that map reports it.
+   *
+   * For a module that is new after `from`, the first release that has the module decides, also
+   * when the name came later or never: that map looks again from its own release, and it reports
+   * a name that no release has.
+   * @param {string} module
+   * @param {string} name  an export name, `default`, or `*` for the module as a whole
+   * @param {boolean} typeOnly
+   * @param {boolean} newModule  whether `from` lacks the module, not only the name
+   * @returns {Decision | null}  null when no release after `from`, up to `to`, has it
+   */
+  function decideLater(module, name, typeOnly, newModule) {
+    const exportIn = (/** @type {Surface} */ surface) =>
+      name === '*' ? moduleOf(surface, module) : exportOf(surface, { module, export: name });
+    /** @type {string | null} */
+    let reader = null;
+    /** @type {ExportRecord | null} */
+    let first = null;
+    for (let index = fromIndex + 1; index <= toIndex && !first; index++) {
+      const surface = surfaceAt(dataset, dataset.versions[index]);
+      const found = exportIn(surface);
+      if (!reader && (newModule ? moduleOf(surface, module) : found)) reader = dataset.versions[index];
+      if (found && name !== '*') first = /** @type {ExportRecord} */ (found);
+      else if (found) break;
+    }
+    if (!reader) return null;
+    const modern = moduleOf(toSurface, module) && !shimTarget(module) && !legacyPackageOf(module);
+    const now = exportIn(toSurface);
+    if (modern && now) {
+      const lostValue =
+        !typeOnly && first && first.kind === 'value' && /** @type {ExportRecord} */ (now).kind === 'type';
+      if (!lostValue) return KEEP;
+    }
+    // A name that no release has, in a modern module that is new after `from`: the project can be
+    // on a release that is newer than the data, so this is no finding.
+    if (modern && newModule && !first && name !== '*') return KEEP;
+    let later = laterMaps.get(reader);
+    if (!later) {
+      later = createMap(dataset, { from: reader, to });
+      laterMaps.set(reader, later);
+    }
+    return later.resolve(module, name, { typeOnly });
   }
 
   /**
@@ -903,16 +968,7 @@ function createMap(dataset, { from, to }) {
   function decideName(module, name, typeOnly) {
     const record = fromSurface.modules[module];
     const exported = Object.hasOwn(record.exports, name) ? record.exports[name] : undefined;
-    if (!exported) {
-      const forward = shimTarget(module);
-      if (!forward) {
-        // The module exports the name in `to`: the import is written for `to` already, as the
-        // fix of this rule writes it. It is no `from` code, so there is nothing to look up.
-        return exportOf(toSurface, { module, export: name }) ? KEEP : report('untracked');
-      }
-      const target = { module: forward, export: name };
-      return Object.hasOwn(reported, forward) ? reportModule(forward, target) : rewrite(target);
-    }
+    if (!exported) return decideLater(module, name, typeOnly, false) || report('untracked');
     const { candidates, entry } = resolveToken(module, name);
     if (!candidates.length) {
       // A decision says nothing continues the export. Without one, nobody has judged it: the
@@ -944,7 +1000,7 @@ function createMap(dataset, { from, to }) {
    * @returns {Decision}
    */
   function decideModule(module, typeOnly) {
-    const after = toSurface.modules[module];
+    const after = moduleOf(toSurface, module);
     const forward = shimTarget(module);
     if (forward) {
       const target = { module: forward, export: '*' };
@@ -991,7 +1047,8 @@ function createMap(dataset, { from, to }) {
     const key = `${typeOnly ? 'type' : 'value'}\0${module}\0${name}`;
     let decision = decisions.get(key);
     if (!decision) {
-      if (!Object.hasOwn(fromSurface.modules, module) || isIgnored(module)) decision = KEEP;
+      if (!Object.hasOwn(fromSurface.modules, module)) decision = decideLater(module, name, typeOnly, true) || KEEP;
+      else if (isIgnored(module)) decision = KEEP;
       else if (Object.hasOwn(reported, module)) decision = reportModule(module);
       else if (name === '*') decision = decideModule(module, typeOnly);
       else decision = decideName(module, name, typeOnly);
@@ -1045,7 +1102,7 @@ function createMap(dataset, { from, to }) {
    * @returns {string | null}
    */
   function legacyPackageOf(module) {
-    const record = toSurface.modules[module];
+    const record = moduleOf(toSurface, module);
     return record && isOldContract(record.package) && !ignoredPackages.has(record.package) ? record.package : null;
   }
 

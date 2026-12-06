@@ -111,14 +111,13 @@ const TABLE = [
     ['rewrite', 'unresolved'],
   ],
   ['4.12', '5.9', `import { Unknown } from '@ember-data/store';`, null, ['untracked']],
-  // a name the from release did not export follows the module's forward at `to`
-  [
-    '4.12',
-    '5.9',
-    `import { Unknown } from '@ember-data/store/-private';`,
-    `import { Unknown } from '@warp-drive/core/store/-private';`,
-    ['private-target'],
-  ],
+  // a name that no release from `from` to `to` exports is not moved, also when the module is a shim in `to`
+  ['4.12', '5.9', `import { Unknown } from '@ember-data/store/-private';`, null, ['untracked']],
+  ['4.12', '5.9', `import Unknown from '@ember-data/store/-private';`, null, ['untracked']],
+  // an import source is any text
+  ['4.12', '5.9', `import x from 'constructor';`, null, []],
+  ['4.12', '5.9', `import * as p from '__proto__';`, null, []],
+  ['4.12', '5.9', `import 'hasOwnProperty';`, null, []],
   // the judged choice is in a private module
   [
     '4.12',
@@ -349,14 +348,7 @@ const TABLE = [
     `import type { RequestInfo } from '@warp-drive/core/types/request';`,
     ['rewrite'],
   ],
-  // a name the from release did not export follows a shim, but not a home's relative export *
-  [
-    '5.6',
-    '5.9',
-    `import { Unknown } from '@warp-drive/core-types/request';`,
-    `import { Unknown } from '@warp-drive/core/types/request';`,
-    ['rewrite'],
-  ],
+  ['5.6', '5.9', `import { Unknown } from '@warp-drive/core-types/request';`, null, ['untracked']],
   ['5.6', '5.9', `import { Unknown } from '@warp-drive/core/types/request';`, null, ['untracked']],
   // the source token stays when only the tie break or the alphabet would move it
   ['5.9', '5.9', `import { getRequestState } from '@warp-drive/react';`, null, []],
@@ -640,7 +632,16 @@ describe('no-legacy-imports', () => {
 
     it('names the release an untracked name was looked up in', () => {
       const [message] = messagesFor(`import { Unknown } from '@ember-data/store';`);
-      assert.match(message.message, /^"@ember-data\/store" did not export "Unknown" in 4\.12\.8/);
+      assert.match(
+        message.message,
+        /^"@ember-data\/store" did not export "Unknown" in a release from 4\.12\.8 to 5\.9\.1, so there is no record/
+      );
+      const [same] = new Linter().verify(`import { Unknown } from '@ember-data/store';`, {
+        languageOptions: tsParser,
+        plugins: { 'warp-drive': { rules: { 'no-legacy-imports': rule } } },
+        rules: { 'warp-drive/no-legacy-imports': ['error', { from: '5.9', to: '5.9' }] },
+      });
+      assert.match(same.message, /^"@ember-data\/store" did not export "Unknown" in 5\.9\.1, so there is no record/);
     });
 
     it('names head by the plugin version', () => {
@@ -810,6 +811,97 @@ describe('no-legacy-imports with the data this plugin ships', () => {
     assert.strictEqual(unresolved.length, 30);
   });
 
+  it('reads a name that is newer than from as code of the first later release that has it', () => {
+    const outcome = (code) => {
+      const { messages, fixed } = run(code, OPTIONS);
+      return [messages.map((report) => report.messageId), fixed.output === code ? null : fixed.output];
+    };
+    // 5.5 has getPromiseState in this module, and 5.9 has it in the ember package
+    assert.deepStrictEqual(outcome(`import { getPromiseState } from '@ember-data/store/-private';`), [
+      [REWRITE],
+      `import { getPromiseState } from '@warp-drive/ember';`,
+    ]);
+    // 5.4 has LiveArray as a value, 5.9 only as a type under another name
+    assert.deepStrictEqual(outcome(`import { LiveArray } from '@ember-data/store/-private';`), [
+      [MESSAGE_IDS['type-only-target']],
+      null,
+    ]);
+    assert.deepStrictEqual(outcome(`import type { LiveArray } from '@ember-data/store/-private';`), [
+      [REWRITE],
+      `import type { LegacyLiveArray as LiveArray } from '@warp-drive/core/reactive';`,
+    ]);
+    // 5.4 to 5.7 export ARRAY_SIGNAL, 5.8 does not, and nobody judged it
+    const { messages } = run(`import { ARRAY_SIGNAL } from '@ember-data/store/-private';`, OPTIONS);
+    assert.deepStrictEqual(
+      messages.map((report) => report.messageId),
+      [MESSAGE_IDS.unresolved]
+    );
+    assert.match(messages[0].message, /5\.7\.0 exports it and 5\.8\.2 does not\./);
+  });
+
+  it('does not move a name that no release has, also when the module only re-exports another one', () => {
+    for (const code of [
+      `import { Bogus } from '@ember-data/store/-private';`,
+      `import Foo from '@ember-data/store/-private';`,
+      `import { Typo } from '@warp-drive/core-types/request';`,
+    ]) {
+      const { messages, fixed } = run(code, OPTIONS);
+      assert.deepStrictEqual(
+        messages.map((report) => report.messageId),
+        [MESSAGE_IDS.untracked],
+        code
+      );
+      assert.strictEqual(fixed.output, code);
+    }
+  });
+
+  it('moves an import of a legacy module that is newer than from', () => {
+    assert.strictEqual(
+      run(`import { pluralize, dasherize } from '@ember-data/request-utils/string';`, OPTIONS).fixed.output,
+      `import { pluralize, dasherize } from '@warp-drive/utilities/string';`
+    );
+    assert.strictEqual(
+      run(`import * as strings from '@ember-data/request-utils/string';`, OPTIONS).fixed.output,
+      `import * as strings from '@warp-drive/utilities/string';`
+    );
+    assert.strictEqual(
+      run(`import { findRecord } from '@ember-data/json-api/request';`, OPTIONS).fixed.output,
+      `import { findRecord } from '@warp-drive/utilities/json-api';`
+    );
+  });
+
+  it('keeps an import that the fix of the rule writes, in a module that is newer than from', () => {
+    for (const code of [
+      `import { Store } from '@warp-drive/core';`,
+      `import { getRequestState } from '@warp-drive/core/reactive';`,
+    ]) {
+      const { messages, fixed } = run(code, OPTIONS);
+      assert.deepStrictEqual(messages, [], code);
+      assert.strictEqual(fixed.output, code);
+    }
+  });
+
+  it('reports a judged export as unresolved for an older to that does not have the chosen declaration', () => {
+    // the decision names LegacyLiveArray of 5.9, and the data does not link it back to 5.4
+    const code = `import { IdentifierArray } from '@ember-data/store/-private';`;
+    const { messages, fixed } = run(code, { from: '4.12', to: '5.4' });
+    assert.deepStrictEqual(
+      messages.map((report) => report.messageId),
+      [MESSAGE_IDS.unresolved]
+    );
+    assert.match(
+      messages[0].message,
+      /has no known replacement in 5\.4\.1\. 5\.0\.1 exports it and 5\.4\.1 does not\./
+    );
+    assert.strictEqual(fixed.output, code);
+    // a decision that says removed applies to each to
+    const removed = run(`import { errorsArrayToHash } from '@ember-data/adapter/error';`, { from: '4.12', to: '5.4' });
+    assert.deepStrictEqual(
+      removed.messages.map((report) => report.messageId),
+      [MESSAGE_IDS.removed]
+    );
+  });
+
   it('names a Store module that the to release has in the ember-data/store hint', () => {
     const hintIn = (to) => run(`import Store from 'ember-data/store';`, { from: '4.12', to }).messages[0].message;
     for (const to of ['5.0', '5.4', '5.5']) {
@@ -956,13 +1048,11 @@ describe('no-legacy-imports in a project that lacks a legacy package', () => {
       plugins: { 'warp-drive': { rules: { 'no-legacy-imports': rule } } },
       rules: { 'warp-drive/no-legacy-imports': ['error', { from: '4.12', to: '5.9' }] },
     };
-    const previous = process.cwd();
-    process.chdir(cwd);
-    try {
-      return { messages: new Linter().verify(code, config), fixed: new Linter().verifyAndFix(code, config) };
-    } finally {
-      process.chdir(previous);
-    }
+    // the folder of the process is another one: an editor lints a project that it did not start in
+    return {
+      messages: new Linter({ cwd }).verify(code, config),
+      fixed: new Linter({ cwd }).verifyAndFix(code, config),
+    };
   }
 
   const swapped = project('swapped', { '@warp-drive/core': [], '@warp-drive/legacy': [] });
@@ -1075,6 +1165,76 @@ describe('no-legacy-imports in a project that lacks a legacy package', () => {
       lintIn(swapped, `import setup from '@ember-data/debug';`).messages.map((report) => report.messageId),
       [MESSAGE_IDS['not-installed']]
     );
+  });
+
+  /**
+   * A project as an install with a store of symlinks makes it: `node_modules/<name>` is a link
+   * into the store, and the dependencies of a package sit beside its real directory.
+   * @param {string} name
+   * @param {Record<string, { version: string, exports?: object, brings?: string[] }>} packages
+   * @param {string[]} direct  the packages that the project itself depends on
+   */
+  function linkedProject(name, packages, direct) {
+    const dir = path.join(root, name);
+    const realOf = (pkg) => path.join(dir, 'node_modules', '.store', pkg.replace('/', '+'), 'node_modules', pkg);
+    const link = (from, to) => {
+      fs.mkdirSync(path.dirname(to), { recursive: true });
+      fs.symlinkSync(from, to, 'dir');
+    };
+    for (const [pkg, { version, exports }] of Object.entries(packages)) {
+      fs.mkdirSync(realOf(pkg), { recursive: true });
+      fs.writeFileSync(path.join(realOf(pkg), 'package.json'), JSON.stringify({ name: pkg, version, exports }));
+    }
+    for (const [pkg, { brings = [] }] of Object.entries(packages)) {
+      for (const dependency of brings) {
+        link(realOf(dependency), path.join(realOf(pkg), '..', ...(pkg.includes('/') ? ['..'] : []), dependency));
+      }
+    }
+    for (const pkg of direct) link(realOf(pkg), path.join(dir, 'node_modules', pkg));
+    return dir;
+  }
+  // as ember-data 5.4 and later: no request for `ember-data/package.json` resolves
+  const EMBER_DATA_EXPORTS = { '.': './dist/index.js', './*': './dist/*.js' };
+
+  it('counts a package that ember-data brings as installed, in an install with a store of symlinks', () => {
+    const linked = linkedProject(
+      'linked',
+      {
+        '@warp-drive/core': { version: '5.9.1' },
+        '@ember-data/debug': { version: '5.9.1' },
+        'ember-data': { version: '5.9.1', exports: EMBER_DATA_EXPORTS, brings: ['@ember-data/debug'] },
+      },
+      ['@warp-drive/core', 'ember-data']
+    );
+    assert.strictEqual(mapping.isMissingPackage('@ember-data/debug', linked), false);
+    assert.strictEqual(mapping.isMissingPackage('@ember-data/model', linked), true);
+    assert.deepStrictEqual(lintIn(linked, `import setup from '@ember-data/debug';`).messages, []);
+  });
+
+  it('takes the default to from the @warp-drive/core that ember-data brings', () => {
+    const onlyEmberData = linkedProject(
+      'only-ember-data',
+      {
+        '@warp-drive/core': { version: '5.6.0' },
+        'ember-data': { version: '5.6.0', exports: EMBER_DATA_EXPORTS, brings: ['@warp-drive/core'] },
+      },
+      ['ember-data']
+    );
+    assert.strictEqual(mapping.loadMap({ cwd: onlyEmberData }).to, '5.6.0');
+  });
+
+  it('takes the default to from the folder ESLint runs in, not from the folder of the process', () => {
+    const older = project('older', {});
+    const at = path.join(older, 'node_modules', '@warp-drive', 'core');
+    fs.mkdirSync(at, { recursive: true });
+    fs.writeFileSync(path.join(at, 'package.json'), JSON.stringify({ name: '@warp-drive/core', version: '5.6.0' }));
+    const config = {
+      languageOptions: tsParser,
+      plugins: { 'warp-drive': { rules: { 'no-legacy-imports': rule } } },
+      rules: { 'warp-drive/no-legacy-imports': ['error', { from: '4.12' }] },
+    };
+    const [report] = new Linter({ cwd: older }).verify(`import Model from '@ember-data/model';`, config);
+    assert.match(report.message, /^Imports from "@ember-data\/model" moved in 5\.6\.0: /);
   });
 
   it('concludes nothing when the project has no @warp-drive/core to look at', () => {

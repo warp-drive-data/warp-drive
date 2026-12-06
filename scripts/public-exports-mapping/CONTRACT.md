@@ -427,26 +427,25 @@ Rank candidates, first rule that separates wins:
 
 When the source token itself is a candidate and rules 0 to 5 do not separate it from the
 winner, the source token wins: an import that is already at a home as good as any other is not
-rewritten (`@warp-drive/react`'s `getRequestState` stays on React, whatever `tieBreak` says).
+rewritten (with `from` and `to` 5.9.1, the type `PaginationState` stays in
+`@warp-drive/experiments/pagination`, although `tieBreak` prefers `@warp-drive/ember/experiments`).
 
 A decision in `decisions/<from>.json` is judged against the newest release. For an earlier `to`
 the reader follows the chosen declaration backward through `declarations` to that release and
-prefers the exact chosen token when it exists there; when the declaration does not exist at
-that `to`, the token reports `removed`.
+prefers the exact chosen token when it exists there. When the declaration does not exist at
+that `to`, the decision gives no candidate: stage 4 applies, and without it the token reports
+`unresolved`. Only a decision with a `null` choice reports `removed`.
 
 The decision for an import of `(module, name)` written against `from`:
 
-- module not in the `from` surface: `keep`;
+- module not in the `from` surface, or name not in the module: the import is code of a later
+  release, see "An import that `from` lacks" below;
 - module in `preferences.report`: `report` with that reason;
-- name not in the module: `report untracked`, unless the module's `forward` at `to` names a
-  module, then `rewrite` to `(forward, name)`,
-  or the module exports the name in `to` (`keep`: the import is written for `to` already, as the
-  fix writes it);
 - no candidate and a decision that says removed: `report removed` with `explanation` (the
   entry's `reason`), and with `removedIn` and `shim` when the entry has them;
 - no candidate and no decision: `report unresolved` with `lastIn`, the last release from `from`
   to `to` whose surface exports the declaration, and `goneIn`, the release after it;
-- winner (or the forward of a shim module) in a module `preferences.report` names: `report`
+- winner in a module `preferences.report` names: `report`
   with that module's reason and `to` set to the winner, so a fix never moves an import into a
   module that is itself reported and never moved;
 - a value import, the source export was a `value` at `from` and the winner is `kind` `type`:
@@ -460,6 +459,28 @@ The decision for an import of `(module, name)` written against `from`:
 A namespace or side-effect import (`*`) follows the module: a `preferences.report` entry wins,
 then a `forward` to another module rewrites, then a module whose exports all moved to one
 module rewrites there, then `keep` while the module exists at `to`, else `report removed`.
+
+An import that `from` lacks. The module is new after `from`, or the module did not export the
+name in `from`. The reader does not guess where such a name went:
+
+1. `to` exports the name from that module (for `*`: `to` has the module), the module is not a
+   shim in `to`, and its package is not `ember-data` or `@ember-data/*`: `keep`. The import is
+   written for `to` already, as the fix writes it. One case does not stay: a value import of a
+   name that was a `value` in the first release that has it and is `kind` `type` in `to`.
+2. Else the import is read as code of the first release after `from`, up to `to`, that has it.
+   The map from that release to `to` gives the decision, with each rule of this section. For a
+   module that is new after `from`, that release is the first one that has the module.
+3. No release after `from`, up to `to`, has it: `keep` when no release of that range has the
+   module (a third-party module), and when the module is new after `from` and step 1 holds for
+   it as a module (the project can be on a release that is newer than the data). Else
+   `report untracked`.
+
+So a project that leaves `from` at its default gets, for each legacy import that is newer than
+the default, the decision of the release that added it. A shim in `to` does not carry a name
+that no release exports: `(forward, name)` is never written without a token of the `to` surface.
+
+A module name is any text of an import, also `constructor` or `__proto__`: each lookup of a
+module or a name reads own properties only.
 
 ## Reader (area D)
 

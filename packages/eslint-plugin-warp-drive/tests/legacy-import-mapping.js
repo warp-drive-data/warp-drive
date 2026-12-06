@@ -376,11 +376,24 @@ describe('legacy-import-mapping', () => {
     });
 
     it('never rewrites an import that follows the forward of a shim into one', () => {
+      // In the shipped data `adapterFor` is newer than 4.12: the first release that has it decides.
+      const shipped = tempDir('mapping-shipped-reported-');
+      fs.cpSync(path.join(__dirname, '../src/legacy-import-mapping'), shipped, { recursive: true });
+      const file = path.join(shipped, 'preferences.json');
+      const preferences = JSON.parse(fs.readFileSync(file, 'utf8'));
+      preferences.report['@warp-drive/legacy/compat'] = 'side-effect';
+      fs.writeFileSync(file, JSON.stringify(preferences));
+      const named = loadMap({ dataDir: shipped, from: '4.12', to: '5.9' }).resolve(
+        '@ember-data/legacy-compat',
+        'adapterFor'
+      );
+      assert.strictEqual(named.action, 'report');
+      assert.strictEqual(named.reason, 'side-effect');
+      assert.deepStrictEqual(named.to, { module: '@warp-drive/legacy/compat', export: 'adapterFor' });
+      // a name that no release has is not sent anywhere
       assert.deepStrictEqual(map.resolve('@ember-data/legacy-compat', 'Nope'), {
         action: 'report',
-        reason: 'side-effect',
-        to: { module: '@warp-drive/legacy/compat', export: 'Nope' },
-        links: [{ title: '4.x to 5.x migration guide', url: 'https://warp-drive.io/upgrading/v5/' }],
+        reason: 'untracked',
       });
       const namespace = map.resolve('@ember-data/legacy-compat', '*');
       assert.strictEqual(namespace.action, 'report');
@@ -458,6 +471,37 @@ describe('legacy-import-mapping', () => {
   });
 
   describe('the data this plugin ships', () => {
+    it('links only guide pages and headings that this repository has', () => {
+      // A message of the rule ships with the plugin. A link to a page that is not in the tree of
+      // the same commit is a dead link for each user of that release.
+      const repo = path.join(__dirname, '../../..');
+      const messages = JSON.parse(fs.readFileSync(path.join(SHIPPED, 'messages.json'), 'utf8'));
+      const slug = (heading) =>
+        heading
+          .toLowerCase()
+          .replace(/[^a-z0-9 -]/g, '')
+          .trim()
+          .replace(/[\s-]+/g, '-');
+      const checked = [];
+      for (const [id, link] of Object.entries(messages.links)) {
+        const url = new URL(link.url);
+        if (url.hostname !== 'warp-drive.io' || url.pathname.startsWith('/api/')) continue;
+        const page = url.pathname.replace(/^\/|\/$/g, '');
+        const file = [`${page}.md`, `${page}/index.md`].map((f) => path.join(repo, f)).find((f) => fs.existsSync(f));
+        assert.ok(file, `${id}: ${link.url} names no page of this repository`);
+        if (url.hash) {
+          const headings = fs
+            .readFileSync(file, 'utf8')
+            .split('\n')
+            .filter((line) => /^#{1,6} /.test(line))
+            .map((line) => slug(line.replace(/^#+ /, '')));
+          assert.ok(headings.includes(url.hash.slice(1)), `${id}: ${link.url} names no heading of ${page}`);
+        }
+        checked.push(id);
+      }
+      assert.deepStrictEqual(checked.sort(), ['configure-the-store', 'upgrade-guide']);
+    });
+
     const shipped = fs.existsSync(path.join(SHIPPED, 'releases.json'));
     (shipped ? it : it.skip)('applies a judged removal of a 4.12.8 decision in a 5.5 app', () => {
       const decision = loadMap({ from: '5.5', to: '5.9' }).resolve('@ember-data/store/-private', 'peekCache');
