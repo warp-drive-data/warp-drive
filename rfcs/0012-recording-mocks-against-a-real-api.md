@@ -86,13 +86,16 @@ moved those questions here, so that programs can ship without them.
   answer before holodeck uses it. It runs in no other situation.
 - **Guarded request**. A request that matches a route whose handler has a `response` schema. A
   handler with named protocols guards its requests only if each protocol has one.
-- **Mutation**. A `POST`, `PUT`, `PATCH`, or `DELETE` request. A `POST` with the header
-  `X-HTTP-Method-Override: QUERY` or `Http-Method-Override: QUERY` is not a mutation, because
-  WarpDrive teaches that form for a query with a long body. A request with another value in one
-  of these headers is a mutation, whatever its method.
+- **Method override header**. A header that an upstream can read the method from:
+  `X-HTTP-Method-Override`, `Http-Method-Override`, `X-HTTP-Method`, or `X-Method-Override`.
+- **Mutation**. A `POST`, `PUT`, `PATCH`, or `DELETE` request. A `POST` whose method override
+  headers each hold `QUERY` is not a mutation, because WarpDrive teaches that form for a query with
+  a long body. A request with another value in one of these headers is a mutation, whatever its
+  method. The upstream decides which header it reads, so each header counts.
 - **Request text**. The body of a request, as the test sent it.
-- **Relay credential**. The value of a header in the launch options, and the token of a value in
-  the form `<scheme> <token>`.
+- **Relay credential**. The value of a header in the launch options, the token of a value in the
+  form `<scheme> <token>`, and the value of each parameter of a value in the form
+  `<scheme> name="value", ...`. Holodeck removes the white space around a header value first.
 - **Capture**. The file that a dynamic relay writes: a seed and a list of behaviors.
 
 ### Where things execute
@@ -255,15 +258,26 @@ When a protocol runs:
 | Each request, in replay mode | Never | Never | Never |
 
 When a schema returns issues, the request of the application rejects with an error, and holodeck
-records nothing. The error prints the path and the message of each issue, and no other part of
-it. A bad request does not reach the upstream, and a bad response does not reach a fixture. A
-selector that returns an unknown name fails the request in the same way. An empty body is `null`
-for a schema. Validation can be asynchronous.
+records nothing. The error prints the path and the message of each issue, and no other part of it.
+A bad request does not reach the upstream, and a bad response does not reach a fixture.
+
+Some libraries put the received value in the message, also a part of it or the value after a
+transform such as a trim. Holodeck therefore replaces the value at the path of the issue, and each
+quoted part of it, with `<value>`. The value can be inside a JSON string that the schema parses, so
+the nearest string on the path counts as well. A path key that is not a plain name, such as the key
+of a record, is data, and the path prints `<key>` in its place.
+
+A selector that returns a name that is not one of its protocols fails the request in the same way,
+`undefined` included. An empty body, or one of white space only, is `null` for a schema.
+Validation can be asynchronous. `sanitize` returns a JSON object or `null`. For another value, the
+request fails with a message that names the route.
 
 Three rules follow from measurements in the proof of concept:
 
 - **The output value of a `response` schema replaces a relayed body.** A schema that lists the
-  allowed members then removes each other member. A transform in the schema sanitizes. See
+  allowed members then removes each other member. A transform in the schema sanitizes. The library
+  decides what the output holds: an ArkType `type` keeps a member that it does not list, unless
+  the schema says `"+": "delete"`. See
   [Decision 1](#decision-1-the-output-value-of-a-response-schema).
 - **The output value does not replace a body that a route handler built.** The schema only checks
   that body. This is the rule of the vision: a transform is active only for a response of the real
@@ -298,9 +312,12 @@ await holodeck.launchProgram({
 | `allowMutations` | `true` lets the server forward a mutation, for each test of the launch. The default is `false`. |
 | `origins` | More page origins that can use the relay. See the server rules. |
 
-The options cross to the server worker as data, so no option is a function. `launchProgram`
-rejects each other key of `relay` before the worker starts, and it rejects a header value that is
-not a string. The launch banner prints the header names and `[redacted]` in place of each value.
+The options cross to the server worker as data, so no option is a function. `launchProgram` rejects
+each other key of `relay` before the worker starts. It rejects a header value that is not a string
+or not a valid HTTP header value, such as a value with a line break inside it. No launch message
+prints the value of `target`, of a header, or of `origins`, or a part of one, because a developer
+can put a credential in each of them. The launch banner prints the header names and `[redacted]` in
+place of each value.
 
 ```ts
 export interface RelayOptions {
@@ -327,35 +344,49 @@ In record mode, the relay does these steps for each request that no mock owns:
    goes to the upstream. See [Decision 2](#decision-2-a-request-with-no-guard).
 4. It sends `{ method, url, headers, body }` to `/__relay`, where `url` is the path and the
    query, and `body` is the request text or `null`. The server answers with
-   `{ status, statusText, headers, body }`, where `headers` holds `Content-Type` only.
+   `{ status, statusText, headers, body }`. `statusText` is the standard text of the status, and
+   `headers` holds the media type of `Content-Type` only.
 5. It validates and sanitizes the answer, and sends the fixture to the record endpoint.
 
 #### Server rules
 
-The server applies these rules. No option turns a rule off. Two options widen a rule:
-`allowMutations` and `origins`.
+The server applies these rules. No option turns a rule off. `allowMutations` widens a rule, and
+`origins` narrows one.
 
 - **One upstream.** The server resolves the URL against `target` and forwards only if the origin is
-  the same. It follows a redirect only inside the target, only for `GET` and `HEAD`, and at most 5
-  times. The configured headers do not go to another origin.
-- **Local pages.** The server answers `/__relay` and `/__generate` only for a local page. A page
-  is local when its host is `localhost`, a loopback address, or the `hostname` launch option of
-  holodeck. `relay.origins` adds origins. See
+  the same. It follows a redirect only inside the target, only for `GET` and `HEAD`, only to a URL
+  with no user info, and at most 5 times. The configured headers do not go to another origin.
+- **Local pages.** On a server with a relay, the server answers `/__relay`, `/__generate`, and
+  the record endpoint only for a local page. A page is local when its host is `localhost`,
+  `127.0.0.1`, `[::1]`, a name that ends in `.localhost`, or the `hostname` launch option of
+  holodeck. With `relay.origins`, the list is the whole rule: a page of another local server, such
+  as the dev server of another project, is refused. A request with no `Origin` header passes. See
   [Decision 8](#decision-8-which-page-can-use-the-relay).
 - **Mutations.** The server refuses a mutation, unless `allowMutations` is `true`. It forwards
   `GET`, `HEAD`, `QUERY`, and the four mutation methods, and no other method.
-- **Request headers.** The server does not forward `Cookie`, `Origin`, `Referer`, `Host`, or a
-  hop-by-hop header. A configured header replaces a header of the same name from the test.
-- **Response headers.** The answer keeps `Content-Type`. The server drops each other upstream
-  header, so a `Set-Cookie` header or a rate-limit header reaches neither the browser nor a fixture.
+- **Request headers.** The server does not forward `Cookie`, `Origin`, `Referer`, `Host`, a
+  hop-by-hop header, a header that `Connection` names, `Proxy-Connection`, `Forwarded`, or an
+  `X-Forwarded-*` header. A configured header replaces a header of the same name from the test.
+- **Response headers.** The answer keeps the media type of `Content-Type`, with no parameter. The
+  server drops each other upstream header, so a `Set-Cookie` header or a rate-limit header reaches
+  neither the browser nor a fixture. The answer and the fixture hold the standard text of the
+  status, and not the reason phrase of the upstream: that phrase is free text that no protocol sees.
 - **JSON only.** The server refuses a body whose `Content-Type` is not a JSON type. An empty body
   passes. Holodeck stores JSON bodies only.
 - **Rejected credentials.** When `headers` is not empty and the upstream answers 401, the server
   refuses the answer. A recorded 401 would replace a good fixture with a refusal.
 - **No credential in a file.** While a relay is configured, the server refuses a fixture or a
-  capture whose text contains a relay credential of 8 or more characters. The match is literal. It
-  does not find an encoded form.
-- **CORS.** The server accepts the two method override headers from the browser.
+  capture whose text contains a relay credential of 8 or more characters, in each field of
+  `meta.json` and in the body. The match is literal, and it also finds the form that JSON escapes.
+  It does not find another encoded form.
+- **No upstream text in a message.** A refusal names the request, the status, and the media type. It
+  does not print a `Content-Type` parameter, a `Location`, or the error text of `fetch`, because
+  each one can hold data of the upstream. Each refusal of a relay route also replaces a relay
+  credential in its text with `[redacted]`. The browser prints the path of a refused fixture without
+  its query.
+- **Capture files are data.** `/__generate` writes JSON only. Each behavior entry needs a method
+  of a program, a string `route`, and an array `each`.
+- **CORS.** The server accepts the method override headers from the browser.
 
 A refusal is a JSON:API error document, `{ errors: [{ status, code, title, detail }] }`, with one
 of these codes. An upstream answer is always inside a `200` response, so an upstream status and a
@@ -364,15 +395,17 @@ refusal do not look the same.
 | Code | Status | Cause |
 | --- | --- | --- |
 | `RELAY_NOT_CONFIGURED` | 400 | The server has no `relay` |
-| `RELAY_ORIGIN_REFUSED` | 403 | The page is not local and not in `relay.origins` |
+| `RELAY_BAD_REQUEST` | 400 | A method that the relay does not forward, or a request with no `url` |
+| `RELAY_ORIGIN_REFUSED` | 403 | The page is not local, or not in `relay.origins` when it is set |
 | `RELAY_TARGET_REFUSED` | 400 | The URL has another origin than `target` |
 | `RELAY_MUTATION_REFUSED` | 405 | A mutation, and `allowMutations` is not `true` |
-| `RELAY_REDIRECT_REFUSED` | 502 | A redirect that the server does not follow |
+| `RELAY_REDIRECT_REFUSED` | 502 | A redirect that the server does not follow, or a `Location` that is not a URL or that has user info |
 | `RELAY_BODY_NOT_JSON` | 502 | The upstream body is not JSON |
 | `RELAY_UPSTREAM_UNAUTHORIZED` | 502 | The upstream answered 401 to the configured headers |
 | `RELAY_UPSTREAM_UNREACHABLE` | 502 | No answer from the upstream |
 | `RELAY_SECRET_IN_FIXTURE` | 422 | A fixture or a capture contains a relay credential |
-| `RELAY_BAD_CAPTURE` | 400 | A capture name with a character that `CaptureOptions.name` does not allow |
+| `RELAY_BAD_CAPTURE` | 400 | A capture name that `CaptureOptions.name` does not allow, or a capture of a wrong shape |
+| `RELAY_CAPTURE_OWNED` | 409 | A capture name that another test of this server run already wrote |
 
 Each refusal fails the request of the application with the message of the server, and holodeck
 records nothing. The exception is `RELAY_NOT_CONFIGURED`: the relay test then reads its committed
@@ -388,7 +421,10 @@ difference, and confirm with `CI=1 pnpm test`.
 
 ```ts
 export interface CaptureOptions {
-  /** The file name of the capture: lower-case letters, digits, and hyphens. */
+  /**
+   * The file name of the capture: 1 to 100 lower-case letters, digits, and hyphens. The first
+   * character is a letter or a digit.
+   */
   name: string;
   /** Returns a new store with the schemas of the application. */
   store: () => Store;
@@ -396,24 +432,32 @@ export interface CaptureOptions {
 ```
 
 With `capture`, the relay is a program whose store the upstream fills. The store starts empty.
-One test owns a capture name. For each request, the relay first gets the validated and sanitized
-answer of the upstream, as a static relay does. Then:
+One test owns a capture name. The server keeps the owner of each name while it runs, and it refuses
+a second test that writes the same name, also from another page of a split run. For each request,
+the relay first gets the validated and sanitized answer of the upstream, as a static relay does.
+The resources of an answer are the `data` and the `included` members of a JSON:API document.
+Then:
 
-- **Before the first mutation**, the resources of the answer go into the capture store. They are
-  the `data` and the `included` members of a JSON:API document.
-- **From the first mutation on**, the store at that moment is the seed. Each answer becomes
-  behaviors for its request. The `patch` holds each resource of the answer that is new, and the
-  changed members of each resource that the store has. The `id` holds the id of each new resource.
+- **Before the first mutation**, each resource that the store does not have goes into the capture
+  store, as the test first read it. The seed holds it in that form. A later read that changes a
+  stored resource gets a `patch` with the changed members, so a program from the capture answers
+  each read with the state of its moment.
+- **From the first mutation on**, the seed is closed. Each answer becomes behaviors for its
+  request. For a mutation, the `patch` holds each resource of the answer with each of its members,
+  and the `id` holds the id of each new resource, for each type. For a read, the `patch` holds
+  each resource that is new, and the changed members of each resource that the store has. A read
+  gets no `id`.
 - **An upstream answer with status 400 or more** becomes an `error` behavior for its request, with
   the status and the sanitized body. A refusal of the server is not an answer: it fails the
   request.
 
-With no mutation, the seed is each resource that the test read.
+With no mutation, the seed is each resource that the test read, as the test first read it.
 
 The capture store holds what the schemas of the application have, as each program store does. An
 upstream resource with an attribute or a relationship that the schema does not have fails the
 request, and the message names the member. The fix is in the safety protocol: remove the member in
-the `response` schema or in `sanitize`. See
+the `response` schema or in `sanitize`. The `meta` and the `links` of a resource are free objects
+in RFC A, so only the safety protocol guards them. See
 [Decision 10](#decision-10-a-member-that-the-capture-store-has-no-schema-for).
 
 Then the route handler builds the response from the capture store, as for a program. Its
@@ -431,21 +475,30 @@ export interface Behavior {
   // RFC A: requestDelay, responseDelay, error, after
 
   /** The ids that `ctx.mintId` returns for this request, in the order of its calls. */
-  id?: string | string[];
+  id?: string | string[] | Record<string, string | string[]>;
   /** What the upstream answered for this request, as resources. */
   patch?: Seed;
 }
 ```
 
-- `id`. `ctx.mintId(type)` returns the scripted ids first, then its usual next id.
-- `patch`. For this request the patch wins over the route handler. Holodeck writes the patch to the
-  program store after each `ctx.push` of the handler, and when the handler returns.
+- `id`. `ctx.mintId(type)` returns the scripted ids first, then its usual next id. One id or a
+  list applies to each type. A record gives the ids of each type, such as
+  `{ user: '3', pet: ['7', '8'] }`. A capture writes the record, so a handler that mints the id of
+  another type first still gets the ids of the upstream.
+- `patch`. For this request the patch wins over the route handler. For a read, holodeck writes the
+  patch to the program store before the handler runs. For a mutation, it writes the patch after each
+  `ctx.push` of the handler, and when the handler returns. A captured mutation has each member of
+  the answer in its patch, so a member that the handler writes and the upstream keeps gets the value
+  of the upstream.
 - A patch is a write of RFC A, as `ctx.push` is. It changes only the members that it names, and a
   member that the schema does not have fails the request.
-- An `id` that is not a string or a list of strings, and a `patch` that is not an array of resource
-  objects, each throw when the program boots.
+- An `id` that is not a string, a list of strings, or a record of them, and a `patch` that is not
+  an array of resource objects, each throw when the program boots.
 
-A route handler needs no change to work with them. See
+A route handler needs no change to work with them, if it answers a mutation from the store after
+its `ctx.push`, as RFC A teaches. A handler that answers a mutation with no write returns what the
+store held before the patch. A dynamic relay fails a request whose handler has no `request`
+function before it sends the request to the upstream. See
 [Decision 7](#decision-7-the-id-and-patch-behaviors).
 
 After each request, the relay sends `{ name, capture }` to a new server route, `/__generate`. The
@@ -553,7 +606,7 @@ pass `allowUnguarded: true` to startRelay.
 
 Holodeck: the response to GET /api/users (status 200) failed its safety protocol and was not
 recorded.
-  data.type: Invalid key: Expected "type" but received undefined
+  data.0.type: Invalid key: Expected "type" but received undefined
 
 Holodeck: The relay refused PATCH /api/users/2 because it is a mutation. Launch the server with
 `relay.allowMutations: true` to record mutations against the upstream.
@@ -631,7 +684,10 @@ is not a candidate for merge.
   header except `Content-Type`, no credential, and no unsanitized value. A control test proves that
   the scan can fail.
 - Valibot, Zod, and ArkType pass the same tests through the copied interface, at run time and at
-  type level.
+  type level. The ArkType schemas of these tests say `"+": "delete"`.
+- An adversarial review by five agents, one of them on the threat model only, attacked the text
+  and the branch. A second round attacked the fixes. Each finding that a run proved has a test in
+  `tests/holodeck-relay/tests/adversarial.test.mjs` or in a `review-*.test.mjs` file of that folder.
 - Two test applications run the relay in Chrome, in record mode and in replay mode.
 - `tests/holodeck-relay/EVIDENCE.md` holds the measurements that [Alternatives](#alternatives)
   cites. `pnpm evidence` writes it.
@@ -672,11 +728,16 @@ skill that covers three tasks: guard a route, relay a test, and review the fixtu
   `/__relay` or the record endpoint directly goes around the protocol.
 - A schema library decides what its output value holds. ArkType keeps unlisted members unless the
   schema says `"+": "delete"`. The guide must say this.
-- A schema library can put a received value in the message of an issue. The message goes to the
-  test output, and not to a fixture.
-- The mutation gate reads the method and the override headers. A `GET` that changes data passes
-  it. A `POST` with the `QUERY` override header passes it, also when the upstream ignores the
-  header.
+- A schema library can put a received value in the message of an issue. Holodeck removes the value
+  at the path of the issue. A message that quotes another part of the body keeps it. The message
+  goes to the test output, and not to a fixture.
+- The mutation gate reads the method and the four method override headers. A `GET` that changes
+  data passes it. A `POST` with the `QUERY` override header passes it, also when the upstream
+  ignores the header. An upstream that reads the method from a header with another name, or from
+  the body, gets a mutation that the gate did not see.
+- Without `relay.origins`, each local page can use the relay, also a page of the dev server of
+  another project. The default keeps a new setup simple. The guide tells a team to set
+  `relay.origins` to the origin of its test page.
 - The holodeck server listens on `localhost` by default. A launch with another `hostname` lets
   each process on that network use the relay, because a request with no `Origin` header passes.
 - A sanitizer can change a value that a test or a relationship depends on. Nothing checks this.
@@ -780,11 +841,23 @@ With option A, the launch option decides who records from the real API.
 The route handlers of this experiment are those of a hand-written program. Each cell shows if the
 response of the handler is the same as the sanitized answer of the upstream.
 
-| Holodeck writes the patch | A create. The upstream adds `email` | An update. The upstream trims `firstName` | A create. The handler answers 409 for an id that exists |
+| Holodeck writes the patch | A create. The upstream adds `email` | An update. The upstream trims `firstName` | An update. The handler writes `email`, and the upstream keeps it | A create. The handler answers 409 for an id that exists | A read after a mutation, of a user that the test did not read before |
+| --- | --- | --- | --- | --- | --- |
+| A. For a read, before the handler. For a mutation, after each `ctx.push` and when the handler returns | Yes | Yes | Yes | Yes | Yes |
+| B. After each `ctx.push` of the handler, and when it returns | Yes | Yes | Yes | Yes | No |
+| C. Before the handler runs | Yes | No | No | No | Yes |
+| D. After the handler returns | No | No | No | No | No |
+
+The adversarial review found the read case. A read does not write, so with option B its handler
+reads the store before the patch arrives, and records a 404 for a user that the upstream has.
+
+The review also found the case of a member that the upstream keeps. The patch must then hold that
+member, although it did not change. The capture uses the timing of option A in both rows.
+
+| The patch of a mutation holds | A create. The upstream adds `email` | An update. The upstream trims `firstName` | An update. The handler writes `email`, and the upstream keeps it |
 | --- | --- | --- | --- |
-| A. After each `ctx.push` of the handler, and when it returns | Yes | Yes | Yes |
-| B. Before the handler runs | Yes | No | No |
-| C. After the handler returns | No | No | No |
+| A. Each member of the answer | Yes | Yes | Yes |
+| B. Each member that differs from the store before the handler runs | Yes | Yes | No |
 
 The vision lets the handler call `commitDesiredPatch()`. RFC A removed that member, so that a
 shared handler needs no line for a generated program. Option A gives the same result with no call.
@@ -793,7 +866,7 @@ A test reads user 1, then creates two users in one request. The upstream gives t
 
 | The capture takes | `id` behavior | Ids in the recorded response |
 | --- | --- | --- |
-| A. The id of each new resource | `["3","4"]` | 3, 4 |
+| A. The id of each new resource, for each type | `{"user":["3","4"]}` | 3, 4 |
 | B. An id only for one new resource, as in the vision | None | None: `mintId` gives 2 and 3, and the response fails its protocol |
 
 #### Decision 8. Which page can use the relay
@@ -806,6 +879,10 @@ browser of the developer while the server runs, sends `POST /__relay` for `GET /
 | --- | --- | --- | --- | --- |
 | A. The relay answers a local page only | 403 | 0 | No | 200 |
 | B. The relay answers each page, as the mock routes do | 200 | 1 | Yes | 200 |
+
+With `relay.origins`, the list is the whole rule. A page of `https://localhost:3999`, such as the
+dev server of another project, then gets 403, and the upstream receives 0 requests. Without the
+option, that page gets 200 and the real email, because it is local.
 
 The server reads the `Origin` header, which a browser sends with each `POST`. The server answers
 a request with no `Origin`. Such a request comes from a process that can reach the server, and
@@ -841,8 +918,10 @@ ArkType `type`, which keeps each member that it does not list.
 | A. The request fails and names the member | Fails | Yes | No |
 | B. The relay drops the member | Passes | No | No |
 
-Neither option puts the member in a file. Only option A tells the author that the protocol lets the
-member through. Decision 1 shows that the same protocol puts it in the fixture of a static relay.
+Neither option puts the attribute in a file. Only option A tells the author that the protocol lets
+the attribute through. Decision 1 shows that the same protocol puts it in the fixture of a static
+relay. The check covers attributes and relationships, and not the `meta` and the `links` of a
+resource.
 
 ### The mutation rule as a function
 
