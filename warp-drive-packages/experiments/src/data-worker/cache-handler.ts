@@ -139,7 +139,8 @@ function updateCacheForSuccess<T>(
     const record = request.data?.record || request.records?.[0];
     if (record) {
       // @ts-expect-error while this is valid, we should update the CacheHandler for transactional saves
-      response = store.cache.didCommit(record, document);
+      store.cache.didCommit(record, document);
+      return document.content;
 
       // a mutation combined with a 204 has no cache impact when no known records were involved
       // a createRecord with a 201 with an empty response and no known records should similarly
