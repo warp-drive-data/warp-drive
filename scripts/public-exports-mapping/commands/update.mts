@@ -38,21 +38,25 @@ export async function run(
 /**
  * The files in `diffs/` and `decisions/` that `releases.json` does not produce. The diffs are the
  * pairs of consecutive releases, then the newest release and head; decisions are for a release
- * before the newest. A `*-head.json` diff is left to `pruneHeadDiffs`. These files are reported
- * and never removed, because nothing tells a mistyped command from a hand-made file.
+ * before the newest. The head diff of a listed release before the newest is left to
+ * `pruneHeadDiffs`. These files are reported and never removed, because nothing tells a mistyped
+ * command from a hand-made file.
  * @param listed  the releases, oldest first
  */
 export function strayProductFiles(listed: string[], { dataRoot }: { dataRoot: string }): string[] {
   const order = [...listed, 'head'];
   const produced = {
-    diffs: new Set(order.slice(1).map((b, i) => `${order[i]}-${b}.json`)),
+    diffs: new Set([
+      ...order.slice(1).map((b, i) => `${order[i]}-${b}.json`),
+      ...listed.map((version) => `${version}-head.json`),
+    ]),
     decisions: new Set(listed.slice(0, -1).map((version) => `${version}.json`)),
   };
   return Object.entries(produced).flatMap(([folder, files]) => {
     const dir = path.join(dataRoot, folder);
     if (!existsSync(dir)) return [];
     return readdirSync(dir)
-      .filter((file) => !files.has(file) && !(folder === 'diffs' && file.endsWith('-head.json')))
+      .filter((file) => !files.has(file))
       .sort()
       .map((file) => `${folder}/${file}`);
   });
@@ -74,14 +78,21 @@ export function steps(newest: string): [string, string[]][] {
 }
 
 /**
- * Removes `diffs/<v>-head.json` for every `v` but the newest release: head follows the newest
- * release only. In check mode it prints what it would remove and returns 1.
+ * Removes `diffs/<v>-head.json` for every release `v` that `releases.json` lists before the newest:
+ * an earlier run wrote it, and head follows the newest release only. A head diff of a version that
+ * `releases.json` does not list stays, and `strayProductFiles` reports it. In check mode it prints
+ * what it would remove and returns 1.
  */
 export function pruneHeadDiffs(newest: string, { dataRoot, check }: { dataRoot: string; check: boolean }) {
   const dir = path.join(dataRoot, 'diffs');
   if (!existsSync(dir)) return 0;
+  const older = new Set(
+    releases(dataRoot)
+      .releases.filter((version) => version !== newest)
+      .map((version) => `${version}-head.json`)
+  );
   const stale = readdirSync(dir)
-    .filter((file) => file.endsWith('-head.json') && file !== `${newest}-head.json`)
+    .filter((file) => older.has(file))
     .sort();
   for (const file of stale) {
     if (!check) rmSync(path.join(dir, file));

@@ -473,7 +473,9 @@ function deprecationReader(comments: { type: string; value: string; start: numbe
  */
 export function blankTemplateTags(source: string): string {
   const out = source.split('');
-  const stack: ('{' | '(' | '[' | '${')[] = [];
+  /** the open brackets; `control` is the `(` of `if`, `while`, `for` or `with` */
+  const stack: ('block' | 'object' | 'paren' | 'control' | 'bracket' | 'template')[] = [];
+  /** the last character of code, `w` after a word; a closing bracket is `)` or `;`, see below */
   let lastSignificant = '';
   let lastWord = '';
   let i = 0;
@@ -511,7 +513,32 @@ export function blankTemplateTags(source: string): string {
     'new',
     'delete',
     'throw',
+    'instanceof',
   ]);
+  /** words that a statement follows */
+  const STATEMENT_WORDS = new Set(['else', 'do']);
+  const CONTROL_WORDS = new Set(['if', 'while', 'for', 'with']);
+
+  /**
+   * The last token ends an operand, so a `/` after it divides: a name that is not a keyword, a
+   * number, a string, a template literal, a regular expression, a postfix `!`, `++` or `--`, and
+   * a closing bracket that is not the end of a block or of `if (...)`. Anywhere else a `/` starts
+   * a regular expression, `>` included: it closes `=>` or a `<T>` type assertion far more often
+   * than the type arguments of `as Foo<T> / 2`.
+   */
+  const endsOperand = () =>
+    lastSignificant === 'w'
+      ? !EXPRESSION_WORDS.has(lastWord) && !STATEMENT_WORDS.has(lastWord)
+      : /^[)"'`\d]$/.test(lastSignificant);
+
+  /**
+   * A `{` where an expression is expected opens an object literal, whose `}` ends an operand;
+   * anywhere else it opens a block, whose `}` starts a statement. A `:` counts as an expression
+   * slot, so `case 1: {` reads as an object; a `/` right after that block is rare.
+   */
+  const objectExpected = () =>
+    (EXPRESSION_BEFORE.has(lastSignificant) && lastSignificant !== '>') ||
+    (lastSignificant === 'w' && EXPRESSION_WORDS.has(lastWord));
 
   const skipString = (from: number) => {
     const quote = source[from];
@@ -558,18 +585,18 @@ export function blankTemplateTags(source: string): string {
       lastWord = '';
       continue;
     }
-    // a slash where an operand is expected starts a regular expression, else it divides
-    const operandExpected =
-      lastSignificant === '' ||
-      lastSignificant === ';' ||
-      lastSignificant === '{' ||
-      lastSignificant === '}' ||
-      EXPRESSION_BEFORE.has(lastSignificant) ||
-      EXPRESSION_WORDS.has(lastWord);
-    if (ch === '/' && operandExpected) {
+    if (ch === '/' && !endsOperand()) {
       i = skipRegExp(i);
       // a regular expression is an operand, as a closing parenthesis ends one
       lastSignificant = ')';
+      lastWord = '';
+      continue;
+    }
+    // after an operand, `!` is TypeScript's non-null assertion and `++` or `--` is postfix
+    if (ch === '!' || ((ch === '+' || ch === '-') && next === ch)) {
+      const postfix = endsOperand();
+      i += ch === '!' ? 1 : 2;
+      lastSignificant = postfix ? ')' : ch;
       lastWord = '';
       continue;
     }
@@ -582,7 +609,7 @@ export function blankTemplateTags(source: string): string {
         else j++;
       }
       if (source[j] === '$') {
-        stack.push('${');
+        stack.push('template');
         i = j + 2;
         lastSignificant = '{';
         lastWord = '';
@@ -593,7 +620,7 @@ export function blankTemplateTags(source: string): string {
       }
       continue;
     }
-    if (ch === '}' && stack[stack.length - 1] === '${') {
+    if (ch === '}' && stack[stack.length - 1] === 'template') {
       // back into the template literal
       stack.pop();
       let j = i + 1;
@@ -603,7 +630,7 @@ export function blankTemplateTags(source: string): string {
         else j++;
       }
       if (source[j] === '$') {
-        stack.push('${');
+        stack.push('template');
         i = j + 2;
       } else {
         i = j + 1;
@@ -632,12 +659,30 @@ export function blankTemplateTags(source: string): string {
       lastWord = '';
       continue;
     }
-    if (ch === '{' || ch === '(' || ch === '[') stack.push(ch);
-    else if (ch === '}' || ch === ')' || ch === ']') stack.pop();
+    if (ch === '{' || ch === '(' || ch === '[') {
+      stack.push(
+        ch === '['
+          ? 'bracket'
+          : ch === '('
+            ? lastSignificant === 'w' && CONTROL_WORDS.has(lastWord)
+              ? 'control'
+              : 'paren'
+            : objectExpected()
+              ? 'object'
+              : 'block'
+      );
+    } else if (ch === '}' || ch === ')' || ch === ']') {
+      const open = stack.pop();
+      i++;
+      lastSignificant = open === 'block' || open === 'control' ? ';' : ')';
+      lastWord = '';
+      continue;
+    }
     if (/[A-Za-z_$]/.test(ch)) {
       let j = i;
       while (j < n && /[\w$]/.test(source[j])) j++;
-      lastWord = source.slice(i, j);
+      // a keyword after `.` is a property name: `mod.default / 2` divides
+      lastWord = lastSignificant === '.' ? '' : source.slice(i, j);
       lastSignificant = 'w';
       i = j;
       continue;

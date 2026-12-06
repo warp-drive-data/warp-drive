@@ -9,12 +9,14 @@ import path from 'node:path';
 import { REPO_ROOT } from './artifacts.mts';
 
 /**
+ * Runs git in the C locale, because git translates the lock reason that it writes (see {@link ADDING}).
  * @returns trimmed stdout
  */
 function git(args: string[], { cwd = REPO_ROOT }: { cwd?: string } = {}): string {
   return execFileSync('git', args, {
     cwd,
     encoding: 'utf8',
+    env: { ...process.env, LC_ALL: 'C' },
     stdio: ['ignore', 'pipe', 'pipe'],
     maxBuffer: 1 << 26,
   }).trim();
@@ -55,8 +57,15 @@ interface Worktree {
   path: string;
   head: string | null;
   detached: boolean;
-  locked: boolean;
+  /** the lock reason as git prints it, '' for a lock without a reason, null when the tree is not locked */
+  lock: string | null;
 }
+
+/**
+ * The lock reason that `git worktree add` writes before its checkout and deletes after it. A kill
+ * during the checkout leaves this lock on a tree that never held the work of a person.
+ */
+const ADDING = 'initializing';
 
 function worktreesOf(repo: string): Worktree[] {
   return git(['worktree', 'list', '--porcelain'], { cwd: repo })
@@ -68,41 +77,82 @@ function worktreesOf(repo: string): Worktree[] {
         path: value('worktree') ?? '',
         head: value('HEAD'),
         detached: lines.includes('detached'),
-        locked: lines.some((line) => line === 'locked' || line.startsWith('locked ')),
+        lock: lines.includes('locked') ? '' : value('locked'),
       };
     });
+}
+
+/**
+ * The real path of `file`, also when it or some of its parents do not exist.
+ */
+function realOf(file: string): string {
+  if (existsSync(file)) return realpathSync(file);
+  const parent = path.dirname(file);
+  return parent === file ? file : path.join(realOf(parent), path.basename(file));
 }
 
 /** What is at the path of a release tree, and so what the pipeline may do with it. */
 type Found =
   | { state: 'absent' }
-  /** a tree of this pipeline at the release commit */
+  /** a clean tree of this pipeline at the release commit */
   | { state: 'reusable' }
-  /** a tree of this pipeline at another commit */
+  /** a clean tree of this pipeline at another commit, or what git left of a tree */
   | { state: 'replaceable' }
   /** anything else: a person's checkout, a folder, a tree with changes */
-  | { state: 'foreign'; reason: string };
+  | { state: 'foreign'; reason: string; fix?: string };
 
 /**
- * A directory is the pipeline's own when it is a registered, detached, unlocked worktree of
- * `repo` with no uncommitted and no untracked files: nothing in it is lost when it goes.
+ * Tells whether the pipeline may remove what is at `dir`. It may remove two things only, and
+ * nothing of a person is lost when they go:
+ * - an entry that git locked with {@link ADDING} and did not finish, with or without its directory;
+ * - an unlocked entry whose HEAD a ref holds, when its directory is gone, or when its directory is a
+ *   detached tree with no changed, untracked or ignored files.
+ * The pipeline writes no file into a release tree, so no ignored file is exempt.
  */
 function inspect(dir: string, commit: string, repo: string): Found {
-  if (!existsSync(dir)) return { state: 'absent' };
-  const real = realpathSync(dir);
-  const entry = worktreesOf(repo).find(
-    (tree) => (existsSync(tree.path) ? realpathSync(tree.path) : tree.path) === real
-  );
-  if (!entry) return { state: 'foreign', reason: 'it is not a worktree of this repository' };
+  const real = realOf(dir);
+  const entry = worktreesOf(repo).find((tree) => realOf(tree.path) === real);
+  const exists = existsSync(dir);
+  if (!entry) {
+    return exists ? { state: 'foreign', reason: 'it is not a worktree of this repository' } : { state: 'absent' };
+  }
+  if (entry.lock === ADDING) return { state: 'replaceable' };
+  if (entry.lock !== null) {
+    return {
+      state: 'foreign',
+      reason: 'it is locked',
+      fix: `if you do not need it, run git worktree unlock ${dir}, then git worktree remove ${dir}`,
+    };
+  }
+  // the release tag holds the release commit, so only another commit needs the lookup
+  const held =
+    entry.head === commit ||
+    (entry.head !== null &&
+      git(['for-each-ref', '--count=1', '--format=%(refname)', '--contains', entry.head], { cwd: repo }) !== '');
+  if (!held) {
+    return exists
+      ? { state: 'foreign', reason: `no ref holds its HEAD ${entry.head}` }
+      : {
+          state: 'foreign',
+          reason: `its directory is gone and no ref holds its HEAD ${entry.head}`,
+          fix: `to keep the commit, run git branch <name> ${entry.head}; to drop it, run git worktree prune`,
+        };
+  }
+  if (!exists) return { state: 'replaceable' };
   if (!entry.detached) return { state: 'foreign', reason: 'it has a branch checked out' };
-  if (entry.locked) return { state: 'foreign', reason: 'it is locked' };
   let status;
   try {
-    status = git(['status', '--porcelain', '--untracked-files=normal'], { cwd: dir });
+    status = git(['status', '--porcelain', '--ignored', '--untracked-files=normal'], { cwd: dir });
   } catch {
     return { state: 'foreign', reason: 'git cannot read its status' };
   }
-  if (status !== '') return { state: 'foreign', reason: 'it has uncommitted or untracked files' };
+  if (status !== '') {
+    const ignoredOnly = status.split('\n').every((line) => line.startsWith('!! '));
+    return {
+      state: 'foreign',
+      reason: ignoredOnly ? 'it has ignored files' : 'it has changed or untracked files',
+    };
+  }
   return { state: entry.head === commit ? 'reusable' : 'replaceable' };
 }
 
@@ -115,8 +165,8 @@ export interface TreeOptions {
 
 /**
  * Checks out `v<version>` as a detached worktree, reusing one an earlier run left at the same
- * commit and replacing one an earlier run left at another commit. Anything else at that path
- * stays: the call throws and names it.
+ * commit and replacing one an earlier run left at another commit. It also replaces what a killed
+ * `git worktree add` left. Anything else at that path stays: the call throws and names it.
  * @returns the worktree directory
  */
 export function addReleaseTree(version: string, { repo = REPO_ROOT, dir }: TreeOptions = {}): string {
@@ -132,7 +182,7 @@ export function addReleaseTree(version: string, { repo = REPO_ROOT, dir }: TreeO
   if (found.state === 'reusable') return target;
   if (found.state === 'foreign') {
     throw new Error(
-      `release tree ${target}: ${found.reason}, so the pipeline does not remove it; remove or move it by hand`
+      `release tree ${target}: ${found.reason}, so the pipeline does not remove it; ${found.fix ?? 'remove or move it by hand'}`
     );
   }
   if (found.state === 'replaceable') removeReleaseTree(target, repo);
@@ -143,6 +193,7 @@ export function addReleaseTree(version: string, { repo = REPO_ROOT, dir }: TreeO
 
 /**
  * Removes a release tree that {@link inspect} proved the pipeline's own, or that this run added.
+ * The second `--force` removes a tree that git locked with {@link ADDING}, also when its directory is gone.
  */
 function removeReleaseTree(dir: string, repo: string) {
   try {

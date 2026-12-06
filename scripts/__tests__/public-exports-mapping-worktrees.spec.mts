@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { test, type TestContext } from 'node:test';
 
@@ -92,8 +92,16 @@ test('anything else at the path of a release tree stays, and the error names the
       writeFileSync(path.join(dir, 'VERSION'), 'edited\n');
       return 'VERSION';
     },
-    'a locked detached worktree': (repo, dir) => {
-      git(repo, ['worktree', 'add', '--quiet', '--detach', '--lock', dir, 'v90.0.0']);
+    'a detached worktree with an ignored file': (repo, dir) => {
+      git(repo, ['worktree', 'add', '--quiet', '--detach', dir, 'v90.0.0']);
+      writeFileSync(path.join(repo, '.git', 'info', 'exclude'), '.env\n');
+      writeFileSync(path.join(dir, '.env'), 'SECRET=1\n');
+      return '.env';
+    },
+    'a detached worktree at a commit that no ref holds': (repo, dir) => {
+      git(repo, ['worktree', 'add', '--quiet', '--detach', dir, 'v90.0.0']);
+      writeFileSync(path.join(dir, 'VERSION'), 'work in progress\n');
+      git(dir, ['commit', '--quiet', '--all', '-m', 'wip']);
       return 'VERSION';
     },
     'a detached worktree of another repository': (_repo, dir) => {
@@ -117,6 +125,78 @@ test('anything else at the path of a release tree stays, and the error names the
       );
     }
     assert.equal(readFileSync(file, 'utf8'), before, `${name}: its files stay`);
+  }
+});
+
+test('a lock that a person set stays, and the error names the two commands that remove the tree', (t) => {
+  for (const gone of [false, true]) {
+    const { repo, dir, commit } = fixture(t);
+    git(repo, ['worktree', 'add', '--quiet', '--detach', '--lock', '--reason', 'on a USB drive', dir, 'v90.0.0']);
+    if (gone) rmSync(dir, { recursive: true });
+    assert.throws(
+      () => addReleaseTree('90.0.0', { repo, dir }),
+      (error: Error) =>
+        error.message ===
+        `release tree ${dir}: it is locked, so the pipeline does not remove it; ` +
+          `if you do not need it, run git worktree unlock ${dir}, then git worktree remove ${dir}`,
+      `directory gone: ${gone}`
+    );
+    assert.equal(registered(repo, dir), true, 'the entry stays');
+    git(repo, ['worktree', 'unlock', dir]);
+    git(repo, ['worktree', 'remove', dir]);
+    assert.equal(addReleaseTree('90.0.0', { repo, dir }), dir, 'the two commands are enough');
+    assert.equal(git(dir, ['rev-parse', 'HEAD']), commit('90.0.0'));
+  }
+});
+
+test('a tree that a killed git worktree add left is replaced, with or without its directory', (t) => {
+  for (const gone of [false, true]) {
+    const { repo, dir, commit } = fixture(t);
+    // the checkout of VERSION kills the `git worktree add` that runs it, as SIGKILL or a crash does
+    writeFileSync(path.join(repo, '.git', 'info', 'attributes'), 'VERSION filter=kill\n');
+    git(repo, ['config', 'filter.kill.smudge', 'kill -9 $(ps -o ppid= -p $PPID); cat']);
+    assert.throws(() => addReleaseTree('90.0.0', { repo, dir }));
+    git(repo, ['config', '--unset', 'filter.kill.smudge']);
+    assert.ok(
+      git(repo, ['worktree', 'list', '--porcelain']).includes(`worktree ${dir}\n`) &&
+        git(repo, ['worktree', 'list', '--porcelain']).includes('locked initializing'),
+      'git left the tree locked'
+    );
+    if (gone) rmSync(dir, { recursive: true });
+
+    assert.equal(addReleaseTree('90.0.0', { repo, dir }), dir, `directory gone: ${gone}`);
+    assert.equal(git(dir, ['rev-parse', 'HEAD']), commit('90.0.0'));
+    assert.equal(readFileSync(path.join(dir, 'VERSION'), 'utf8'), '90.0.0\n');
+    assert.doesNotMatch(git(repo, ['worktree', 'list', '--porcelain']), /^locked/m, 'not locked');
+  }
+});
+
+test('an entry whose directory is gone is replaced, unless no ref holds its HEAD', (t) => {
+  for (const held of [true, false]) {
+    const { repo, dir, commit } = fixture(t);
+    git(repo, ['worktree', 'add', '--quiet', '--detach', dir, 'v90.1.0']);
+    if (!held) {
+      writeFileSync(path.join(dir, 'VERSION'), 'work in progress\n');
+      git(dir, ['commit', '--quiet', '--all', '-m', 'wip']);
+    }
+    const head = git(dir, ['rev-parse', 'HEAD']);
+    rmSync(dir, { recursive: true });
+
+    if (held) {
+      assert.equal(addReleaseTree('90.0.0', { repo, dir }), dir);
+      assert.equal(git(dir, ['rev-parse', 'HEAD']), commit('90.0.0'));
+      continue;
+    }
+    assert.throws(
+      () => addReleaseTree('90.0.0', { repo, dir }),
+      (error: Error) =>
+        error.message ===
+        `release tree ${dir}: its directory is gone and no ref holds its HEAD ${head}, so the pipeline does not ` +
+          `remove it; to keep the commit, run git branch <name> ${head}; to drop it, run git worktree prune`
+    );
+    git(repo, ['branch', 'wip', head]);
+    assert.equal(addReleaseTree('90.0.0', { repo, dir }), dir, 'a branch holds the commit now');
+    assert.equal(git(repo, ['rev-parse', 'wip']), head);
   }
 });
 

@@ -540,6 +540,23 @@ test('a package that publishes no types is compared on its values only', () => {
   });
 });
 
+test('a module that only a type package gives is not expected from the published package', () => {
+  const addon = { dir: 'packages/addon', ...readPublished(ADDON_DIR) };
+  const surface = {
+    packages: { '@fixture/addon': { dir: 'packages/addon', modules: [] } },
+    modules: {
+      '@fixture/addon/registry': {
+        package: '@fixture/addon',
+        entry: 'external:@types/fixture__addon/registry',
+        forward: null,
+        exports: { default: { kind: 'type', decl: 'external:@types/fixture__addon/registry#default' } },
+      },
+    },
+  };
+  const { differences } = compareWithSurface({ '@fixture/addon': addon } as any, surface as any);
+  assert.deepEqual(differences['@fixture/addon'].modulesNotShipped, []);
+});
+
 test('compareWithSurface reports nothing for a surface that matches', async (t) => {
   const { audit } = await auditRelease('1.2.3', { packages: [KIT], cacheDir: tempDir(t), pack: fixturePack().pack });
   const published: Record<string, ModuleRecord> = (audit.packages['@fixture/kit'] as any).modules;
@@ -654,12 +671,18 @@ test('a token a type package declares is compared with that package, not with th
   assert.deepEqual(audit.typePackages['@types/fixture__kit'], {
     version: '1.0.0',
     modules: {
-      '@fixture/kit': { file: 'index.d.ts', names: ['Alias', 'Kept', 'default', 'helper', 'mixin'] },
-      '@fixture/kit/rest': { file: 'rest.d.ts', names: ['Registry'] },
+      '@fixture/kit': {
+        file: 'index.d.ts',
+        names: ['Alias', 'Kept', 'Merged', 'default'],
+        values: ['Helpers', 'helper', 'mixin', 'normalize'],
+        unresolved: ['Outside'],
+      },
+      '@fixture/kit/rest': { file: 'rest.d.ts', names: ['Registry'], values: [], unresolved: [] },
     },
     differences: { tokensNotShipped: { '@fixture/kit': ['Dropped'] } },
   });
   assert.deepEqual(audit.typePackages['@types/fixture'].differences, { tokensNotShipped: {} });
+  assert.equal('typePackageTokensNotListed' in audit, false, 'releases.json lists every type package of a token');
   assert.deepEqual(types.calls, ['@types/fixture@2.0.0', '@types/fixture__kit@1.0.0']);
   const { shapes } = JSON.parse(readFileSync(path.join(dataRoot, 'shapes', '1.2.3.json'), 'utf8'));
   assert.equal(
@@ -667,6 +690,37 @@ test('a token a type package declares is compared with that package, not with th
     '@types/fixture__kit@1.0.0 index.d.ts: export import Alias = NS.Alias;\n@types/fixture@2.0.0 index.d.ts, NS.Alias: type Alias<T> = T[]'
   );
   assert.equal(shapes['external:@types/fixture__kit#Dropped'], undefined);
+});
+
+test('a token of a type package that releases.json does not list is a difference', async (t) => {
+  t.mock.method(console, 'log', () => {});
+  const dataRoot = tempDir(t);
+  const surface = fixtureSurface();
+  const kit = surface.modules['@fixture/kit'].exports as Record<string, { kind: string; decl: string }>;
+  kit.Alias = { kind: 'type', decl: 'external:@types/fixture__kit#Alias' };
+  kit.Registry = { kind: 'type', decl: 'external:@types/fixture/registry#default' };
+  mkdirSync(path.join(dataRoot, 'surfaces'), { recursive: true });
+  writeFileSync(path.join(dataRoot, 'surfaces', '1.2.3.json'), canonical(surface));
+  writeFileSync(
+    path.join(dataRoot, 'releases.json'),
+    canonical({
+      schema: 1,
+      baseline: '1.0.0',
+      releases: ['1.0.0', '1.2.3'],
+      typePackages: { '1.2.3': ['@types/fixture__kit@1.0.0'] },
+    })
+  );
+  const kitPack = fixturePack().pack;
+  const types = typePack();
+  const pack: Pack = (request) => (request.name.startsWith('@types/') ? types.pack(request) : kitPack(request));
+  assert.equal(
+    await run(['1.2.3'], { dataRoot, scratchRoot: dataRoot, cacheDir: tempDir(t), pack, packages: () => [KIT] }),
+    0
+  );
+  const audit = JSON.parse(readFileSync(path.join(dataRoot, 'audits', '1.2.3.json'), 'utf8'));
+  // no check compares Registry: its package is not listed, and its module's package did not declare it
+  assert.deepEqual(audit.typePackageTokensNotListed, { '@fixture/kit': ['Registry'] });
+  assert.deepEqual(audit.packages['@fixture/kit'].differences.tokensNotShipped, { '@fixture/kit': ['removed'] });
 });
 
 test('a usage error of audit throws, and the loader prints it and exits 1', async (t) => {

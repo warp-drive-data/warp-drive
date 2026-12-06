@@ -74,10 +74,14 @@ there is no build). The plugin's reader and rule are tested with `pnpm test:lega
 1. Add the version to the data directory's `releases.json` (the latest patch of the minor, tag
    `v<version>`). If the release publishes no types of its own, apps on it get their types from
    DefinitelyTyped. Then list those packages under `typePackages`, keyed by the version, sorted,
-   each at an exact version: `"5.0.1": ["@types/ember-data@4.4.16", "@types/ember-data__model@4.0.6"]`.
-   The surface then gets each name that these packages give a module and the source does not
-   export, as a type. If you change `typePackages` for a release that is already listed, run
-   `release` for that release and for the release after it.
+   each at an exact version, one version per package:
+   `"5.0.1": ["@types/ember-data@4.4.16", "@types/ember-data__model@4.0.6"]`.
+   The surface then gets each name with a type meaning (an interface, a type alias, a class, an
+   enum, or a namespace that holds one) that these packages give a module and the source does not
+   export, as a type. A module that only these packages give joins the surface when the release
+   has its package. A function or a constant that only these packages declare does not join,
+   because the release does not export it. If you change `typePackages` for a release that is
+   already listed, run `release` for that release and for the release after it.
 2. `node scripts/public-exports-mapping/cli.mts release <version>`: surfaces the tag, derives
    history and diff from its predecessor, audits the published packages and, when the version is
    the newest, refreshes `head` the way `update` does.

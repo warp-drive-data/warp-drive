@@ -22,7 +22,9 @@
  * `type-packages.mts`) is not expected from the package of its module, because that package did
  * not declare it. `typePackages` records each type package of the release, the modules its files
  * give types to with their names, and `tokensNotShipped`: per module, the surface's tokens with a
- * declaration in that package that its file does not export.
+ * declaration in that package that its file does not export with a type meaning.
+ * `typePackageTokensNotListed` records the tokens with a declaration in a type package that the
+ * release does not list, which no other check compares.
  *
  * The shapes map each declaration the published types export to its shape, by
  * `<package>/<file in the package>#<local name>` and, when a surface is given, also by the
@@ -48,12 +50,14 @@ import {
   type Tarball,
 } from './published.mts';
 import {
+  isTypeModule,
   isTypePackageDecl,
   openTypePackages,
   typeDecl,
   typeEvidence,
   type TypeModule,
   typeModules,
+  typePackageOfDecl,
   type TypePackageRef,
 } from './type-packages.mts';
 
@@ -107,6 +111,8 @@ export interface Audit {
   packagesNotInSurface?: string[];
   surfacePackagesNotInRelease?: string[];
   typePackages?: Record<string, TypePackageAudit>;
+  /** per module, the surface's tokens with a declaration in a type package the release does not list */
+  typePackageTokensNotListed?: Record<string, string[]>;
 }
 
 export interface Shapes {
@@ -176,6 +182,8 @@ export async function auditRelease(
     for (const [name, entry] of Object.entries(differences)) records[name].differences = entry;
     audit.packagesNotInSurface = notInSurface;
     audit.surfacePackagesNotInRelease = surfaceOnly;
+    const unlisted = typeTokensNotListed(typed, surface);
+    if (Object.keys(unlisted).length) audit.typePackageTokensNotListed = unlisted;
   }
   if (typed.length) audit.typePackages = auditTypePackages(typed, surface);
 
@@ -213,25 +221,41 @@ export function auditTypePackages(
 ): Record<string, TypePackageAudit> {
   const out: Record<string, TypePackageAudit> = {};
   for (const pkg of [...packages].sort((a, b) => compare(a.name, b.name))) {
-    const modules = typeModules(pkg);
+    const modules = typeModules(pkg, packages);
     const record: TypePackageAudit = { version: pkg.version, modules: Object.fromEntries(modules) };
     if (surface) {
       const declared = new Set(
         [...modules.values()].flatMap(({ file, names }) => names.map((name) => typeDecl(pkg.name, file, name)))
       );
-      const owns = (decl: string) =>
-        decl.startsWith(`external:${pkg.name}/`) || decl.startsWith(`external:${pkg.name}#`);
-      const tokensNotShipped: Record<string, string[]> = {};
-      for (const module of Object.keys(surface.modules).sort(compare)) {
-        const { exports } = surface.modules[module];
-        const missing = Object.keys(exports)
-          .filter((name) => owns(exports[name].decl) && !declared.has(exports[name].decl))
-          .sort(compare);
-        if (missing.length) tokensNotShipped[module] = missing;
-      }
-      record.differences = { tokensNotShipped };
+      const missing = tokensWhere(surface, (decl) => typePackageOfDecl(decl) === pkg.name && !declared.has(decl));
+      record.differences = { tokensNotShipped: missing };
     }
     out[pkg.name] = record;
+  }
+  return out;
+}
+
+/**
+ * Per module, the surface's tokens with a declaration in a type package that `packages` does not
+ * hold: no check compares them with anything else.
+ */
+export function typeTokensNotListed(packages: PublishedPackage[], surface: Surface): Record<string, string[]> {
+  const listed = new Set(packages.map((pkg) => pkg.name));
+  return tokensWhere(surface, (decl) => {
+    const owner = typePackageOfDecl(decl);
+    return owner !== null && !listed.has(owner);
+  });
+}
+
+/** Per module, sorted, the names of the surface's exports whose `decl` passes `test`. */
+function tokensWhere(surface: Surface, test: (decl: string) => boolean): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const module of Object.keys(surface.modules).sort(compare)) {
+    const { exports } = surface.modules[module];
+    const names = Object.keys(exports)
+      .filter((name) => test(exports[name].decl))
+      .sort(compare);
+    if (names.length) out[module] = names;
   }
   return out;
 }
@@ -276,7 +300,9 @@ export function compareWithSurface(
     const valuesOnly = record.published && record.types === 'not published';
     const expected = (entry: SurfaceExport) =>
       !isTypePackageDecl(entry.decl) && (!valuesOnly || entry.kind === 'value');
+    // a module that only a type package gives has no file in the release
     const expectedModule = (module: string) => {
+      if (isTypeModule(surface.modules[module])) return false;
       const exports = Object.values(surface.modules[module].exports).filter((e) => !isTypePackageDecl(e.decl));
       return exports.length === 0 || exports.some(expected);
     };

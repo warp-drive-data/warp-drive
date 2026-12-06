@@ -5,6 +5,9 @@
  *   `@types/ember-data` declares `DS`;
  * - `@types/fixture__kit@1.0.0` gives types to `@fixture/kit` by aliasing members of `NS`.
  *
+ * Each name of `@fixture/kit` has a type meaning, a value meaning only, or a declaration outside
+ * the two packages, so that the surface can tell them apart; `fixture/legacy` uses `export =`.
+ *
  * `typePack()` serves them to `fetchTarball` as gzipped tarballs, packed with `tar` from the tree.
  */
 import { execFileSync } from 'node:child_process';
@@ -44,6 +47,11 @@ export default NS;
 export default Registry;
 `,
   'fixture/package/other.d.ts': 'export const stray: number;\n',
+  'fixture/package/legacy.d.ts': `declare namespace Legacy {
+    interface Options {}
+}
+export = Legacy;
+`,
   'kit/package/package.json': { name: '@types/fixture__kit', version: '1.0.0', main: '', types: 'index.d.ts' },
   'kit/package/index.d.ts': `import NS from "fixture";
 export default NS.Thing;
@@ -52,6 +60,15 @@ export import Alias = NS.Alias;
 export import Kept = NS.Thing;
 export let mixin: NS.Mixin;
 export const helper: typeof NS.helper;
+export import normalize = NS.helper;
+export function Merged(): void;
+export interface Merged {
+    merged: true;
+}
+export namespace Helpers {
+    function run(): void;
+}
+export { default as Outside } from "@fixture/elsewhere";
 `,
   'kit/package/rest.d.ts': 'export { default as Registry } from "fixture/registry";\n',
   // TypeScript resolves `@fixture/kit/rest` to rest.d.ts first

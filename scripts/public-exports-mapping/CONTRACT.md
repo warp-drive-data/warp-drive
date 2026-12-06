@@ -28,10 +28,11 @@ list does not produce.
 The optional key `typePackages` maps a listed release to a sorted list of
 `"@types/<name>@<major.minor.patch>"`. Each entry is a DefinitelyTyped package that gave apps on
 that release its types, at an exact version. Only a release that publishes no types of its own
-needs the key. The packages of 4.12.8 and 5.0.1 have no `types`, `typings`, `typesVersions` or
-`exports` field; 5.4.1 publishes `unstable-preview-types`. Every command that reads the key throws
-on a key that is not a listed release, an entry of another form, or an unsorted list. The reader
-in the plugin does not read the key.
+needs the key. The packages of 4.12.8 and 5.0.1 publish no types: `audit` records
+`types: "not published"` for each package that has modules. 5.4.1 publishes
+`unstable-preview-types`. Every command that reads the key throws
+on a key that is not a listed release, an entry of another form, an unsorted list, or a list
+that gives one package two versions. The reader in the plugin does not read the key.
 
 ```json
 "typePackages": { "4.12.8": ["@types/ember-data@4.4.16", "@types/ember-data__adapter@4.0.7", "@types/ember-data__model@4.0.6", "@types/ember-data__serializer@4.0.7", "@types/ember-data__store@4.0.8"] }
@@ -201,14 +202,26 @@ version after the scan of the source tree. It fetches them through the tarball c
 A type package `@types/<name>` gives types to the package `<name>`, and
 `@types/<scope>__<name>` to `@<scope>/<name>`. Each `.d.ts` file gives types to the module
 TypeScript resolves to it: `index.d.ts` to the package, `rest.d.ts` or `rest/index.d.ts` to
-`<package>/rest`. For each name that such a file exports and that the module does not export, the
-module gets an export of `kind` `type` with the type package id above. The JavaScript of the
-release has no such export, so the kind is always `type`. A name that the module exports keeps the
-export the scan wrote. A module that the surface does not have gets nothing. A module that
-`preferences.report` names gets nothing, because the rule reports it whole. The run prints a note
-for each of these modules. The id continues through a diff while the next release lists the same type package
-file, and maps to `null` in the first diff whose `to` does not list it. `history` never searches
-git for an `external:` id.
+`<package>/rest`. For each name that such a file exports with a type meaning and that the module
+does not export, the module gets an export of `kind` `type` with the type package id above. A
+name has a type meaning when it is, or aliases, an interface, a type alias, a class, an enum, or
+a namespace that holds one of them. The surface follows `export import X = DS.X`, `export default
+DS.X` and `export { default as X } from` through the type packages of the release to the
+declarations of the name. A name with a value meaning only (a function, `const`, `let`, `var`)
+gets nothing, because the JavaScript of the release does not export that value. A name whose
+declaration is outside the type packages gets nothing. The JavaScript of the release has no such
+export, so the kind is always `type`. A name that the module exports keeps the export the scan
+wrote. A module that the surface does not have is added when the release has its package
+(`ember-data/types/registries/model`): `package` is that package, `entry` is `external:` and the
+file as a specifier of the type package (`external:@types/ember-data/types/registries/model`),
+`forward` is `null`, and `packages.<package>.modules` lists it. Such a module needs at least one
+name with a type meaning. A module whose package the release does not have gets nothing. A module
+that `preferences.report` names gets nothing, because the rule reports it whole. The run prints a
+note for each name or module that gets nothing (`type-package-value-only`,
+`type-package-unresolved`, `type-module-not-in-surface`, `type-module-reported`), and for each
+`export *` and `export =` of a type package, whose names it does not follow. The id continues
+through a diff while the next release lists the same type package file, and maps to `null` in
+the first diff whose `to` does not list it. `history` never searches git for an `external:` id.
 
 ### `history/<a>-<b>.json` (area B, scratch)
 
@@ -236,7 +249,9 @@ the same pair is a rename. A copy whose source survives includes the source in i
 `old -> [copy, old]`. Git runs with `-l0`, `core.quotePath=false`, `--literal-pathspecs`,
 `--no-textconv`, `--no-show-signature` and a cleared git environment, so `cwd` alone decides the
 repository. Git runs at the top level of the work tree that holds `cwd`, so every directory of
-the repository gives the same history. Outside a work tree, `history` throws.
+one work tree gives the same history. Two work trees of the repository give the same history for
+two release tags. For `head`, each work tree gives the history of its own files. Outside a work
+tree, `history` throws.
 
 `symbols` has one entry per declaration of surface `a` that has no same-id declaration in surface
 `b` after `files`, when a commit in `v<a>..v<b>` removed that exported binding from its file: the
@@ -327,8 +342,13 @@ string: the declaration's signature or member list as the `.d.ts` prints it, for
 evidence. The audit also fetches the type packages of the version. A token with a type package
 id is not compared with the package of its module, which did not declare it. It is compared with
 its type package instead: `typePackages` in the audit records, per type package, its version,
-the modules its files give types to with their names, and `tokensNotShipped`, the tokens with an
-id in that package that its file does not export. Such a token's shape names the type package,
+the modules its files give types to with their names (`names` with a type meaning, `values`
+with a value meaning only, `unresolved` with a declaration outside the type packages), and
+`tokensNotShipped`, the tokens with an id in that package that its file does not export with a
+type meaning. `typePackageTokensNotListed` records, per module, the tokens with an id in a type
+package that `releases.json#typePackages` does not list for the version; the key is absent when
+there is none. A module whose `entry` is a type package file is not expected from its package.
+Such a token's shape names the type package,
 its version, the file and the statement that exports the name, then the declaration it aliases
 (`DS.SyncHasMany` in `@types/ember-data`). The judge reads these shapes from
 `shapes/<from>.json` as the source text of the token. `audit` runs at release time and on backports, not in CI, because it needs
@@ -504,8 +524,9 @@ name in `from`. The reader does not guess where such a name went:
 
 1. `to` exports the name from that module (for `*`: `to` has the module), the module is not a
    shim in `to`, and its package is not `ember-data` or `@ember-data/*`: `keep`. The import is
-   written for `to` already, as the fix writes it. One case does not stay: a value import of a
-   name that was a `value` in the first release that has it and is `kind` `type` in `to`.
+   written for `to` already, as the fix writes it. One case does not stay: a name that was a
+   `value` in the first release that has it and is `kind` `type` in `to`. Step 2 then reports the
+   value import and decides the type import, so the type import moves to the home of the type.
 2. Else the import is read as code of the first release after `from`, up to `to`, that has it.
    The map from that release to `to` gives the decision, with each rule of this section. For a
    module that is new after `from`, that release is the first one that has the module.
@@ -545,7 +566,11 @@ written names the next step for the reader. `not-installed` is the one report th
 decides and the map does not: the map answers `keep` or `rewrite` for an export whose only home
 in `to` is an old-contract package, which is right while that package is installed. The rule
 asks `map.legacyPackageOf(module)` for that package and `isMissingPackage(name)` whether the
-project lacks it, and reports in place of the keep or the rewrite when it does. `messages.json` is hand-written and carries what
+project lacks it, and reports in place of the keep or the rewrite when it does. For a namespace
+import it asks `map.exportNamesOf(module)`, the names of the module in the release that the map
+reads its imports as, and tells the reader to import the names one by one only when one of them
+moves out of the package. A side-effect import uses no name: its report says to remove the
+import. `messages.json` is hand-written and carries what
 those messages print: `links` and, per reason, the links to list (`reasons`). A link can carry
 `before`, a `major.minor`: the link is left out when `from` is not older than it, so the 4.x to
 5.x guide is not printed for an app that starts on 5.5. It also carries `pulls`, the
@@ -563,7 +588,7 @@ cli.mts diff <a> <b> [--check]                  area B
 cli.mts audit <version> [--check]               area C
 cli.mts judge --from <v> [--to <v>] [--dry-run] [--calibrate] [--threshold 0.8] [--judge claude|jev|thread] [--import answers.json] [--limit n] [--effort e] [--batch id] [--out dir] [--check]   area E
 cli.mts judge --compare <a.json> <b.json> [--threshold 0.8]   area E: where two judges agree and differ
-cli.mts update [--check]                        area A: surface head, history and diff <newest>-head, judge --check; drops a stale head diff; fails on another file in diffs/ or decisions/ that releases.json does not produce
+cli.mts update [--check]                        area A: surface head, history and diff <newest>-head, judge --check; drops the head diff of a listed release before the newest; fails on another file in diffs/ or decisions/ that releases.json does not produce
 cli.mts release <version> [--keep]              area A: surface + history + diff + audit for a newly tagged version, then the update steps when it is the newest
 ```
 
@@ -574,8 +599,11 @@ every other area adds only its own `commands/<name>.mts`.
 `surface <version>` checks out `v<version>` as a detached worktree at
 `<main checkout>/../warp-drive-worktrees/releases/<version>` and removes it after the run unless
 `--keep` is given. A tree already at that path is reused or replaced only when it is a detached,
-unlocked worktree of this repository with no uncommitted and no untracked files. For anything
-else at that path the command throws and names the path, and a person removes or moves it.
+unlocked worktree of this repository with no changed, untracked or ignored files, and a ref
+holds its HEAD. A tree that a killed `git worktree add` left (lock reason `initializing`) is
+replaced, with or without its directory. An entry whose directory is gone is replaced when a ref
+holds its HEAD. For anything else at that path the command throws, and it names the path and
+the commands that a person runs.
 
 A command exports `run(argv, context)`: `argv` is the argument list after the command name,
 `context` is `{ dataRoot, scratchRoot, cwd }` with defaults of the data directory, the scratch

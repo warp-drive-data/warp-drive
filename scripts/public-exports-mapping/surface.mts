@@ -396,14 +396,43 @@ export function bestExportsKey(keys: string[], subpath: string): string | null {
 }
 
 /**
- * Re-export chains, resolved lazily per (file, name) as ECMAScript's ResolveExport does.
+ * One way an export reaches a declaration: the declaration itself, or the export `name` of
+ * `file`, through `export { a as b } from` or `export *`.
+ */
+type Route = { token: Token } | { file: string; name: string; type: boolean; deprecated: boolean };
+
+/**
+ * The export `name` of `file`, as ECMAScript's ResolveExport follows it.
+ */
+interface ExportNode {
+  key: string;
+  file: string;
+  name: string;
+  /** no export of the file has the name, so its routes are the file's `export *` */
+  star: boolean;
+  routes: Route[];
+  /** the first `export *` that leaves the tree: what a star node that reaches nothing falls back to */
+  opaque: string | null;
+  /** Tarjan's visit number, the lowest visit number the node reaches, and whether it is on the stack */
+  index: number;
+  low: number;
+  onStack: boolean;
+}
+
+/**
+ * Re-export chains, resolved lazily per (file, name). The nodes of a cycle resolve together, as
+ * one strongly connected component, so a node has one answer whichever node is read first.
  */
 class ExportGraph {
   declare root: string;
   declare resolver: ReturnType<typeof createResolver>;
   declare report: (code: string, message: string) => void;
   declare files: Map<string, FileExports>;
+  declare nodes: Map<string, ExportNode>;
   declare resolved: Map<string, Token | null>;
+  /** Tarjan's stack and visit counter */
+  declare stack: ExportNode[];
+  declare visits: number;
 
   constructor(
     root: string,
@@ -414,7 +443,10 @@ class ExportGraph {
     this.resolver = resolver;
     this.report = report;
     this.files = new Map();
+    this.nodes = new Map();
     this.resolved = new Map();
+    this.stack = [];
+    this.visits = 0;
   }
 
   /**
@@ -446,7 +478,7 @@ class ExportGraph {
   moduleExports(entry: string, module: string): Record<string, SurfaceExport> {
     const out: Record<string, SurfaceExport> = {};
     for (const name of this.exportedNames(entry, new Set())) {
-      const { token } = this.resolveExport(entry, name, new Map());
+      const token = this.resolveExport(entry, name);
       if (!token) {
         this.report('unresolved-export', `${module}: export '${name}' does not resolve (circular or missing)`);
         continue;
@@ -484,69 +516,47 @@ class ExportGraph {
 
   /**
    * ECMAScript ResolveExport: the declaration behind `name` as `file` exports it.
-   * @param chain the (file, name) pairs on the current chain, each with its depth
-   * @returns `cut`, the depth of the shallowest pair on the chain that a cycle led back to
-   *   (Infinity when none did). A cycle answers null for its own route only, so a pair whose
-   *   result a cycle above it cut short holds only for this chain and is not cached.
    */
-  resolveExport(file: string, name: string, chain: Map<string, number>): { token: Token | null; cut: number } {
-    const key = `${file}\0${name}`;
-    if (this.resolved.has(key)) return { token: this.resolved.get(key) as Token | null, cut: Infinity };
-    const onChain = chain.get(key);
-    if (onChain !== undefined) return { token: null, cut: onChain };
-    const depth = chain.size;
-    chain.set(key, depth);
-    const { exports } = this.fileExports(file);
-
-    let token: Token | null = null;
-    let cut = Infinity;
-    for (const record of exports) {
-      if (record.form === 'star' || record.name !== name) continue;
-      const found = this.tokenOf(file, record, chain);
-      cut = Math.min(cut, found.cut);
-      token = mergeSameName(token, found.token);
-    }
-    if (!token && name !== 'default') {
-      let opaque: string | null = null;
-      for (const record of exports) {
-        if (record.form !== 'star') continue;
-        const target = this.resolve(file, record.from);
-        if (!('path' in target)) {
-          opaque ??= record.from;
-          continue;
-        }
-        const result = this.resolveExport(target.path, name, chain);
-        cut = Math.min(cut, result.cut);
-        const found = result.token;
-        if (!found) continue;
-        const typed = record.kind === 'type' ? { ...found, kind: 'type' as ExportKind } : found;
-        if (token && token.decl !== typed.decl) {
-          this.report(
-            'ambiguous-star',
-            `${relative(this.root, file)}: '${name}' comes from two stars (${token.decl}, ${typed.decl}); keeping the value, else the first`
-          );
-          if (token.kind === 'type' && typed.kind === 'value') token = typed;
-          continue;
-        }
-        token = mergeSameName(token, typed);
-      }
-      if (!token && opaque !== null) {
-        token = { kind: 'value', decl: `external:${opaque}#${name}`, deprecated: false };
-      }
-    }
-    chain.delete(key);
-    if (cut >= depth) this.resolved.set(key, token);
-    return { token, cut };
+  resolveExport(file: string, name: string): Token | null {
+    const node = this.node(file, name);
+    if (!this.resolved.has(node.key)) this.visit(node);
+    return this.resolved.get(node.key) ?? null;
   }
 
-  tokenOf(
-    file: string,
-    record: Exclude<ExportRecord, { form: 'star' }>,
-    chain: Map<string, number>
-  ): { token: Token | null; cut: number } {
+  /**
+   * @param file absolute
+   */
+  node(file: string, name: string): ExportNode {
+    const key = `${file}\0${name}`;
+    let node = this.nodes.get(key);
+    if (node) return node;
+    const { exports } = this.fileExports(file);
+    const routes: Route[] = [];
+    for (const record of exports) {
+      if (record.form !== 'star' && record.name === name) routes.push(this.routeOf(file, record));
+    }
+    const star = routes.length === 0 && name !== 'default';
+    let opaque: string | null = null;
+    for (const record of star ? exports : []) {
+      if (record.form !== 'star') continue;
+      const target = this.resolve(file, record.from);
+      if ('path' in target) routes.push({ file: target.path, name, type: record.kind === 'type', deprecated: false });
+      else opaque ??= record.from;
+    }
+    node = { key, file, name, star, routes, opaque, index: -1, low: -1, onStack: false };
+    this.nodes.set(key, node);
+    return node;
+  }
+
+  routeOf(file: string, record: Exclude<ExportRecord, { form: 'star' }>): Route {
     if (record.form === 'local') {
-      const decl = `${relative(this.root, file)}#${record.local}`;
-      return { token: { kind: record.kind, decl, deprecated: record.deprecated }, cut: Infinity };
+      return {
+        token: {
+          kind: record.kind,
+          decl: `${relative(this.root, file)}#${record.local}`,
+          deprecated: record.deprecated,
+        },
+      };
     }
     const target = this.resolve(file, record.from);
     if ('error' in target) {
@@ -557,22 +567,129 @@ class ExportGraph {
     }
     if (record.form === 'namespace') {
       const decl = 'path' in target ? `${relative(this.root, target.path)}#*ns` : `external:${record.from}#*ns`;
-      return { token: { kind: record.kind, decl, deprecated: record.deprecated }, cut: Infinity };
+      return { token: { kind: record.kind, decl, deprecated: record.deprecated } };
     }
     if (!('path' in target)) {
       const decl = `external:${record.from}#${record.imported}`;
-      return { token: { kind: record.kind, decl, deprecated: record.deprecated }, cut: Infinity };
+      return { token: { kind: record.kind, decl, deprecated: record.deprecated } };
     }
-    const { token: found, cut } = this.resolveExport(target.path, record.imported, chain);
-    if (!found) {
+    return { file: target.path, name: record.imported, type: record.kind === 'type', deprecated: record.deprecated };
+  }
+
+  /**
+   * Tarjan's algorithm: resolves `node` and every node it reaches, one strongly connected
+   * component at a time, each after the components it routes to.
+   */
+  visit(node: ExportNode) {
+    node.index = node.low = this.visits++;
+    this.stack.push(node);
+    node.onStack = true;
+    for (const route of node.routes) {
+      if ('token' in route) continue;
+      const target = this.node(route.file, route.name);
+      if (this.resolved.has(target.key)) continue;
+      if (target.index === -1) {
+        this.visit(target);
+        node.low = Math.min(node.low, target.low);
+      } else if (target.onStack) {
+        node.low = Math.min(node.low, target.index);
+      }
+    }
+    if (node.low !== node.index) return;
+    const component: ExportNode[] = [];
+    let member: ExportNode;
+    do {
+      member = this.stack.pop() as ExportNode;
+      member.onStack = false;
+      component.unshift(member);
+    } while (member !== node);
+    this.settle(component);
+  }
+
+  /**
+   * Resolves the nodes of one component. Each node collects the declarations it reaches, in the
+   * order of a walk from itself, so its answer depends on the graph alone. A cycle is not an
+   * error: ResolveExport cuts it, and a node still gets what the rest of its cycle reaches.
+   */
+  settle(component: ExportNode[]) {
+    const inside = new Set(component);
+    const tokens = component.map((node) => this.pick(node, this.reach(node, inside)));
+    component.forEach((node, i) => this.resolved.set(node.key, tokens[i]));
+    for (const node of component) {
+      if (node.star) continue;
+      for (const route of node.routes) {
+        if ('token' in route || this.resolved.get(`${route.file}\0${route.name}`)) continue;
+        this.report(
+          'missing-export',
+          `${relative(this.root, node.file)}: '${route.name}' is not exported by ${relative(this.root, route.file)}`
+        );
+      }
+    }
+  }
+
+  /**
+   * The declarations `start` reaches, by decl, in the order a depth-first walk finds them. The
+   * walk passes a node again only with a `type` or `deprecated` flag it has not carried there.
+   * A node outside `inside` is resolved, and its declaration ends the route.
+   * @returns the declarations reached, or when there are none, the `external:` declarations of the
+   *   `export *` out of the tree that the walk passed
+   */
+  reach(start: ExportNode, inside: Set<ExportNode>): Map<string, Token> {
+    const found: Map<string, Token> = new Map();
+    const fallbacks: Map<string, Token> = new Map();
+    const walked: Set<string> = new Set();
+    const add = (into: Map<string, Token>, token: Token, type: boolean, deprecated: boolean) => {
+      const reached: Token = {
+        kind: type ? 'type' : token.kind,
+        decl: token.decl,
+        deprecated: deprecated || token.deprecated,
+      };
+      into.set(token.decl, mergeSameName(into.get(token.decl) ?? null, reached) as Token);
+    };
+    const walk = (node: ExportNode, type: boolean, deprecated: boolean) => {
+      const id = `${node.key}\0${type}\0${deprecated}`;
+      if (walked.has(id)) return;
+      walked.add(id);
+      for (const route of node.routes) {
+        if ('token' in route) {
+          add(found, route.token, type, deprecated);
+          continue;
+        }
+        const target = this.node(route.file, route.name);
+        if (inside.has(target)) walk(target, type || route.type, deprecated || route.deprecated);
+        else {
+          const token = this.resolved.get(target.key);
+          if (token) add(found, token, type || route.type, deprecated || route.deprecated);
+        }
+      }
+      if (node.star && node.opaque !== null) {
+        const external: Token = { kind: 'value', decl: `external:${node.opaque}#${node.name}`, deprecated: false };
+        add(fallbacks, external, type, deprecated);
+      }
+    };
+    walk(start, false, false);
+    return found.size ? found : fallbacks;
+  }
+
+  /**
+   * One declaration of those a node reaches. A node that exports the name merges them: a value
+   * and a type under one name are one export. A star node that reaches two declarations is
+   * ambiguous, as for ECMAScript; it keeps the value, else the first.
+   */
+  pick(node: ExportNode, found: Map<string, Token>): Token | null {
+    let token: Token | null = null;
+    for (const next of found.values()) {
+      if (!token || !node.star) {
+        token = mergeSameName(token, next);
+        continue;
+      }
       this.report(
-        'missing-export',
-        `${relative(this.root, file)}: '${record.imported}' is not exported by ${relative(this.root, target.path)}`
+        'ambiguous-star',
+        `${relative(this.root, node.file)}: '${node.name}' comes from two stars (${token.decl}, ${next.decl}); keeping the value, else the first`
       );
-      return { token: null, cut };
+      if (token.kind === 'type' && next.kind === 'value') token = next;
     }
-    const kind: ExportKind = record.kind === 'type' || found.kind === 'type' ? 'type' : 'value';
-    return { token: { kind, decl: found.decl, deprecated: record.deprecated || found.deprecated }, cut };
+    return token;
   }
 }
 

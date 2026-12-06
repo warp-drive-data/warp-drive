@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { describe, test, type TestContext } from 'node:test';
 
@@ -14,7 +16,7 @@ import {
 } from '../public-exports-mapping/cli.mts';
 import { run as release } from '../public-exports-mapping/commands/release.mts';
 import { run as surfaceCommand, surfaceOfRelease } from '../public-exports-mapping/commands/surface.mts';
-import { strayProductFiles } from '../public-exports-mapping/commands/update.mts';
+import { pruneHeadDiffs, strayProductFiles } from '../public-exports-mapping/commands/update.mts';
 import { blankTemplateTags, exportsOfSource, type ExportRecord } from '../public-exports-mapping/exports.mts';
 import { openPublished } from '../public-exports-mapping/published.mts';
 import { createResolver } from '../public-exports-mapping/resolver.mts';
@@ -424,6 +426,64 @@ describe('resolver', () => {
     assert.deepEqual(surface.modules['pkg/b'].exports, { x });
     assert.deepEqual(diagnostics, []);
   });
+
+  test('a name that two stars of a cycle give resolves the same whichever module is read first', (t) => {
+    const surfaces = [
+      ['.', './f1', './f3'],
+      ['./f3', './f1', '.'],
+    ].map((keys) => {
+      const root = realpathSync(tempDir(t));
+      const target: Record<string, string> = { '.': './src/f0.js', './f1': './src/f1.js', './f3': './src/f3.js' };
+      writeTree(root, {
+        'packages/pkg/package.json': {
+          name: 'pkg',
+          exports: Object.fromEntries(keys.map((key) => [key, target[key]])),
+        },
+        // f0 and f1 form a cycle; f1 reaches a of f2 first, f0 reaches a of f3 first
+        'packages/pkg/src/f0.js': "export * from './f1.js';\nexport * from './f3.js';\n",
+        'packages/pkg/src/f1.js': "export * from './f0.js';\nexport * from './f2.js';\n",
+        'packages/pkg/src/f2.js': 'export const a = 2;\n',
+        'packages/pkg/src/f3.js': "export const a = 3;\nexport * from './f0.js';\n",
+      });
+      const diagnostics: { code: string; message: string }[] = [];
+      const surface = surfaceOf(root, { version: 'head', tag: null, diagnostics });
+      const notes = diagnostics.map(({ code, message }) => `${code}: ${message}`).sort();
+      return { pkg: surface.modules.pkg.exports, f1: surface.modules['pkg/f1'].exports, notes };
+    });
+    assert.deepEqual(surfaces[0].pkg, { a: { kind: 'value', decl: 'packages/pkg/src/f2.js#a' } });
+    assert.deepEqual(surfaces[0].f1, { a: { kind: 'value', decl: 'packages/pkg/src/f3.js#a' } });
+    assert.equal(surfaces[0].notes.length, 2);
+    assert.deepEqual(surfaces[1], surfaces[0]);
+  });
+
+  test('a dense export * cycle of 12 modules resolves in well under 2 s', (t) => {
+    const root = realpathSync(tempDir(t));
+    const count = 12;
+    const files: Record<string, string | object> = {
+      'packages/pkg/package.json': { name: 'pkg', exports: { '.': './src/f0.js' } },
+    };
+    for (let i = 0; i < count; i++) {
+      const stars = [...Array(count).keys()].filter((j) => j !== i).map((j) => `export * from './f${j}.js';`);
+      files[`packages/pkg/src/f${i}.js`] = [`export const n${i} = ${i};`, ...stars, ''].join('\n');
+    }
+    writeTree(root, files);
+    // a child process, so that a slow scan ends at the limit instead of holding the test run
+    const script = [
+      `const { surfaceOf } = await import(${JSON.stringify(new URL('../public-exports-mapping/surface.mts', import.meta.url).href)});`,
+      'const start = performance.now();',
+      `const surface = surfaceOf(${JSON.stringify(root)}, { version: 'head', tag: null, diagnostics: [] });`,
+      'const names = Object.keys(surface.modules.pkg.exports).sort();',
+      'console.log(JSON.stringify({ ms: performance.now() - start, names }));',
+    ].join('\n');
+    const child = spawnSync(process.execPath, ['--input-type=module', '--eval', script], {
+      encoding: 'utf8',
+      timeout: 10_000,
+    });
+    assert.equal(child.signal, null, `the scan did not end in 10 s: ${child.stderr}`);
+    const { ms, names } = JSON.parse(child.stdout);
+    assert.deepEqual(names, [...Array(count).keys()].map((i) => `n${i}`).sort());
+    assert.ok(ms < 2000, `the scan took ${Math.round(ms)} ms`);
+  });
 });
 
 describe('exports of one file', () => {
@@ -584,6 +644,135 @@ describe('exports of one file', () => {
     );
     const blanked = blankTemplateTags(source);
     assert.equal(blanked.split('\n').length, source.split('\n').length, 'later code keeps its line');
+  });
+
+  /**
+   * One line each, then a top-level template. A wrong reading of the slash skips the `]` or `}`
+   * after it, or reads the `[` and `"` of its regular expression as code, and the template after
+   * it is no longer the default export.
+   */
+  const SLASH_LINES = {
+    division: [
+      'export const x = [a / 2];',
+      'export const x = [4 / 2];',
+      "export const x = ['ab' / 2];",
+      'export const x = [`${a}` / 2];',
+      'export const x = [/a/g / 2];',
+      'export const x = [(a + 1) / 2];',
+      'export const x = [[a][0] / 2];',
+      'export const x = [{ a } / 2];',
+      'export const x = [a! / 2];',
+      'export const x = [a++ / 2];',
+      'export const x = [a-- / 2];',
+      'export const x = [obj.default / 2];',
+      'export class X { get half() { return this.w! / 2; } }',
+    ],
+    regExp: [
+      `export const x = /["']/;`,
+      `export const x = [/["']/];`,
+      `export const x = (/["']/);`,
+      `export const x = [1, /["']/];`,
+      `export const x = !/["']/.test(s);`,
+      `export const x = a ? /["']/ : 0;`,
+      `export const x = typeof /["']/;`,
+      `export const x = () => /["']/;`,
+      `export const x = <RegExp>/["']/;`,
+      `export const x = { r: /["']/ };`,
+      `export function x() { return /["']/; }`,
+      `export function x() { if (s) /["']/.test(s); }`,
+      `export function x() { while (a--) /["']/.test(s); }`,
+      `export function x() { if (a) {} /["']/.test(s); }`,
+      `export function x() { if (a) a; else /["']/.test(s); }`,
+    ],
+  };
+  const slashSource = (line: string) =>
+    `let a = 4;\nlet s = '';\nconst obj = { default: 1 };\n${line}\n<template>hi</template>\n`;
+
+  test('a slash divides after an operand and starts a regular expression anywhere else', () => {
+    for (const line of [...SLASH_LINES.division, ...SLASH_LINES.regExp]) {
+      const { exports, errors } = exportsOfSource('/x/slash.gts', slashSource(line));
+      assert.deepEqual(errors, [], line);
+      assert.deepEqual(
+        exports.map((record) => record.form !== 'star' && `${record.name}:${record.kind}`),
+        [/class/.test(line) ? 'X:value' : 'x:value', 'default:value'],
+        line
+      );
+    }
+  });
+
+  test('every .gjs and .gts file has the names and kinds that content-tag, the build, gives it', (t) => {
+    // content-tag comes with the Embroider packages; a checkout without them cannot compare
+    const store = path.join(REPO_ROOT, 'node_modules/.pnpm');
+    let installed: string | undefined;
+    try {
+      installed = readdirSync(store)
+        .filter((dir) => dir.startsWith('content-tag@'))
+        .sort()
+        .at(-1);
+    } catch {
+      installed = undefined;
+    }
+    if (!installed) {
+      t.skip(`content-tag is not installed under ${store}, so there is no build output to compare with`);
+      return;
+    }
+    const { Preprocessor } = createRequire(path.join(store, installed, 'node_modules/_.js'))('content-tag');
+    const preprocessor = new Preprocessor();
+    const files: Record<string, string> = {};
+    const tracked = execFileSync('git', ['ls-files', '*.gts', '*.gjs'], { cwd: REPO_ROOT, encoding: 'utf8' });
+    for (const file of tracked.split('\n').filter(Boolean)) {
+      files[file] = readFileSync(path.join(REPO_ROOT, file), 'utf8');
+    }
+    [...SLASH_LINES.division, ...SLASH_LINES.regExp].forEach((line, index) => {
+      files[`synthetic/slash-${index}.gts`] = slashSource(line);
+    });
+    Object.assign(files, {
+      'synthetic/typed.gts': [
+        "import type { TOC } from '@ember/component/template-only';",
+        'export const Dots = <template>',
+        '  <div></div>',
+        '</template> as TOC<{ Element: HTMLDivElement }>;',
+        '<template>',
+        '  <Dots />',
+        '</template> satisfies TOC<{}>;',
+        '',
+      ].join('\n'),
+      'synthetic/strings.gjs': [
+        "const s = '<template>x</template>';",
+        '// <template>in a comment</template>',
+        'const t = `${s}<template>${`nested ${s}`}</template>`;',
+        'export const r = /<template>/;',
+        'export class A {',
+        '  <template>{{s}}{{t}}</template>',
+        '}',
+        '',
+      ].join('\n'),
+      'synthetic/crlf.gts': 'export const A = <template>\r\n a\r\n</template>;\r\nexport const B = 1;\r\n',
+      'synthetic/blocks.gts': [
+        'let n = 0;',
+        'export function f() {',
+        '  for (const k of [1]) { n += k; }',
+        '  return n-- / 2;',
+        '}',
+        'export const o = { a: { b: n } };',
+        '<template>{{n}}</template>',
+        '',
+      ].join('\n'),
+    });
+
+    const namesAndKinds = (file: string, source: string) =>
+      exportsOfSource(file, source)
+        .exports.map((record) => (record.form === 'star' ? `* from ${record.from}` : `${record.name}:${record.kind}`))
+        .sort();
+    const differences = [];
+    for (const [file, source] of Object.entries(files)) {
+      const built = preprocessor.process(source, { filename: file }).code;
+      const scanned = namesAndKinds(path.join(REPO_ROOT, file), source);
+      const expected = namesAndKinds(path.join(REPO_ROOT, file).replace(/\.g([jt])s$/, '.$1s'), built);
+      if (scanned.join() !== expected.join()) differences.push({ file, scanned, expected });
+    }
+    assert.ok(tracked.length > 0);
+    assert.deepEqual(differences, []);
   });
 });
 
@@ -786,6 +975,27 @@ describe('commands', () => {
     ]);
   });
 
+  test('update removes only the head diff of a listed release before the newest; another head diff stays and is reported', (t) => {
+    const dataRoot = tempDir(t);
+    const listed = ['1.0.0', '1.1.0', '1.2.0'];
+    const files = ['diffs/1.1.0-head.json', 'diffs/1.2.0-head.json', 'diffs/9.9.9-head.json', 'diffs/notes-head.json'];
+    writeTree(dataRoot, {
+      'releases.json': { schema: 1, baseline: '1.0.0', releases: listed },
+      ...Object.fromEntries(files.map((file) => [file, {}])),
+    });
+    const out = captureConsole(t);
+
+    assert.equal(pruneHeadDiffs('1.2.0', { dataRoot, check: true }), 1);
+    assert.deepEqual(out.log, ['update: would remove diffs/1.1.0-head.json (head follows 1.2.0 now)']);
+    assert.equal(pruneHeadDiffs('1.2.0', { dataRoot, check: false }), 0);
+    assert.deepEqual(readdirSync(path.join(dataRoot, 'diffs')).sort(), [
+      '1.2.0-head.json',
+      '9.9.9-head.json',
+      'notes-head.json',
+    ]);
+    assert.deepEqual(strayProductFiles(listed, { dataRoot }), ['diffs/9.9.9-head.json', 'diffs/notes-head.json']);
+  });
+
   test('surface head writes into scratch, in check mode too, since nothing tracks that file', async (t) => {
     const dataRoot = tempDir(t);
     const scratchRoot = tempDir(t);
@@ -836,9 +1046,21 @@ describe('type packages', () => {
     write({ '1.0.0': ['@fixture/kit@1.0.0'] });
     assert.throws(() => typePackagesOf('1.0.0', dataRoot), /each entry is/);
     write({ '1.0.0': ['@types/fixture__kit@1.0.0', '@types/fixture@2.0.0'] });
-    assert.throws(() => typePackagesOf('1.0.0', dataRoot), /not sorted, or it lists a package twice/);
+    assert.throws(() => typePackagesOf('1.0.0', dataRoot), /the list is not sorted/);
     writeTree(dataRoot, { 'releases.json': { schema: 1, baseline: '1.0.0', releases: ['1.0.0'] } });
     assert.deepEqual(typePackagesOf('1.0.0', dataRoot), [], 'the key is optional');
+  });
+
+  test('releases.json#typePackages refuses one package at two versions, and names it', (t) => {
+    const dataRoot = tempDir(t);
+    const write = (entries: string[]) =>
+      writeTree(dataRoot, {
+        'releases.json': { schema: 1, baseline: '1.0.0', releases: ['1.0.0'], typePackages: { '1.0.0': entries } },
+      });
+    write(['@types/fixture@2.0.0', '@types/fixture__kit@1.0.0', '@types/fixture__kit@1.0.1']);
+    assert.throws(() => typePackagesOf('1.0.0', dataRoot), /\["1\.0\.0"\]: lists @types\/fixture__kit twice/);
+    write(['@types/fixture@2.0.0', '@types/fixture@2.0.0']);
+    assert.throws(() => typePackagesOf('1.0.0', dataRoot), /lists @types\/fixture twice/);
   });
 
   test('a file of a type package gives types to the module TypeScript resolves to it', () => {
@@ -857,15 +1079,23 @@ describe('type packages', () => {
     );
   });
 
-  test('the surface of a release adds the names its type packages give a module it has', async (t) => {
+  /**
+   * The surface of a release 1.0.0 of `@fixture/kit` and, unless `withFixture` is false, of the
+   * package `fixture`, with both fixture type packages listed and the module `fixture` reported.
+   */
+  async function surfaceWithTypes(t: TestContext, { withFixture = true } = {}) {
     const tree = tempDir(t);
     writeTree(tree, {
       'package.json': { name: 'fixture-repo', private: true },
       'packages/kit/package.json': { name: '@fixture/kit', version: '1.0.0' },
       'packages/kit/addon/index.js': 'export default class Thing {}\nexport class Kept {}\n',
       'packages/kit/addon/rest.js': 'export {};\n',
-      'packages/fixture/package.json': { name: 'fixture', version: '2.0.0' },
-      'packages/fixture/index.js': 'export default {};\n',
+      ...(withFixture
+        ? {
+            'packages/fixture/package.json': { name: 'fixture', version: '2.0.0' },
+            'packages/fixture/index.js': 'export default {};\n',
+          }
+        : {}),
     });
     const dataRoot = tempDir(t);
     writeTree(dataRoot, {
@@ -886,14 +1116,19 @@ describe('type packages', () => {
       cacheDir: tempDir(t),
       pack,
     });
-    const type = (decl: string) => ({ kind: 'type', decl });
+    const notes = (code: string) => diagnostics.filter((d) => d.code === code).map((d) => d.message);
+    return { tree, pack, calls, surface, notes };
+  }
+  const type = (decl: string) => ({ kind: 'type', decl });
+
+  test('the surface of a release adds the names its type packages give a module it has', async (t) => {
+    const { tree, pack, calls, surface, notes } = await surfaceWithTypes(t);
     assert.deepEqual(surface.modules['@fixture/kit'].exports, {
       // the source scan keeps the names it has, whatever the types say
       default: { kind: 'value', decl: 'packages/kit/addon/index.js#default' },
       Kept: { kind: 'value', decl: 'packages/kit/addon/index.js#Kept' },
       Alias: type('external:@types/fixture__kit#Alias'),
-      helper: type('external:@types/fixture__kit#helper'),
-      mixin: type('external:@types/fixture__kit#mixin'),
+      Merged: type('external:@types/fixture__kit#Merged'),
     });
     assert.deepEqual(surface.modules['@fixture/kit/rest'].exports, {
       Registry: type('external:@types/fixture__kit/rest#Registry'),
@@ -901,29 +1136,60 @@ describe('type packages', () => {
     assert.deepEqual(surface.modules.fixture.exports, {
       default: { kind: 'value', decl: 'packages/fixture/index.js#default' },
     });
-    assert.deepEqual(
-      diagnostics.filter((d) => d.code.startsWith('type-')),
-      [
-        {
-          code: 'type-module-reported',
-          message: 'fixture: the rule reports this module whole; 2 names of @types/fixture not added',
-        },
-        {
-          code: 'type-module-not-in-surface',
-          message: 'fixture/other: @types/fixture@2.0.0 other.d.ts gives it types; the release has no such module',
-        },
-        {
-          code: 'type-module-not-in-surface',
-          message:
-            'fixture/registry: @types/fixture@2.0.0 registry.d.ts gives it types; the release has no such module',
-        },
-      ]
-    );
+    assert.deepEqual(notes('type-module-reported'), [
+      'fixture: the rule reports this module whole; 2 names of @types/fixture not added',
+    ]);
     assert.deepEqual(calls, ['@types/fixture@2.0.0', '@types/fixture__kit@1.0.0']);
 
     const plain = await surfaceOfRelease(tree, { version: '1.0.0', dataRoot: tempDir(t), pack });
     assert.deepEqual(Object.keys(plain.modules['@fixture/kit'].exports), ['default', 'Kept'], 'no key, no names');
     assert.equal(calls.length, 2, 'and no fetch');
+  });
+
+  test('a name with a value meaning only is not added, because the release does not export that value', async (t) => {
+    const { surface, notes } = await surfaceWithTypes(t);
+    const added = Object.keys(surface.modules['@fixture/kit'].exports);
+    // `export let`, `export const`, an alias of a function, a namespace of functions
+    for (const name of ['mixin', 'helper', 'normalize', 'Helpers']) assert.equal(added.includes(name), false, name);
+    assert.equal(added.includes('Merged'), true, 'a function and an interface of one name is a type');
+    assert.equal(added.includes('Outside'), false, 'a declaration outside the type packages is not added');
+    assert.deepEqual(notes('type-package-value-only'), [
+      'fixture/other: @types/fixture@2.0.0 other.d.ts: no type meaning for stray; not added',
+      '@fixture/kit: @types/fixture__kit@1.0.0 index.d.ts: no type meaning for Helpers, helper, mixin, normalize; not added',
+    ]);
+    assert.deepEqual(notes('type-package-unresolved'), [
+      '@fixture/kit: @types/fixture__kit@1.0.0 index.d.ts: no declaration in the type packages for Outside; not added',
+    ]);
+  });
+
+  test('a module that only a type package gives joins the surface when the release has its package', async (t) => {
+    const { surface, notes } = await surfaceWithTypes(t);
+    assert.deepEqual(surface.modules['fixture/registry'], {
+      package: 'fixture',
+      entry: 'external:@types/fixture/registry',
+      forward: null,
+      exports: { default: type('external:@types/fixture/registry#default') },
+    });
+    assert.deepEqual(surface.packages.fixture.modules, ['fixture', 'fixture/registry']);
+    assert.equal(Object.hasOwn(surface.modules, 'fixture/other'), false, 'a module with no type meaning');
+    assert.deepEqual(notes('type-module-not-in-surface'), []);
+
+    const without = await surfaceWithTypes(t, { withFixture: false });
+    assert.equal(Object.hasOwn(without.surface.modules, 'fixture/registry'), false);
+    assert.deepEqual(without.notes('type-module-not-in-surface'), [
+      'fixture: @types/fixture@2.0.0 index.d.ts gives it types; the release has no package fixture',
+      'fixture/legacy: @types/fixture@2.0.0 legacy.d.ts gives it types; the release has no package fixture',
+      'fixture/other: @types/fixture@2.0.0 other.d.ts gives it types; the release has no package fixture',
+      'fixture/registry: @types/fixture@2.0.0 registry.d.ts gives it types; the release has no package fixture',
+    ]);
+  });
+
+  test('export = in a type package prints a note, as export * does', async (t) => {
+    const { surface, notes } = await surfaceWithTypes(t);
+    assert.deepEqual(notes('type-package-export-assignment'), [
+      '@types/fixture@2.0.0 legacy.d.ts: export = is not followed; its names are not added',
+    ]);
+    assert.equal(Object.hasOwn(surface.modules, 'fixture/legacy'), false);
   });
 
   test('the evidence of a type package name follows its alias to the declaration', () => {
