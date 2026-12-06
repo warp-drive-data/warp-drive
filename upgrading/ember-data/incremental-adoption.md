@@ -38,7 +38,9 @@ Import the [`Store`](/api/@warp-drive/core/classes/Store) class from `ember-data
 
 > Note: You can extend `@ember-data/store` instead, but then you have to set up the `RequestManager` yourself, with `LegacyNetworkHandler` for the legacy APIs. Until you do, every request throws. `ember-data/store` does it for you.
 
-> Note: 4.12 ships no types for `ember-data/store` or for the `@ember-data/*` packages this guide imports, so keep this file as `store.js` even in a TypeScript app.
+> Note: Keep this file as `store.js`, even in a TypeScript app. `ember-data` 4.12 adds its own `app/services/store.js` to the build. With a `store.ts` beside it, `ember-cli-typescript` warns about a collision between `.js` and `.ts` files of the same name.
+>
+> Types are the second reason. The 4.12 packages ship none. `@types/ember-data` 4.x from DefinitelyTyped does type `ember-data/store`, but its `Store` has no `requestManager` and no `request`. DefinitelyTyped has no types for `@ember-data/request`, `@ember-data/legacy-compat`, or `@ember-data/request-utils`. In a `.ts` file, TypeScript therefore reports `this.store.request` as an error.
 
 ## Step 3: Add your own handlers to the `RequestManager`
 
