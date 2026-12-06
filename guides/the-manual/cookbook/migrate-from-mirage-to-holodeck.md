@@ -30,7 +30,8 @@ Check these before you change a file.
 
 - Your tests run on Node 26.13 or newer. Testem starts holodeck in its own process, and the canary
   declares `node >= 26.13.0`. On Node 26, ember-cli 4.12 prints a warning that it is not tested
-  against that version. It then builds and runs.
+  against that version. It then builds and runs the tests. Its production build fails on Node 26
+  with `util.isRegExp is not a function`, so run only the test job on Node 26.
 - `mkcert` is installed. You make the local certificate after step 1 of the setup, as
   [Trust a local certificate](/guides/the-manual/testing/server-setup.md#trust-a-local-certificate)
   shows. With npm, see [`ensure-cert` prints nothing](#ensure-cert-prints-nothing) first. CI
@@ -42,7 +43,7 @@ Check these before you change a file.
   | --- | --- |
   | `store.request`, or a [`RequestManager`](/api/@warp-drive/core/classes/RequestManager) | [`MockServerHandler`](/api/@warp-drive/holodeck/classes/MockServerHandler) in the chain |
   | A legacy adapter: `store.findRecord`, `store.query`, `record.save()` | [`installAdapterFor`](/api/@warp-drive/holodeck/functions/installAdapterFor) |
-  | `fetch` called directly, or a service that wraps `fetch` | Nothing. See [Requests outside the store](#requests-outside-the-store) |
+  | `fetch` called directly (also the one from `ember-fetch`), or a service that wraps `fetch` | Nothing. See [Requests outside the store](#requests-outside-the-store) |
 
 - This page replaces Mirage in tests. If Mirage also serves your app under `ember serve`, that
   stays as it is for now. A replacement there is in the scope of the HoloPrograms RFC
@@ -147,10 +148,16 @@ browser sends no CORS preflight, and a header such as `Authorization` causes no 
    [Common setups](/guides/the-manual/testing/common-setups/index.md#the-forwarder) into the root
    of the app. It is a middleware of about 30 lines. It sends each request that has `__xTestId`,
    and each recording, to `https://localhost:7358`. All other requests continue as before. Its
-   `tls` line makes Node trust the certificate from `mkcert`. For a
-   different port, call `forwardToHolodeck({ host: 'https://localhost:<port>' })`. The file is a
-   Node script for the test server. If the lint of your app reports it, add a lint override for
-   that file.
+   `tls` line makes Node trust the certificate from `mkcert`. For a different port, call
+   `forwardToHolodeck({ host: 'https://localhost:<port>' })` where you mount it in the next item.
+   The new files are Node code for the test server, and the lint of your app can report them.
+   - In an app from the Vite blueprint, ESLint reports `forward-to-holodeck.mjs` with the rules
+     `n/no-unsupported-features/node-builtins` and `warp-drive/no-external-request-patterns`.
+     Turn those rules off for that file, and format it with Prettier.
+   - In a classic app on ember-cli 4.12, ESLint skips `.mjs` files. It reports
+     `lib/holodeck-forwarder/index.js` and `ember-cli-build.js` with the rules
+     `n/no-unsupported-features/es-syntax`, `n/no-unpublished-import`, and `n/no-missing-require`.
+     Turn those rules off for those two files.
 2. Mount the forwarder in the server that serves the test page.
 
 In a Vite app, where the `test` script runs `vite build` and then `testem ci`, use the
@@ -188,7 +195,8 @@ If you cannot put holodeck behind the test server, see
 
 ### 4. Give each test an id
 
-Add the holodeck hooks to `tests/test-helper.js`, before the call to `start()`.
+Add the holodeck hooks to `tests/test-helper.js`, at module level, so that they run before
+`start()`. In a Vite app that file only defines `start()`, and `tests/index.html` calls it.
 
 ```js
 import * as QUnit from 'qunit';
@@ -293,9 +301,10 @@ The mock helpers `GET`, [`POST`](/api/@warp-drive/holodeck/mock/functions/POST),
 
 Now record, replay, and commit.
 
-1. Run the test with `CI` unset, for example `ember test --filter "post-list"`. Make sure that
-   your shell does not set `CI`. That run records. The `GET` call posts its response to the mock
-   server, and the test passes.
+1. Run the test with `CI` unset, for example `ember test --filter "post-list"`. Make sure that your
+   shell does not set `CI`. In a Vite app, `testem ci` has no filter option, so run the whole suite.
+   That run records, and the Mirage tests record nothing. The `GET` call posts its response to the
+   mock server, and the test passes.
 2. Look in `.mock-cache/` in the root of the app. The server wrote one directory per request,
    with the status and the headers in `res.meta.json` and the compressed payload in `res.body.br`.
 
@@ -467,9 +476,9 @@ await post.save();
 With request builders, the body of an update from `serializePatch` has no random part, so you can
 write it by hand. Both serializers come from `@warp-drive/utilities/json-api`. For a create,
 `serializeResources` puts the `lid` of a new record in the body. ***Warp*Drive** makes that `lid`
-with `crypto.randomUUID()`, so the body is different in each run. Make the `lid` fixed in the
-tests that create a record. Add this to a test helper, and call `setupFixedLids(hooks)` in those
-modules.
+with `crypto.randomUUID()`, so the body is different in each run. Make the `lid` fixed in the tests
+that create a record. Add this to a test helper, for example `tests/helpers/holodeck.js`, and call
+`setupFixedLids(hooks)` in those modules.
 
 ```js
 export function lid(n) {
@@ -639,7 +648,9 @@ The helper tells the test waiters about the request. It also reads the body befo
 so the later `response.json()` in your code resolves immediately. `@ember/test-waiters` comes with
 `@ember/test-helpers`. Add it to your `devDependencies` if your build does not find it.
 
-Your service needs one place where a test can replace the function. A class field is enough.
+Your service needs one place where a test can replace the function. A class field is enough. If
+your lint has the rule `warp-drive/no-external-request-patterns`, it reports the field. Add a
+disable comment for that line.
 
 ```js
 export default class ApiService extends Service {
@@ -701,8 +712,10 @@ proposal is under review and is not part of holodeck today.
 Convert one module at a time. Mirage and holodeck run in the same suite. Mirage starts its server
 from `setupMirage(hooks)` in `beforeEach`, so a module that does not call `setupMirage` gets no
 Mirage server. The same is true for a helper of your own that calls `createServer`. If
-`ENV['ember-cli-mirage'].autostart` is set, Mirage starts for each test, and a request of a
-converted test gets a `404` from Mirage. Turn the option off for the test environment first.
+`ENV['ember-cli-mirage'].autostart` is set, Mirage starts for each test and catches the requests of
+a converted test. A record run then fails with `Mirage: Your app tried to POST '/__record?...', but
+there was no route defined`. A replay run gets the answer of the Mirage route for that URL, or a
+`404` if there is no route. Turn the option off for the test environment first.
 
 Let Mirage tell you what each test requests before you convert it. Pass `trackRequests: true` to
 `createServer` in the Mirage config, and add this hook to the module, after `setupMirage(hooks)`.
@@ -774,14 +787,16 @@ port, as with `testem ci --port 0`, give holodeck a fixed port and write that po
 The mock and the request are not the same string, and the mock server answers with the code
 `MOCK_NOT_FOUND`. The usual causes are a missing namespace, a different order or encoding of the
 query parameters, and a `body` that differs from the serialized record. One more cause is typical
-after Mirage: the app makes the same request two times, and Mirage answered both. Declare the
-mock two times, or correct the app. Through `MockServerHandler`, the failure names the
-URL the app requested and the fixture path that holodeck looked for. Through a legacy adapter, the
-failure is `Ember Data Request GET /api/posts returned a 400`, without the query string. The full
-text is in `error.errors[0].detail`, and in the response of that request in the network panel. If
-app code makes the request, the test cannot read that error. Make the same request in the test,
-in a `try` block, and read the detail there. See
-[A mocked request failed with a 400](/guides/the-manual/testing/troubleshooting.md#a-mocked-request-failed-with-a-400).
+after Mirage: the app makes the same request two times, and Mirage answered both. Declare the mock
+two times, or correct the app. Through `MockServerHandler`, the failure names the URL the app
+requested and the fixture path that holodeck looked for. Through a legacy adapter, the failure is
+`Ember Data Request GET /api/posts returned a 400`, without the query string, and its payload line
+is `[object Object]`. The full text is in `error.errors[0].detail`, and in the response of that
+request in the network panel. If app code makes the request, the test cannot read that error. Make
+the same request in the test, in a `try` block, and log the detail with `console.log`, because
+testem prints the browser log of a failed test. The detail names the next request number for that
+URL, not the number of the request that failed. See [A mocked request failed with a
+400](/guides/the-manual/testing/troubleshooting.md#a-mocked-request-failed-with-a-400).
 
 ### `this test declared mocks it never requested`
 
@@ -804,8 +819,9 @@ See [The test id is missing](/guides/the-manual/testing/troubleshooting.md#the-t
 ### The test passes locally and fails in CI
 
 The fixture was recorded but not committed. In replay mode the request then fails as a request
-with no mock does, with the code `MOCK_NOT_FOUND`. Commit `.mock-cache`, and run in replay mode
-before you push. See [Commit the fixtures](/guides/the-manual/testing/record-and-replay.md#commit-the-fixtures).
+with no mock does, with the code `MOCK_NOT_FOUND`. If app code catches that error, the output has
+only the assertion that fails after it. Commit `.mock-cache`, and run in replay mode before you
+push. See [Commit the fixtures](/guides/the-manual/testing/record-and-replay.md#commit-the-fixtures).
 
 ### `GET is not a function`, or `"GET" is not exported`
 
