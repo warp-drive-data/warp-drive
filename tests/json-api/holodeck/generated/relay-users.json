@@ -23,7 +23,9 @@
       "route": "/api/users",
       "each": [
         {
-          "id": "3",
+          "id": {
+            "user": "3"
+          },
           "patch": [
             {
               "type": "user",
