@@ -10,5 +10,21 @@
     "5.8.2",
     "5.9.1"
   ],
-  "schema": 1
+  "schema": 1,
+  "typePackages": {
+    "4.12.8": [
+      "@types/ember-data@4.4.16",
+      "@types/ember-data__adapter@4.0.7",
+      "@types/ember-data__model@4.0.6",
+      "@types/ember-data__serializer@4.0.7",
+      "@types/ember-data__store@4.0.8"
+    ],
+    "5.0.1": [
+      "@types/ember-data@4.4.16",
+      "@types/ember-data__adapter@4.0.7",
+      "@types/ember-data__model@4.0.6",
+      "@types/ember-data__serializer@4.0.7",
+      "@types/ember-data__store@4.0.8"
+    ]
+  }
 }

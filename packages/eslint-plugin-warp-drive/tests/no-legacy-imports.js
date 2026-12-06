@@ -902,6 +902,37 @@ describe('no-legacy-imports with the data this plugin ships', () => {
     );
   });
 
+  it('moves the type names that a 4.12 app takes from the DefinitelyTyped packages', () => {
+    // ember-data 4.12 and 5.0 ship no types: these names are in @types/ember-data__model and __store
+    const code = [
+      `import type { AsyncBelongsTo, AsyncHasMany, SyncHasMany } from '@ember-data/model';`,
+      `import type { Snapshot } from '@ember-data/store';`,
+      `import type { Handler } from '@ember-data/request';`,
+    ].join('\n');
+    const moved = [
+      `import type { AsyncBelongsTo, AsyncHasMany, HasMany as SyncHasMany } from '@warp-drive/legacy/model';`,
+      `import type { Snapshot } from '@warp-drive/legacy/compat/-private';`,
+      `import type { Handler } from '@warp-drive/core/request';`,
+    ].join('\n');
+    for (const from of ['4.12', '5.0']) {
+      const { messages, fixed } = run(code, { from, to: '5.9' });
+      assert.deepStrictEqual(
+        messages.map((report) => report.messageId),
+        [REWRITE, MESSAGE_IDS['private-target'], REWRITE],
+        from
+      );
+      assert.strictEqual(fixed.output, moved, from);
+    }
+    // 5.0 still takes its types from the same packages
+    const same = run(code.split('\n').slice(0, 2).join('\n'), { from: '4.12', to: '5.0' });
+    assert.deepStrictEqual(same.messages, []);
+    // the registries of those types have no successor, and a decision says what to do
+    const [registry] = run(`import type { ModelRegistry } from 'ember-data/model';`, OPTIONS).messages;
+    assert.strictEqual(registry.messageId, MESSAGE_IDS.removed);
+    assert.match(registry.message, /^"ModelRegistry" from "ember-data\/model" has no replacement in 5\.9\.1\. /);
+    assert.match(registry.message, /Give each model class a \[Type\] brand/);
+  });
+
   it('names a Store module that the to release has in the ember-data/store hint', () => {
     const hintIn = (to) => run(`import Store from 'ember-data/store';`, { from: '4.12', to }).messages[0].message;
     for (const to of ['5.0', '5.4', '5.5']) {

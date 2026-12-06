@@ -40,10 +40,18 @@
   },
   "exports": {
     "@ember-data/adapter/error": {
-      "removed": [
-        "errorsArrayToHash",
-        "errorsHashToArray"
-      ]
+      "changed": {
+        "errorsArrayToHash": {
+          "decl": "external:@types/ember-data__adapter/error#errorsArrayToHash",
+          "deprecated": null,
+          "kind": "type"
+        },
+        "errorsHashToArray": {
+          "decl": "external:@types/ember-data__adapter/error#errorsHashToArray",
+          "deprecated": null,
+          "kind": "type"
+        }
+      }
     },
     "@ember-data/model/-private": {
       "removed": [
@@ -59,9 +67,12 @@
       ]
     },
     "@ember-data/store": {
-      "removed": [
-        "normalizeModelName"
-      ]
+      "changed": {
+        "normalizeModelName": {
+          "decl": "external:@types/ember-data__store#normalizeModelName",
+          "kind": "type"
+        }
+      }
     },
     "@ember-data/store/-private": {
       "removed": [
@@ -81,10 +92,18 @@
       ]
     },
     "ember-data/adapters/errors": {
-      "removed": [
-        "errorsArrayToHash",
-        "errorsHashToArray"
-      ]
+      "changed": {
+        "errorsArrayToHash": {
+          "decl": "external:@types/ember-data/adapters/errors#errorsArrayToHash",
+          "deprecated": null,
+          "kind": "type"
+        },
+        "errorsHashToArray": {
+          "decl": "external:@types/ember-data/adapters/errors#errorsHashToArray",
+          "deprecated": null,
+          "kind": "type"
+        }
+      }
     }
   },
   "from": "4.12.8",

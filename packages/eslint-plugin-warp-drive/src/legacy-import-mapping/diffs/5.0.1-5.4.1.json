@@ -1,6 +1,18 @@
 {
   "declarations": {
     "external:@ember/object#default": null,
+    "external:@types/ember-data/adapter#AdapterRegistry": null,
+    "external:@types/ember-data/adapters/errors#errorsArrayToHash": null,
+    "external:@types/ember-data/adapters/errors#errorsHashToArray": null,
+    "external:@types/ember-data/model#ModelRegistry": null,
+    "external:@types/ember-data/serializer#SerializerRegistry": null,
+    "external:@types/ember-data__adapter/error#errorsArrayToHash": null,
+    "external:@types/ember-data__adapter/error#errorsHashToArray": null,
+    "external:@types/ember-data__model#AsyncBelongsTo": null,
+    "external:@types/ember-data__model#AsyncHasMany": null,
+    "external:@types/ember-data__model#SyncHasMany": null,
+    "external:@types/ember-data__store#Snapshot": null,
+    "external:@types/ember-data__store#normalizeModelName": null,
     "packages/-ember-data/addon-test-support/index.js#render": "packages/-ember-data/src/test-support/index.ts#render",
     "packages/-ember-data/addon/-private/core.js#default": "packages/-ember-data/src/-private/core.ts#default",
     "packages/-ember-data/addon/-private/index.ts#PromiseArray": "packages/-ember-data/src/-private/index.ts#PromiseArray",
@@ -87,6 +99,12 @@
           "decl": "packages/adapter/src/-private/utils/serialize-into-hash.ts#serializeIntoHash"
         }
       }
+    },
+    "@ember-data/adapter/error": {
+      "removed": [
+        "errorsArrayToHash",
+        "errorsHashToArray"
+      ]
     },
     "@ember-data/adapter/rest": {
       "added": {
@@ -337,14 +355,6 @@
     },
     "@ember-data/model": {
       "added": {
-        "AsyncBelongsTo": {
-          "decl": "packages/model/src/-private/promise-belongs-to.ts#PromiseBelongsTo",
-          "kind": "type"
-        },
-        "AsyncHasMany": {
-          "decl": "packages/model/src/-private/promise-many-array.ts#PromiseManyArray",
-          "kind": "type"
-        },
         "HasMany": {
           "decl": "packages/store/src/-private/record-arrays/many-array.ts#RelatedCollection",
           "kind": "type"
@@ -371,6 +381,12 @@
         }
       },
       "changed": {
+        "AsyncBelongsTo": {
+          "decl": "packages/model/src/-private/promise-belongs-to.ts#PromiseBelongsTo"
+        },
+        "AsyncHasMany": {
+          "decl": "packages/model/src/-private/promise-many-array.ts#PromiseManyArray"
+        },
         "attr": {
           "decl": "packages/model/src/-private/attr.ts#attr"
         },
@@ -383,7 +399,10 @@
         "hasMany": {
           "decl": "packages/model/src/-private/has-many.ts#hasMany"
         }
-      }
+      },
+      "removed": [
+        "SyncHasMany"
+      ]
     },
     "@ember-data/model/-private": {
       "added": {
@@ -787,7 +806,11 @@
         "default": {
           "decl": "packages/store/src/-private/store-service.ts#Store"
         }
-      }
+      },
+      "removed": [
+        "Snapshot",
+        "normalizeModelName"
+      ]
     },
     "@ember-data/store/-private": {
       "added": {
@@ -2416,6 +2439,17 @@
         }
       }
     },
+    "ember-data/adapter": {
+      "removed": [
+        "AdapterRegistry"
+      ]
+    },
+    "ember-data/adapters/errors": {
+      "removed": [
+        "errorsArrayToHash",
+        "errorsHashToArray"
+      ]
+    },
     "ember-data/attr": {
       "changed": {
         "default": {
@@ -2428,7 +2462,10 @@
         "default": {
           "decl": "packages/model/src/-private/model.ts#Model"
         }
-      }
+      },
+      "removed": [
+        "ModelRegistry"
+      ]
     },
     "ember-data/relationships": {
       "changed": {
@@ -2439,6 +2476,11 @@
           "decl": "packages/model/src/-private/has-many.ts#hasMany"
         }
       }
+    },
+    "ember-data/serializer": {
+      "removed": [
+        "SerializerRegistry"
+      ]
     },
     "ember-data/serializers/embedded-records-mixin": {
       "changed": {

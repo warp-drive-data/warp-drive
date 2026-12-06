@@ -263,6 +263,18 @@
     "@ember-data/model": {
       "entry": "packages/model/src/index.ts",
       "exports": {
+        "AsyncBelongsTo": {
+          "decl": "external:@types/ember-data__model#AsyncBelongsTo",
+          "kind": "type"
+        },
+        "AsyncHasMany": {
+          "decl": "external:@types/ember-data__model#AsyncHasMany",
+          "kind": "type"
+        },
+        "SyncHasMany": {
+          "decl": "external:@types/ember-data__model#SyncHasMany",
+          "kind": "type"
+        },
         "attr": {
           "decl": "packages/model/src/-private/attr.js#default",
           "kind": "value"
@@ -556,6 +568,10 @@
           "decl": "packages/store/src/-private/cache-handler.ts#CacheHandler",
           "kind": "value"
         },
+        "Snapshot": {
+          "decl": "external:@types/ember-data__store#Snapshot",
+          "kind": "type"
+        },
         "default": {
           "decl": "packages/store/src/-private/store-service.ts#default",
           "kind": "value"
@@ -833,6 +849,10 @@
     "ember-data/adapter": {
       "entry": "packages/-ember-data/addon/adapter.ts",
       "exports": {
+        "AdapterRegistry": {
+          "decl": "external:@types/ember-data/adapter#AdapterRegistry",
+          "kind": "type"
+        },
         "default": {
           "decl": "packages/adapter/src/index.ts#default",
           "kind": "value"
@@ -930,6 +950,10 @@
     "ember-data/model": {
       "entry": "packages/-ember-data/addon/model.ts",
       "exports": {
+        "ModelRegistry": {
+          "decl": "external:@types/ember-data/model#ModelRegistry",
+          "kind": "type"
+        },
         "default": {
           "decl": "packages/model/src/-private/model.js#default",
           "kind": "value"
@@ -956,6 +980,10 @@
     "ember-data/serializer": {
       "entry": "packages/-ember-data/addon/serializer.ts",
       "exports": {
+        "SerializerRegistry": {
+          "decl": "external:@types/ember-data/serializer#SerializerRegistry",
+          "kind": "type"
+        },
         "default": {
           "decl": "packages/serializer/src/index.ts#default",
           "kind": "value"

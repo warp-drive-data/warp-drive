@@ -75,8 +75,15 @@ Both take a version (`'5.9.1'`), its minor (`'5.9'`), any patch or prerelease of
 (`'5.9.0'`, `'5.10.0-alpha.1'`) or `'head'`, the unreleased version this plugin was built with.
 The data lists 4.12, 5.0, 5.4, 5.5, 5.6, 5.7, 5.8 and 5.9: a release is listed only when it
 moved or removed a public export. A minor between two listed releases means the older one:
-`'5.3'` means 5.0. A version older than 4.12 or newer than the data is an error when the rule
-starts, and the error lists the versions the data covers.
+`'5.3'` means 5.0. For a private module, a module with a path segment that starts with `-`,
+the answer for such a minor can be wrong: 5.3 removed 9 names of private modules that 5.0 has.
+A version older than 4.12 or newer than the data is an error when the rule starts, and the
+error lists the versions the data covers.
+
+ember-data 4.12 and 5.0 ship no types. A TypeScript app on those releases takes its types from
+the DefinitelyTyped packages, such as `@types/ember-data__model`. For 4.12 and 5.0 the data also
+has the type names of those packages, so `import type { SyncHasMany } from '@ember-data/model'`
+moves to `HasMany` of `@warp-drive/legacy/model`.
 
 ## What the rule does with each import
 

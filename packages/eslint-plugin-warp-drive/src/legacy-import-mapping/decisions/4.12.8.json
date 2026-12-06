@@ -17,6 +17,102 @@
     },
     {
       "choice": null,
+      "confidence": 0.85,
+      "decl": "external:@types/ember-data/adapter#AdapterRegistry",
+      "judge": "thread",
+      "reason": "AdapterRegistry is the interface of the DefinitelyTyped types that maps each adapter name to its class. The types that 5.x ships have no registry. Import the adapter class and use it as the type where the code named the registry.",
+      "reviewed": false,
+      "source": {
+        "export": "AdapterRegistry",
+        "module": "ember-data/adapter"
+      }
+    },
+    {
+      "choice": null,
+      "confidence": 0.85,
+      "decl": "external:@types/ember-data/model#ModelRegistry",
+      "judge": "thread",
+      "reason": "ModelRegistry is the interface of the DefinitelyTyped types that maps each model name to its class. The types that 5.x ships have no registry. Give each model class a [Type] brand and pass the class as the type argument, as in store.findRecord<User>('user', '1'). The 4.x to 5.x migration guide shows it in the step \"replace registry usage with branded model usages\".",
+      "reviewed": false,
+      "source": {
+        "export": "ModelRegistry",
+        "module": "ember-data/model"
+      }
+    },
+    {
+      "choice": null,
+      "confidence": 0.85,
+      "decl": "external:@types/ember-data/serializer#SerializerRegistry",
+      "judge": "thread",
+      "reason": "SerializerRegistry is the interface of the DefinitelyTyped types that maps each serializer name to its class. The types that 5.x ships have no registry. Import the serializer class and use it as the type where the code named the registry.",
+      "reviewed": false,
+      "source": {
+        "export": "SerializerRegistry",
+        "module": "ember-data/serializer"
+      }
+    },
+    {
+      "choice": {
+        "export": "AsyncBelongsTo",
+        "module": "@warp-drive/legacy/model"
+      },
+      "confidence": 0.9,
+      "decl": "external:@types/ember-data__model#AsyncBelongsTo",
+      "judge": "thread",
+      "reason": "AsyncBelongsTo<T> is the type of a belongsTo field with async: true. @types/ember-data 4.4.16 declares it as PromiseObject<T>, and 5.9.1 exports the same name for PromiseBelongsTo, the class that the field returns, from @warp-drive/legacy/model.",
+      "reviewed": false,
+      "source": {
+        "export": "AsyncBelongsTo",
+        "module": "@ember-data/model"
+      }
+    },
+    {
+      "choice": {
+        "export": "AsyncHasMany",
+        "module": "@warp-drive/legacy/model"
+      },
+      "confidence": 0.95,
+      "decl": "external:@types/ember-data__model#AsyncHasMany",
+      "judge": "thread",
+      "reason": "AsyncHasMany<T> is PromiseManyArray<T> in @types/ember-data 4.4.16: the type of a hasMany field with async: true. 5.9.1 exports the same name for PromiseManyArray from @warp-drive/legacy/model.",
+      "reviewed": false,
+      "source": {
+        "export": "AsyncHasMany",
+        "module": "@ember-data/model"
+      }
+    },
+    {
+      "choice": {
+        "export": "HasMany",
+        "module": "@warp-drive/legacy/model"
+      },
+      "confidence": 0.9,
+      "decl": "external:@types/ember-data__model#SyncHasMany",
+      "judge": "thread",
+      "reason": "SyncHasMany<T> is ManyArray<T> in @types/ember-data 4.4.16: the type of a hasMany field with async: false. In 5.9.1 that type is HasMany<T> of @warp-drive/legacy/model, an alias of the same collection class as ManyArray.",
+      "reviewed": false,
+      "source": {
+        "export": "SyncHasMany",
+        "module": "@ember-data/model"
+      }
+    },
+    {
+      "choice": {
+        "export": "Snapshot",
+        "module": "@warp-drive/legacy/compat/-private"
+      },
+      "confidence": 0.85,
+      "decl": "external:@types/ember-data__store#Snapshot",
+      "judge": "thread",
+      "reason": "Snapshot is the class of the snapshot that an adapter and a serializer receive. 5.9.1 exports that class only from the private module @warp-drive/legacy/compat/-private. Its type parameter is the record type, not a key of the model registry.",
+      "reviewed": false,
+      "source": {
+        "export": "Snapshot",
+        "module": "@ember-data/store"
+      }
+    },
+    {
+      "choice": null,
       "confidence": 0.95,
       "decl": "packages/adapter/src/error.js#errorsArrayToHash",
       "judge": "thread",
