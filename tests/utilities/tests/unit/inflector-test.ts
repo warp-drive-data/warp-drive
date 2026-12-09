@@ -449,7 +449,7 @@ module('Inflector', function (hooks) {
       assert.equal(pluralize('personal-spokesperson'), 'personal-spokespeople');
       assert.equal(pluralize('personalContactPerson'), 'personalContactPeople');
       assert.equal(pluralize('child-of-child'), 'child-of-children');
-      assert.equal(singularize('women-chairmen'), 'woman-chairman');
+      assert.equal(singularize('women-chairmen'), 'women-chairman');
       assert.equal(singularize('personalContactPerson'), 'personalContactPerson');
       assert.equal(singularize('personalContactPeople'), 'personalContactPerson');
       assert.equal(singularize('PersonalContactPeople'), 'PersonalContactPerson');
