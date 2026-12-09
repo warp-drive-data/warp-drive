@@ -12,19 +12,19 @@ index dabebc2..ec107fd 100644
  export { default as rerender } from './rerender.ts';
  export { default as setupApplicationContext, visit, currentRouteName, currentURL, } from './setup-application-context.ts';
 diff --git a/declarations/setup-rendering-context.d.ts b/declarations/setup-rendering-context.d.ts
-index 933ae90..3134347 100644
+index 09ba4c3..a667027 100644
 --- a/declarations/setup-rendering-context.d.ts
 +++ b/declarations/setup-rendering-context.d.ts
 @@ -1,6 +1,6 @@
  import { type BaseContext, type TestContext } from './setup-context.ts';
- import type { Owner } from './build-owner.ts';
+ import type EmberOwner from '@ember/owner';
 -declare const hasCalledSetupRenderingContext: unique symbol;
 +export declare const hasCalledSetupRenderingContext: unique symbol;
  export interface RenderingTestContext extends TestContext {
      element: Element | Document;
      [hasCalledSetupRenderingContext]?: true;
 diff --git a/dist/index.js b/dist/index.js
-index 93b05fc..eda48e8 100644
+index 086ebd9..77e23c9 100644
 --- a/dist/index.js
 +++ b/dist/index.js
 @@ -122,7 +122,7 @@ const EMPTY_TEMPLATE = precompileTemplate("", {
