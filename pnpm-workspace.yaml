@@ -345,7 +345,7 @@ catalog:
   "@typescript-eslint/eslint-plugin": ^8.74.0
   "@typescript-eslint/parser": ^8.74.0
   "@vite-pwa/vitepress": ^2.0.6
-  "@vitejs/plugin-vue": ^6.0.11
+  "@vitejs/plugin-vue": ^6.1.1
   "@vue/babel-plugin-jsx": ^3.0.0
   babel-plugin-debug-macros: ^2.0.1
   babel-plugin-ember-template-compilation: ^4.0.2
@@ -431,8 +431,8 @@ catalog:
   vitepress-plugin-llms: ^1.15.0
   vitepress-plugin-tabs: ^0.9.1
   vitest: ^5.1.2
-  vue: ^3.5.45
-  vue-tsc: ^3.3.14
+  vue: ^3.5.47
+  vue-tsc: ^3.4.0
   winston: ^3.19.0
 
 ## The following settings previously lived under the root package.json's
@@ -505,7 +505,7 @@ overrides:
   "@babel/traverse": ^7.29.17
   prettier: ^3.10.2
   "@types/node": "catalog:"
-  "@vue/compiler-sfc": 3.5.45
+  "@vue/compiler-sfc": 3.5.47
   "@shikijs/langs": 4.6.0
   string.prototype.matchall: npm:@nolyfill/string.prototype.matchall@^1.0.44
 
