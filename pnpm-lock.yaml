@@ -363,8 +363,8 @@ catalogs:
       specifier: ^0.5.1
       version: 0.5.1
     ember-content-mapper:
-      specifier: ^0.4.1
-      version: 0.4.1
+      specifier: ^0.5.0
+      version: 0.5.0
     ember-eslint-parser:
       specifier: ^0.16.1
       version: 0.16.1
@@ -432,8 +432,8 @@ catalogs:
       specifier: ^1.0.2
       version: 1.0.2
     globals:
-      specifier: ^17.14.0
-      version: 17.14.0
+      specifier: ^17.15.0
+      version: 17.15.0
     hono:
       specifier: ^4.13.19
       version: 4.13.19
@@ -593,8 +593,8 @@ overrides:
   qunit-console-grouper>broccoli-funnel: '-'
   broccoli-merge-trees: ^4.2.0
   '@glimmer/validator': ^0.95.0
-  '@glint/ember-tsc': 1.14.3
-  '@glint/template': 1.11.1
+  '@glint/ember-tsc': 1.14.5
+  '@glint/template': 1.11.2
   ember-cli-babel: ^8.3.2
   '@embroider/macros>ember-cli-babel': '-'
   ember-source>ember-cli-babel: '-'
@@ -653,11 +653,11 @@ importers:
         specifier: 'catalog:'
         version: 2.2.1
       '@glint/ember-tsc':
-        specifier: 1.14.3
-        version: 1.14.3(816c1efd806ea69acb0fb603eedc4b61)
+        specifier: 1.14.5
+        version: 1.14.5(816c1efd806ea69acb0fb603eedc4b61)
       '@glint/template':
-        specifier: 1.11.1
-        version: 1.11.1
+        specifier: 1.11.2
+        version: 1.11.2
       '@warp-drive/internal-docs-viewer':
         specifier: workspace:*
         version: file:docs-viewer
@@ -1751,22 +1751,22 @@ importers:
         version: 4.1.2
       '@embroider/core':
         specifier: 'catalog:'
-        version: 4.6.11(@glint/template@1.11.1)
+        version: 4.6.11(@glint/template@1.11.2)
       '@embroider/macros':
         specifier: ^1.21.4
-        version: 1.21.4(@glint/template@1.11.1)
+        version: 1.21.4(@glint/template@1.11.2)
       '@embroider/vite':
         specifier: 'catalog:'
-        version: 1.8.3(699e80bf49431b8c66acd978444d5464)
+        version: 1.8.3(053a0090f57b2f6a5a5af48969b538d0)
       '@glimmer/component':
         specifier: 'catalog:'
         version: 2.2.1
       '@glint/ember-tsc':
-        specifier: 1.14.3
-        version: 1.14.3(e580e130420656b86e70b208c771a3d8)
+        specifier: 1.14.5
+        version: 1.14.5(e580e130420656b86e70b208c771a3d8)
       '@glint/template':
-        specifier: 1.11.1
-        version: 1.11.1
+        specifier: 1.11.2
+        version: 1.11.2
       '@rollup/plugin-babel':
         specifier: 'catalog:'
         version: 7.2.0(@babel/core@7.29.13)
@@ -1775,16 +1775,16 @@ importers:
         version: 2.19.14
       '@warp-drive/core':
         specifier: workspace:*
-        version: file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
+        version: file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
       '@warp-drive/ember':
         specifier: workspace:*
-        version: file:warp-drive-packages/ember(b9ae6e795408d5a0988684cbce2a6843)
+        version: file:warp-drive-packages/ember(eae4c88a5a538b5962b6488cfecc872e)
       '@warp-drive/json-api':
         specifier: workspace:*
-        version: file:warp-drive-packages/json-api(fc568952c2b64a0d8f9de57bbd92eeed)
+        version: file:warp-drive-packages/json-api(b3b3d225d50691692477c3c328a0457c)
       '@warp-drive/utilities':
         specifier: workspace:*
-        version: file:warp-drive-packages/utilities(fc568952c2b64a0d8f9de57bbd92eeed)
+        version: file:warp-drive-packages/utilities(b3b3d225d50691692477c3c328a0457c)
       babel-plugin-ember-template-compilation:
         specifier: 'catalog:'
         version: 4.0.1
@@ -1793,7 +1793,7 @@ importers:
         version: 2.4.0(@babel/core@7.29.13)
       ember-content-mapper:
         specifier: 'catalog:'
-        version: 0.4.1(c242cdfac535a9a08c5ffb42dcc11c15)
+        version: 0.5.0(eab8eb363381d1e2cda7e50836a487b4)
       ember-modifier:
         specifier: 'catalog:'
         version: 4.3.0(@babel/core@7.29.13)
@@ -1856,22 +1856,22 @@ importers:
         version: 4.1.2
       '@embroider/core':
         specifier: 'catalog:'
-        version: 4.6.11(@glint/template@1.11.1)
+        version: 4.6.11(@glint/template@1.11.2)
       '@embroider/macros':
         specifier: ^1.21.4
-        version: 1.21.4(@glint/template@1.11.1)
+        version: 1.21.4(@glint/template@1.11.2)
       '@embroider/vite':
         specifier: 'catalog:'
-        version: 1.8.3(699e80bf49431b8c66acd978444d5464)
+        version: 1.8.3(053a0090f57b2f6a5a5af48969b538d0)
       '@glimmer/component':
         specifier: 'catalog:'
         version: 2.2.1
       '@glint/ember-tsc':
-        specifier: 1.14.3
-        version: 1.14.3(e580e130420656b86e70b208c771a3d8)
+        specifier: 1.14.5
+        version: 1.14.5(e580e130420656b86e70b208c771a3d8)
       '@glint/template':
-        specifier: 1.11.1
-        version: 1.11.1
+        specifier: 1.11.2
+        version: 1.11.2
       '@rollup/plugin-babel':
         specifier: 'catalog:'
         version: 7.2.0(@babel/core@7.29.13)
@@ -1880,16 +1880,16 @@ importers:
         version: 2.19.14
       '@warp-drive/core':
         specifier: workspace:*
-        version: file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
+        version: file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
       '@warp-drive/ember':
         specifier: workspace:*
-        version: file:warp-drive-packages/ember(b9ae6e795408d5a0988684cbce2a6843)
+        version: file:warp-drive-packages/ember(eae4c88a5a538b5962b6488cfecc872e)
       '@warp-drive/json-api':
         specifier: workspace:*
-        version: file:warp-drive-packages/json-api(fc568952c2b64a0d8f9de57bbd92eeed)
+        version: file:warp-drive-packages/json-api(b3b3d225d50691692477c3c328a0457c)
       '@warp-drive/utilities':
         specifier: workspace:*
-        version: file:warp-drive-packages/utilities(fc568952c2b64a0d8f9de57bbd92eeed)
+        version: file:warp-drive-packages/utilities(b3b3d225d50691692477c3c328a0457c)
       babel-plugin-ember-template-compilation:
         specifier: 'catalog:'
         version: 4.0.1
@@ -1898,7 +1898,7 @@ importers:
         version: 2.4.0(@babel/core@7.29.13)
       ember-content-mapper:
         specifier: 'catalog:'
-        version: 0.4.1(c242cdfac535a9a08c5ffb42dcc11c15)
+        version: 0.5.0(eab8eb363381d1e2cda7e50836a487b4)
       ember-modifier:
         specifier: 'catalog:'
         version: 4.3.0(@babel/core@7.29.13)
@@ -1961,22 +1961,22 @@ importers:
         version: 4.1.2
       '@embroider/core':
         specifier: 'catalog:'
-        version: 4.6.11(@glint/template@1.11.1)
+        version: 4.6.11(@glint/template@1.11.2)
       '@embroider/macros':
         specifier: ^1.21.4
-        version: 1.21.4(@glint/template@1.11.1)
+        version: 1.21.4(@glint/template@1.11.2)
       '@embroider/vite':
         specifier: 'catalog:'
-        version: 1.8.3(699e80bf49431b8c66acd978444d5464)
+        version: 1.8.3(053a0090f57b2f6a5a5af48969b538d0)
       '@glimmer/component':
         specifier: 'catalog:'
         version: 2.2.1
       '@glint/ember-tsc':
-        specifier: 1.14.3
-        version: 1.14.3(e580e130420656b86e70b208c771a3d8)
+        specifier: 1.14.5
+        version: 1.14.5(e580e130420656b86e70b208c771a3d8)
       '@glint/template':
-        specifier: 1.11.1
-        version: 1.11.1
+        specifier: 1.11.2
+        version: 1.11.2
       '@rollup/plugin-babel':
         specifier: 'catalog:'
         version: 7.2.0(@babel/core@7.29.13)
@@ -1985,16 +1985,16 @@ importers:
         version: 2.19.14
       '@warp-drive/core':
         specifier: workspace:*
-        version: file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
+        version: file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
       '@warp-drive/ember':
         specifier: workspace:*
-        version: file:warp-drive-packages/ember(b9ae6e795408d5a0988684cbce2a6843)
+        version: file:warp-drive-packages/ember(eae4c88a5a538b5962b6488cfecc872e)
       '@warp-drive/json-api':
         specifier: workspace:*
-        version: file:warp-drive-packages/json-api(fc568952c2b64a0d8f9de57bbd92eeed)
+        version: file:warp-drive-packages/json-api(b3b3d225d50691692477c3c328a0457c)
       '@warp-drive/utilities':
         specifier: workspace:*
-        version: file:warp-drive-packages/utilities(fc568952c2b64a0d8f9de57bbd92eeed)
+        version: file:warp-drive-packages/utilities(b3b3d225d50691692477c3c328a0457c)
       babel-plugin-ember-template-compilation:
         specifier: 'catalog:'
         version: 4.0.1
@@ -2003,7 +2003,7 @@ importers:
         version: 2.4.0(@babel/core@7.29.13)
       ember-content-mapper:
         specifier: 'catalog:'
-        version: 0.4.1(c242cdfac535a9a08c5ffb42dcc11c15)
+        version: 0.5.0(eab8eb363381d1e2cda7e50836a487b4)
       ember-modifier:
         specifier: 'catalog:'
         version: 4.3.0(@babel/core@7.29.13)
@@ -2231,7 +2231,7 @@ importers:
         version: 7.29.14
       '@ember-data/unpublished-test-infra':
         specifier: workspace:*
-        version: file:packages/unpublished-test-infra(ad82522012fe7c9e30864cb4b0bbc49f)
+        version: file:packages/unpublished-test-infra(42763da6f99b7aa3b377978186f2a5dc)
       '@ember/test-helpers':
         specifier: 'catalog:'
         version: 5.8.0(patch_hash=972ee28718ef65bf82dfb9ba0b79b66cda2ce7229c3af8b25bbf09585f0898f7)(@babel/core@7.29.13)
@@ -2240,49 +2240,49 @@ importers:
         version: 4.1.2
       '@embroider/core':
         specifier: 'catalog:'
-        version: 4.6.11(@glint/template@1.11.1)
+        version: 4.6.11(@glint/template@1.11.2)
       '@embroider/macros':
         specifier: ^1.21.4
-        version: 1.21.4(@glint/template@1.11.1)
+        version: 1.21.4(@glint/template@1.11.2)
       '@embroider/vite':
         specifier: 'catalog:'
-        version: 1.8.3(b9fb23bb601d7141cc281c8370f0d4d1)
+        version: 1.8.3(9a6e420b7a7221fe3b0800580c2305a4)
       '@glimmer/component':
         specifier: 'catalog:'
         version: 2.2.1
       '@glint/ember-tsc':
-        specifier: 1.14.3
-        version: 1.14.3(816c1efd806ea69acb0fb603eedc4b61)
+        specifier: 1.14.5
+        version: 1.14.5(816c1efd806ea69acb0fb603eedc4b61)
       '@glint/template':
-        specifier: 1.11.1
-        version: 1.11.1
+        specifier: 1.11.2
+        version: 1.11.2
       '@warp-drive-internal/specs':
         specifier: workspace:*
-        version: file:specs(d64bb54f48b5f3271b7378946a5f87c8)
+        version: file:specs(a2bd5a16fd3fc4803929dca3df919fbc)
       '@warp-drive/core':
         specifier: workspace:*
-        version: file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
+        version: file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
       '@warp-drive/diagnostic':
         specifier: workspace:*
-        version: file:packages/diagnostic(627dc89845e5dc78254a0fbe08134d80)
+        version: file:packages/diagnostic(10cbe97953c2bd2076e1db1840a46562)
       '@warp-drive/ember':
         specifier: workspace:*
-        version: file:warp-drive-packages/ember(b9ae6e795408d5a0988684cbce2a6843)
+        version: file:warp-drive-packages/ember(eae4c88a5a538b5962b6488cfecc872e)
       '@warp-drive/holodeck':
         specifier: workspace:*
-        version: file:packages/holodeck(94220347feafe5312c701fdcd5e3c417)
+        version: file:packages/holodeck(b81945f42cdc69eafdeb6de95252bff9)
       '@warp-drive/internal-config':
         specifier: workspace:*
-        version: file:tools/internal-config(8ff7b913d71cc13e11613f62013ee08f)
+        version: file:tools/internal-config(92181f7e64b1245bc153a2cb055ca78f)
       '@warp-drive/json-api':
         specifier: workspace:*
-        version: file:warp-drive-packages/json-api(fc568952c2b64a0d8f9de57bbd92eeed)
+        version: file:warp-drive-packages/json-api(b3b3d225d50691692477c3c328a0457c)
       '@warp-drive/schema-dsl':
         specifier: workspace:*
-        version: file:warp-drive-packages/schema-dsl(1059b45a42ce6f0dbb64f77843641d00)
+        version: file:warp-drive-packages/schema-dsl(c48b532a281f9d7e5ecc8c0041894596)
       '@warp-drive/utilities':
         specifier: workspace:*
-        version: file:warp-drive-packages/utilities(fc568952c2b64a0d8f9de57bbd92eeed)
+        version: file:warp-drive-packages/utilities(b3b3d225d50691692477c3c328a0457c)
       babel-plugin-ember-template-compilation:
         specifier: 'catalog:'
         version: 4.0.1
@@ -2291,7 +2291,7 @@ importers:
         version: 2.4.0(@babel/core@7.29.13)
       ember-content-mapper:
         specifier: 'catalog:'
-        version: 0.4.1(1b2940ee81502d9e53814ffd18fe276f)
+        version: 0.5.0(cafb60c667867211ee00ce4f65c6c367)
       ember-source:
         specifier: 'catalog:'
         version: 7.4.2(@glimmer/component@2.2.1)
@@ -2300,7 +2300,7 @@ importers:
         version: 0.2.0(@babel/core@7.29.13)
       eslint-plugin-warp-drive:
         specifier: workspace:*
-        version: file:packages/eslint-plugin-warp-drive(327be7eca3708bfd1cfa8ee6769da09e)
+        version: file:packages/eslint-plugin-warp-drive(89e623e0699706ed9db4a73654f41a1b)
       terser:
         specifier: 'catalog:'
         version: 5.51.2
@@ -2330,37 +2330,37 @@ importers:
         version: 7.29.14
       '@ember-data/adapter':
         specifier: workspace:*
-        version: file:packages/adapter(a59fa715e714877bc75ff20dc797b421)
+        version: file:packages/adapter(b3261504082da0f49ec95fba60ec1779)
       '@ember-data/debug':
         specifier: workspace:*
-        version: file:packages/debug(a59fa715e714877bc75ff20dc797b421)
+        version: file:packages/debug(b3261504082da0f49ec95fba60ec1779)
       '@ember-data/graph':
         specifier: workspace:*
-        version: file:packages/graph(a59fa715e714877bc75ff20dc797b421)
+        version: file:packages/graph(b3261504082da0f49ec95fba60ec1779)
       '@ember-data/json-api':
         specifier: workspace:*
-        version: file:packages/json-api(a59fa715e714877bc75ff20dc797b421)
+        version: file:packages/json-api(b3261504082da0f49ec95fba60ec1779)
       '@ember-data/legacy-compat':
         specifier: workspace:*
-        version: file:packages/legacy-compat(a59fa715e714877bc75ff20dc797b421)
+        version: file:packages/legacy-compat(b3261504082da0f49ec95fba60ec1779)
       '@ember-data/model':
         specifier: workspace:*
-        version: file:packages/model(a59fa715e714877bc75ff20dc797b421)
+        version: file:packages/model(b3261504082da0f49ec95fba60ec1779)
       '@ember-data/request':
         specifier: workspace:*
-        version: file:packages/request(a59fa715e714877bc75ff20dc797b421)
+        version: file:packages/request(b3261504082da0f49ec95fba60ec1779)
       '@ember-data/request-utils':
         specifier: workspace:*
-        version: file:packages/request-utils(07a06b9333b306862225279871ae63ca)
+        version: file:packages/request-utils(7d4f8a2d8a81064c374dfd200e2da8ad)
       '@ember-data/serializer':
         specifier: workspace:*
-        version: file:packages/serializer(a59fa715e714877bc75ff20dc797b421)
+        version: file:packages/serializer(b3261504082da0f49ec95fba60ec1779)
       '@ember-data/store':
         specifier: workspace:*
-        version: file:packages/store(b9ae6e795408d5a0988684cbce2a6843)
+        version: file:packages/store(eae4c88a5a538b5962b6488cfecc872e)
       '@ember-data/unpublished-test-infra':
         specifier: workspace:*
-        version: file:packages/unpublished-test-infra(4987e6642760c34387b35d8169acfe04)
+        version: file:packages/unpublished-test-infra(a0cb9829a518034c89e1c83e7828338b)
       '@ember/app-tsconfig':
         specifier: 'catalog:'
         version: 2.1.0
@@ -2384,58 +2384,58 @@ importers:
         version: 1.0.1
       '@embroider/core':
         specifier: 'catalog:'
-        version: 4.6.11(@glint/template@1.11.1)
+        version: 4.6.11(@glint/template@1.11.2)
       '@embroider/macros':
         specifier: ^1.21.4
-        version: 1.21.4(@glint/template@1.11.1)
+        version: 1.21.4(@glint/template@1.11.2)
       '@embroider/vite':
         specifier: 'catalog:'
-        version: 1.8.3(699e80bf49431b8c66acd978444d5464)
+        version: 1.8.3(053a0090f57b2f6a5a5af48969b538d0)
       '@glimmer/component':
         specifier: 'catalog:'
         version: 2.2.1
       '@glint/ember-tsc':
-        specifier: 1.14.3
-        version: 1.14.3(816c1efd806ea69acb0fb603eedc4b61)
+        specifier: 1.14.5
+        version: 1.14.5(816c1efd806ea69acb0fb603eedc4b61)
       '@glint/template':
-        specifier: 1.11.1
-        version: 1.11.1
+        specifier: 1.11.2
+        version: 1.11.2
       '@types/qunit':
         specifier: 'catalog:'
         version: 2.19.14
       '@warp-drive/build-config':
         specifier: workspace:*
-        version: file:warp-drive-packages/build-config(a59fa715e714877bc75ff20dc797b421)
+        version: file:warp-drive-packages/build-config(b3261504082da0f49ec95fba60ec1779)
       '@warp-drive/core':
         specifier: workspace:*
-        version: file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
+        version: file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
       '@warp-drive/core-types':
         specifier: workspace:*
-        version: file:packages/core-types(a59fa715e714877bc75ff20dc797b421)
+        version: file:packages/core-types(b3261504082da0f49ec95fba60ec1779)
       '@warp-drive/ember':
         specifier: workspace:*
-        version: file:warp-drive-packages/ember(b9ae6e795408d5a0988684cbce2a6843)
+        version: file:warp-drive-packages/ember(eae4c88a5a538b5962b6488cfecc872e)
       '@warp-drive/holodeck':
         specifier: workspace:*
-        version: file:packages/holodeck(9d6348a351ac239b72aa6271b6ae8820)
+        version: file:packages/holodeck(f7466521257bc77a9aa4b21e25814c34)
       '@warp-drive/internal-config':
         specifier: workspace:*
-        version: file:tools/internal-config(b91a63884d6a7cc84f9cc9e6c4572147)
+        version: file:tools/internal-config(acd7d04536a8871627de69c4bb472d29)
       '@warp-drive/internal-exam':
         specifier: workspace:*
         version: file:packages/internal-exam(2f3e88e9a2755672739d035b7517a722)
       '@warp-drive/json-api':
         specifier: workspace:*
-        version: file:warp-drive-packages/json-api(fc568952c2b64a0d8f9de57bbd92eeed)
+        version: file:warp-drive-packages/json-api(b3b3d225d50691692477c3c328a0457c)
       '@warp-drive/legacy':
         specifier: workspace:*
-        version: file:warp-drive-packages/legacy(b25b8b4510ac9e46b5762a4c8c7f422d)
+        version: file:warp-drive-packages/legacy(aaa01325bb57d5e07efcc865b0e6394c)
       '@warp-drive/schema-record':
         specifier: workspace:*
-        version: file:packages/schema-record(a59fa715e714877bc75ff20dc797b421)
+        version: file:packages/schema-record(b3261504082da0f49ec95fba60ec1779)
       '@warp-drive/utilities':
         specifier: workspace:*
-        version: file:warp-drive-packages/utilities(fc568952c2b64a0d8f9de57bbd92eeed)
+        version: file:warp-drive-packages/utilities(b3b3d225d50691692477c3c328a0457c)
       babel-plugin-ember-template-compilation:
         specifier: 'catalog:'
         version: 4.0.1
@@ -2444,10 +2444,10 @@ importers:
         version: 2.4.0(@babel/core@7.29.13)
       ember-content-mapper:
         specifier: 'catalog:'
-        version: 0.4.1(1b2940ee81502d9e53814ffd18fe276f)
+        version: 0.5.0(cafb60c667867211ee00ce4f65c6c367)
       ember-data:
         specifier: workspace:*
-        version: file:packages/-ember-data(cc2c3ce487bc7b0af5ed18705238a44b)
+        version: file:packages/-ember-data(d382709fd57f9a9fe8a2bd8fcb95414d)
       ember-inflector:
         specifier: 'catalog:'
         version: 7.0.2(@babel/core@7.29.13)
@@ -2880,22 +2880,22 @@ importers:
         version: 4.1.2
       '@embroider/core':
         specifier: 'catalog:'
-        version: 4.6.11(@glint/template@1.11.1)
+        version: 4.6.11(@glint/template@1.11.2)
       '@embroider/macros':
         specifier: ^1.21.4
-        version: 1.21.4(@glint/template@1.11.1)
+        version: 1.21.4(@glint/template@1.11.2)
       '@embroider/vite':
         specifier: 'catalog:'
-        version: 1.8.3(699e80bf49431b8c66acd978444d5464)
+        version: 1.8.3(053a0090f57b2f6a5a5af48969b538d0)
       '@glimmer/component':
         specifier: 'catalog:'
         version: 2.2.1
       '@glint/ember-tsc':
-        specifier: 1.14.3
-        version: 1.14.3(399c9bed69720d8c2b16b45adf8fcf5e)
+        specifier: 1.14.5
+        version: 1.14.5(399c9bed69720d8c2b16b45adf8fcf5e)
       '@glint/template':
-        specifier: 1.11.1
-        version: 1.11.1
+        specifier: 1.11.2
+        version: 1.11.2
       '@html-next/vertical-collection':
         specifier: 'catalog:'
         version: 6.0.0(70e66d4b44d1f89adb0a0f00b18fa48c)
@@ -2904,22 +2904,22 @@ importers:
         version: 1.9.10
       '@warp-drive/core':
         specifier: workspace:*
-        version: file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
+        version: file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
       '@warp-drive/ember':
         specifier: workspace:*
-        version: file:warp-drive-packages/ember(b9ae6e795408d5a0988684cbce2a6843)
+        version: file:warp-drive-packages/ember(eae4c88a5a538b5962b6488cfecc872e)
       '@warp-drive/internal-config':
         specifier: workspace:*
-        version: file:tools/internal-config(b91a63884d6a7cc84f9cc9e6c4572147)
+        version: file:tools/internal-config(acd7d04536a8871627de69c4bb472d29)
       '@warp-drive/json-api':
         specifier: workspace:*
-        version: file:warp-drive-packages/json-api(fc568952c2b64a0d8f9de57bbd92eeed)
+        version: file:warp-drive-packages/json-api(b3b3d225d50691692477c3c328a0457c)
       '@warp-drive/legacy':
         specifier: workspace:*
-        version: file:warp-drive-packages/legacy(b25b8b4510ac9e46b5762a4c8c7f422d)
+        version: file:warp-drive-packages/legacy(aaa01325bb57d5e07efcc865b0e6394c)
       '@warp-drive/utilities':
         specifier: workspace:*
-        version: file:warp-drive-packages/utilities(fc568952c2b64a0d8f9de57bbd92eeed)
+        version: file:warp-drive-packages/utilities(b3b3d225d50691692477c3c328a0457c)
       babel-plugin-ember-template-compilation:
         specifier: 'catalog:'
         version: 4.0.1
@@ -2928,7 +2928,7 @@ importers:
         version: 2.4.0(@babel/core@7.29.13)
       ember-content-mapper:
         specifier: 'catalog:'
-        version: 0.4.1(52eecca76c971886fee11dc9af54a4f8)
+        version: 0.5.0(7424cd7a896e9c0d6e331588aae2a73a)
       ember-page-title:
         specifier: 'catalog:'
         version: 9.1.0(0f9d6971346f4de5ed5aa61bd6b0513b)
@@ -2979,31 +2979,31 @@ importers:
         version: 7.29.14
       '@ember-data/debug':
         specifier: workspace:*
-        version: file:packages/debug(a59fa715e714877bc75ff20dc797b421)
+        version: file:packages/debug(b3261504082da0f49ec95fba60ec1779)
       '@ember-data/graph':
         specifier: workspace:*
-        version: file:packages/graph(a59fa715e714877bc75ff20dc797b421)
+        version: file:packages/graph(b3261504082da0f49ec95fba60ec1779)
       '@ember-data/json-api':
         specifier: workspace:*
-        version: file:packages/json-api(a59fa715e714877bc75ff20dc797b421)
+        version: file:packages/json-api(b3261504082da0f49ec95fba60ec1779)
       '@ember-data/legacy-compat':
         specifier: workspace:*
-        version: file:packages/legacy-compat(a59fa715e714877bc75ff20dc797b421)
+        version: file:packages/legacy-compat(b3261504082da0f49ec95fba60ec1779)
       '@ember-data/model':
         specifier: workspace:*
-        version: file:packages/model(a59fa715e714877bc75ff20dc797b421)
+        version: file:packages/model(b3261504082da0f49ec95fba60ec1779)
       '@ember-data/request':
         specifier: workspace:*
-        version: file:packages/request(a59fa715e714877bc75ff20dc797b421)
+        version: file:packages/request(b3261504082da0f49ec95fba60ec1779)
       '@ember-data/request-utils':
         specifier: workspace:*
-        version: file:packages/request-utils(a59fa715e714877bc75ff20dc797b421)
+        version: file:packages/request-utils(b3261504082da0f49ec95fba60ec1779)
       '@ember-data/store':
         specifier: workspace:*
-        version: file:packages/store(b9ae6e795408d5a0988684cbce2a6843)
+        version: file:packages/store(eae4c88a5a538b5962b6488cfecc872e)
       '@ember-data/unpublished-test-infra':
         specifier: workspace:*
-        version: file:packages/unpublished-test-infra(ad82522012fe7c9e30864cb4b0bbc49f)
+        version: file:packages/unpublished-test-infra(42763da6f99b7aa3b377978186f2a5dc)
       '@ember/test-helpers':
         specifier: 'catalog:'
         version: 5.8.0(patch_hash=972ee28718ef65bf82dfb9ba0b79b66cda2ce7229c3af8b25bbf09585f0898f7)(@babel/core@7.29.13)
@@ -3012,55 +3012,55 @@ importers:
         version: 4.1.2
       '@embroider/core':
         specifier: 'catalog:'
-        version: 4.6.11(@glint/template@1.11.1)
+        version: 4.6.11(@glint/template@1.11.2)
       '@embroider/macros':
         specifier: ^1.21.4
-        version: 1.21.4(@glint/template@1.11.1)
+        version: 1.21.4(@glint/template@1.11.2)
       '@embroider/vite':
         specifier: 'catalog:'
-        version: 1.8.3(b9fb23bb601d7141cc281c8370f0d4d1)
+        version: 1.8.3(9a6e420b7a7221fe3b0800580c2305a4)
       '@glimmer/component':
         specifier: 'catalog:'
         version: 2.2.1
       '@glint/ember-tsc':
-        specifier: 1.14.3
-        version: 1.14.3(399c9bed69720d8c2b16b45adf8fcf5e)
+        specifier: 1.14.5
+        version: 1.14.5(399c9bed69720d8c2b16b45adf8fcf5e)
       '@glint/template':
-        specifier: 1.11.1
-        version: 1.11.1
+        specifier: 1.11.2
+        version: 1.11.2
       '@warp-drive/build-config':
         specifier: workspace:*
-        version: file:warp-drive-packages/build-config(a59fa715e714877bc75ff20dc797b421)
+        version: file:warp-drive-packages/build-config(b3261504082da0f49ec95fba60ec1779)
       '@warp-drive/core':
         specifier: workspace:*
-        version: file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
+        version: file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
       '@warp-drive/core-types':
         specifier: workspace:*
-        version: file:packages/core-types(a59fa715e714877bc75ff20dc797b421)
+        version: file:packages/core-types(b3261504082da0f49ec95fba60ec1779)
       '@warp-drive/diagnostic':
         specifier: workspace:*
-        version: file:packages/diagnostic(627dc89845e5dc78254a0fbe08134d80)
+        version: file:packages/diagnostic(10cbe97953c2bd2076e1db1840a46562)
       '@warp-drive/ember':
         specifier: workspace:*
-        version: file:warp-drive-packages/ember(b9ae6e795408d5a0988684cbce2a6843)
+        version: file:warp-drive-packages/ember(eae4c88a5a538b5962b6488cfecc872e)
       '@warp-drive/experiments':
         specifier: workspace:*
-        version: file:warp-drive-packages/experiments(fc568952c2b64a0d8f9de57bbd92eeed)
+        version: file:warp-drive-packages/experiments(b3b3d225d50691692477c3c328a0457c)
       '@warp-drive/holodeck':
         specifier: workspace:*
-        version: file:packages/holodeck(94220347feafe5312c701fdcd5e3c417)
+        version: file:packages/holodeck(b81945f42cdc69eafdeb6de95252bff9)
       '@warp-drive/internal-config':
         specifier: workspace:*
-        version: file:tools/internal-config(8ff7b913d71cc13e11613f62013ee08f)
+        version: file:tools/internal-config(92181f7e64b1245bc153a2cb055ca78f)
       '@warp-drive/json-api':
         specifier: workspace:*
-        version: file:warp-drive-packages/json-api(fc568952c2b64a0d8f9de57bbd92eeed)
+        version: file:warp-drive-packages/json-api(b3b3d225d50691692477c3c328a0457c)
       '@warp-drive/schema-record':
         specifier: workspace:*
-        version: file:packages/schema-record(a59fa715e714877bc75ff20dc797b421)
+        version: file:packages/schema-record(b3261504082da0f49ec95fba60ec1779)
       '@warp-drive/utilities':
         specifier: workspace:*
-        version: file:warp-drive-packages/utilities(fc568952c2b64a0d8f9de57bbd92eeed)
+        version: file:warp-drive-packages/utilities(b3b3d225d50691692477c3c328a0457c)
       babel-plugin-ember-template-compilation:
         specifier: 'catalog:'
         version: 4.0.1
@@ -3102,52 +3102,52 @@ importers:
         version: 4.1.2
       '@embroider/core':
         specifier: 'catalog:'
-        version: 4.6.11(@glint/template@1.11.1)
+        version: 4.6.11(@glint/template@1.11.2)
       '@embroider/macros':
         specifier: ^1.21.4
-        version: 1.21.4(@glint/template@1.11.1)
+        version: 1.21.4(@glint/template@1.11.2)
       '@embroider/vite':
         specifier: 'catalog:'
-        version: 1.8.3(b9fb23bb601d7141cc281c8370f0d4d1)
+        version: 1.8.3(9a6e420b7a7221fe3b0800580c2305a4)
       '@glimmer/component':
         specifier: 'catalog:'
         version: 2.2.1
       '@glint/ember-tsc':
-        specifier: 1.14.3
-        version: 1.14.3(816c1efd806ea69acb0fb603eedc4b61)
+        specifier: 1.14.5
+        version: 1.14.5(816c1efd806ea69acb0fb603eedc4b61)
       '@glint/template':
-        specifier: 1.11.1
-        version: 1.11.1
+        specifier: 1.11.2
+        version: 1.11.2
       '@warp-drive-internal/specs':
         specifier: workspace:*
-        version: file:specs(55b29b3ece657dfeeaa7b630c2195d4e)
+        version: file:specs(2fe690cc5de642f455f9a5bd840dd439)
       '@warp-drive/core':
         specifier: workspace:*
-        version: file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
+        version: file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
       '@warp-drive/diagnostic':
         specifier: workspace:*
-        version: file:packages/diagnostic(627dc89845e5dc78254a0fbe08134d80)
+        version: file:packages/diagnostic(10cbe97953c2bd2076e1db1840a46562)
       '@warp-drive/ember':
         specifier: workspace:*
-        version: file:warp-drive-packages/ember(b9ae6e795408d5a0988684cbce2a6843)
+        version: file:warp-drive-packages/ember(eae4c88a5a538b5962b6488cfecc872e)
       '@warp-drive/experiments':
         specifier: workspace:*
-        version: file:warp-drive-packages/experiments(fc568952c2b64a0d8f9de57bbd92eeed)
+        version: file:warp-drive-packages/experiments(b3b3d225d50691692477c3c328a0457c)
       '@warp-drive/holodeck':
         specifier: workspace:*
-        version: file:packages/holodeck(9d6348a351ac239b72aa6271b6ae8820)
+        version: file:packages/holodeck(f7466521257bc77a9aa4b21e25814c34)
       '@warp-drive/internal-config':
         specifier: workspace:*
-        version: file:tools/internal-config(8ff7b913d71cc13e11613f62013ee08f)
+        version: file:tools/internal-config(92181f7e64b1245bc153a2cb055ca78f)
       '@warp-drive/json-api':
         specifier: workspace:*
-        version: file:warp-drive-packages/json-api(fc568952c2b64a0d8f9de57bbd92eeed)
+        version: file:warp-drive-packages/json-api(b3b3d225d50691692477c3c328a0457c)
       '@warp-drive/legacy':
         specifier: workspace:*
-        version: file:warp-drive-packages/legacy(b25b8b4510ac9e46b5762a4c8c7f422d)
+        version: file:warp-drive-packages/legacy(aaa01325bb57d5e07efcc865b0e6394c)
       '@warp-drive/utilities':
         specifier: workspace:*
-        version: file:warp-drive-packages/utilities(fc568952c2b64a0d8f9de57bbd92eeed)
+        version: file:warp-drive-packages/utilities(b3b3d225d50691692477c3c328a0457c)
       babel-plugin-ember-template-compilation:
         specifier: 'catalog:'
         version: 4.0.1
@@ -3156,7 +3156,7 @@ importers:
         version: 2.4.0(@babel/core@7.29.13)
       ember-content-mapper:
         specifier: 'catalog:'
-        version: 0.4.1(1b2940ee81502d9e53814ffd18fe276f)
+        version: 0.5.0(cafb60c667867211ee00ce4f65c6c367)
       ember-source:
         specifier: 'catalog:'
         version: 7.4.2(@glimmer/component@2.2.1)
@@ -3459,7 +3459,7 @@ importers:
         version: 7.29.14
       '@ember-data/unpublished-test-infra':
         specifier: workspace:*
-        version: file:packages/unpublished-test-infra(ad82522012fe7c9e30864cb4b0bbc49f)
+        version: file:packages/unpublished-test-infra(42763da6f99b7aa3b377978186f2a5dc)
       '@ember/test-helpers':
         specifier: 'catalog:'
         version: 5.8.0(patch_hash=972ee28718ef65bf82dfb9ba0b79b66cda2ce7229c3af8b25bbf09585f0898f7)(@babel/core@7.29.13)
@@ -3468,49 +3468,49 @@ importers:
         version: 4.1.2
       '@embroider/core':
         specifier: 'catalog:'
-        version: 4.6.11(@glint/template@1.11.1)
+        version: 4.6.11(@glint/template@1.11.2)
       '@embroider/macros':
         specifier: ^1.21.4
-        version: 1.21.4(@glint/template@1.11.1)
+        version: 1.21.4(@glint/template@1.11.2)
       '@embroider/vite':
         specifier: 'catalog:'
-        version: 1.8.3(b9fb23bb601d7141cc281c8370f0d4d1)
+        version: 1.8.3(9a6e420b7a7221fe3b0800580c2305a4)
       '@glimmer/component':
         specifier: 'catalog:'
         version: 2.2.1
       '@glint/ember-tsc':
-        specifier: 1.14.3
-        version: 1.14.3(816c1efd806ea69acb0fb603eedc4b61)
+        specifier: 1.14.5
+        version: 1.14.5(816c1efd806ea69acb0fb603eedc4b61)
       '@glint/template':
-        specifier: 1.11.1
-        version: 1.11.1
+        specifier: 1.11.2
+        version: 1.11.2
       '@warp-drive-internal/specs':
         specifier: workspace:*
-        version: file:specs(afbe300ca525810d3ca2c9bbea43938f)
+        version: file:specs(25a4432d19dcc1a15b317fdcf622f62b)
       '@warp-drive/core':
         specifier: workspace:*
-        version: file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
+        version: file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
       '@warp-drive/diagnostic':
         specifier: workspace:*
-        version: file:packages/diagnostic(627dc89845e5dc78254a0fbe08134d80)
+        version: file:packages/diagnostic(10cbe97953c2bd2076e1db1840a46562)
       '@warp-drive/ember':
         specifier: workspace:*
-        version: file:warp-drive-packages/ember(b9ae6e795408d5a0988684cbce2a6843)
+        version: file:warp-drive-packages/ember(eae4c88a5a538b5962b6488cfecc872e)
       '@warp-drive/holodeck':
         specifier: workspace:*
-        version: file:packages/holodeck(9d6348a351ac239b72aa6271b6ae8820)
+        version: file:packages/holodeck(f7466521257bc77a9aa4b21e25814c34)
       '@warp-drive/internal-config':
         specifier: workspace:*
-        version: file:tools/internal-config(8ff7b913d71cc13e11613f62013ee08f)
+        version: file:tools/internal-config(92181f7e64b1245bc153a2cb055ca78f)
       '@warp-drive/json-api':
         specifier: workspace:*
-        version: file:warp-drive-packages/json-api(fc568952c2b64a0d8f9de57bbd92eeed)
+        version: file:warp-drive-packages/json-api(b3b3d225d50691692477c3c328a0457c)
       '@warp-drive/legacy':
         specifier: workspace:*
-        version: file:warp-drive-packages/legacy(b25b8b4510ac9e46b5762a4c8c7f422d)
+        version: file:warp-drive-packages/legacy(aaa01325bb57d5e07efcc865b0e6394c)
       '@warp-drive/utilities':
         specifier: workspace:*
-        version: file:warp-drive-packages/utilities(fc568952c2b64a0d8f9de57bbd92eeed)
+        version: file:warp-drive-packages/utilities(b3b3d225d50691692477c3c328a0457c)
       babel-plugin-ember-template-compilation:
         specifier: 'catalog:'
         version: 4.0.1
@@ -3519,7 +3519,7 @@ importers:
         version: 2.4.0(@babel/core@7.29.13)
       ember-content-mapper:
         specifier: 'catalog:'
-        version: 0.4.1(1b2940ee81502d9e53814ffd18fe276f)
+        version: 0.5.0(cafb60c667867211ee00ce4f65c6c367)
       ember-source:
         specifier: 'catalog:'
         version: 7.4.2(@glimmer/component@2.2.1)
@@ -3528,7 +3528,7 @@ importers:
         version: 0.2.0(@babel/core@7.29.13)
       eslint-plugin-warp-drive:
         specifier: workspace:*
-        version: file:packages/eslint-plugin-warp-drive(327be7eca3708bfd1cfa8ee6769da09e)
+        version: file:packages/eslint-plugin-warp-drive(89e623e0699706ed9db4a73654f41a1b)
       terser:
         specifier: 'catalog:'
         version: 5.51.2
@@ -3791,7 +3791,7 @@ importers:
         version: 8.2.6(eslint@10.16.0)
       globals:
         specifier: 'catalog:'
-        version: 17.14.0
+        version: 17.15.0
       tsdown:
         specifier: 'catalog:'
         version: 0.23.8(typescript@6.0.3)
@@ -3977,10 +3977,10 @@ importers:
     dependencies:
       '@embroider/macros':
         specifier: ^1.21.4
-        version: 1.21.4(@glint/template@1.11.1)
+        version: 1.21.4(@glint/template@1.11.2)
       '@warp-drive/core':
         specifier: workspace:*
-        version: file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
+        version: file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
     devDependencies:
       '@babel/core':
         specifier: 'catalog:'
@@ -4005,19 +4005,19 @@ importers:
         version: 4.1.2
       '@embroider/addon-dev':
         specifier: 'catalog:'
-        version: 8.6.0(@glint/template@1.11.1)
+        version: 8.6.0(@glint/template@1.11.2)
       '@glimmer/component':
         specifier: 'catalog:'
         version: 2.2.1
       '@glint/ember-tsc':
-        specifier: 1.14.3
-        version: 1.14.3(816c1efd806ea69acb0fb603eedc4b61)
+        specifier: 1.14.5
+        version: 1.14.5(816c1efd806ea69acb0fb603eedc4b61)
       '@glint/template':
-        specifier: 1.11.1
-        version: 1.11.1
+        specifier: 1.11.2
+        version: 1.11.2
       '@warp-drive/internal-config':
         specifier: workspace:*
-        version: file:tools/internal-config(4d552a9e648927aec8232dbe05805883)
+        version: file:tools/internal-config(aedbc01beb57f3231531ee9a3037bba9)
       babel-plugin-ember-template-compilation:
         specifier: 'catalog:'
         version: 4.0.1
@@ -4026,10 +4026,10 @@ importers:
         version: 2.4.0(@babel/core@7.29.13)
       ember-content-mapper:
         specifier: 'catalog:'
-        version: 0.4.1(1b2940ee81502d9e53814ffd18fe276f)
+        version: 0.5.0(cafb60c667867211ee00ce4f65c6c367)
       ember-provide-consume-context:
         specifier: 'catalog:'
-        version: 0.10.0(751f844fe3bfb217f5dfa7cb40938044)
+        version: 0.10.0(bbc4540f694026e6a15c0212611450be)
       ember-source:
         specifier: 'catalog:'
         version: 7.4.2(@glimmer/component@2.2.1)
@@ -5323,7 +5323,7 @@ packages:
     resolution: {integrity: sha512-5fPpOtQyQCK9RsMdtXZliUPKWAkdzJ8jCWIQotq9ZaeLMsvT4OkMBaSiZz5uED8GwDRmOXsJt2Ub3Zq6WtKqcw==}
     engines: {node: 12.* || 14.* || >= 16}
     peerDependencies:
-      '@glint/template': 1.11.1
+      '@glint/template': 1.11.2
     peerDependenciesMeta:
       '@glint/template':
         optional: true
@@ -5413,8 +5413,8 @@ packages:
   '@glimmer/syntax@0.97.0':
     resolution: {integrity: sha512-uDUqlAxU40eJHJjMUR6ffdpDp6W53gNvS9YZNrBbf77sUL5xUFsBAaReB3FuyVPbwRg09p5rviioUJ8nyg7BBA==}
 
-  '@glint/ember-tsc@1.14.3':
-    resolution: {integrity: sha512-/NHLni6c5o1KsV6l+P6k0qzmijJmVCs3qZ+4Slrxx2ps8/T7NWIB2PUNvCV27A3JcPcLd/Jr5x5LeysoW3YPTA==}
+  '@glint/ember-tsc@1.14.5':
+    resolution: {integrity: sha512-e4MAHnN+sYVSFxqEuYhYgoXnqy3d/iTrED1zucVL5CnM1tVhtyjkLuLqbCIumBKyUq6at2yWIh4RjVpE8efMYQ==}
     hasBin: true
     peerDependencies:
       ember-modifier: '*'
@@ -5426,8 +5426,8 @@ packages:
       ember-source:
         optional: true
 
-  '@glint/template@1.11.1':
-    resolution: {integrity: sha512-E6jqIzkgeM0wq0dRHstf0UXx68DSmK+xozh0E6JsorHLdcu+1tDW7T+Espun2zeWjBQxnUH0F6Hn7IF3CmmyGg==}
+  '@glint/template@1.11.2':
+    resolution: {integrity: sha512-G4d4ohD3amAXobAwYMha64zf07Vay/EmF2m3VQT9S1bCjewFuS3eGO82dLvQc/F0iMD1XlnfagrXuAvvaM9cGQ==}
 
   '@gwhitney/detect-indent@7.0.1':
     resolution: {integrity: sha512-7bQW+gkKa2kKZPeJf6+c6gFK9ARxQfn+FKy9ScTBppyKRWH2KzsmweXUoklqeEiHiNVWaeP5csIdsNq6w7QhzA==}
@@ -9025,11 +9025,11 @@ packages:
   ember-cli-string-utils@1.1.0:
     resolution: {integrity: sha512-PlJt4fUDyBrC/0X+4cOpaGCiMawaaB//qD85AXmDRikxhxVzfVdpuoec02HSiTGTTB85qCIzWBIh8lDOiMyyFg==}
 
-  ember-content-mapper@0.4.1:
-    resolution: {integrity: sha512-8pHKFxHDep/cj2W4VaylXa/HKLrTi2Jj99z39qKAMGGaON53jwD9QR7zzpMoY3FGsrvWF773sRcHShiPi3BjDA==}
+  ember-content-mapper@0.5.0:
+    resolution: {integrity: sha512-8UVletFWhd/4d6qVNp7MvRirZrkr4OmOaWndpeiE+p8/EX7MbRKWJXR5k3JQzRk5m8jefUUyZxwgp3FGr4p/5Q==}
     engines: {node: ^22.21.1 || >=24.10.0}
     peerDependencies:
-      '@glint/ember-tsc': 1.14.3
+      '@glint/ember-tsc': 1.14.5
 
   ember-data@file:packages/-ember-data:
     resolution: {directory: packages/-ember-data, type: directory}
@@ -9650,8 +9650,8 @@ packages:
     resolution: {integrity: sha512-7ACyT3wmyp3I61S4fG682L0VA2RGD9otkqGJIwNUMF1SWUombIIk+af1unuDYgMm082aHYwD+mzJvv9Iu8dsgg==}
     engines: {node: '>=18'}
 
-  globals@17.14.0:
-    resolution: {integrity: sha512-UtdkTVyAJePQv0J2M9Xe4L0ruNSDV314XiIJsADI2Zf40bcdAonE/D/OhAU8AT99oij9mhLByb+NvA3QWZYgCg==}
+  globals@17.15.0:
+    resolution: {integrity: sha512-OyBOdPnzu9B2lFpums9/4wcyNHx4haAxY2X5PgO9LqCvXJgKYMMr/1y4TU7om/vTy4eYqRsVes1ZTJEJYKap8Q==}
     engines: {node: '>=18'}
 
   globals@17.8.0:
@@ -13583,12 +13583,12 @@ snapshots:
       - '@glint/template'
       - supports-color
 
-  '@ember-data/adapter@file:packages/adapter(a59fa715e714877bc75ff20dc797b421)':
+  '@ember-data/adapter@file:packages/adapter(b3261504082da0f49ec95fba60ec1779)':
     dependencies:
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
-      '@warp-drive/legacy': file:warp-drive-packages/legacy(b25b8b4510ac9e46b5762a4c8c7f422d)
-      '@warp-drive/utilities': file:warp-drive-packages/utilities(fc568952c2b64a0d8f9de57bbd92eeed)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
+      '@warp-drive/legacy': file:warp-drive-packages/legacy(aaa01325bb57d5e07efcc865b0e6394c)
+      '@warp-drive/utilities': file:warp-drive-packages/utilities(b3b3d225d50691692477c3c328a0457c)
     transitivePeerDependencies:
       - '@babel/core'
       - '@glint/template'
@@ -13620,12 +13620,12 @@ snapshots:
       - '@glint/template'
       - supports-color
 
-  '@ember-data/debug@file:packages/debug(a59fa715e714877bc75ff20dc797b421)':
+  '@ember-data/debug@file:packages/debug(b3261504082da0f49ec95fba60ec1779)':
     dependencies:
       '@ember/edition-utils': 1.2.0
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
-      '@warp-drive/utilities': file:warp-drive-packages/utilities(fc568952c2b64a0d8f9de57bbd92eeed)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
+      '@warp-drive/utilities': file:warp-drive-packages/utilities(b3b3d225d50691692477c3c328a0457c)
     transitivePeerDependencies:
       - '@babel/core'
       - '@glint/template'
@@ -13649,10 +13649,10 @@ snapshots:
       - '@glint/template'
       - supports-color
 
-  '@ember-data/graph@file:packages/graph(a59fa715e714877bc75ff20dc797b421)':
+  '@ember-data/graph@file:packages/graph(b3261504082da0f49ec95fba60ec1779)':
     dependencies:
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
     transitivePeerDependencies:
       - '@babel/core'
       - '@glint/template'
@@ -13680,12 +13680,12 @@ snapshots:
       - '@glint/template'
       - supports-color
 
-  '@ember-data/json-api@file:packages/json-api(a59fa715e714877bc75ff20dc797b421)':
+  '@ember-data/json-api@file:packages/json-api(b3261504082da0f49ec95fba60ec1779)':
     dependencies:
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
-      '@warp-drive/json-api': file:warp-drive-packages/json-api(fc568952c2b64a0d8f9de57bbd92eeed)
-      '@warp-drive/utilities': file:warp-drive-packages/utilities(fc568952c2b64a0d8f9de57bbd92eeed)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
+      '@warp-drive/json-api': file:warp-drive-packages/json-api(b3b3d225d50691692477c3c328a0457c)
+      '@warp-drive/utilities': file:warp-drive-packages/utilities(b3b3d225d50691692477c3c328a0457c)
     transitivePeerDependencies:
       - '@babel/core'
       - '@glint/template'
@@ -13713,12 +13713,12 @@ snapshots:
       - '@glint/template'
       - supports-color
 
-  '@ember-data/legacy-compat@file:packages/legacy-compat(a59fa715e714877bc75ff20dc797b421)':
+  '@ember-data/legacy-compat@file:packages/legacy-compat(b3261504082da0f49ec95fba60ec1779)':
     dependencies:
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
-      '@warp-drive/legacy': file:warp-drive-packages/legacy(b25b8b4510ac9e46b5762a4c8c7f422d)
-      '@warp-drive/utilities': file:warp-drive-packages/utilities(fc568952c2b64a0d8f9de57bbd92eeed)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
+      '@warp-drive/legacy': file:warp-drive-packages/legacy(aaa01325bb57d5e07efcc865b0e6394c)
+      '@warp-drive/utilities': file:warp-drive-packages/utilities(b3b3d225d50691692477c3c328a0457c)
     transitivePeerDependencies:
       - '@babel/core'
       - '@glint/template'
@@ -13746,12 +13746,12 @@ snapshots:
       - '@glint/template'
       - supports-color
 
-  '@ember-data/model@file:packages/model(a59fa715e714877bc75ff20dc797b421)':
+  '@ember-data/model@file:packages/model(b3261504082da0f49ec95fba60ec1779)':
     dependencies:
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
-      '@warp-drive/legacy': file:warp-drive-packages/legacy(b25b8b4510ac9e46b5762a4c8c7f422d)
-      '@warp-drive/utilities': file:warp-drive-packages/utilities(fc568952c2b64a0d8f9de57bbd92eeed)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
+      '@warp-drive/legacy': file:warp-drive-packages/legacy(aaa01325bb57d5e07efcc865b0e6394c)
+      '@warp-drive/utilities': file:warp-drive-packages/utilities(b3b3d225d50691692477c3c328a0457c)
     transitivePeerDependencies:
       - '@babel/core'
       - '@glint/template'
@@ -13762,18 +13762,6 @@ snapshots:
       '@embroider/macros': 1.21.4
       '@warp-drive/core': file:warp-drive-packages/core
       '@warp-drive/utilities': file:warp-drive-packages/utilities(cbe88b4d19c87bb9ca4f5bef2a80ad43)
-    transitivePeerDependencies:
-      - '@babel/core'
-      - '@glint/template'
-      - supports-color
-
-  '@ember-data/request-utils@file:packages/request-utils(07a06b9333b306862225279871ae63ca)':
-    dependencies:
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
-      '@warp-drive/utilities': file:warp-drive-packages/utilities(fc568952c2b64a0d8f9de57bbd92eeed)
-    optionalDependencies:
-      ember-inflector: 7.0.2(@babel/core@7.29.13)
     transitivePeerDependencies:
       - '@babel/core'
       - '@glint/template'
@@ -13791,6 +13779,18 @@ snapshots:
       - '@glint/template'
       - supports-color
 
+  '@ember-data/request-utils@file:packages/request-utils(7d4f8a2d8a81064c374dfd200e2da8ad)':
+    dependencies:
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
+      '@warp-drive/utilities': file:warp-drive-packages/utilities(b3b3d225d50691692477c3c328a0457c)
+    optionalDependencies:
+      ember-inflector: 7.0.2(@babel/core@7.29.13)
+    transitivePeerDependencies:
+      - '@babel/core'
+      - '@glint/template'
+      - supports-color
+
   '@ember-data/request-utils@file:packages/request-utils(@babel/core@7.29.13)':
     dependencies:
       '@embroider/macros': 1.21.4
@@ -13801,11 +13801,11 @@ snapshots:
       - '@glint/template'
       - supports-color
 
-  '@ember-data/request-utils@file:packages/request-utils(a59fa715e714877bc75ff20dc797b421)':
+  '@ember-data/request-utils@file:packages/request-utils(b3261504082da0f49ec95fba60ec1779)':
     dependencies:
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
-      '@warp-drive/utilities': file:warp-drive-packages/utilities(fc568952c2b64a0d8f9de57bbd92eeed)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
+      '@warp-drive/utilities': file:warp-drive-packages/utilities(b3b3d225d50691692477c3c328a0457c)
     transitivePeerDependencies:
       - '@babel/core'
       - '@glint/template'
@@ -13829,10 +13829,10 @@ snapshots:
       - '@glint/template'
       - supports-color
 
-  '@ember-data/request@file:packages/request(a59fa715e714877bc75ff20dc797b421)':
+  '@ember-data/request@file:packages/request(b3261504082da0f49ec95fba60ec1779)':
     dependencies:
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
     transitivePeerDependencies:
       - '@babel/core'
       - '@glint/template'
@@ -13870,12 +13870,12 @@ snapshots:
       - '@glint/template'
       - supports-color
 
-  '@ember-data/serializer@file:packages/serializer(a59fa715e714877bc75ff20dc797b421)':
+  '@ember-data/serializer@file:packages/serializer(b3261504082da0f49ec95fba60ec1779)':
     dependencies:
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
-      '@warp-drive/legacy': file:warp-drive-packages/legacy(b25b8b4510ac9e46b5762a4c8c7f422d)
-      '@warp-drive/utilities': file:warp-drive-packages/utilities(fc568952c2b64a0d8f9de57bbd92eeed)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
+      '@warp-drive/legacy': file:warp-drive-packages/legacy(aaa01325bb57d5e07efcc865b0e6394c)
+      '@warp-drive/utilities': file:warp-drive-packages/utilities(b3b3d225d50691692477c3c328a0457c)
     transitivePeerDependencies:
       - '@babel/core'
       - '@glint/template'
@@ -13903,6 +13903,18 @@ snapshots:
       - '@glint/template'
       - supports-color
 
+  '@ember-data/store@file:packages/store(49c073ca08410cf6c40ed6882f5e7d21)':
+    dependencies:
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
+    optionalDependencies:
+      '@ember-data/tracking': file:packages/tracking(eae4c88a5a538b5962b6488cfecc872e)
+      '@ember/test-waiters': 4.1.2
+    transitivePeerDependencies:
+      - '@babel/core'
+      - '@glint/template'
+      - supports-color
+
   '@ember-data/store@file:packages/store(9e508de27617b4632f5050cd143847bb)':
     dependencies:
       '@embroider/macros': 1.21.4
@@ -13915,22 +13927,10 @@ snapshots:
       - '@glint/template'
       - supports-color
 
-  '@ember-data/store@file:packages/store(af1c3fa4ad15913edc38ebcf9ab0159c)':
+  '@ember-data/store@file:packages/store(eae4c88a5a538b5962b6488cfecc872e)':
     dependencies:
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
-    optionalDependencies:
-      '@ember-data/tracking': file:packages/tracking(b9ae6e795408d5a0988684cbce2a6843)
-      '@ember/test-waiters': 4.1.2
-    transitivePeerDependencies:
-      - '@babel/core'
-      - '@glint/template'
-      - supports-color
-
-  '@ember-data/store@file:packages/store(b9ae6e795408d5a0988684cbce2a6843)':
-    dependencies:
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
     optionalDependencies:
       '@ember/test-waiters': 4.1.2
     transitivePeerDependencies:
@@ -13957,26 +13957,25 @@ snapshots:
       - '@glint/template'
       - supports-color
 
-  '@ember-data/tracking@file:packages/tracking(b9ae6e795408d5a0988684cbce2a6843)':
+  '@ember-data/tracking@file:packages/tracking(eae4c88a5a538b5962b6488cfecc872e)':
     dependencies:
       '@ember/test-waiters': 4.1.2
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
     transitivePeerDependencies:
       - '@babel/core'
       - '@glint/template'
       - supports-color
 
-  '@ember-data/unpublished-test-infra@file:packages/unpublished-test-infra(4987e6642760c34387b35d8169acfe04)':
+  '@ember-data/unpublished-test-infra@file:packages/unpublished-test-infra(42763da6f99b7aa3b377978186f2a5dc)':
     dependencies:
       '@ember/test-helpers': 5.8.0(patch_hash=972ee28718ef65bf82dfb9ba0b79b66cda2ce7229c3af8b25bbf09585f0898f7)(@babel/core@7.29.13)
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
-      '@warp-drive/utilities': file:warp-drive-packages/utilities(fc568952c2b64a0d8f9de57bbd92eeed)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
+      '@warp-drive/utilities': file:warp-drive-packages/utilities(b3b3d225d50691692477c3c328a0457c)
       semver: 7.8.6
     optionalDependencies:
-      qunit: 3.0.0
-      testem: 3.21.5(@babel/core@7.29.13)
+      '@warp-drive/diagnostic': file:packages/diagnostic(10cbe97953c2bd2076e1db1840a46562)
     transitivePeerDependencies:
       - '@babel/core'
       - '@glint/template'
@@ -13996,15 +13995,16 @@ snapshots:
       - '@glint/template'
       - supports-color
 
-  '@ember-data/unpublished-test-infra@file:packages/unpublished-test-infra(ad82522012fe7c9e30864cb4b0bbc49f)':
+  '@ember-data/unpublished-test-infra@file:packages/unpublished-test-infra(a0cb9829a518034c89e1c83e7828338b)':
     dependencies:
       '@ember/test-helpers': 5.8.0(patch_hash=972ee28718ef65bf82dfb9ba0b79b66cda2ce7229c3af8b25bbf09585f0898f7)(@babel/core@7.29.13)
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
-      '@warp-drive/utilities': file:warp-drive-packages/utilities(fc568952c2b64a0d8f9de57bbd92eeed)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
+      '@warp-drive/utilities': file:warp-drive-packages/utilities(b3b3d225d50691692477c3c328a0457c)
       semver: 7.8.6
     optionalDependencies:
-      '@warp-drive/diagnostic': file:packages/diagnostic(627dc89845e5dc78254a0fbe08134d80)
+      qunit: 3.0.0
+      testem: 3.21.5(@babel/core@7.29.13)
     transitivePeerDependencies:
       - '@babel/core'
       - '@glint/template'
@@ -14063,9 +14063,9 @@ snapshots:
     dependencies:
       '@embroider/addon-shim': 1.11.0
 
-  '@embroider/addon-dev@8.6.0(@glint/template@1.11.1)':
+  '@embroider/addon-dev@8.6.0(@glint/template@1.11.2)':
     dependencies:
-      '@embroider/core': 4.6.10(@glint/template@1.11.1)
+      '@embroider/core': 4.6.10(@glint/template@1.11.2)
       '@rollup/pluginutils': 5.5.1
       content-tag: 4.2.1
       execa: 5.1.1
@@ -14123,12 +14123,12 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@embroider/core@4.6.10(@glint/template@1.11.1)':
+  '@embroider/core@4.6.10(@glint/template@1.11.2)':
     dependencies:
       '@babel/core': 7.29.13
       '@babel/parser': 7.29.14
       '@babel/traverse': 7.29.14
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
       '@embroider/reverse-exports': 0.2.0
       '@embroider/shared-internals': 3.2.1
       assert-never: 1.4.0
@@ -14195,12 +14195,12 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@embroider/core@4.6.11(@glint/template@1.11.1)':
+  '@embroider/core@4.6.11(@glint/template@1.11.2)':
     dependencies:
       '@babel/core': 7.29.13
       '@babel/parser': 7.29.14
       '@babel/traverse': 7.29.14
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
       '@embroider/reverse-exports': 0.2.0
       '@embroider/shared-internals': 3.2.1
       assert-never: 1.4.0
@@ -14243,7 +14243,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@embroider/macros@1.21.4(@glint/template@1.11.1)':
+  '@embroider/macros@1.21.4(@glint/template@1.11.2)':
     dependencies:
       '@embroider/shared-internals': 3.2.1
       assert-never: 1.4.0
@@ -14253,7 +14253,7 @@ snapshots:
       resolve: 1.22.14
       semver: 7.8.6
     optionalDependencies:
-      '@glint/template': 1.11.1
+      '@glint/template': 1.11.2
     transitivePeerDependencies:
       - supports-color
 
@@ -14279,6 +14279,32 @@ snapshots:
       typescript-memoize: 1.1.1
     transitivePeerDependencies:
       - supports-color
+
+  '@embroider/vite@1.8.3(053a0090f57b2f6a5a5af48969b538d0)':
+    dependencies:
+      '@embroider/core': 4.6.11(@glint/template@1.11.2)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
+      '@embroider/reverse-exports': 0.2.0
+      assert-never: 1.4.0
+      browserslist: 4.29.5
+      browserslist-to-esbuild: 2.1.1(browserslist@4.29.5)
+      chalk: 5.6.2
+      content-tag: 4.2.1
+      debug: 4.4.3
+      fast-glob: 3.3.3
+      fs-extra: 10.1.0
+      jsdom: 25.0.1
+      send: 1.2.1
+      terser: 5.51.2
+      vite: 8.4.1
+    optionalDependencies:
+      '@babel/core': 7.29.13
+    transitivePeerDependencies:
+      - '@glint/template'
+      - bufferutil
+      - canvas
+      - supports-color
+      - utf-8-validate
 
   '@embroider/vite@1.8.3(51623f04786baca06d433dfccffd02c2)':
     dependencies:
@@ -14332,36 +14358,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@embroider/vite@1.8.3(699e80bf49431b8c66acd978444d5464)':
+  '@embroider/vite@1.8.3(9a6e420b7a7221fe3b0800580c2305a4)':
     dependencies:
-      '@embroider/core': 4.6.11(@glint/template@1.11.1)
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@embroider/reverse-exports': 0.2.0
-      assert-never: 1.4.0
-      browserslist: 4.29.5
-      browserslist-to-esbuild: 2.1.1(browserslist@4.29.5)
-      chalk: 5.6.2
-      content-tag: 4.2.1
-      debug: 4.4.3
-      fast-glob: 3.3.3
-      fs-extra: 10.1.0
-      jsdom: 25.0.1
-      send: 1.2.1
-      terser: 5.51.2
-      vite: 8.4.1
-    optionalDependencies:
-      '@babel/core': 7.29.13
-    transitivePeerDependencies:
-      - '@glint/template'
-      - bufferutil
-      - canvas
-      - supports-color
-      - utf-8-validate
-
-  '@embroider/vite@1.8.3(b9fb23bb601d7141cc281c8370f0d4d1)':
-    dependencies:
-      '@embroider/core': 4.6.11(@glint/template@1.11.1)
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
+      '@embroider/core': 4.6.11(@glint/template@1.11.2)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
       '@embroider/reverse-exports': 0.2.0
       assert-never: 1.4.0
       browserslist: 4.29.5
@@ -14460,10 +14460,10 @@ snapshots:
       '@glimmer/env': 0.1.7
       simple-html-tokenizer: 1.0.0
 
-  '@glint/ember-tsc@1.14.3(399c9bed69720d8c2b16b45adf8fcf5e)':
+  '@glint/ember-tsc@1.14.5(399c9bed69720d8c2b16b45adf8fcf5e)':
     dependencies:
       '@glimmer/syntax': 0.97.0
-      '@glint/template': 1.11.1
+      '@glint/template': 1.11.2
       '@volar/kit': 2.4.30(typescript@7.1.0-beta)
       '@volar/language-core': 2.4.30
       '@volar/language-server': 2.4.30(typescript@7.1.0-beta)
@@ -14485,10 +14485,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@glint/ember-tsc@1.14.3(816c1efd806ea69acb0fb603eedc4b61)':
+  '@glint/ember-tsc@1.14.5(816c1efd806ea69acb0fb603eedc4b61)':
     dependencies:
       '@glimmer/syntax': 0.97.0
-      '@glint/template': 1.11.1
+      '@glint/template': 1.11.2
       '@volar/kit': 2.4.30(typescript@6.0.3)
       '@volar/language-core': 2.4.30
       '@volar/language-server': 2.4.30(typescript@6.0.3)
@@ -14510,10 +14510,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@glint/ember-tsc@1.14.3(e580e130420656b86e70b208c771a3d8)':
+  '@glint/ember-tsc@1.14.5(e580e130420656b86e70b208c771a3d8)':
     dependencies:
       '@glimmer/syntax': 0.97.0
-      '@glint/template': 1.11.1
+      '@glint/template': 1.11.2
       '@volar/kit': 2.4.30(typescript@7.1.0-beta)
       '@volar/language-core': 2.4.30
       '@volar/language-server': 2.4.30(typescript@7.1.0-beta)
@@ -14536,7 +14536,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@glint/template@1.11.1': {}
+  '@glint/template@1.11.2': {}
 
   '@gwhitney/detect-indent@7.0.1': {}
 
@@ -14992,11 +14992,11 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@nullvoxpopuli/ember-rolldown@2.13.2(916f949e54432253fd6fcf13db83fbdf)':
+  '@nullvoxpopuli/ember-rolldown@2.13.2(d55c4872d50b1a824cbc1a153de0aaa6)':
     dependencies:
       '@babel/core': 7.29.13
       '@babel/plugin-transform-typescript': 7.29.9(@babel/core@7.29.13)
-      '@embroider/core': 4.6.10(@glint/template@1.11.1)
+      '@embroider/core': 4.6.10
       '@jridgewell/remapping': 2.3.5
       '@nullvoxpopuli/ember-build-tooling-utils': 1.3.0
       babel-plugin-ember-template-compilation: 4.0.1
@@ -15016,11 +15016,11 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@nullvoxpopuli/ember-rolldown@2.13.2(d55c4872d50b1a824cbc1a153de0aaa6)':
+  '@nullvoxpopuli/ember-rolldown@2.13.2(f82ef4cbf431d6fd8978db3f96249e2f)':
     dependencies:
       '@babel/core': 7.29.13
       '@babel/plugin-transform-typescript': 7.29.9(@babel/core@7.29.13)
-      '@embroider/core': 4.6.10
+      '@embroider/core': 4.6.10(@glint/template@1.11.2)
       '@jridgewell/remapping': 2.3.5
       '@nullvoxpopuli/ember-build-tooling-utils': 1.3.0
       babel-plugin-ember-template-compilation: 4.0.1
@@ -16707,6 +16707,18 @@ snapshots:
     dependencies:
       vue: 3.5.45(typescript@6.0.3)
 
+  '@warp-drive-internal/specs@file:specs(25a4432d19dcc1a15b317fdcf622f62b)':
+    dependencies:
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
+      '@warp-drive/diagnostic': file:packages/diagnostic(10cbe97953c2bd2076e1db1840a46562)
+      '@warp-drive/holodeck': file:packages/holodeck(f7466521257bc77a9aa4b21e25814c34)
+      '@warp-drive/json-api': file:warp-drive-packages/json-api(b3b3d225d50691692477c3c328a0457c)
+      '@warp-drive/utilities': file:warp-drive-packages/utilities(b3b3d225d50691692477c3c328a0457c)
+    transitivePeerDependencies:
+      - '@glint/template'
+      - supports-color
+
   '@warp-drive-internal/specs@file:specs(2a0efcc1451ecf830e9ed1a01d940ae0)':
     dependencies:
       '@embroider/macros': 1.21.4
@@ -16719,27 +16731,27 @@ snapshots:
       - '@glint/template'
       - supports-color
 
-  '@warp-drive-internal/specs@file:specs(55b29b3ece657dfeeaa7b630c2195d4e)':
+  '@warp-drive-internal/specs@file:specs(2fe690cc5de642f455f9a5bd840dd439)':
     dependencies:
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
-      '@warp-drive/diagnostic': file:packages/diagnostic(627dc89845e5dc78254a0fbe08134d80)
-      '@warp-drive/experiments': file:warp-drive-packages/experiments(fc568952c2b64a0d8f9de57bbd92eeed)
-      '@warp-drive/holodeck': file:packages/holodeck(9d6348a351ac239b72aa6271b6ae8820)
-      '@warp-drive/json-api': file:warp-drive-packages/json-api(fc568952c2b64a0d8f9de57bbd92eeed)
-      '@warp-drive/utilities': file:warp-drive-packages/utilities(fc568952c2b64a0d8f9de57bbd92eeed)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
+      '@warp-drive/diagnostic': file:packages/diagnostic(10cbe97953c2bd2076e1db1840a46562)
+      '@warp-drive/experiments': file:warp-drive-packages/experiments(b3b3d225d50691692477c3c328a0457c)
+      '@warp-drive/holodeck': file:packages/holodeck(f7466521257bc77a9aa4b21e25814c34)
+      '@warp-drive/json-api': file:warp-drive-packages/json-api(b3b3d225d50691692477c3c328a0457c)
+      '@warp-drive/utilities': file:warp-drive-packages/utilities(b3b3d225d50691692477c3c328a0457c)
     transitivePeerDependencies:
       - '@glint/template'
       - supports-color
 
-  '@warp-drive-internal/specs@file:specs(afbe300ca525810d3ca2c9bbea43938f)':
+  '@warp-drive-internal/specs@file:specs(a2bd5a16fd3fc4803929dca3df919fbc)':
     dependencies:
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
-      '@warp-drive/diagnostic': file:packages/diagnostic(627dc89845e5dc78254a0fbe08134d80)
-      '@warp-drive/holodeck': file:packages/holodeck(9d6348a351ac239b72aa6271b6ae8820)
-      '@warp-drive/json-api': file:warp-drive-packages/json-api(fc568952c2b64a0d8f9de57bbd92eeed)
-      '@warp-drive/utilities': file:warp-drive-packages/utilities(fc568952c2b64a0d8f9de57bbd92eeed)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
+      '@warp-drive/diagnostic': file:packages/diagnostic(10cbe97953c2bd2076e1db1840a46562)
+      '@warp-drive/holodeck': file:packages/holodeck(b81945f42cdc69eafdeb6de95252bff9)
+      '@warp-drive/json-api': file:warp-drive-packages/json-api(b3b3d225d50691692477c3c328a0457c)
+      '@warp-drive/utilities': file:warp-drive-packages/utilities(b3b3d225d50691692477c3c328a0457c)
     transitivePeerDependencies:
       - '@glint/template'
       - supports-color
@@ -16756,18 +16768,6 @@ snapshots:
       - '@glint/template'
       - supports-color
 
-  '@warp-drive-internal/specs@file:specs(d64bb54f48b5f3271b7378946a5f87c8)':
-    dependencies:
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
-      '@warp-drive/diagnostic': file:packages/diagnostic(627dc89845e5dc78254a0fbe08134d80)
-      '@warp-drive/holodeck': file:packages/holodeck(94220347feafe5312c701fdcd5e3c417)
-      '@warp-drive/json-api': file:warp-drive-packages/json-api(fc568952c2b64a0d8f9de57bbd92eeed)
-      '@warp-drive/utilities': file:warp-drive-packages/utilities(fc568952c2b64a0d8f9de57bbd92eeed)
-    transitivePeerDependencies:
-      - '@glint/template'
-      - supports-color
-
   '@warp-drive/alien-signals@file:warp-drive-packages/alien-signals(@babel/core@7.29.13)':
     dependencies:
       '@embroider/macros': 1.21.4
@@ -16778,10 +16778,10 @@ snapshots:
       - '@glint/template'
       - supports-color
 
-  '@warp-drive/alien-signals@file:warp-drive-packages/alien-signals(a59fa715e714877bc75ff20dc797b421)':
+  '@warp-drive/alien-signals@file:warp-drive-packages/alien-signals(b3261504082da0f49ec95fba60ec1779)':
     dependencies:
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
       alien-signals: 3.2.1
     transitivePeerDependencies:
       - '@babel/core'
@@ -16812,10 +16812,10 @@ snapshots:
       - '@glint/template'
       - supports-color
 
-  '@warp-drive/build-config@file:warp-drive-packages/build-config(a59fa715e714877bc75ff20dc797b421)':
+  '@warp-drive/build-config@file:warp-drive-packages/build-config(b3261504082da0f49ec95fba60ec1779)':
     dependencies:
       '@embroider/addon-shim': 1.11.0
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
       babel-import-util: 3.0.1
       babel-plugin-debug-macros: 2.0.0(@babel/core@7.29.13)
       semver: 7.8.6
@@ -16842,10 +16842,10 @@ snapshots:
       - '@glint/template'
       - supports-color
 
-  '@warp-drive/core-types@file:packages/core-types(a59fa715e714877bc75ff20dc797b421)':
+  '@warp-drive/core-types@file:packages/core-types(b3261504082da0f49ec95fba60ec1779)':
     dependencies:
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
     transitivePeerDependencies:
       - '@babel/core'
       - '@glint/template'
@@ -16869,22 +16869,22 @@ snapshots:
       - '@glint/template'
       - supports-color
 
-  '@warp-drive/core@file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)':
+  '@warp-drive/core@file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)':
     dependencies:
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@warp-drive/build-config': file:warp-drive-packages/build-config(a59fa715e714877bc75ff20dc797b421)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
+      '@warp-drive/build-config': file:warp-drive-packages/build-config(b3261504082da0f49ec95fba60ec1779)
     transitivePeerDependencies:
       - '@babel/core'
       - '@glint/template'
       - supports-color
 
-  '@warp-drive/diagnostic@file:packages/diagnostic(2ee9df2801fcd17b3979f18fe13ec656)':
+  '@warp-drive/diagnostic@file:packages/diagnostic(10cbe97953c2bd2076e1db1840a46562)':
     dependencies:
-      '@embroider/macros': 1.21.4
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
       '@hono/node-server': 2.1.8(hono@4.13.19)
       '@hono/node-ws': 1.3.1(103d2ad37966ad3744d9be75a52b8d28)
-      '@warp-drive/core': file:warp-drive-packages/core(@babel/core@7.29.13)
-      '@warp-drive/react': file:warp-drive-packages/react(@babel/core@7.29.13)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
+      '@warp-drive/react': file:warp-drive-packages/react(b3261504082da0f49ec95fba60ec1779)
       debug: 4.4.3
       dom-element-descriptors: 0.5.1
       hono: 4.13.19
@@ -16898,13 +16898,13 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@warp-drive/diagnostic@file:packages/diagnostic(627dc89845e5dc78254a0fbe08134d80)':
+  '@warp-drive/diagnostic@file:packages/diagnostic(2ee9df2801fcd17b3979f18fe13ec656)':
     dependencies:
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
+      '@embroider/macros': 1.21.4
       '@hono/node-server': 2.1.8(hono@4.13.19)
       '@hono/node-ws': 1.3.1(103d2ad37966ad3744d9be75a52b8d28)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
-      '@warp-drive/react': file:warp-drive-packages/react(a59fa715e714877bc75ff20dc797b421)
+      '@warp-drive/core': file:warp-drive-packages/core(@babel/core@7.29.13)
+      '@warp-drive/react': file:warp-drive-packages/react(@babel/core@7.29.13)
       debug: 4.4.3
       dom-element-descriptors: 0.5.1
       hono: 4.13.19
@@ -16976,11 +16976,11 @@ snapshots:
       - '@glint/template'
       - supports-color
 
-  '@warp-drive/ember@file:warp-drive-packages/ember(b9ae6e795408d5a0988684cbce2a6843)':
+  '@warp-drive/ember@file:warp-drive-packages/ember(eae4c88a5a538b5962b6488cfecc872e)':
     dependencies:
       '@ember/test-waiters': 4.1.2
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
     transitivePeerDependencies:
       - '@babel/core'
       - '@glint/template'
@@ -16994,10 +16994,10 @@ snapshots:
       - '@glint/template'
       - supports-color
 
-  '@warp-drive/experiments@file:warp-drive-packages/experiments(fc568952c2b64a0d8f9de57bbd92eeed)':
+  '@warp-drive/experiments@file:warp-drive-packages/experiments(b3b3d225d50691692477c3c328a0457c)':
     dependencies:
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
     transitivePeerDependencies:
       - '@glint/template'
       - supports-color
@@ -17025,22 +17025,22 @@ snapshots:
       '@warp-drive/core': file:warp-drive-packages/core(@babel/core@7.29.13)
       hono: 4.13.19
 
-  '@warp-drive/holodeck@file:packages/holodeck(94220347feafe5312c701fdcd5e3c417)':
+  '@warp-drive/holodeck@file:packages/holodeck(b81945f42cdc69eafdeb6de95252bff9)':
     dependencies:
       '@hono/node-server': 2.1.8(hono@4.13.19)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
       hono: 4.13.19
     optionalDependencies:
-      '@warp-drive/utilities': file:warp-drive-packages/utilities(fc568952c2b64a0d8f9de57bbd92eeed)
+      '@warp-drive/utilities': file:warp-drive-packages/utilities(b3b3d225d50691692477c3c328a0457c)
 
-  '@warp-drive/holodeck@file:packages/holodeck(9d6348a351ac239b72aa6271b6ae8820)':
+  '@warp-drive/holodeck@file:packages/holodeck(f7466521257bc77a9aa4b21e25814c34)':
     dependencies:
       '@hono/node-server': 2.1.8(hono@4.13.19)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
       hono: 4.13.19
     optionalDependencies:
-      '@warp-drive/legacy': file:warp-drive-packages/legacy(b25b8b4510ac9e46b5762a4c8c7f422d)
-      '@warp-drive/utilities': file:warp-drive-packages/utilities(fc568952c2b64a0d8f9de57bbd92eeed)
+      '@warp-drive/legacy': file:warp-drive-packages/legacy(aaa01325bb57d5e07efcc865b0e6394c)
+      '@warp-drive/utilities': file:warp-drive-packages/utilities(b3b3d225d50691692477c3c328a0457c)
 
   '@warp-drive/internal-config@file:tools/internal-config':
     dependencies:
@@ -17062,7 +17062,7 @@ snapshots:
       eslint-plugin-mocha: 12.0.2(eslint@10.16.0)
       eslint-plugin-n: 18.6.0(eslint@10.16.0)(typescript@6.0.3)
       eslint-plugin-qunit: 8.2.6(eslint@10.16.0)
-      globals: 17.14.0
+      globals: 17.15.0
       tsdown: 0.23.8(typescript@6.0.3)
       typescript: 6.0.3
       typescript-eslint: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
@@ -17118,120 +17118,8 @@ snapshots:
       eslint-plugin-mocha: 12.0.2(eslint@10.16.0)
       eslint-plugin-n: 18.6.0(eslint@10.16.0)(typescript@6.0.3)
       eslint-plugin-qunit: 8.2.6(eslint@10.16.0)
-      globals: 17.14.0
+      globals: 17.15.0
       tsdown: 0.23.8(651d9c0e05b9fed341bb609ce02c3022)
-      typescript: 6.0.3
-      typescript-eslint: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
-    transitivePeerDependencies:
-      - '@arethetypeswrong/core'
-      - '@babel/plugin-transform-runtime'
-      - '@babel/runtime'
-      - '@glint/template'
-      - '@tsdown/css'
-      - '@tsdown/exe'
-      - '@types/babel__core'
-      - '@typescript-eslint/utils'
-      - '@typescript/native'
-      - '@vitejs/devtools'
-      - '@volar/typescript'
-      - '@vue/language-core'
-      - '@yuku-toolchain/wasm'
-      - bufferutil
-      - canvas
-      - eslint-import-resolver-node
-      - jiti
-      - oxc-resolver
-      - publint
-      - rolldown
-      - rollup
-      - supports-color
-      - ts-declaration-location
-      - tsrs
-      - tsx
-      - unplugin-unused
-      - unrun
-      - utf-8-validate
-      - vite
-      - vue-tsc
-
-  '@warp-drive/internal-config@file:tools/internal-config(4d552a9e648927aec8232dbe05805883)':
-    dependencies:
-      '@babel/core': 7.29.13
-      '@babel/eslint-parser': 8.1.5(@babel/core@7.29.13)(eslint@10.16.0)
-      '@eslint/js': 10.0.1(eslint@10.16.0)
-      '@nullvoxpopuli/ember-rolldown': 2.13.2(916f949e54432253fd6fcf13db83fbdf)
-      '@rolldown/plugin-babel': 0.3.2(2b8a51ab1f9dd9d6be81b546f979b595)
-      '@rollup/plugin-babel': 7.2.0(@babel/core@7.29.13)
-      '@types/debug': 4.1.13
-      '@typescript-eslint/eslint-plugin': 8.74.0(0a94806e6e966b2128bda7549ade5be2)
-      '@typescript-eslint/parser': 8.74.0(eslint@10.16.0)(typescript@6.0.3)
-      comment-json: 5.0.0
-      debug: 4.4.3
-      ember-eslint-parser: 0.16.1(f75b0cbfbe5a8cab166b853fb27842f2)
-      eslint: 10.16.0
-      eslint-config-prettier: 10.1.9(eslint@10.16.0)
-      eslint-plugin-import-x: 4.19.0(e5a10a80129f2eef1eed12abae0a7ec3)
-      eslint-plugin-mocha: 12.0.2(eslint@10.16.0)
-      eslint-plugin-n: 18.6.0(eslint@10.16.0)(typescript@6.0.3)
-      eslint-plugin-qunit: 8.2.6(eslint@10.16.0)
-      globals: 17.14.0
-      tsdown: 0.23.8(typescript@6.0.3)
-      typescript: 6.0.3
-      typescript-eslint: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
-    transitivePeerDependencies:
-      - '@arethetypeswrong/core'
-      - '@babel/plugin-transform-runtime'
-      - '@babel/runtime'
-      - '@glint/template'
-      - '@tsdown/css'
-      - '@tsdown/exe'
-      - '@types/babel__core'
-      - '@typescript-eslint/utils'
-      - '@typescript/native'
-      - '@vitejs/devtools'
-      - '@volar/typescript'
-      - '@vue/language-core'
-      - '@yuku-toolchain/wasm'
-      - bufferutil
-      - canvas
-      - eslint-import-resolver-node
-      - jiti
-      - oxc-resolver
-      - publint
-      - rolldown
-      - rollup
-      - supports-color
-      - ts-declaration-location
-      - tsrs
-      - tsx
-      - unplugin-unused
-      - unrun
-      - utf-8-validate
-      - vite
-      - vue-tsc
-
-  '@warp-drive/internal-config@file:tools/internal-config(8ff7b913d71cc13e11613f62013ee08f)':
-    dependencies:
-      '@babel/core': 7.29.13
-      '@babel/eslint-parser': 8.1.5(@babel/core@7.29.13)(eslint@10.16.0)
-      '@eslint/js': 10.0.1(eslint@10.16.0)
-      '@nullvoxpopuli/ember-rolldown': 2.13.2(916f949e54432253fd6fcf13db83fbdf)
-      '@rolldown/plugin-babel': 0.3.2(051ec5fa7e157aff31cefd141fc2e255)
-      '@rollup/plugin-babel': 7.2.0(@babel/core@7.29.13)
-      '@types/debug': 4.1.13
-      '@typescript-eslint/eslint-plugin': 8.74.0(0a94806e6e966b2128bda7549ade5be2)
-      '@typescript-eslint/parser': 8.74.0(eslint@10.16.0)(typescript@6.0.3)
-      comment-json: 5.0.0
-      debug: 4.4.3
-      ember-eslint-parser: 0.16.1(f75b0cbfbe5a8cab166b853fb27842f2)
-      eslint: 10.16.0
-      eslint-config-prettier: 10.1.9(eslint@10.16.0)
-      eslint-plugin-import-x: 4.19.0(e5a10a80129f2eef1eed12abae0a7ec3)
-      eslint-plugin-mocha: 12.0.2(eslint@10.16.0)
-      eslint-plugin-n: 18.6.0(eslint@10.16.0)(typescript@6.0.3)
-      eslint-plugin-qunit: 8.2.6(eslint@10.16.0)
-      globals: 17.14.0
-      tsdown: 0.23.8(typescript@6.0.3)
       typescript: 6.0.3
       typescript-eslint: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
     transitivePeerDependencies:
@@ -17286,7 +17174,63 @@ snapshots:
       eslint-plugin-mocha: 12.0.2(eslint@10.16.0)
       eslint-plugin-n: 18.6.0(eslint@10.16.0)(typescript@6.0.3)
       eslint-plugin-qunit: 8.2.6(eslint@10.16.0)
-      globals: 17.14.0
+      globals: 17.15.0
+      tsdown: 0.23.8(typescript@6.0.3)
+      typescript: 6.0.3
+      typescript-eslint: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+    transitivePeerDependencies:
+      - '@arethetypeswrong/core'
+      - '@babel/plugin-transform-runtime'
+      - '@babel/runtime'
+      - '@glint/template'
+      - '@tsdown/css'
+      - '@tsdown/exe'
+      - '@types/babel__core'
+      - '@typescript-eslint/utils'
+      - '@typescript/native'
+      - '@vitejs/devtools'
+      - '@volar/typescript'
+      - '@vue/language-core'
+      - '@yuku-toolchain/wasm'
+      - bufferutil
+      - canvas
+      - eslint-import-resolver-node
+      - jiti
+      - oxc-resolver
+      - publint
+      - rolldown
+      - rollup
+      - supports-color
+      - ts-declaration-location
+      - tsrs
+      - tsx
+      - unplugin-unused
+      - unrun
+      - utf-8-validate
+      - vite
+      - vue-tsc
+
+  '@warp-drive/internal-config@file:tools/internal-config(92181f7e64b1245bc153a2cb055ca78f)':
+    dependencies:
+      '@babel/core': 7.29.13
+      '@babel/eslint-parser': 8.1.5(@babel/core@7.29.13)(eslint@10.16.0)
+      '@eslint/js': 10.0.1(eslint@10.16.0)
+      '@nullvoxpopuli/ember-rolldown': 2.13.2(f82ef4cbf431d6fd8978db3f96249e2f)
+      '@rolldown/plugin-babel': 0.3.2(051ec5fa7e157aff31cefd141fc2e255)
+      '@rollup/plugin-babel': 7.2.0(@babel/core@7.29.13)
+      '@types/debug': 4.1.13
+      '@typescript-eslint/eslint-plugin': 8.74.0(0a94806e6e966b2128bda7549ade5be2)
+      '@typescript-eslint/parser': 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      comment-json: 5.0.0
+      debug: 4.4.3
+      ember-eslint-parser: 0.16.1(f75b0cbfbe5a8cab166b853fb27842f2)
+      eslint: 10.16.0
+      eslint-config-prettier: 10.1.9(eslint@10.16.0)
+      eslint-plugin-import-x: 4.19.0(e5a10a80129f2eef1eed12abae0a7ec3)
+      eslint-plugin-mocha: 12.0.2(eslint@10.16.0)
+      eslint-plugin-n: 18.6.0(eslint@10.16.0)(typescript@6.0.3)
+      eslint-plugin-qunit: 8.2.6(eslint@10.16.0)
+      globals: 17.15.0
       tsdown: 0.23.8(typescript@6.0.3)
       typescript: 6.0.3
       typescript-eslint: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
@@ -17342,7 +17286,7 @@ snapshots:
       eslint-plugin-mocha: 12.0.2(eslint@10.16.0)
       eslint-plugin-n: 18.6.0(eslint@10.16.0)(typescript@6.0.3)
       eslint-plugin-qunit: 8.2.6(eslint@10.16.0)
-      globals: 17.14.0
+      globals: 17.15.0
       tsdown: 0.23.8(typescript@6.0.3)
       typescript: 6.0.3
       typescript-eslint: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
@@ -17398,7 +17342,7 @@ snapshots:
       eslint-plugin-mocha: 12.0.2(eslint@10.16.0)
       eslint-plugin-n: 18.6.0(eslint@10.16.0)(typescript@6.0.3)
       eslint-plugin-qunit: 8.2.6(eslint@10.16.0)
-      globals: 17.14.0
+      globals: 17.15.0
       tsdown: 0.23.8(typescript@6.0.3)
       typescript: 6.0.3
       typescript-eslint: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
@@ -17454,7 +17398,7 @@ snapshots:
       eslint-plugin-mocha: 12.0.2(eslint@10.16.0)
       eslint-plugin-n: 18.6.0(eslint@10.16.0)(typescript@6.0.3)
       eslint-plugin-qunit: 8.2.6(eslint@10.16.0)
-      globals: 17.14.0
+      globals: 17.15.0
       tsdown: 0.23.8(typescript@6.0.3)
       typescript: 6.0.3
       typescript-eslint: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
@@ -17490,12 +17434,12 @@ snapshots:
       - vite
       - vue-tsc
 
-  '@warp-drive/internal-config@file:tools/internal-config(b91a63884d6a7cc84f9cc9e6c4572147)':
+  '@warp-drive/internal-config@file:tools/internal-config(acd7d04536a8871627de69c4bb472d29)':
     dependencies:
       '@babel/core': 7.29.13
       '@babel/eslint-parser': 8.1.5(@babel/core@7.29.13)(eslint@10.16.0)
       '@eslint/js': 10.0.1(eslint@10.16.0)
-      '@nullvoxpopuli/ember-rolldown': 2.13.2(916f949e54432253fd6fcf13db83fbdf)
+      '@nullvoxpopuli/ember-rolldown': 2.13.2(f82ef4cbf431d6fd8978db3f96249e2f)
       '@rolldown/plugin-babel': 0.3.2(297b9166d9230a906a58484f6d2d1f9a)
       '@rollup/plugin-babel': 7.2.0(@babel/core@7.29.13)
       '@types/debug': 4.1.13
@@ -17510,7 +17454,63 @@ snapshots:
       eslint-plugin-mocha: 12.0.2(eslint@10.16.0)
       eslint-plugin-n: 18.6.0(eslint@10.16.0)(typescript@6.0.3)
       eslint-plugin-qunit: 8.2.6(eslint@10.16.0)
-      globals: 17.14.0
+      globals: 17.15.0
+      tsdown: 0.23.8(typescript@6.0.3)
+      typescript: 6.0.3
+      typescript-eslint: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+    transitivePeerDependencies:
+      - '@arethetypeswrong/core'
+      - '@babel/plugin-transform-runtime'
+      - '@babel/runtime'
+      - '@glint/template'
+      - '@tsdown/css'
+      - '@tsdown/exe'
+      - '@types/babel__core'
+      - '@typescript-eslint/utils'
+      - '@typescript/native'
+      - '@vitejs/devtools'
+      - '@volar/typescript'
+      - '@vue/language-core'
+      - '@yuku-toolchain/wasm'
+      - bufferutil
+      - canvas
+      - eslint-import-resolver-node
+      - jiti
+      - oxc-resolver
+      - publint
+      - rolldown
+      - rollup
+      - supports-color
+      - ts-declaration-location
+      - tsrs
+      - tsx
+      - unplugin-unused
+      - unrun
+      - utf-8-validate
+      - vite
+      - vue-tsc
+
+  '@warp-drive/internal-config@file:tools/internal-config(aedbc01beb57f3231531ee9a3037bba9)':
+    dependencies:
+      '@babel/core': 7.29.13
+      '@babel/eslint-parser': 8.1.5(@babel/core@7.29.13)(eslint@10.16.0)
+      '@eslint/js': 10.0.1(eslint@10.16.0)
+      '@nullvoxpopuli/ember-rolldown': 2.13.2(f82ef4cbf431d6fd8978db3f96249e2f)
+      '@rolldown/plugin-babel': 0.3.2(2b8a51ab1f9dd9d6be81b546f979b595)
+      '@rollup/plugin-babel': 7.2.0(@babel/core@7.29.13)
+      '@types/debug': 4.1.13
+      '@typescript-eslint/eslint-plugin': 8.74.0(0a94806e6e966b2128bda7549ade5be2)
+      '@typescript-eslint/parser': 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      comment-json: 5.0.0
+      debug: 4.4.3
+      ember-eslint-parser: 0.16.1(f75b0cbfbe5a8cab166b853fb27842f2)
+      eslint: 10.16.0
+      eslint-config-prettier: 10.1.9(eslint@10.16.0)
+      eslint-plugin-import-x: 4.19.0(e5a10a80129f2eef1eed12abae0a7ec3)
+      eslint-plugin-mocha: 12.0.2(eslint@10.16.0)
+      eslint-plugin-n: 18.6.0(eslint@10.16.0)(typescript@6.0.3)
+      eslint-plugin-qunit: 8.2.6(eslint@10.16.0)
+      globals: 17.15.0
       tsdown: 0.23.8(typescript@6.0.3)
       typescript: 6.0.3
       typescript-eslint: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
@@ -17566,7 +17566,7 @@ snapshots:
       eslint-plugin-mocha: 12.0.2(eslint@10.16.0)
       eslint-plugin-n: 18.6.0(eslint@10.16.0)(typescript@6.0.3)
       eslint-plugin-qunit: 8.2.6(eslint@10.16.0)
-      globals: 17.14.0
+      globals: 17.15.0
       tsdown: 0.23.8(651d9c0e05b9fed341bb609ce02c3022)
       typescript: 6.0.3
       typescript-eslint: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
@@ -17622,7 +17622,7 @@ snapshots:
       eslint-plugin-mocha: 12.0.2(eslint@10.16.0)
       eslint-plugin-n: 18.6.0(eslint@10.16.0)(typescript@6.0.3)
       eslint-plugin-qunit: 8.2.6(eslint@10.16.0)
-      globals: 17.14.0
+      globals: 17.15.0
       tsdown: 0.23.8(typescript@6.0.3)
       typescript: 6.0.3
       typescript-eslint: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
@@ -17678,7 +17678,7 @@ snapshots:
       eslint-plugin-mocha: 12.0.2(eslint@10.16.0)
       eslint-plugin-n: 18.6.0(eslint@10.16.0)(typescript@6.0.3)
       eslint-plugin-qunit: 8.2.6(eslint@10.16.0)
-      globals: 17.14.0
+      globals: 17.15.0
       tsdown: 0.23.8(typescript@6.0.3)
       typescript: 6.0.3
       typescript-eslint: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
@@ -17734,7 +17734,7 @@ snapshots:
       eslint-plugin-mocha: 12.0.2(eslint@10.16.0)
       eslint-plugin-n: 18.6.0(eslint@10.16.0)(typescript@6.0.3)
       eslint-plugin-qunit: 8.2.6(eslint@10.16.0)
-      globals: 17.14.0
+      globals: 17.15.0
       tsdown: 0.23.8(typescript@6.0.3)
       typescript: 6.0.3
       typescript-eslint: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
@@ -17918,21 +17918,21 @@ snapshots:
       - '@glint/template'
       - supports-color
 
-  '@warp-drive/json-api@file:warp-drive-packages/json-api(cbe88b4d19c87bb9ca4f5bef2a80ad43)':
+  '@warp-drive/json-api@file:warp-drive-packages/json-api(b3b3d225d50691692477c3c328a0457c)':
     dependencies:
-      '@embroider/macros': 1.21.4
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
       '@humanwhocodes/momoa': 3.3.13
-      '@warp-drive/core': file:warp-drive-packages/core
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
       fuse.js: 7.5.0
     transitivePeerDependencies:
       - '@glint/template'
       - supports-color
 
-  '@warp-drive/json-api@file:warp-drive-packages/json-api(fc568952c2b64a0d8f9de57bbd92eeed)':
+  '@warp-drive/json-api@file:warp-drive-packages/json-api(cbe88b4d19c87bb9ca4f5bef2a80ad43)':
     dependencies:
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
+      '@embroider/macros': 1.21.4
       '@humanwhocodes/momoa': 3.3.13
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
+      '@warp-drive/core': file:warp-drive-packages/core
       fuse.js: 7.5.0
     transitivePeerDependencies:
       - '@glint/template'
@@ -17947,23 +17947,23 @@ snapshots:
       - '@glint/template'
       - supports-color
 
+  '@warp-drive/legacy@file:warp-drive-packages/legacy(aaa01325bb57d5e07efcc865b0e6394c)':
+    dependencies:
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
+      '@warp-drive/utilities': file:warp-drive-packages/utilities(b3b3d225d50691692477c3c328a0457c)
+      warp-drive: file:packages/-warp-drive(b3261504082da0f49ec95fba60ec1779)
+    transitivePeerDependencies:
+      - '@babel/core'
+      - '@glint/template'
+      - supports-color
+
   '@warp-drive/legacy@file:warp-drive-packages/legacy(afedc0f855df50395a75979228350edd)':
     dependencies:
       '@embroider/macros': 1.21.4
       '@warp-drive/core': file:warp-drive-packages/core
       '@warp-drive/utilities': file:warp-drive-packages/utilities(cbe88b4d19c87bb9ca4f5bef2a80ad43)
       warp-drive: file:packages/-warp-drive
-    transitivePeerDependencies:
-      - '@babel/core'
-      - '@glint/template'
-      - supports-color
-
-  '@warp-drive/legacy@file:warp-drive-packages/legacy(b25b8b4510ac9e46b5762a4c8c7f422d)':
-    dependencies:
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
-      '@warp-drive/utilities': file:warp-drive-packages/utilities(fc568952c2b64a0d8f9de57bbd92eeed)
-      warp-drive: file:packages/-warp-drive(a59fa715e714877bc75ff20dc797b421)
     transitivePeerDependencies:
       - '@babel/core'
       - '@glint/template'
@@ -17991,29 +17991,29 @@ snapshots:
       - '@glint/template'
       - supports-color
 
-  '@warp-drive/react@file:warp-drive-packages/react(a59fa715e714877bc75ff20dc797b421)':
+  '@warp-drive/react@file:warp-drive-packages/react(b3261504082da0f49ec95fba60ec1779)':
     dependencies:
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@warp-drive/alien-signals': file:warp-drive-packages/alien-signals(a59fa715e714877bc75ff20dc797b421)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
+      '@warp-drive/alien-signals': file:warp-drive-packages/alien-signals(b3261504082da0f49ec95fba60ec1779)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
       react: 19.3.1
     transitivePeerDependencies:
       - '@babel/core'
       - '@glint/template'
       - supports-color
 
-  '@warp-drive/schema-dsl@file:warp-drive-packages/schema-dsl(1059b45a42ce6f0dbb64f77843641d00)':
+  '@warp-drive/schema-dsl@file:warp-drive-packages/schema-dsl(c48b532a281f9d7e5ecc8c0041894596)':
     dependencies:
       '@babel/parser': 7.29.14
       '@babel/traverse': 7.29.14
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
     transitivePeerDependencies:
       - supports-color
 
-  '@warp-drive/schema-record@file:packages/schema-record(a59fa715e714877bc75ff20dc797b421)':
+  '@warp-drive/schema-record@file:packages/schema-record(b3261504082da0f49ec95fba60ec1779)':
     dependencies:
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
     transitivePeerDependencies:
       - '@babel/core'
       - '@glint/template'
@@ -18036,18 +18036,18 @@ snapshots:
       - '@glint/template'
       - supports-color
 
-  '@warp-drive/utilities@file:warp-drive-packages/utilities(cbe88b4d19c87bb9ca4f5bef2a80ad43)':
+  '@warp-drive/utilities@file:warp-drive-packages/utilities(b3b3d225d50691692477c3c328a0457c)':
     dependencies:
-      '@embroider/macros': 1.21.4
-      '@warp-drive/core': file:warp-drive-packages/core
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
     transitivePeerDependencies:
       - '@glint/template'
       - supports-color
 
-  '@warp-drive/utilities@file:warp-drive-packages/utilities(fc568952c2b64a0d8f9de57bbd92eeed)':
+  '@warp-drive/utilities@file:warp-drive-packages/utilities(cbe88b4d19c87bb9ca4f5bef2a80ad43)':
     dependencies:
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
+      '@embroider/macros': 1.21.4
+      '@warp-drive/core': file:warp-drive-packages/core
     transitivePeerDependencies:
       - '@glint/template'
       - supports-color
@@ -19106,21 +19106,21 @@ snapshots:
 
   ember-cli-string-utils@1.1.0: {}
 
-  ember-content-mapper@0.4.1(1b2940ee81502d9e53814ffd18fe276f):
+  ember-content-mapper@0.5.0(7424cd7a896e9c0d6e331588aae2a73a):
     dependencies:
-      '@glint/ember-tsc': 1.14.3(816c1efd806ea69acb0fb603eedc4b61)
+      '@glint/ember-tsc': 1.14.5(399c9bed69720d8c2b16b45adf8fcf5e)
       tinypool: 2.1.2
       vscode-jsonrpc: 9.0.3
 
-  ember-content-mapper@0.4.1(52eecca76c971886fee11dc9af54a4f8):
+  ember-content-mapper@0.5.0(cafb60c667867211ee00ce4f65c6c367):
     dependencies:
-      '@glint/ember-tsc': 1.14.3(399c9bed69720d8c2b16b45adf8fcf5e)
+      '@glint/ember-tsc': 1.14.5(816c1efd806ea69acb0fb603eedc4b61)
       tinypool: 2.1.2
       vscode-jsonrpc: 9.0.3
 
-  ember-content-mapper@0.4.1(c242cdfac535a9a08c5ffb42dcc11c15):
+  ember-content-mapper@0.5.0(eab8eb363381d1e2cda7e50836a487b4):
     dependencies:
-      '@glint/ember-tsc': 1.14.3(e580e130420656b86e70b208c771a3d8)
+      '@glint/ember-tsc': 1.14.5(e580e130420656b86e70b208c771a3d8)
       tinypool: 2.1.2
       vscode-jsonrpc: 9.0.3
 
@@ -19152,28 +19152,28 @@ snapshots:
       - ember-provide-consume-context
       - supports-color
 
-  ember-data@file:packages/-ember-data(cc2c3ce487bc7b0af5ed18705238a44b):
+  ember-data@file:packages/-ember-data(d382709fd57f9a9fe8a2bd8fcb95414d):
     dependencies:
-      '@ember-data/adapter': file:packages/adapter(a59fa715e714877bc75ff20dc797b421)
-      '@ember-data/debug': file:packages/debug(a59fa715e714877bc75ff20dc797b421)
-      '@ember-data/graph': file:packages/graph(a59fa715e714877bc75ff20dc797b421)
-      '@ember-data/json-api': file:packages/json-api(a59fa715e714877bc75ff20dc797b421)
-      '@ember-data/legacy-compat': file:packages/legacy-compat(a59fa715e714877bc75ff20dc797b421)
-      '@ember-data/model': file:packages/model(a59fa715e714877bc75ff20dc797b421)
-      '@ember-data/request': file:packages/request(a59fa715e714877bc75ff20dc797b421)
-      '@ember-data/request-utils': file:packages/request-utils(07a06b9333b306862225279871ae63ca)
-      '@ember-data/serializer': file:packages/serializer(a59fa715e714877bc75ff20dc797b421)
-      '@ember-data/store': file:packages/store(af1c3fa4ad15913edc38ebcf9ab0159c)
-      '@ember-data/tracking': file:packages/tracking(b9ae6e795408d5a0988684cbce2a6843)
+      '@ember-data/adapter': file:packages/adapter(b3261504082da0f49ec95fba60ec1779)
+      '@ember-data/debug': file:packages/debug(b3261504082da0f49ec95fba60ec1779)
+      '@ember-data/graph': file:packages/graph(b3261504082da0f49ec95fba60ec1779)
+      '@ember-data/json-api': file:packages/json-api(b3261504082da0f49ec95fba60ec1779)
+      '@ember-data/legacy-compat': file:packages/legacy-compat(b3261504082da0f49ec95fba60ec1779)
+      '@ember-data/model': file:packages/model(b3261504082da0f49ec95fba60ec1779)
+      '@ember-data/request': file:packages/request(b3261504082da0f49ec95fba60ec1779)
+      '@ember-data/request-utils': file:packages/request-utils(7d4f8a2d8a81064c374dfd200e2da8ad)
+      '@ember-data/serializer': file:packages/serializer(b3261504082da0f49ec95fba60ec1779)
+      '@ember-data/store': file:packages/store(49c073ca08410cf6c40ed6882f5e7d21)
+      '@ember-data/tracking': file:packages/tracking(eae4c88a5a538b5962b6488cfecc872e)
       '@ember/edition-utils': 1.2.0
       '@ember/test-waiters': 4.1.2
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
-      '@warp-drive/core-types': file:packages/core-types(a59fa715e714877bc75ff20dc797b421)
-      '@warp-drive/ember': file:warp-drive-packages/ember(b9ae6e795408d5a0988684cbce2a6843)
-      '@warp-drive/json-api': file:warp-drive-packages/json-api(fc568952c2b64a0d8f9de57bbd92eeed)
-      '@warp-drive/legacy': file:warp-drive-packages/legacy(b25b8b4510ac9e46b5762a4c8c7f422d)
-      '@warp-drive/utilities': file:warp-drive-packages/utilities(fc568952c2b64a0d8f9de57bbd92eeed)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
+      '@warp-drive/core-types': file:packages/core-types(b3261504082da0f49ec95fba60ec1779)
+      '@warp-drive/ember': file:warp-drive-packages/ember(eae4c88a5a538b5962b6488cfecc872e)
+      '@warp-drive/json-api': file:warp-drive-packages/json-api(b3b3d225d50691692477c3c328a0457c)
+      '@warp-drive/legacy': file:warp-drive-packages/legacy(aaa01325bb57d5e07efcc865b0e6394c)
+      '@warp-drive/utilities': file:warp-drive-packages/utilities(b3b3d225d50691692477c3c328a0457c)
     optionalDependencies:
       '@ember/test-helpers': 5.8.0(patch_hash=972ee28718ef65bf82dfb9ba0b79b66cda2ce7229c3af8b25bbf09585f0898f7)(@babel/core@7.29.13)
       qunit: 3.0.0
@@ -19256,11 +19256,11 @@ snapshots:
       '@simple-dom/document': 1.4.0
       ember-source: 7.4.2(@glimmer/component@2.2.1)
 
-  ember-provide-consume-context@0.10.0(751f844fe3bfb217f5dfa7cb40938044):
+  ember-provide-consume-context@0.10.0(bbc4540f694026e6a15c0212611450be):
     dependencies:
       '@ember/test-helpers': 5.8.0(patch_hash=972ee28718ef65bf82dfb9ba0b79b66cda2ce7229c3af8b25bbf09585f0898f7)(@babel/core@7.29.13)
       '@embroider/addon-shim': 1.11.0
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
       '@glimmer/component': 2.2.1
       ember-source: 7.4.2(@glimmer/component@2.2.1)
     transitivePeerDependencies:
@@ -19503,10 +19503,10 @@ snapshots:
       eslint: 10.16.0
       requireindex: 1.2.0
 
-  eslint-plugin-warp-drive@file:packages/eslint-plugin-warp-drive(327be7eca3708bfd1cfa8ee6769da09e):
+  eslint-plugin-warp-drive@file:packages/eslint-plugin-warp-drive(89e623e0699706ed9db4a73654f41a1b):
     dependencies:
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
-      '@warp-drive/utilities': file:warp-drive-packages/utilities(fc568952c2b64a0d8f9de57bbd92eeed)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
+      '@warp-drive/utilities': file:warp-drive-packages/utilities(b3b3d225d50691692477c3c328a0457c)
       ember-eslint-parser: 0.16.1(typescript@6.0.3)
       requireindex: 1.2.0
     transitivePeerDependencies:
@@ -19998,7 +19998,7 @@ snapshots:
 
   globals@15.15.0: {}
 
-  globals@17.14.0: {}
+  globals@17.15.0: {}
 
   globals@17.8.0: {}
 
@@ -23210,11 +23210,11 @@ snapshots:
       - '@glint/template'
       - supports-color
 
-  warp-drive@file:packages/-warp-drive(a59fa715e714877bc75ff20dc797b421):
+  warp-drive@file:packages/-warp-drive(b3261504082da0f49ec95fba60ec1779):
     dependencies:
-      '@embroider/macros': 1.21.4(@glint/template@1.11.1)
+      '@embroider/macros': 1.21.4(@glint/template@1.11.2)
       '@manypkg/get-packages': 3.1.0
-      '@warp-drive/core': file:warp-drive-packages/core(a59fa715e714877bc75ff20dc797b421)
+      '@warp-drive/core': file:warp-drive-packages/core(b3261504082da0f49ec95fba60ec1779)
       comment-json: 5.0.0
       debug: 4.4.3
       inflection: 3.0.2
