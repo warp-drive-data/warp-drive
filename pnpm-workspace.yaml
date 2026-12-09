@@ -290,17 +290,17 @@ packages:
 ## wildcard peer, or a multi-version range peer), so folding them into the
 ## single catalog version would silently narrow what they accept.
 catalog:
-  "@babel/core": ^7.29.13
+  "@babel/core": ^7.29.17
   "@babel/eslint-parser": ^8.1.5
-  "@babel/parser": ^7.29.14
-  "@babel/plugin-proposal-decorators": 7.29.7
-  "@babel/plugin-transform-runtime": ^7.29.7
-  "@babel/plugin-transform-typescript": ^7.29.9
-  "@babel/preset-env": ^7.29.14
-  "@babel/preset-react": ^7.29.7
-  "@babel/preset-typescript": ^7.29.7
-  "@babel/runtime": ^7.29.14
-  "@babel/traverse": ^7.29.14
+  "@babel/parser": ^7.29.17
+  "@babel/plugin-proposal-decorators": 7.29.17
+  "@babel/plugin-transform-runtime": ^7.29.17
+  "@babel/plugin-transform-typescript": ^7.29.17
+  "@babel/preset-env": ^7.29.17
+  "@babel/preset-react": ^7.29.17
+  "@babel/preset-typescript": ^7.29.17
+  "@babel/runtime": ^7.29.17
+  "@babel/traverse": ^7.29.17
   "@ember/app-tsconfig": ^2.1.0
   "@ember/edition-utils": ^1.2.0
   "@ember/optional-features": ^3.0.0
@@ -347,8 +347,8 @@ catalog:
   "@vite-pwa/vitepress": ^2.0.6
   "@vitejs/plugin-vue": ^6.0.11
   "@vue/babel-plugin-jsx": ^3.0.0
-  babel-plugin-debug-macros: ^2.0.0
-  babel-plugin-ember-template-compilation: ^4.0.1
+  babel-plugin-debug-macros: ^2.0.1
+  babel-plugin-ember-template-compilation: ^4.0.2
   badge-maker: 6.0.0
   commander: ^15.1.0
   comment-json: ^5.0.0
@@ -500,9 +500,9 @@ overrides:
   lodash: ^4.18.1
   caniuse-lite: ^1.0.30001830
   rollup: ^4.70.0
-  "@babel/types": ^7.29.14
-  "@babel/parser": ^7.29.14
-  "@babel/traverse": ^7.29.14
+  "@babel/types": ^7.29.17
+  "@babel/parser": ^7.29.17
+  "@babel/traverse": ^7.29.17
   prettier: ^3.10.2
   "@types/node": "catalog:"
   "@vue/compiler-sfc": 3.5.45
