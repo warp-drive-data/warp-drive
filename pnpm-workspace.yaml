@@ -357,16 +357,16 @@ catalog:
   dom-element-descriptors: ^0.5.1
   ember-content-mapper: ^0.4.1
   ember-eslint-parser: ^0.16.1
-  ember-inflector: ^7.0.0
+  ember-inflector: ^7.0.2
   # 4.3.0 was published without npm provenance (4.2.x had it), which trustPolicy rejects.
   ember-modifier: ~4.3.0
   ember-page-title: ^9.1.0
   ember-provide-consume-context: ^0.10.0
   ember-qunit: 9.2.0
   ember-route-template: ^1.0.3
-  ember-source: ~7.4.0
+  ember-source: ~7.4.2
   ember-source-channel-url: ^3.0.0
-  ember-strict-application-resolver: ^0.1.1
+  ember-strict-application-resolver: ^0.2.0
   eslint: ^10.14.0
   eslint-config-prettier: ^10.1.8
   eslint-plugin-import-x: ^4.18.0
