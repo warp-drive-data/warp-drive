@@ -50,7 +50,8 @@ function recordChannels(
 module('Integration | NotificationManager channels', function () {
   test('a subscriber that omits channel behaves as "local": it hears unscoped and local notifies, but not remote', function (assert) {
     const store = new TestStore();
-    void store.cache; // trigger lazy createCache so _capabilities is populated
+    // oxlint-disable-next-line no-unused-expressions
+    store.cache; // trigger lazy createCache so _capabilities is populated
     const identifier = store.cacheKeyManager.getOrCreateRecordIdentifier({ type: 'user', id: '1' });
     const calls = recordDeliveries(store, identifier);
 
@@ -71,7 +72,8 @@ module('Integration | NotificationManager channels', function () {
 
   test('a subscriber scoped to "local" hears unscoped and local notifies, but not remote, same as omitting the channel', function (assert) {
     const store = new TestStore();
-    void store.cache; // trigger lazy createCache so _capabilities is populated
+    // oxlint-disable-next-line no-unused-expressions
+    store.cache; // trigger lazy createCache so _capabilities is populated
     const identifier = store.cacheKeyManager.getOrCreateRecordIdentifier({ type: 'user', id: '1' });
     const calls = recordDeliveries(store, identifier, 'local');
 
@@ -87,7 +89,8 @@ module('Integration | NotificationManager channels', function () {
 
   test('a subscriber scoped to "remote" hears unscoped and remote notifies, but not local', function (assert) {
     const store = new TestStore();
-    void store.cache; // trigger lazy createCache so _capabilities is populated
+    // oxlint-disable-next-line no-unused-expressions
+    store.cache; // trigger lazy createCache so _capabilities is populated
     const identifier = store.cacheKeyManager.getOrCreateRecordIdentifier({ type: 'user', id: '1' });
     const calls = recordDeliveries(store, identifier, 'remote');
 
@@ -103,7 +106,8 @@ module('Integration | NotificationManager channels', function () {
 
   test('a scoped notify is delivered only to that channel; unscoped reaches both', function (assert) {
     const store = new TestStore();
-    void store.cache;
+    // oxlint-disable-next-line no-unused-expressions
+    store.cache;
     const identifier = store.cacheKeyManager.getOrCreateRecordIdentifier({ type: 'user', id: '1' });
     const localCalls = recordDeliveries(store, identifier, 'local');
     const remoteCalls = recordDeliveries(store, identifier, 'remote');
@@ -125,7 +129,8 @@ module('Integration | NotificationManager channels', function () {
 
   test('non-field notification types always reach a subscriber regardless of its channel', function (assert) {
     const store = new TestStore();
-    void store.cache; // trigger lazy createCache so _capabilities is populated
+    // oxlint-disable-next-line no-unused-expressions
+    store.cache; // trigger lazy createCache so _capabilities is populated
     const identifier = store.cacheKeyManager.getOrCreateRecordIdentifier({ type: 'user', id: '1' });
     const calls = recordDeliveries(store, identifier, 'remote');
 
@@ -137,7 +142,8 @@ module('Integration | NotificationManager channels', function () {
 
   test('a key touched once on "local" and once unscoped within one flush still delivers exactly once to both a "local"-scoped and a "remote"-scoped subscriber', function (assert) {
     const store = new TestStore();
-    void store.cache; // trigger lazy createCache so _capabilities is populated
+    // oxlint-disable-next-line no-unused-expressions
+    store.cache; // trigger lazy createCache so _capabilities is populated
     const identifier = store.cacheKeyManager.getOrCreateRecordIdentifier({ type: 'user', id: '1' });
 
     const localCalls = recordDeliveries(store, identifier, 'local');
@@ -173,7 +179,8 @@ module('Integration | NotificationManager channels', function () {
 
   test('a key touched once on "local" and once on "remote" within one flush still delivers exactly once to each of a "local"-scoped and a "remote"-scoped subscriber', function (assert) {
     const store = new TestStore();
-    void store.cache; // trigger lazy createCache so _capabilities is populated
+    // oxlint-disable-next-line no-unused-expressions
+    store.cache; // trigger lazy createCache so _capabilities is populated
     const identifier = store.cacheKeyManager.getOrCreateRecordIdentifier({ type: 'user', id: '1' });
 
     const localCalls = recordDeliveries(store, identifier, 'local');
@@ -199,7 +206,8 @@ module('Integration | NotificationManager channels', function () {
 
   test('a key touched exclusively on "local" within one flush skips a "remote"-scoped subscriber entirely', function (assert) {
     const store = new TestStore();
-    void store.cache; // trigger lazy createCache so _capabilities is populated
+    // oxlint-disable-next-line no-unused-expressions
+    store.cache; // trigger lazy createCache so _capabilities is populated
     const identifier = store.cacheKeyManager.getOrCreateRecordIdentifier({ type: 'user', id: '1' });
 
     const localCalls = recordDeliveries(store, identifier);
@@ -219,7 +227,8 @@ module('Integration | NotificationManager channels', function () {
   });
   test('a callback receives the channel its notification was tagged with', function (assert) {
     const store = new TestStore();
-    void store.cache; // trigger lazy createCache so _capabilities is populated
+    // oxlint-disable-next-line no-unused-expressions
+    store.cache; // trigger lazy createCache so _capabilities is populated
     const identifier = store.cacheKeyManager.getOrCreateRecordIdentifier({ type: 'user', id: '1' });
     const localChannels = recordChannels(store, identifier);
     const remoteChannels = recordChannels(store, identifier, 'remote');
@@ -238,7 +247,8 @@ module('Integration | NotificationManager channels', function () {
 
   test('a callback receives the shared channel when every coalesced touch agrees', function (assert) {
     const store = new TestStore();
-    void store.cache; // trigger lazy createCache so _capabilities is populated
+    // oxlint-disable-next-line no-unused-expressions
+    store.cache; // trigger lazy createCache so _capabilities is populated
     const identifier = store.cacheKeyManager.getOrCreateRecordIdentifier({ type: 'user', id: '1' });
     const remoteChannels = recordChannels(store, identifier, 'remote');
 
@@ -253,7 +263,8 @@ module('Integration | NotificationManager channels', function () {
 
   test('a callback receives no channel when coalesced touches disagree or one is unscoped', function (assert) {
     const store = new TestStore();
-    void store.cache; // trigger lazy createCache so _capabilities is populated
+    // oxlint-disable-next-line no-unused-expressions
+    store.cache; // trigger lazy createCache so _capabilities is populated
     const user1 = store.cacheKeyManager.getOrCreateRecordIdentifier({ type: 'user', id: '1' });
     const user2 = store.cacheKeyManager.getOrCreateRecordIdentifier({ type: 'user', id: '2' });
     const mixedLocal = recordChannels(store, user1);

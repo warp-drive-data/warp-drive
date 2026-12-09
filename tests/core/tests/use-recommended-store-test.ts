@@ -45,7 +45,8 @@ module('WarpDrive | useRecommendedStore | handlers callback', function (hooks) {
     const store = new AppStore();
     setOwner(store, this.owner);
 
-    void store.requestManager;
+    // oxlint-disable-next-line no-unused-expressions
+    store.requestManager;
     assert.true(sawFlagEnabled, 'the callback could access owner injections');
   });
 
@@ -61,8 +62,10 @@ module('WarpDrive | useRecommendedStore | handlers callback', function (hooks) {
     const store = new AppStore();
     setOwner(store, this.owner);
 
-    void store.requestManager;
-    void store.requestManager;
+    // oxlint-disable-next-line no-unused-expressions
+    store.requestManager;
+    // oxlint-disable-next-line no-unused-expressions
+    store.requestManager;
     assert.equal(callCount, 1, 'the handlers callback is only invoked once');
   });
 
