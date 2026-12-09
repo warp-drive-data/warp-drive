@@ -267,8 +267,8 @@ catalogs:
       specifier: ^1.3.0
       version: 1.3.0
     '@nullvoxpopuli/ember-rolldown':
-      specifier: ^2.13.2
-      version: 2.13.2
+      specifier: ^3.0.3
+      version: 3.0.3
     '@pnpm/find-workspace-dir':
       specifier: 1000.1.5
       version: 1000.1.5
@@ -3746,7 +3746,7 @@ importers:
         version: 10.0.1(eslint@10.16.0)
       '@nullvoxpopuli/ember-rolldown':
         specifier: 'catalog:'
-        version: 2.13.2(d55c4872d50b1a824cbc1a153de0aaa6)
+        version: 3.0.3(d55c4872d50b1a824cbc1a153de0aaa6)
       '@rolldown/plugin-babel':
         specifier: 'catalog:'
         version: 0.3.2(@babel/core@7.29.17)
@@ -5986,12 +5986,17 @@ packages:
     engines: {node: '>=10'}
     deprecated: This functionality has been moved to @npmcli/fs
 
-  '@nullvoxpopuli/ember-build-tooling-utils@1.3.0':
-    resolution: {integrity: sha512-dyQ1Nrt+sMjGP8tdLMR644N7KPSox50NBh4wVxZNu+LeN3oJVRU5eUbsDQg1qYRcATQb1lNKVO/LO4Dq+HQPjQ==}
+  '@nullvoxpopuli/ember-build-tooling-utils@2.1.1':
+    resolution: {integrity: sha512-5O8EOoRAbn/+v1dLaGnarBUsQYbK91zMltidx/Pzeg/t4r9p760it69IhV4duyzwCKrG4MVymQnMs2LqakbO2g==}
     engines: {node: '>= 24'}
+    peerDependencies:
+      rolldown: '>= 1'
+    peerDependenciesMeta:
+      rolldown:
+        optional: true
 
-  '@nullvoxpopuli/ember-rolldown@2.13.2':
-    resolution: {integrity: sha512-qHO9VY4b1U3hoRq/GxZXDkjLdBKaES3gU8juVGVj31+Xp76pMTVILxyFFLPPvlgswfJ4V/AJWWZEWOUHnNLAmg==}
+  '@nullvoxpopuli/ember-rolldown@3.0.3':
+    resolution: {integrity: sha512-6U2LLly1ieqDYCCXEKFUr88aFzeHVWaz4dfLJIvwXORb6ztANv0SL9fY9hZlrhDOIghTpIoduo37S88pW650qg==}
     engines: {node: '>= 24'}
     peerDependencies:
       tsdown: '>= 0.22.0'
@@ -14303,42 +14308,6 @@ snapshots:
 
   '@embroider/config-meta-loader@1.0.1': {}
 
-  '@embroider/core@4.6.10':
-    dependencies:
-      '@babel/core': 7.29.17
-      '@babel/parser': 7.29.17
-      '@babel/traverse': 7.29.17
-      '@embroider/macros': 1.21.4
-      '@embroider/reverse-exports': 0.2.0
-      '@embroider/shared-internals': 3.2.1
-      assert-never: 1.4.0
-      babel-plugin-ember-template-compilation: 3.1.0
-      broccoli-node-api: 1.7.0
-      broccoli-persistent-filter: 3.1.3
-      broccoli-plugin: 4.0.7
-      broccoli-source: 3.0.1
-      debug: 4.4.3
-      escape-string-regexp: 4.0.0
-      fast-sourcemap-concat: 2.1.1
-      fs-extra: 9.1.0
-      fs-tree-diff: 2.0.1
-      handlebars: 4.7.10
-      js-string-escape: 1.0.1
-      jsdom: 25.0.1
-      lodash: 4.18.1
-      resolve: 1.22.14
-      resolve-package-path: 4.0.3
-      resolve.exports: 2.0.4
-      semver: 7.8.6
-      typescript-memoize: 1.1.1
-      walk-sync: 3.0.0
-    transitivePeerDependencies:
-      - '@glint/template'
-      - bufferutil
-      - canvas
-      - supports-color
-      - utf-8-validate
-
   '@embroider/core@4.6.10(@glint/template@1.11.2)':
     dependencies:
       '@babel/core': 7.29.17
@@ -15140,33 +15109,309 @@ snapshots:
       mkdirp: 1.0.4
       rimraf: 3.0.2
 
-  '@nullvoxpopuli/ember-build-tooling-utils@1.3.0':
+  '@nullvoxpopuli/ember-build-tooling-utils@2.1.1':
     dependencies:
       '@babel/core': 7.29.17
-      '@rolldown/pluginutils': 1.0.1
-      '@rollup/plugin-babel': 7.2.0(@babel/core@7.29.17)
+      '@rolldown/plugin-babel': 0.3.2(@babel/core@7.29.17)
+      '@rolldown/pluginutils': 1.1.1
     transitivePeerDependencies:
-      - '@types/babel__core'
-      - rollup
+      - '@babel/plugin-transform-runtime'
+      - '@babel/runtime'
       - supports-color
+      - vite
 
-  '@nullvoxpopuli/ember-build-tooling-utils@1.3.0(@types/babel__core@7.20.5)':
+  '@nullvoxpopuli/ember-build-tooling-utils@2.1.1(91f94f218e55f9267a4743348509c766)':
     dependencies:
       '@babel/core': 7.29.17
-      '@rolldown/pluginutils': 1.0.1
-      '@rollup/plugin-babel': 7.2.0(6351b4aa4414b168b83f8705ff9a2738)
+      '@rolldown/plugin-babel': 0.3.2(60411fb8eea1aca086dc461cb2573645)
+      '@rolldown/pluginutils': 1.1.1
     transitivePeerDependencies:
-      - '@types/babel__core'
-      - rollup
+      - '@babel/plugin-transform-runtime'
+      - '@babel/runtime'
       - supports-color
+      - vite
 
-  '@nullvoxpopuli/ember-rolldown@2.13.2(2f8ee0a8c51166439f13701904e5ecfe)':
+  '@nullvoxpopuli/ember-build-tooling-utils@2.1.1(941c75a536c4fbce4cd54769501df6e5)':
+    dependencies:
+      '@babel/core': 7.29.17
+      '@rolldown/plugin-babel': 0.3.2(355ef2d8d7ec467fbaaba7956d6b2951)
+      '@rolldown/pluginutils': 1.1.1
+    transitivePeerDependencies:
+      - '@babel/plugin-transform-runtime'
+      - '@babel/runtime'
+      - supports-color
+      - vite
+
+  '@nullvoxpopuli/ember-build-tooling-utils@2.1.1(@babel/runtime@7.29.17)':
+    dependencies:
+      '@babel/core': 7.29.17
+      '@rolldown/plugin-babel': 0.3.2(f8472ce3481adcd62c30d0739c787d0b)
+      '@rolldown/pluginutils': 1.1.1
+    transitivePeerDependencies:
+      - '@babel/plugin-transform-runtime'
+      - '@babel/runtime'
+      - supports-color
+      - vite
+
+  '@nullvoxpopuli/ember-build-tooling-utils@2.1.1(@babel/runtime@7.29.17)(vite@8.4.1)':
+    dependencies:
+      '@babel/core': 7.29.17
+      '@rolldown/plugin-babel': 0.3.2(058d070045d35168cfadd51d085a2fb4)
+      '@rolldown/pluginutils': 1.1.1
+    transitivePeerDependencies:
+      - '@babel/plugin-transform-runtime'
+      - '@babel/runtime'
+      - supports-color
+      - vite
+
+  '@nullvoxpopuli/ember-build-tooling-utils@2.1.1(dea81268ac73eaf1a82a56b1ae463013)':
+    dependencies:
+      '@babel/core': 7.29.17
+      '@rolldown/plugin-babel': 0.3.2(0e08e06f12b65f7e49536b2f94f4e859)
+      '@rolldown/pluginutils': 1.1.1
+    transitivePeerDependencies:
+      - '@babel/plugin-transform-runtime'
+      - '@babel/runtime'
+      - supports-color
+      - vite
+
+  '@nullvoxpopuli/ember-build-tooling-utils@2.1.1(vite@8.4.1(@types/node@26.6.11))':
+    dependencies:
+      '@babel/core': 7.29.17
+      '@rolldown/plugin-babel': 0.3.2(09838c6b3cd902b307caa5acdb31b471)
+      '@rolldown/pluginutils': 1.1.1
+    transitivePeerDependencies:
+      - '@babel/plugin-transform-runtime'
+      - '@babel/runtime'
+      - supports-color
+      - vite
+
+  '@nullvoxpopuli/ember-build-tooling-utils@2.1.1(vite@8.4.1)':
+    dependencies:
+      '@babel/core': 7.29.17
+      '@rolldown/plugin-babel': 0.3.2(@babel/core@7.29.17)(vite@8.4.1)
+      '@rolldown/pluginutils': 1.1.1
+    transitivePeerDependencies:
+      - '@babel/plugin-transform-runtime'
+      - '@babel/runtime'
+      - supports-color
+      - vite
+
+  '@nullvoxpopuli/ember-rolldown@3.0.3(07932f34dc63a886620ce958e634f08d)':
     dependencies:
       '@babel/core': 7.29.17
       '@babel/plugin-transform-typescript': 7.29.17(@babel/core@7.29.17)
-      '@embroider/core': 4.6.10
+      '@embroider/core': 4.6.11
       '@jridgewell/remapping': 2.3.5
-      '@nullvoxpopuli/ember-build-tooling-utils': 1.3.0
+      '@nullvoxpopuli/ember-build-tooling-utils': 2.1.1(@babel/runtime@7.29.17)(vite@8.4.1)
+      babel-plugin-ember-template-compilation: 4.0.2
+      content-tag: 4.2.1
+      decorator-transforms: 2.4.0(@babel/core@7.29.17)
+      get-tsconfig: 4.14.3
+      magic-string: 1.4.5
+    optionalDependencies:
+      tsdown: 0.23.8(typescript@6.0.3)
+      typescript: 6.0.3
+    transitivePeerDependencies:
+      - '@babel/plugin-transform-runtime'
+      - '@babel/runtime'
+      - '@glint/template'
+      - bufferutil
+      - canvas
+      - rolldown
+      - supports-color
+      - utf-8-validate
+      - vite
+
+  '@nullvoxpopuli/ember-rolldown@3.0.3(16eecef7da323a989ab8513c7a77f248)':
+    dependencies:
+      '@babel/core': 7.29.17
+      '@babel/plugin-transform-typescript': 7.29.17(@babel/core@7.29.17)
+      '@embroider/core': 4.6.11
+      '@jridgewell/remapping': 2.3.5
+      '@nullvoxpopuli/ember-build-tooling-utils': 2.1.1(dea81268ac73eaf1a82a56b1ae463013)
+      babel-plugin-ember-template-compilation: 4.0.2
+      content-tag: 4.2.1
+      decorator-transforms: 2.4.0(@babel/core@7.29.17)
+      get-tsconfig: 4.14.3
+      magic-string: 1.4.5
+    optionalDependencies:
+      tsdown: 0.23.8(typescript@6.0.3)
+      typescript: 6.0.3
+    transitivePeerDependencies:
+      - '@babel/plugin-transform-runtime'
+      - '@babel/runtime'
+      - '@glint/template'
+      - bufferutil
+      - canvas
+      - rolldown
+      - supports-color
+      - utf-8-validate
+      - vite
+
+  '@nullvoxpopuli/ember-rolldown@3.0.3(1e4240e1395981d580a769d1781d816a)':
+    dependencies:
+      '@babel/core': 7.29.17
+      '@babel/plugin-transform-typescript': 7.29.17(@babel/core@7.29.17)
+      '@embroider/core': 4.6.11
+      '@jridgewell/remapping': 2.3.5
+      '@nullvoxpopuli/ember-build-tooling-utils': 2.1.1(vite@8.4.1(@types/node@26.6.11))
+      babel-plugin-ember-template-compilation: 4.0.2
+      content-tag: 4.2.1
+      decorator-transforms: 2.4.0(@babel/core@7.29.17)
+      get-tsconfig: 4.14.3
+      magic-string: 1.4.5
+    optionalDependencies:
+      tsdown: 0.23.8(typescript@6.0.3)
+      typescript: 6.0.3
+    transitivePeerDependencies:
+      - '@babel/plugin-transform-runtime'
+      - '@babel/runtime'
+      - '@glint/template'
+      - bufferutil
+      - canvas
+      - rolldown
+      - supports-color
+      - utf-8-validate
+      - vite
+
+  '@nullvoxpopuli/ember-rolldown@3.0.3(2bd697b93cd301ee10c92a41d06bbd4b)':
+    dependencies:
+      '@babel/core': 7.29.17
+      '@babel/plugin-transform-typescript': 7.29.17(@babel/core@7.29.17)
+      '@embroider/core': 4.6.11(@glint/template@1.11.2)
+      '@jridgewell/remapping': 2.3.5
+      '@nullvoxpopuli/ember-build-tooling-utils': 2.1.1(941c75a536c4fbce4cd54769501df6e5)
+      babel-plugin-ember-template-compilation: 4.0.2
+      content-tag: 4.2.1
+      decorator-transforms: 2.4.0(@babel/core@7.29.17)
+      get-tsconfig: 4.14.3
+      magic-string: 1.4.5
+    optionalDependencies:
+      tsdown: 0.23.8(typescript@6.0.3)
+      typescript: 6.0.3
+    transitivePeerDependencies:
+      - '@babel/plugin-transform-runtime'
+      - '@babel/runtime'
+      - '@glint/template'
+      - bufferutil
+      - canvas
+      - rolldown
+      - supports-color
+      - utf-8-validate
+      - vite
+
+  '@nullvoxpopuli/ember-rolldown@3.0.3(40bd53ec389b4a2236741251212af75e)':
+    dependencies:
+      '@babel/core': 7.29.17
+      '@babel/plugin-transform-typescript': 7.29.17(@babel/core@7.29.17)
+      '@embroider/core': 4.6.11(@glint/template@1.11.2)
+      '@jridgewell/remapping': 2.3.5
+      '@nullvoxpopuli/ember-build-tooling-utils': 2.1.1(@babel/runtime@7.29.17)
+      babel-plugin-ember-template-compilation: 4.0.2
+      content-tag: 4.2.1
+      decorator-transforms: 2.4.0(@babel/core@7.29.17)
+      get-tsconfig: 4.14.3
+      magic-string: 1.4.5
+    optionalDependencies:
+      tsdown: 0.23.8(typescript@6.0.3)
+      typescript: 6.0.3
+    transitivePeerDependencies:
+      - '@babel/plugin-transform-runtime'
+      - '@babel/runtime'
+      - '@glint/template'
+      - bufferutil
+      - canvas
+      - rolldown
+      - supports-color
+      - utf-8-validate
+      - vite
+
+  '@nullvoxpopuli/ember-rolldown@3.0.3(92f8eaf55c94617b8aaabe7404b6740d)':
+    dependencies:
+      '@babel/core': 7.29.17
+      '@babel/plugin-transform-typescript': 7.29.17(@babel/core@7.29.17)
+      '@embroider/core': 4.6.11
+      '@jridgewell/remapping': 2.3.5
+      '@nullvoxpopuli/ember-build-tooling-utils': 2.1.1(@babel/runtime@7.29.17)
+      babel-plugin-ember-template-compilation: 4.0.2
+      content-tag: 4.2.1
+      decorator-transforms: 2.4.0(@babel/core@7.29.17)
+      get-tsconfig: 4.14.3
+      magic-string: 1.4.5
+    optionalDependencies:
+      tsdown: 0.23.8(typescript@6.0.3)
+      typescript: 6.0.3
+    transitivePeerDependencies:
+      - '@babel/plugin-transform-runtime'
+      - '@babel/runtime'
+      - '@glint/template'
+      - bufferutil
+      - canvas
+      - rolldown
+      - supports-color
+      - utf-8-validate
+      - vite
+
+  '@nullvoxpopuli/ember-rolldown@3.0.3(99e6c76c7f9314d3e2c489ca71ad25bc)':
+    dependencies:
+      '@babel/core': 7.29.17
+      '@babel/plugin-transform-typescript': 7.29.17(@babel/core@7.29.17)
+      '@embroider/core': 4.6.11(@glint/template@1.11.2)
+      '@jridgewell/remapping': 2.3.5
+      '@nullvoxpopuli/ember-build-tooling-utils': 2.1.1(91f94f218e55f9267a4743348509c766)
+      babel-plugin-ember-template-compilation: 4.0.2
+      content-tag: 4.2.1
+      decorator-transforms: 2.4.0(@babel/core@7.29.17)
+      get-tsconfig: 4.14.3
+      magic-string: 1.4.5
+    optionalDependencies:
+      tsdown: 0.23.8(typescript@6.0.3)
+      typescript: 6.0.3
+    transitivePeerDependencies:
+      - '@babel/plugin-transform-runtime'
+      - '@babel/runtime'
+      - '@glint/template'
+      - bufferutil
+      - canvas
+      - rolldown
+      - supports-color
+      - utf-8-validate
+      - vite
+
+  '@nullvoxpopuli/ember-rolldown@3.0.3(a578e53831c9aaa8dcd29880bb0b628d)':
+    dependencies:
+      '@babel/core': 7.29.17
+      '@babel/plugin-transform-typescript': 7.29.17(@babel/core@7.29.17)
+      '@embroider/core': 4.6.11
+      '@jridgewell/remapping': 2.3.5
+      '@nullvoxpopuli/ember-build-tooling-utils': 2.1.1(vite@8.4.1)
+      babel-plugin-ember-template-compilation: 4.0.2
+      content-tag: 4.2.1
+      decorator-transforms: 2.4.0(@babel/core@7.29.17)
+      get-tsconfig: 4.14.3
+      magic-string: 1.4.5
+    optionalDependencies:
+      tsdown: 0.23.8(typescript@6.0.3)
+      typescript: 6.0.3
+    transitivePeerDependencies:
+      - '@babel/plugin-transform-runtime'
+      - '@babel/runtime'
+      - '@glint/template'
+      - bufferutil
+      - canvas
+      - rolldown
+      - supports-color
+      - utf-8-validate
+      - vite
+
+  '@nullvoxpopuli/ember-rolldown@3.0.3(a83d06e6a55cb355499b6d7c089e4b42)':
+    dependencies:
+      '@babel/core': 7.29.17
+      '@babel/plugin-transform-typescript': 7.29.17(@babel/core@7.29.17)
+      '@embroider/core': 4.6.11
+      '@jridgewell/remapping': 2.3.5
+      '@nullvoxpopuli/ember-build-tooling-utils': 2.1.1(@babel/runtime@7.29.17)
       babel-plugin-ember-template-compilation: 4.0.2
       content-tag: 4.2.1
       decorator-transforms: 2.4.0(@babel/core@7.29.17)
@@ -15176,21 +15421,49 @@ snapshots:
       tsdown: 0.23.8(4b24e2b8c0ba11f9b72fa16c3fe7698c)
       typescript: 6.0.3
     transitivePeerDependencies:
+      - '@babel/plugin-transform-runtime'
+      - '@babel/runtime'
       - '@glint/template'
-      - '@types/babel__core'
       - bufferutil
       - canvas
-      - rollup
+      - rolldown
       - supports-color
       - utf-8-validate
+      - vite
 
-  '@nullvoxpopuli/ember-rolldown@2.13.2(72e280d22288a723690f7fef0590730a)':
+  '@nullvoxpopuli/ember-rolldown@3.0.3(b5ba367ae28d2899150e2d223327f736)':
     dependencies:
       '@babel/core': 7.29.17
       '@babel/plugin-transform-typescript': 7.29.17(@babel/core@7.29.17)
-      '@embroider/core': 4.6.10
+      '@embroider/core': 4.6.11
       '@jridgewell/remapping': 2.3.5
-      '@nullvoxpopuli/ember-build-tooling-utils': 1.3.0(@types/babel__core@7.20.5)
+      '@nullvoxpopuli/ember-build-tooling-utils': 2.1.1(@babel/runtime@7.29.17)(vite@8.4.1)
+      babel-plugin-ember-template-compilation: 4.0.2
+      content-tag: 4.2.1
+      decorator-transforms: 2.4.0(@babel/core@7.29.17)
+      get-tsconfig: 4.14.3
+      magic-string: 1.4.5
+    optionalDependencies:
+      tsdown: 0.23.8(4b24e2b8c0ba11f9b72fa16c3fe7698c)
+      typescript: 6.0.3
+    transitivePeerDependencies:
+      - '@babel/plugin-transform-runtime'
+      - '@babel/runtime'
+      - '@glint/template'
+      - bufferutil
+      - canvas
+      - rolldown
+      - supports-color
+      - utf-8-validate
+      - vite
+
+  '@nullvoxpopuli/ember-rolldown@3.0.3(cd90e295a1cdcc07ca77931081bdbbd8)':
+    dependencies:
+      '@babel/core': 7.29.17
+      '@babel/plugin-transform-typescript': 7.29.17(@babel/core@7.29.17)
+      '@embroider/core': 4.6.11
+      '@jridgewell/remapping': 2.3.5
+      '@nullvoxpopuli/ember-build-tooling-utils': 2.1.1(91f94f218e55f9267a4743348509c766)
       babel-plugin-ember-template-compilation: 4.0.2
       content-tag: 4.2.1
       decorator-transforms: 2.4.0(@babel/core@7.29.17)
@@ -15200,21 +15473,23 @@ snapshots:
       tsdown: 0.23.8(typescript@6.0.3)
       typescript: 6.0.3
     transitivePeerDependencies:
+      - '@babel/plugin-transform-runtime'
+      - '@babel/runtime'
       - '@glint/template'
-      - '@types/babel__core'
       - bufferutil
       - canvas
-      - rollup
+      - rolldown
       - supports-color
       - utf-8-validate
+      - vite
 
-  '@nullvoxpopuli/ember-rolldown@2.13.2(d55c4872d50b1a824cbc1a153de0aaa6)':
+  '@nullvoxpopuli/ember-rolldown@3.0.3(d55c4872d50b1a824cbc1a153de0aaa6)':
     dependencies:
       '@babel/core': 7.29.17
       '@babel/plugin-transform-typescript': 7.29.17(@babel/core@7.29.17)
-      '@embroider/core': 4.6.10
+      '@embroider/core': 4.6.11
       '@jridgewell/remapping': 2.3.5
-      '@nullvoxpopuli/ember-build-tooling-utils': 1.3.0
+      '@nullvoxpopuli/ember-build-tooling-utils': 2.1.1
       babel-plugin-ember-template-compilation: 4.0.2
       content-tag: 4.2.1
       decorator-transforms: 2.4.0(@babel/core@7.29.17)
@@ -15224,37 +15499,15 @@ snapshots:
       tsdown: 0.23.8(typescript@6.0.3)
       typescript: 6.0.3
     transitivePeerDependencies:
+      - '@babel/plugin-transform-runtime'
+      - '@babel/runtime'
       - '@glint/template'
-      - '@types/babel__core'
       - bufferutil
       - canvas
-      - rollup
+      - rolldown
       - supports-color
       - utf-8-validate
-
-  '@nullvoxpopuli/ember-rolldown@2.13.2(f82ef4cbf431d6fd8978db3f96249e2f)':
-    dependencies:
-      '@babel/core': 7.29.17
-      '@babel/plugin-transform-typescript': 7.29.17(@babel/core@7.29.17)
-      '@embroider/core': 4.6.10(@glint/template@1.11.2)
-      '@jridgewell/remapping': 2.3.5
-      '@nullvoxpopuli/ember-build-tooling-utils': 1.3.0
-      babel-plugin-ember-template-compilation: 4.0.2
-      content-tag: 4.2.1
-      decorator-transforms: 2.4.0(@babel/core@7.29.17)
-      get-tsconfig: 4.14.3
-      magic-string: 1.4.5
-    optionalDependencies:
-      tsdown: 0.23.8(typescript@6.0.3)
-      typescript: 6.0.3
-    transitivePeerDependencies:
-      - '@glint/template'
-      - '@types/babel__core'
-      - bufferutil
-      - canvas
-      - rollup
-      - supports-color
-      - utf-8-validate
+      - vite
 
   '@oxc-parser/binding-android-arm-eabi@0.130.0':
     optional: true
@@ -17308,7 +17561,7 @@ snapshots:
       '@babel/core': 7.29.17
       '@babel/eslint-parser': 8.1.5(@babel/core@7.29.17)(eslint@10.16.0)
       '@eslint/js': 10.0.1(eslint@10.16.0)
-      '@nullvoxpopuli/ember-rolldown': 2.13.2(d55c4872d50b1a824cbc1a153de0aaa6)
+      '@nullvoxpopuli/ember-rolldown': 3.0.3(d55c4872d50b1a824cbc1a153de0aaa6)
       '@rolldown/plugin-babel': 0.3.2(@babel/core@7.29.17)
       '@rollup/plugin-babel': 7.2.0(@babel/core@7.29.17)
       '@types/debug': 4.1.13
@@ -17364,7 +17617,7 @@ snapshots:
       '@babel/core': 7.29.17
       '@babel/eslint-parser': 8.1.5(@babel/core@7.29.17)(eslint@10.16.0)
       '@eslint/js': 10.0.1(eslint@10.16.0)
-      '@nullvoxpopuli/ember-rolldown': 2.13.2(2f8ee0a8c51166439f13701904e5ecfe)
+      '@nullvoxpopuli/ember-rolldown': 3.0.3(b5ba367ae28d2899150e2d223327f736)
       '@rolldown/plugin-babel': 0.3.2(058d070045d35168cfadd51d085a2fb4)
       '@rollup/plugin-babel': 7.2.0(@babel/core@7.29.17)
       '@types/debug': 4.1.13
@@ -17420,7 +17673,7 @@ snapshots:
       '@babel/core': 7.29.17
       '@babel/eslint-parser': 8.1.5(@babel/core@7.29.17)(eslint@10.16.0)
       '@eslint/js': 10.0.1(eslint@10.16.0)
-      '@nullvoxpopuli/ember-rolldown': 2.13.2(f82ef4cbf431d6fd8978db3f96249e2f)
+      '@nullvoxpopuli/ember-rolldown': 3.0.3(40bd53ec389b4a2236741251212af75e)
       '@rolldown/plugin-babel': 0.3.2(f8472ce3481adcd62c30d0739c787d0b)
       '@rollup/plugin-babel': 7.2.0(@babel/core@7.29.17)
       '@types/debug': 4.1.13
@@ -17476,7 +17729,7 @@ snapshots:
       '@babel/core': 7.29.17
       '@babel/eslint-parser': 8.1.5(@babel/core@7.29.17)(eslint@10.16.0)
       '@eslint/js': 10.0.1(eslint@10.16.0)
-      '@nullvoxpopuli/ember-rolldown': 2.13.2(d55c4872d50b1a824cbc1a153de0aaa6)
+      '@nullvoxpopuli/ember-rolldown': 3.0.3(cd90e295a1cdcc07ca77931081bdbbd8)
       '@rolldown/plugin-babel': 0.3.2(60411fb8eea1aca086dc461cb2573645)
       '@rollup/plugin-babel': 7.2.0(@babel/core@7.29.17)
       '@types/debug': 4.1.13
@@ -17532,7 +17785,7 @@ snapshots:
       '@babel/core': 7.29.17
       '@babel/eslint-parser': 8.1.5(@babel/core@7.29.17)(eslint@10.16.0)
       '@eslint/js': 10.0.1(eslint@10.16.0)
-      '@nullvoxpopuli/ember-rolldown': 2.13.2(f82ef4cbf431d6fd8978db3f96249e2f)
+      '@nullvoxpopuli/ember-rolldown': 3.0.3(99e6c76c7f9314d3e2c489ca71ad25bc)
       '@rolldown/plugin-babel': 0.3.2(60411fb8eea1aca086dc461cb2573645)
       '@rollup/plugin-babel': 7.2.0(@babel/core@7.29.17)
       '@types/debug': 4.1.13
@@ -17588,7 +17841,7 @@ snapshots:
       '@babel/core': 7.29.17
       '@babel/eslint-parser': 8.1.5(@babel/core@7.29.17)(eslint@10.16.0)
       '@eslint/js': 10.0.1(eslint@10.16.0)
-      '@nullvoxpopuli/ember-rolldown': 2.13.2(f82ef4cbf431d6fd8978db3f96249e2f)
+      '@nullvoxpopuli/ember-rolldown': 3.0.3(2bd697b93cd301ee10c92a41d06bbd4b)
       '@rolldown/plugin-babel': 0.3.2(355ef2d8d7ec467fbaaba7956d6b2951)
       '@rollup/plugin-babel': 7.2.0(@babel/core@7.29.17)
       '@types/debug': 4.1.13
@@ -17644,7 +17897,7 @@ snapshots:
       '@babel/core': 7.29.17
       '@babel/eslint-parser': 8.1.5(@babel/core@7.29.17)(eslint@10.16.0)
       '@eslint/js': 10.0.1(eslint@10.16.0)
-      '@nullvoxpopuli/ember-rolldown': 2.13.2(d55c4872d50b1a824cbc1a153de0aaa6)
+      '@nullvoxpopuli/ember-rolldown': 3.0.3(92f8eaf55c94617b8aaabe7404b6740d)
       '@rolldown/plugin-babel': 0.3.2(f8472ce3481adcd62c30d0739c787d0b)
       '@rollup/plugin-babel': 7.2.0(@babel/core@7.29.17)
       '@types/debug': 4.1.13
@@ -17700,7 +17953,7 @@ snapshots:
       '@babel/core': 7.29.17
       '@babel/eslint-parser': 8.1.5(@babel/core@7.29.17)(eslint@10.16.0)
       '@eslint/js': 10.0.1(eslint@10.16.0)
-      '@nullvoxpopuli/ember-rolldown': 2.13.2(d55c4872d50b1a824cbc1a153de0aaa6)
+      '@nullvoxpopuli/ember-rolldown': 3.0.3(07932f34dc63a886620ce958e634f08d)
       '@rolldown/plugin-babel': 0.3.2(058d070045d35168cfadd51d085a2fb4)
       '@rollup/plugin-babel': 7.2.0(@babel/core@7.29.17)
       '@types/debug': 4.1.13
@@ -17756,7 +18009,7 @@ snapshots:
       '@babel/core': 7.29.17
       '@babel/eslint-parser': 8.1.5(@babel/core@7.29.17)(eslint@10.16.0)
       '@eslint/js': 10.0.1(eslint@10.16.0)
-      '@nullvoxpopuli/ember-rolldown': 2.13.2(72e280d22288a723690f7fef0590730a)
+      '@nullvoxpopuli/ember-rolldown': 3.0.3(d55c4872d50b1a824cbc1a153de0aaa6)
       '@rolldown/plugin-babel': 0.3.2(@babel/core@7.29.17)
       '@rollup/plugin-babel': 7.2.0(6351b4aa4414b168b83f8705ff9a2738)
       '@types/debug': 4.1.13
@@ -17812,7 +18065,7 @@ snapshots:
       '@babel/core': 7.29.17
       '@babel/eslint-parser': 8.1.5(@babel/core@7.29.17)(eslint@10.16.0)
       '@eslint/js': 10.0.1(eslint@10.16.0)
-      '@nullvoxpopuli/ember-rolldown': 2.13.2(2f8ee0a8c51166439f13701904e5ecfe)
+      '@nullvoxpopuli/ember-rolldown': 3.0.3(a83d06e6a55cb355499b6d7c089e4b42)
       '@rolldown/plugin-babel': 0.3.2(f8472ce3481adcd62c30d0739c787d0b)
       '@rollup/plugin-babel': 7.2.0(@babel/core@7.29.17)
       '@types/debug': 4.1.13
@@ -17868,7 +18121,7 @@ snapshots:
       '@babel/core': 7.29.17
       '@babel/eslint-parser': 8.1.5(@babel/core@7.29.17)(eslint@10.16.0)
       '@eslint/js': 10.0.1(eslint@10.16.0)
-      '@nullvoxpopuli/ember-rolldown': 2.13.2(d55c4872d50b1a824cbc1a153de0aaa6)
+      '@nullvoxpopuli/ember-rolldown': 3.0.3(16eecef7da323a989ab8513c7a77f248)
       '@rolldown/plugin-babel': 0.3.2(0e08e06f12b65f7e49536b2f94f4e859)
       '@rollup/plugin-babel': 7.2.0(@babel/core@7.29.17)
       '@types/debug': 4.1.13
@@ -17924,7 +18177,7 @@ snapshots:
       '@babel/core': 7.29.17
       '@babel/eslint-parser': 8.1.5(@babel/core@7.29.17)(eslint@10.16.0)
       '@eslint/js': 10.0.1(eslint@10.16.0)
-      '@nullvoxpopuli/ember-rolldown': 2.13.2(d55c4872d50b1a824cbc1a153de0aaa6)
+      '@nullvoxpopuli/ember-rolldown': 3.0.3(1e4240e1395981d580a769d1781d816a)
       '@rolldown/plugin-babel': 0.3.2(09838c6b3cd902b307caa5acdb31b471)
       '@rollup/plugin-babel': 7.2.0(@babel/core@7.29.17)
       '@types/debug': 4.1.13
@@ -17980,7 +18233,7 @@ snapshots:
       '@babel/core': 7.29.17
       '@babel/eslint-parser': 8.1.5(@babel/core@7.29.17)(eslint@10.16.0)
       '@eslint/js': 10.0.1(eslint@10.16.0)
-      '@nullvoxpopuli/ember-rolldown': 2.13.2(d55c4872d50b1a824cbc1a153de0aaa6)
+      '@nullvoxpopuli/ember-rolldown': 3.0.3(a578e53831c9aaa8dcd29880bb0b628d)
       '@rolldown/plugin-babel': 0.3.2(@babel/core@7.29.17)(vite@8.4.1)
       '@rollup/plugin-babel': 7.2.0(@babel/core@7.29.17)
       '@types/debug': 4.1.13
