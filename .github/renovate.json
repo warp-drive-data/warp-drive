@@ -2,33 +2,32 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:best-practices"],
   "labels": [":dependabot:", ":label: dependencies"],
-  "dependencyDashboardLabels": [":label: dependencies"],
-  "dependencyDashboardOSVVulnerabilitySummary": "unresolved",
-  "dependencyDashboardHeader": "### A note on \"Pending Status Checks\"\n\nAnything listed below under **Pending Status Checks** is not stuck or broken -- it's being intentionally held back by our `minimumReleaseAge` policy (currently `3 days`; see the top of this file), which delays proposing a version until it's been out long enough for the ecosystem to catch and pull a compromised release. Renovate will automatically open the branch/PR as soon as that window passes -- no action is needed here.\n\nSecurity-fix updates (`vulnerabilityAlerts` / OSV) bypass `minimumReleaseAge` entirely and are raised immediately, so anything held in Pending Status Checks is a routine version bump, never a security fix stuck waiting.",
+  "dependencyDashboard": {
+    "labels": [":label: dependencies"],
+    "osvVulnerabilitySummary": "unresolved",
+    "header": "### A note on \"Pending Status Checks\"\n\nAnything listed below under **Pending Status Checks** is not stuck or broken -- it's being intentionally held back by our `minimumReleaseAge` policy (currently `3 days`; see the top of this file), which delays proposing a version until it's been out long enough for the ecosystem to catch and pull a compromised release. Renovate will automatically open the branch/PR as soon as that window passes -- no action is needed here.\n\nSecurity-fix updates (`vulnerabilityAlerts` / OSV) bypass `minimumReleaseAge` entirely and are raised immediately, so anything held in Pending Status Checks is a routine version bump, never a security fix stuck waiting."
+  },
   "osvVulnerabilityAlerts": true,
   "packageRules": [
     {
       "matchPackageNames": [
         "ember-source",
         "ember-resolver",
+        "ember-strict-application-resolver",
+        "ember-inflector",
         "loader.js",
         "ember-classic-decorator",
         "ember-cached-decorator",
         "ember-modifier",
         "ember-page-title",
         "tracked-built-ins",
-        "/glimmer/",
-        "/polyfill/"
+        "/glimmer/"
       ],
       "groupName": "ember-core"
     },
     {
       "matchPackageNames": ["/@types\/ember/"],
       "groupName": "legacy-ember-types"
-    },
-    {
-      "matchPackageNames": ["node", "@types/node"],
-      "groupName": "dev-engines"
     },
     {
       "matchPackageNames": ["globals", "/^@glint\\//", "ember-content-mapper"],
@@ -46,7 +45,7 @@
       "groupName": "test-tooling"
     },
     {
-      "matchPackageNames": ["/eslint/"],
+      "matchPackageNames": ["/eslint/", "prettier"],
       "groupName": "eslint"
     },
     {
@@ -76,6 +75,8 @@
         "semver",
         "@types/semver",
         "pnpm",
+        "turbo",
+        "terser",
         "@ast-grep/napi"
       ],
       "groupName": "build-tools"
@@ -84,6 +85,16 @@
       "description": "Keep svelte and @sveltejs/* (kit, package, vite-plugin-svelte) in one group; listed after build-tools so @sveltejs/vite-plugin-svelte lands here rather than matching /vite/",
       "matchPackageNames": ["svelte", "/^svelte-/", "/^@sveltejs\\//"],
       "groupName": "svelte"
+    },
+    {
+      "description": "Keep vue, @vue/*, vue-tsc and @vitejs/plugin-vue in one group; listed after build-tools so @vitejs/plugin-vue lands here rather than matching /vite/",
+      "matchPackageNames": ["vue", "/^@vue\\//", "vue-tsc", "@vitejs/plugin-vue"],
+      "groupName": "vue"
+    },
+    {
+      "description": "Babel plugins that move with @babel/core join the preset babel monorepo group; the groupName matches the preset exactly so the existing renovate/babel-monorepo and renovate/major-babel-monorepo branches keep their names",
+      "matchPackageNames": ["babel-plugin-debug-macros", "babel-plugin-ember-template-compilation"],
+      "groupName": "babel monorepo"
     },
     {
       "matchPackageNames": [
@@ -103,6 +114,11 @@
     {
       "matchManagers": ["github-actions"],
       "groupName": "github-actions"
+    },
+    {
+      "description": "Listed after the github-actions rule so node bumps in workflow files land here too, rather than in a separate github-actions PR",
+      "matchPackageNames": ["node", "@types/node"],
+      "groupName": "dev-engines"
     },
     {
       "matchFileNames": ["pnpm-lock.yaml"],
