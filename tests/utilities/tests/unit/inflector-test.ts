@@ -443,5 +443,16 @@ module('Inflector', function (hooks) {
     test('singularize can pluralize "bonus"', (assert) => {
       assert.equal(pluralize('bonus'), 'bonuses');
     });
+
+    test('irregulars are only replaced at the end of the word', (assert) => {
+      assert.equal(pluralize('manager-chairman'), 'manager-chairmen');
+      assert.equal(pluralize('personal-spokesperson'), 'personal-spokespeople');
+      assert.equal(pluralize('personalContactPerson'), 'personalContactPeople');
+      assert.equal(pluralize('child-of-child'), 'child-of-children');
+      assert.equal(singularize('women-chairmen'), 'woman-chairman');
+      assert.equal(singularize('personalContactPerson'), 'personalContactPerson');
+      assert.equal(singularize('personalContactPeople'), 'personalContactPerson');
+      assert.equal(singularize('PersonalContactPeople'), 'PersonalContactPerson');
+    });
   });
 });
