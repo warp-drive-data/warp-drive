@@ -27,6 +27,8 @@ jobs:
   deploy:
     if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    # holds the Cloudflare credentials; restricted to `main` in repo Settings > Environments
+    environment: docs-deploy
     permissions:
       actions: read # download the build artifact
       contents: read
