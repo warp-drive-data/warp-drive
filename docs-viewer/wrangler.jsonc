@@ -11,11 +11,11 @@
     "directory": "./docs.warp-drive.io/.vitepress/dist",
     // VitePress `cleanUrls`: serve /guides/foo from guides/foo.html
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
   },
   "workers_dev": true,
   "preview_urls": true,
   "routes": [{ "pattern": "canary.warp-drive.io", "custom_domain": true }],
   // required by `wrangler preview`; empty because there is nothing to isolate in a static site
-  "previews": {}
+  "previews": {},
 }
