@@ -231,14 +231,15 @@ function inflect(word: string, typeRules: Map<RegExp, string>, irregulars: Map<s
 
   // handle irregulars
   const isCamelized = CAMELIZED_REGEX.test(word);
-  for (let [rule, substitution] of irregulars) {
-    if (lowercase.match(rule + '$')) {
-      if (isCamelized && lastWord && irregulars.has(lastWord)) {
-        substitution = capitalize(substitution);
-        rule = capitalize(rule);
-      }
+  for (const [rule, irregularForm] of irregulars) {
+    const ruleRegex = new RegExp(rule + '$', 'i');
+    if (ruleRegex.test(lowercase)) {
+      const substitution =
+        isCamelized && lastWord && irregulars.has(lastWord) ? capitalize(irregularForm) : irregularForm;
 
-      return word.replace(new RegExp(rule, 'i'), substitution);
+      // anchor the replacement to the end of the word so that an earlier
+      // occurrence of the irregular (e.g. `man` in `manager-chairman`) is untouched
+      return word.replace(ruleRegex, substitution);
     }
   }
 

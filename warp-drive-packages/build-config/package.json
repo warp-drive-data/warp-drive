@@ -1,6 +1,6 @@
 {
   "name": "@warp-drive/build-config",
-  "version": "5.10.0-alpha.20",
+  "version": "5.10.0-alpha.26",
   "description": "(Legacy) Home of the `setConfig` build plugin that configures WarpDrive deprecations, optional features and debug logging; new apps should use `@warp-drive/core/build-config` instead.",
   "keywords": [
     "ember-data",
@@ -46,8 +46,8 @@
     "@embroider/addon-shim": "^1.11.0",
     "@embroider/macros": "^1.21.4",
     "babel-import-util": "^3.0.1",
-    "babel-plugin-debug-macros": "^2.0.0",
-    "semver": "^7.8.5"
+    "babel-plugin-debug-macros": "^2.0.1",
+    "semver": "^7.8.6"
   },
   "devDependencies": {
     "@babel/core": "catalog:",

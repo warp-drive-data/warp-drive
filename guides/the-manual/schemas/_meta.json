@@ -1,5 +1,8 @@
 {
   "title": "Schemas",
+  "files": {
+    "narrowing-types-legacy": { "title": "Typing Models (Legacy)" }
+  },
   "items": [
     "resources",
     "object-schemas",
@@ -9,6 +12,8 @@
     "traits",
     "derivations",
     "transformations",
-    "extensions"
+    "extensions",
+    "narrowing-types",
+    "narrowing-types-legacy"
   ]
 }

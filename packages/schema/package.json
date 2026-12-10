@@ -1,6 +1,6 @@
 {
   "name": "@warp-drive/schema",
-  "version": "0.0.3-alpha.182",
+  "version": "0.0.3-alpha.188",
   "private": true,
   "description": "Parse Declarative Typescript into JSON Schemas",
   "keywords": [
@@ -41,7 +41,7 @@
     "@babel/traverse": "catalog:"
   },
   "devDependencies": {
-    "@babel/types": "7.29.11",
+    "@babel/types": "7.29.17",
     "@types/babel__traverse": "7.28.0",
     "@types/node": "catalog:",
     "typescript": "catalog:"
