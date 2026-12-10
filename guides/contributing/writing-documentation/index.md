@@ -152,6 +152,7 @@ Run `pnpm start` from `docs-viewer/` for a dev server with hot reload, or `pnpm 
 `pnpm preview` for the production build; details in the
 [Docs Viewer README](https://github.com/warp-drive-data/warp-drive/blob/main/docs-viewer/README.md).
 Once the change is in a pull request, add the existing `:label: doc` label (its name literally
-contains `:label:`), or ask a maintainer to if you cannot edit labels on the repo, and a preview of
-the whole site, API docs included, is deployed to
+contains `:label:`), and a preview of the whole site, API docs included, is deployed to
 `https://pr-<number>-warp-drive-docs.<subdomain>.workers.dev/` and linked from a comment on the PR.
+If you are contributing from a fork, ask a maintainer to add the `docs-preview` label instead; previews
+for fork PRs are only built once a maintainer has applied it.

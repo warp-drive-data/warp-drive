@@ -5,11 +5,17 @@
 # anything. docs-preview-deploy.yml, which holds the Cloudflare credentials, picks the artifact
 # up afterwards and treats it purely as static data.
 #
-# Gated to PRs labeled ":label: feat", ":label: doc", or ":label: rfc" (this repo's actual
-# label names -- see enforce-changelog-label.yml, which applies one from the PR title
-# automatically, so external contributors don't need a maintainer to label them): most PRs
-# don't touch the docs, and building the whole site isn't free. `labeled` is included so a
-# preview appears as soon as one of those labels is added, not just on the next push.
+# Who gets a preview:
+#   - PRs from branches in this repository (contributors with push access) are not gated by a
+#     person: any of ":label: feat", ":label: doc" or ":label: rfc" is enough (enforce-changelog-label.yml
+#     applies one from the PR title automatically), since most PRs don't touch the docs and
+#     building the whole site isn't free.
+#   - PRs from forks (outside contributors) only get one after a maintainer adds the
+#     "docs-preview" label by hand. That label is never applied automatically, and only people with
+#     triage access can apply labels at all, so it is the gate in front of running a stranger's
+#     docs build. The title-derived changelog labels deliberately do not count for forks.
+# Anyone may also add "docs-preview" to a same-repo PR to force a preview. `labeled` is included so a
+# preview appears as soon as a qualifying label is added, not just on the next push.
 #
 # Previews are served at https://pr-<number>-warp-drive-docs.<subdomain>.workers.dev/ -- the site
 # root, so BASE is '' exactly as in production.
@@ -41,12 +47,24 @@ jobs:
       github.event.pull_request.state == 'open'
       && (
         (
-          github.event.action != 'labeled'
-          && (contains(github.event.pull_request.labels.*.name, ':label: feat') || contains(github.event.pull_request.labels.*.name, ':label: doc') || contains(github.event.pull_request.labels.*.name, ':label: rfc'))
+          github.event.pull_request.head.repo.full_name == github.repository
+          && (
+            (
+              github.event.action != 'labeled'
+              && (contains(github.event.pull_request.labels.*.name, ':label: feat') || contains(github.event.pull_request.labels.*.name, ':label: doc') || contains(github.event.pull_request.labels.*.name, ':label: rfc') || contains(github.event.pull_request.labels.*.name, 'docs-preview'))
+            )
+            || (
+              github.event.action == 'labeled'
+              && contains(fromJSON('[":label: feat", ":label: doc", ":label: rfc", "docs-preview"]'), github.event.label.name)
+            )
+          )
         )
         || (
-          github.event.action == 'labeled'
-          && contains(fromJSON('[":label: feat", ":label: doc", ":label: rfc"]'), github.event.label.name)
+          github.event.pull_request.head.repo.full_name != github.repository
+          && (
+            (github.event.action != 'labeled' && contains(github.event.pull_request.labels.*.name, 'docs-preview'))
+            || (github.event.action == 'labeled' && github.event.label.name == 'docs-preview')
+          )
         )
       )
     runs-on: ubuntu-latest

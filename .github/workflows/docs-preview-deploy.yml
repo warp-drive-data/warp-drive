@@ -6,7 +6,8 @@
 # The build artifact comes from a PR that may be from a fork, so it is treated as untrusted data:
 #   - nothing from it is ever executed, sourced, or checked out; it is only uploaded as static files
 #   - the PR number is validated as an integer, and the PR is looked up through the API to confirm
-#     its head commit is the one that was built and that it still carries a preview label
+#     its head commit is the one that was built and that it still carries the label that qualifies
+#     it (the manually applied `docs-preview` label, for a fork)
 #   - scripts/docs-deploy/check-dist.sh (read from the default branch, not the artifact) strips
 #     the `_headers`/`_redirects` config files and enforces Cloudflare's per-version limits
 #   - wrangler runs with the config from the default branch (docs-viewer/wrangler.jsonc); the
@@ -58,7 +59,13 @@ jobs:
           pr="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$number")"
           state="$(jq -r .state <<<"$pr")"
           head="$(jq -r .head.sha <<<"$pr")"
-          labelled="$(jq -r '[.labels[].name] | any(. == ":label: feat" or . == ":label: doc" or . == ":label: rfc")' <<<"$pr")"
+          # mirrors the gate in docs-preview-build.yml: same-repo PRs need a docs label (or
+          # docs-preview); fork PRs need the manually applied docs-preview label
+          if [ "$(jq -r '.head.repo.full_name' <<<"$pr")" = "$GITHUB_REPOSITORY" ]; then
+            labelled="$(jq -r '[.labels[].name] | any(. == ":label: feat" or . == ":label: doc" or . == ":label: rfc" or . == "docs-preview")' <<<"$pr")"
+          else
+            labelled="$(jq -r '[.labels[].name] | any(. == "docs-preview")' <<<"$pr")"
+          fi
           if [ "$state" != "open" ] || [ "$labelled" != "true" ]; then
             echo "PR $number is closed or no longer labeled for previews; skipping"
             echo "deploy=false" >> "$GITHUB_OUTPUT"
