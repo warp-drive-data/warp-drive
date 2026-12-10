@@ -11,8 +11,8 @@
 # don't touch the docs, and building the whole site isn't free. `labeled` is included so a
 # preview appears as soon as one of those labels is added, not just on the next push.
 #
-# Previews are served at https://pr-<number>.warp-drive-docs.pages.dev/ -- the site root, so
-# BASE is '' exactly as in production.
+# Previews are served at https://pr-<number>-warp-drive-docs.<subdomain>.workers.dev/ -- the site
+# root, so BASE is '' exactly as in production.
 #
 # First-time contributors' workflow runs need a maintainer's approval before they start (repo
 # Settings > Actions > General > "Approval for running fork pull request workflows"); keep that
@@ -67,7 +67,7 @@ jobs:
         working-directory: docs-viewer
         env:
           BASE: ''
-          HOSTNAME: https://pr-${{ github.event.number }}.warp-drive-docs.pages.dev
+          HOSTNAME: https://canary.warp-drive.io
           # see the matching comment on `pwa` in config.mts
           DISABLE_PWA: 'true'
           # see the matching comment in deploy.yml

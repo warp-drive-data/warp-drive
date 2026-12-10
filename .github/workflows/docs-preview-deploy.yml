@@ -1,5 +1,5 @@
-# Publishes the build produced by docs-preview-build.yml to Cloudflare Pages and links it from
-# a sticky comment on the PR. This is the TRUSTED half of the docs preview: it holds the
+# Publishes the build produced by docs-preview-build.yml as a Cloudflare Workers Preview named
+# pr-<number> and links it from a sticky comment on the PR. This is the TRUSTED half of the docs preview: it holds the
 # Cloudflare credentials, and `workflow_run` always runs the version of this file on the
 # default branch, never the PR's.
 #
@@ -8,7 +8,9 @@
 #   - the PR number is validated as an integer, and the PR is looked up through the API to confirm
 #     its head commit is the one that was built and that it still carries a preview label
 #   - scripts/docs-deploy/check-dist.sh (read from the default branch, not the artifact) strips
-#     Cloudflare Pages' Worker/config files and enforces the deployment limits
+#     the `_headers`/`_redirects` config files and enforces Cloudflare's per-version limits
+#   - wrangler runs with the config from the default branch (docs-viewer/wrangler.jsonc); the
+#     artifact is only ever moved into the directory that config uploads
 #
 # Because workflow_run only fires for workflow files on the default branch, a change to this file
 # or to docs-preview-build.yml has no effect on its own PR; it takes effect once merged.
@@ -70,31 +72,38 @@ jobs:
       - name: Check build output
         if: steps.pr.outputs.deploy == 'true'
         run: scripts/docs-deploy/check-dist.sh artifact/site --untrusted
-      - name: Deploy to Cloudflare Pages
+      - name: Deploy Preview to Cloudflare Workers
+        id: deploy
         if: steps.pr.outputs.deploy == 'true'
-        run: >
-          npx --yes wrangler@4 pages deploy artifact/site
-          --project-name warp-drive-docs
-          --branch "pr-${{ steps.pr.outputs.number }}"
-          --commit-hash "${{ github.event.workflow_run.head_sha }}"
-          --commit-dirty=true
+        working-directory: docs-viewer
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+        run: |
+          set -euo pipefail
+          mv ../artifact/site docs.warp-drive.io/.vitepress/dist
+          npx --yes wrangler@4 preview --name "pr-$PR_NUMBER" 2>&1 | tee "$RUNNER_TEMP/preview.log"
+          # wrangler prints the Preview URL (<name>-<worker>.<subdomain>.workers.dev); pick it out
+          # rather than hardcoding the account's workers.dev subdomain
+          url="$(grep -oE "https://pr-${PR_NUMBER}-warp-drive-docs\.[a-z0-9-]+\.workers\.dev" "$RUNNER_TEMP/preview.log" | head -1 || true)"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
       - name: Comment the preview URL
         if: steps.pr.outputs.deploy == 'true'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           PR_NUMBER: ${{ steps.pr.outputs.number }}
           BUILT_SHA: ${{ github.event.workflow_run.head_sha }}
+          PREVIEW_URL: ${{ steps.deploy.outputs.url }}
         with:
           script: |
             const issue_number = Number(process.env.PR_NUMBER);
             const sha = process.env.BUILT_SHA;
+            const url = process.env.PREVIEW_URL;
             const marker = '<!-- docs-preview -->';
             const body = [
               marker,
-              `📖 Docs preview: https://pr-${issue_number}.warp-drive-docs.pages.dev/`,
+              url ? `📖 Docs preview: ${url}/` : '📖 Docs preview deployed; see the workflow run for its URL.',
               '',
               `Built from ${sha.slice(0, 7)}.`,
             ].join('\n');
