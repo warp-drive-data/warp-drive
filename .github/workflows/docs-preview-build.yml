@@ -10,10 +10,17 @@
 #     person: any of ":label: feat", ":label: doc" or ":label: rfc" is enough (enforce-changelog-label.yml
 #     applies one from the PR title automatically), since most PRs don't touch the docs and
 #     building the whole site isn't free.
-#   - PRs from forks (outside contributors) only get one after a maintainer adds the
+#   - PRs from forks (outside contributors) only get a deployed preview after a maintainer adds the
 #     "docs-preview" label by hand. That label is never applied automatically, and only people with
-#     triage access can apply labels at all, so it is the gate in front of running a stranger's
-#     docs build. The title-derived changelog labels deliberately do not count for forks.
+#     triage access can apply labels at all. The title-derived changelog labels deliberately do not
+#     count for forks. The label approves the commit it was applied to: the deploy workflow takes it
+#     off again after each fork deploy, so a later push needs it applied again.
+#
+# The `if:` below only saves runner time. For a `pull_request` run GitHub uses the copy of this file
+# from the PR itself, so a fork can delete the condition and still get its build to run. What stops
+# that build from reaching the internet is that it has no secrets, a read-only token, and (for first-time
+# and outside contributors) the repo's Actions approval setting; what stops it from being deployed is
+# the label check in docs-preview-deploy.yml, which runs from `main`.
 # Anyone may also add "docs-preview" to a same-repo PR to force a preview. `labeled` is included so a
 # preview appears as soon as a qualifying label is added, not just on the next push.
 #

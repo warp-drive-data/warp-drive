@@ -434,6 +434,9 @@ catalog:
   vue: ^3.5.47
   vue-tsc: ^3.4.0
   winston: ^3.19.0
+  ## Deploys the docs site (docs-viewer/wrangler.jsonc). Installed from the lockfile rather than via
+  ## `npx`, so it is subject to minimumReleaseAge like every other dependency that handles a token.
+  wrangler: ^4.171.1
 
 ## The following settings previously lived under the root package.json's
 ## "pnpm" field. pnpm 11 no longer reads that field -- these all moved here.

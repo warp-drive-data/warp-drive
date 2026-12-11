@@ -24,6 +24,12 @@ on:
 
 permissions: {}
 
+# Runs for the same fork branch are serialized, so a later push can't be deployed in the window
+# before an earlier run has taken the `docs-preview` label off (see "Take the label back" below).
+concurrency:
+  group: docs-preview-deploy-${{ github.event.workflow_run.head_repository.id }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
 jobs:
   deploy:
     if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
@@ -61,9 +67,11 @@ jobs:
           head="$(jq -r .head.sha <<<"$pr")"
           # mirrors the gate in docs-preview-build.yml: same-repo PRs need a docs label (or
           # docs-preview); fork PRs need the manually applied docs-preview label
+          fork=false
           if [ "$(jq -r '.head.repo.full_name' <<<"$pr")" = "$GITHUB_REPOSITORY" ]; then
             labelled="$(jq -r '[.labels[].name] | any(. == ":label: feat" or . == ":label: doc" or . == ":label: rfc" or . == "docs-preview")' <<<"$pr")"
           else
+            fork=true
             labelled="$(jq -r '[.labels[].name] | any(. == "docs-preview")' <<<"$pr")"
           fi
           if [ "$state" != "open" ] || [ "$labelled" != "true" ]; then
@@ -77,7 +85,24 @@ jobs:
             exit 0
           fi
           echo "deploy=true" >> "$GITHUB_OUTPUT"
+          echo "fork=$fork" >> "$GITHUB_OUTPUT"
           echo "number=$number" >> "$GITHUB_OUTPUT"
+      # The label approves the commit a maintainer looked at, not the PR: without this, every later
+      # push to a fork would deploy unreviewed content as soon as it was built. Taking the label off
+      # here, before the deploy, means the next push needs a maintainer to apply it again.
+      - name: Take the label back
+        if: steps.pr.outputs.deploy == 'true' && steps.pr.outputs.fork == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+        run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/labels/docs-preview" --silent
+      - uses: ./.github/actions/setup
+        if: steps.pr.outputs.deploy == 'true'
+      # Only docs-viewer's own dependencies (which include the pinned `wrangler`), straight from the
+      # lockfile, and without running any install scripts.
+      - name: Install wrangler
+        if: steps.pr.outputs.deploy == 'true'
+        run: pnpm install --frozen-lockfile --ignore-scripts --filter @warp-drive/internal-docs-viewer
       - name: Check build output
         if: steps.pr.outputs.deploy == 'true'
         run: scripts/docs-deploy/check-dist.sh artifact/site --untrusted
@@ -92,7 +117,7 @@ jobs:
         run: |
           set -euo pipefail
           mv ../artifact/site docs.warp-drive.io/.vitepress/dist
-          npx --yes wrangler@4 preview --name "pr-$PR_NUMBER" 2>&1 | tee "$RUNNER_TEMP/preview.log"
+          pnpm exec wrangler preview --name "pr-$PR_NUMBER" 2>&1 | tee "$RUNNER_TEMP/preview.log"
           # wrangler prints the Preview URL (<name>-<worker>.<subdomain>.workers.dev); pick it out
           # rather than hardcoding the account's workers.dev subdomain
           url="$(grep -oE "https://pr-${PR_NUMBER}-warp-drive-docs\.[a-z0-9-]+\.workers\.dev" "$RUNNER_TEMP/preview.log" | head -1 || true)"
@@ -104,17 +129,19 @@ jobs:
           PR_NUMBER: ${{ steps.pr.outputs.number }}
           BUILT_SHA: ${{ github.event.workflow_run.head_sha }}
           PREVIEW_URL: ${{ steps.deploy.outputs.url }}
+          FORK: ${{ steps.pr.outputs.fork }}
         with:
           script: |
             const issue_number = Number(process.env.PR_NUMBER);
             const sha = process.env.BUILT_SHA;
             const url = process.env.PREVIEW_URL;
+            const fork = process.env.FORK === 'true';
             const marker = '<!-- docs-preview -->';
             const body = [
               marker,
               url ? `📖 Docs preview: ${url}/` : '📖 Docs preview deployed; see the workflow run for its URL.',
               '',
-              `Built from ${sha.slice(0, 7)}.`,
+              `Built from ${sha.slice(0, 7)}.${fork ? ' A maintainer needs to add the `docs-preview` label again to preview a newer push.' : ''}`,
             ].join('\n');
             const { owner, repo } = context.repo;
             const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });

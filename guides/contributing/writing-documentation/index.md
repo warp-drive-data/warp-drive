@@ -155,4 +155,5 @@ Once the change is in a pull request, add the existing `:label: doc` label (its 
 contains `:label:`), and a preview of the whole site, API docs included, is deployed to
 `https://pr-<number>-warp-drive-docs.<subdomain>.workers.dev/` and linked from a comment on the PR.
 If you are contributing from a fork, ask a maintainer to add the `docs-preview` label instead; previews
-for fork PRs are only built once a maintainer has applied it.
+for fork PRs are only deployed once a maintainer has applied it, and it has to be applied again after each
+push.

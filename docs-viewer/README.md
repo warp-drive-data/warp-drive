@@ -103,11 +103,16 @@ Three things to know when testing this locally:
 Pull requests from branches in this repository labeled `:label: doc`, `:label: feat`, or `:label: rfc` (the label names literally
 contain `:label:`), and any pull request a maintainer labels `docs-preview`, get a full build of the site deployed as a Cloudflare Workers Preview at `https://pr-<number>-warp-drive-docs.<subdomain>.workers.dev/`, linked from a
 sticky comment on the PR. The preview deploys as soon as one of those labels is added and redeploys on each
-push. Pull requests from forks only get one once a maintainer adds the `docs-preview` label by hand. The PR's code is built by
+push. Pull requests from forks only get one once a maintainer adds the `docs-preview` label by hand, and the label is taken off again after each deploy, so a maintainer reviews and re-applies it for every push they want previewed. The PR's code is built by
 [`docs-preview-build.yml`](../.github/workflows/docs-preview-build.yml), which has no secrets, and the result is
 published as static files by [`docs-preview-deploy.yml`](../.github/workflows/docs-preview-deploy.yml), which does,
 and never runs anything from the PR. The same Worker serves `canary.warp-drive.io` as its production
 deployment ([`deploy.yml`](../.github/workflows/deploy.yml)).
+
+Previews stay online after their PR closes (Cloudflare prunes the oldest once the account reaches its
+limit). To take one down, for example one that should not have been published, run
+`pnpm exec wrangler preview delete --name pr-<number>` from this directory with `CLOUDFLARE_API_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID` set for the account that owns the Worker.
 
 ### Deploying
 

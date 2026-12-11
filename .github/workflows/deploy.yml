@@ -5,6 +5,12 @@
 # Per-PR previews are the other half of this setup: see docs-preview-build.yml and
 # docs-preview-deploy.yml, which publish named Previews of the same Worker.
 #
+# Building and deploying are separate jobs on purpose. The docs build runs the whole monorepo's
+# dependency tree (install and build scripts included), so it gets no Cloudflare credentials;
+# only the `deploy` job holds them, and it installs nothing but the pinned `wrangler` (from the
+# lockfile, with install scripts off) before uploading the finished build as static files. That
+# is the same split the PR previews use.
+#
 # Each Worker version carries its own set of assets, so unlike the gh-pages branch this
 # replaced, nothing accumulates in a single artifact and there is no whole-site size limit to
 # hit; the limits that remain are per version (see scripts/docs-deploy/check-dist.sh).
@@ -30,15 +36,14 @@ env:
   TURBO_TEAM: myself
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    # holds the Cloudflare credentials; restricted to `main` in repo Settings > Environments
-    environment: docs-deploy
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 1 # 0 is needed if lastUpdated is enabled
+          persist-credentials: false
       - uses: ./.github/actions/setup
         with:
           install: true
@@ -56,11 +61,42 @@ jobs:
           # 60/hour per-IP anonymous limit, which is shared with unrelated jobs across
           # the whole GitHub Actions runner pool and fails intermittently under load
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Upload build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-production
+          path: docs-viewer/docs.warp-drive.io/.vitepress/dist
+          retention-days: 1
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    # holds the Cloudflare credentials; restricted to `main` in repo Settings > Environments
+    environment: docs-deploy
+    permissions:
+      actions: read # download the build artifact
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      # Only docs-viewer's own dependencies (which include the pinned `wrangler`), straight from the
+      # lockfile, and without running any install scripts.
+      - name: Install wrangler
+        run: pnpm install --frozen-lockfile --ignore-scripts --filter @warp-drive/internal-docs-viewer
+      - name: Download build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --name docs-production --dir docs-viewer/docs.warp-drive.io/.vitepress/dist
       - name: Check build output
         run: scripts/docs-deploy/check-dist.sh docs-viewer/docs.warp-drive.io/.vitepress/dist
       - name: Deploy to Cloudflare Workers
         working-directory: docs-viewer
-        run: npx --yes wrangler@4 deploy --message "$GITHUB_SHA"
+        run: pnpm exec wrangler deploy --message "$GITHUB_SHA"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
