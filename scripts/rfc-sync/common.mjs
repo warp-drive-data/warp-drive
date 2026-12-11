@@ -130,7 +130,7 @@ const DOCS_SITE_HOST = 'https://canary.warp-drive.io';
 
 // Per-PR previews are named Previews of the `warp-drive-docs` Worker, served at
 // https://pr-<number>-warp-drive-docs.<subdomain>.workers.dev/ (the site root).
-const DOCS_PREVIEW_HOST = 'warp-drive-docs.runspired.workers.dev';
+const DOCS_PREVIEW_HOST = 'warp-drive-docs.warp-drive-docs-preview.workers.dev';
 
 /** Canonical URL for an RFC once its content lives on `main` -- see
  * docs-viewer/src/prepare-website.ts (rfcs/ is synced verbatim into docs.warp-drive.io/rfcs/) and
