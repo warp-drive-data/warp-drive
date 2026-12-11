@@ -556,3 +556,8 @@ patchedDependencies:
 ## prebuilt native binary for the current platform.
 allowBuilds:
   unrs-resolver: true
+  ## Both come in through wrangler (docs-viewer), which only uploads the built docs. esbuild's
+  ## postinstall is an optional speed-up and workerd's only checks the local-dev binary, so neither
+  ## script is needed to deploy, and neither is allowed to run.
+  esbuild: false
+  workerd: false
