@@ -1,0 +1,21 @@
+// Cloudflare Workers config for the docs site: a static-assets-only Worker (no script).
+//
+// Production is `wrangler deploy` (.github/workflows/deploy.yml) and serves
+// canary.warp-drive.io; each PR gets its own named Preview from `wrangler preview`
+// (.github/workflows/docs-preview-deploy.yml). Both upload whatever is in `assets.directory`,
+// i.e. a finished `pnpm run build`; the preview workflow moves the PR's build into place first.
+{
+  "name": "warp-drive-docs",
+  "compatibility_date": "2026-12-10",
+  "assets": {
+    "directory": "./docs.warp-drive.io/.vitepress/dist",
+    // VitePress `cleanUrls`: serve /guides/foo from guides/foo.html
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+  "workers_dev": true,
+  "preview_urls": true,
+  "routes": [{ "pattern": "canary.warp-drive.io", "custom_domain": true }],
+  // required by `wrangler preview`; empty because there is nothing to isolate in a static site
+  "previews": {},
+}

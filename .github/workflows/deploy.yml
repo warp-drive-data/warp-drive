@@ -1,27 +1,33 @@
-# Sample workflow for building and deploying a VitePress site to GitHub Pages
+# Builds the docs from `main` and publishes them to https://canary.warp-drive.io as the
+# production deployment of the `warp-drive-docs` Cloudflare Worker (static assets only; see
+# docs-viewer/wrangler.jsonc).
 #
+# Per-PR previews are the other half of this setup: see docs-preview-build.yml and
+# docs-preview-deploy.yml, which publish named Previews of the same Worker.
+#
+# Building and deploying are separate jobs on purpose. The docs build runs the whole monorepo's
+# dependency tree (install and build scripts included), so it gets no Cloudflare credentials;
+# only the `deploy` job holds them, and it installs nothing but the pinned `wrangler` (from the
+# lockfile, with install scripts off) before uploading the finished build as static files. That
+# is the same split the PR previews use.
+#
+# Each Worker version carries its own set of assets, so unlike the gh-pages branch this
+# replaced, nothing accumulates in a single artifact and there is no whole-site size limit to
+# hit; the limits that remain are per version (see scripts/docs-deploy/check-dist.sh).
 name: canary.warp-drive.io deployment
 
 on:
-  # Runs on pushes targeting the `main` branch. Change this to `master` if you're
-  # using the `master` branch as the default branch.
   push:
     branches: [main]
 
-  # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to the gh-pages branch
-# (see .github/workflows/pr-preview.yml, which pushes to the same branch for PR
-# previews -- the "GitHub Actions" build type's single-artifact-per-run model can't
-# host those alongside this deploy, so both workflows target the branch instead)
 permissions:
-  contents: write
+  contents: read
 
-# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-# However, do ~~NOT~~ cancel in-progress runs as we want to allow these production deployments to complete.
+# Only the latest commit on main matters; a newer push supersedes an in-flight deploy.
 concurrency:
-  group: pages-production
+  group: docs-production
   cancel-in-progress: true
 
 env:
@@ -30,13 +36,14 @@ env:
   TURBO_TEAM: myself
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 1 # 0 is needed if lastUpdated is enabled
+          persist-credentials: false
       - uses: ./.github/actions/setup
         with:
           install: true
@@ -54,59 +61,42 @@ jobs:
           # 60/hour per-IP anonymous limit, which is shared with unrelated jobs across
           # the whole GitHub Actions runner pool and fails intermittently under load
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      # Publishes the fresh build as the whole site root of gh-pages, carrying over only the
-      # pr-preview/ folder that pr-preview.yml owns on the same branch. Anything else from the
-      # previous deploy (content-hashed assets/ chunks, pages that no longer exist) is dropped,
-      # so the root never holds more than one build. Layering each build over the last one
-      # instead (peaceiris/actions-gh-pages' `keep_files`) kept every old chunk forever and
-      # pushed the Pages artifact past its size limit.
-      #
-      # The new commit is assembled from trees rather than a checkout, so none of pr-preview/'s
-      # blobs are downloaded (`--filter=blob:none`). That only holds for the exact commands
-      # used here: `mktree` reuses pr-preview/'s tree by id, where `read-tree` would lazily
-      # fetch every blob under it, and `push --no-thin` stops pack-objects from fetching the
-      # previous build's blobs to use as delta bases.
-      #
-      # pr-preview.yml can push to gh-pages between this script's fetch and its push, which
-      # rejects ours as a non-fast-forward. Each retry re-fetches gh-pages and rebuilds the
-      # commit on top of it, so a preview deployed or removed in between is never undone.
-      - name: Deploy to GitHub Pages
+      - name: Upload build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-production
+          path: docs-viewer/docs.warp-drive.io/.vitepress/dist
+          retention-days: 1
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    # holds the Cloudflare credentials; restricted to `main` in repo Settings > Environments
+    environment: docs-deploy
+    permissions:
+      actions: read # download the build artifact
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      # Only docs-viewer's own dependencies (which include the pinned `wrangler`), straight from the
+      # lockfile, and without running any install scripts.
+      - name: Install wrangler
+        run: pnpm install --frozen-lockfile --ignore-scripts --filter @warp-drive/internal-docs-viewer
+      - name: Download build
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-
-          dist="$GITHUB_WORKSPACE/docs-viewer/docs.warp-drive.io/.vitepress/dist"
-          echo 'canary.warp-drive.io' > "$dist/CNAME"
-
-          site="$RUNNER_TEMP/gh-pages"
-          git init -q "$site"
-          cd "$site"
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-
-          for attempt in 1 2 3; do
-            if [ "$attempt" -gt 1 ]; then
-              echo "deploy attempt $((attempt - 1)) failed (most likely gh-pages moved); retrying" >&2
-              sleep $((attempt * 5))
-            fi
-            git fetch -q --depth=1 --filter=blob:none origin gh-pages || continue
-            base_sha="$(git rev-parse FETCH_HEAD)"
-
-            rm -f .git/index
-            # --force: publish everything in the build, even if it ships a .gitignore
-            git --work-tree="$dist" add -A --force
-            tree="$(git write-tree)"
-            preview="$(git ls-tree "$base_sha" pr-preview)"
-            if [ -n "$preview" ]; then
-              tree="$({ git ls-tree "$tree"; printf '%s\n' "$preview"; } | git mktree)"
-            fi
-            commit="$(git commit-tree "$tree" -p "$base_sha" -m "deploy: $GITHUB_SHA")"
-
-            if git push --no-thin -q origin "$commit:refs/heads/gh-pages"; then
-              exit 0
-            fi
-          done
-          echo "push to gh-pages failed after 3 attempts" >&2
-          exit 1
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --name docs-production --dir docs-viewer/docs.warp-drive.io/.vitepress/dist
+      - name: Check build output
+        run: scripts/docs-deploy/check-dist.sh docs-viewer/docs.warp-drive.io/.vitepress/dist
+      - name: Deploy to Cloudflare Workers
+        working-directory: docs-viewer
+        run: pnpm exec wrangler deploy --message "$GITHUB_SHA"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
