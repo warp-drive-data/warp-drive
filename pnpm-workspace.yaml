@@ -382,7 +382,7 @@ catalog:
   globals: ^17.15.0
   hono: ^4.13.23
   ignore: ^7.0.17
-  jscodeshift: ^17.4.0
+  jscodeshift: ^17.4.1
   lerna-changelog: ^2.2.0
   markdown-title: ^1.0.2
   mermaid: ^12.4.1
