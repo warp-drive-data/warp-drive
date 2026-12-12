@@ -4083,8 +4083,8 @@ importers:
         specifier: ^1.21.4
         version: 1.21.4
       '@humanwhocodes/momoa':
-        specifier: 3.3.13
-        version: 3.3.13
+        specifier: 3.3.15
+        version: 3.3.15
       fuse.js:
         specifier: 7.5.0
         version: 7.5.0
@@ -5548,8 +5548,8 @@ packages:
     resolution: {integrity: sha512-bxveV4V8v5Yb4ncFTT3rPSgZBOpCkjfK0y4oVVVJwIuDVBRMDXrPyXRL988i5ap9m9bnyEEjWfm5WkBmtffLfA==}
     engines: {node: '>=12.22'}
 
-  '@humanwhocodes/momoa@3.3.13':
-    resolution: {integrity: sha512-AbKq3EW41+HY6pNMJgAOrz68iyiTTf0Nr1JRHHfuG5zwniJ9Dw8J3U7oa1I2ptpqYwmEf1sXKOGK6lbdZ9eqmg==}
+  '@humanwhocodes/momoa@3.3.15':
+    resolution: {integrity: sha512-hdgsC0locD2iTog8xzA/gl/d/vlyh0OUj4hWKSrmFA3OOLT9ykxsSCVN8BWuyz0qkunbSGtsPSeJduK7r3hihQ==}
     engines: {node: '>=18'}
 
   '@humanwhocodes/retry@0.4.3':
@@ -9113,6 +9113,7 @@ packages:
   dts-resolver@3.0.0:
     resolution: {integrity: sha512-1T1f+z+4tl9XD+m+0HBgWoL/nm0bOIffyWaUuUSBlFg/86IWvfx+wjNaO/ybU0AJzG9/Mi5hBUgGV6zCmWEN7Q==}
     engines: {node: ^22.18.0 || >=24.0.0}
+    deprecated: 'Deprecated: oxc-resolver now has a built-in .d.ts resolver. Use ResolverFactory#resolveDtsSync from oxc-resolver >= 11.25.0 instead. See https://github.com/sxzz/dts-resolver#migration'
     peerDependencies:
       oxc-resolver: '>=11.0.0'
     peerDependenciesMeta:
@@ -14762,7 +14763,7 @@ snapshots:
 
   '@humanwhocodes/module-importer@1.0.1': {}
 
-  '@humanwhocodes/momoa@3.3.13': {}
+  '@humanwhocodes/momoa@3.3.15': {}
 
   '@humanwhocodes/retry@0.4.3': {}
 
@@ -18425,7 +18426,7 @@ snapshots:
   '@warp-drive/json-api@file:warp-drive-packages/json-api(8082c8f7f6af5aa9ec7d44c1e2c253b8)':
     dependencies:
       '@embroider/macros': 1.21.4(@glint/template@1.11.2)
-      '@humanwhocodes/momoa': 3.3.13
+      '@humanwhocodes/momoa': 3.3.15
       '@warp-drive/core': file:warp-drive-packages/core(53e348a3ec414cef4bb33de4431b2145)
       fuse.js: 7.5.0
     transitivePeerDependencies:
@@ -18435,7 +18436,7 @@ snapshots:
   '@warp-drive/json-api@file:warp-drive-packages/json-api(b8a6592216739c1970d253c4a300956e)':
     dependencies:
       '@embroider/macros': 1.21.4
-      '@humanwhocodes/momoa': 3.3.13
+      '@humanwhocodes/momoa': 3.3.15
       '@warp-drive/core': file:warp-drive-packages/core(@babel/core@7.29.17)
       fuse.js: 7.5.0
     transitivePeerDependencies:
@@ -18445,7 +18446,7 @@ snapshots:
   '@warp-drive/json-api@file:warp-drive-packages/json-api(cbe88b4d19c87bb9ca4f5bef2a80ad43)':
     dependencies:
       '@embroider/macros': 1.21.4
-      '@humanwhocodes/momoa': 3.3.13
+      '@humanwhocodes/momoa': 3.3.15
       '@warp-drive/core': file:warp-drive-packages/core
       fuse.js: 7.5.0
     transitivePeerDependencies:
