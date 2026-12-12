@@ -329,7 +329,7 @@ catalog:
   "@rolldown/plugin-babel": ^0.3.2
   "@rollup/plugin-babel": ^7.2.0
   "@sqlite.org/sqlite-wasm": 3.46.0-build2
-  "@sveltejs/kit": ^3.5.0
+  "@sveltejs/kit": ^3.5.2
   "@sveltejs/package": ^3.0.3
   "@sveltejs/vite-plugin-svelte": ^7.3.3
   "@types/babel__core": ^7.20.5
