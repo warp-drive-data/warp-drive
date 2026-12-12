@@ -380,7 +380,7 @@ catalog:
   fs-extra: ^11.4.1
   git-repo-version: ^1.0.2
   globals: ^17.15.0
-  hono: ^4.13.23
+  hono: ^5.0.0
   ignore: ^7.0.17
   jscodeshift: ^17.4.0
   lerna-changelog: ^2.2.0
