@@ -425,6 +425,10 @@ catalog:
   vite-plugin-compression2: ^2.5.4
   vite-plugin-image-optimizer: ^2.0.3
   vite-plugin-pwa: ^2.0.0
+  ## @unplugin-pwa/core (via @vite-pwa/vitepress) imports rolldown but only declares it as an
+  ## optional peer, so docs-viewer has to install it for the production build (service worker)
+  ## to resolve it.
+  rolldown: ^1.5.0
   vitepress: ^2.0.0-alpha.21
   vitepress-plugin-group-icons: ^1.8.2
   vitepress-plugin-mermaid: ^2.0.17

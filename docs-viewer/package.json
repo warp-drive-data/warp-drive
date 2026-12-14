@@ -45,6 +45,7 @@
     "vitepress-plugin-tabs": "catalog:",
     "vite-plugin-image-optimizer": "catalog:",
     "vite-plugin-pwa": "catalog:",
+    "rolldown": "catalog:",
     "vue": "catalog:",
     "vite": "catalog:",
     "execa": "catalog:"
