@@ -48,5 +48,8 @@
     "vue": "catalog:",
     "vite": "catalog:",
     "execa": "catalog:"
+  },
+  "devDependencies": {
+    "wrangler": "catalog:"
   }
 }
