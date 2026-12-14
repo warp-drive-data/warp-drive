@@ -42,7 +42,7 @@
   },
   "dependencies": {
     "@embroider/macros": "^1.21.4",
-    "@humanwhocodes/momoa": "3.3.13",
+    "@humanwhocodes/momoa": "3.3.15",
     "fuse.js": "7.5.0"
   },
   "devDependencies": {
