@@ -363,8 +363,8 @@ catalogs:
       specifier: ^0.5.1
       version: 0.5.1
     ember-content-mapper:
-      specifier: ^0.5.0
-      version: 0.5.0
+      specifier: ^0.7.0
+      version: 0.7.0
     ember-eslint-parser:
       specifier: ^0.16.1
       version: 0.16.1
@@ -593,7 +593,7 @@ overrides:
   qunit-console-grouper>broccoli-funnel: '-'
   broccoli-merge-trees: ^4.2.0
   '@glimmer/validator': ^0.95.0
-  '@glint/ember-tsc': 1.14.5
+  '@glint/ember-tsc': 1.14.6
   '@glint/template': 1.11.2
   ember-cli-babel: ^8.3.2
   '@embroider/macros>ember-cli-babel': '-'
@@ -653,8 +653,8 @@ importers:
         specifier: 'catalog:'
         version: 2.2.1
       '@glint/ember-tsc':
-        specifier: 1.14.5
-        version: 1.14.5(816c1efd806ea69acb0fb603eedc4b61)
+        specifier: 1.14.6
+        version: 1.14.6(816c1efd806ea69acb0fb603eedc4b61)
       '@glint/template':
         specifier: 1.11.2
         version: 1.11.2
@@ -1762,8 +1762,8 @@ importers:
         specifier: 'catalog:'
         version: 2.2.1
       '@glint/ember-tsc':
-        specifier: 1.14.5
-        version: 1.14.5(ed46017ba98bccf8414d13005ef8b016)
+        specifier: 1.14.6
+        version: 1.14.6(ed46017ba98bccf8414d13005ef8b016)
       '@glint/template':
         specifier: 1.11.2
         version: 1.11.2
@@ -1793,7 +1793,7 @@ importers:
         version: 2.4.0(@babel/core@7.29.19)
       ember-content-mapper:
         specifier: 'catalog:'
-        version: 0.5.0(ef56774b59f0012a5438bb0877867fda)
+        version: 0.7.0(9d41e799e668be95aa78e21155cb4ba6)
       ember-modifier:
         specifier: 'catalog:'
         version: 4.3.0(@babel/core@7.29.19)
@@ -1867,8 +1867,8 @@ importers:
         specifier: 'catalog:'
         version: 2.2.1
       '@glint/ember-tsc':
-        specifier: 1.14.5
-        version: 1.14.5(ed46017ba98bccf8414d13005ef8b016)
+        specifier: 1.14.6
+        version: 1.14.6(ed46017ba98bccf8414d13005ef8b016)
       '@glint/template':
         specifier: 1.11.2
         version: 1.11.2
@@ -1898,7 +1898,7 @@ importers:
         version: 2.4.0(@babel/core@7.29.19)
       ember-content-mapper:
         specifier: 'catalog:'
-        version: 0.5.0(ef56774b59f0012a5438bb0877867fda)
+        version: 0.7.0(9d41e799e668be95aa78e21155cb4ba6)
       ember-modifier:
         specifier: 'catalog:'
         version: 4.3.0(@babel/core@7.29.19)
@@ -1972,8 +1972,8 @@ importers:
         specifier: 'catalog:'
         version: 2.2.1
       '@glint/ember-tsc':
-        specifier: 1.14.5
-        version: 1.14.5(ed46017ba98bccf8414d13005ef8b016)
+        specifier: 1.14.6
+        version: 1.14.6(ed46017ba98bccf8414d13005ef8b016)
       '@glint/template':
         specifier: 1.11.2
         version: 1.11.2
@@ -2003,7 +2003,7 @@ importers:
         version: 2.4.0(@babel/core@7.29.19)
       ember-content-mapper:
         specifier: 'catalog:'
-        version: 0.5.0(ef56774b59f0012a5438bb0877867fda)
+        version: 0.7.0(9d41e799e668be95aa78e21155cb4ba6)
       ember-modifier:
         specifier: 'catalog:'
         version: 4.3.0(@babel/core@7.29.19)
@@ -2251,8 +2251,8 @@ importers:
         specifier: 'catalog:'
         version: 2.2.1
       '@glint/ember-tsc':
-        specifier: 1.14.5
-        version: 1.14.5(816c1efd806ea69acb0fb603eedc4b61)
+        specifier: 1.14.6
+        version: 1.14.6(816c1efd806ea69acb0fb603eedc4b61)
       '@glint/template':
         specifier: 1.11.2
         version: 1.11.2
@@ -2291,7 +2291,7 @@ importers:
         version: 2.4.0(@babel/core@7.29.19)
       ember-content-mapper:
         specifier: 'catalog:'
-        version: 0.5.0(cafb60c667867211ee00ce4f65c6c367)
+        version: 0.7.0(be3c6f7881d00c9ccbaec41c822bbd1f)
       ember-source:
         specifier: 'catalog:'
         version: 7.4.2(@glimmer/component@2.2.1)
@@ -2395,8 +2395,8 @@ importers:
         specifier: 'catalog:'
         version: 2.2.1
       '@glint/ember-tsc':
-        specifier: 1.14.5
-        version: 1.14.5(816c1efd806ea69acb0fb603eedc4b61)
+        specifier: 1.14.6
+        version: 1.14.6(816c1efd806ea69acb0fb603eedc4b61)
       '@glint/template':
         specifier: 1.11.2
         version: 1.11.2
@@ -2444,7 +2444,7 @@ importers:
         version: 2.4.0(@babel/core@7.29.19)
       ember-content-mapper:
         specifier: 'catalog:'
-        version: 0.5.0(cafb60c667867211ee00ce4f65c6c367)
+        version: 0.7.0(be3c6f7881d00c9ccbaec41c822bbd1f)
       ember-data:
         specifier: workspace:*
         version: file:packages/-ember-data(232856c3419d1020d6eea761d46405e1)
@@ -2891,8 +2891,8 @@ importers:
         specifier: 'catalog:'
         version: 2.2.1
       '@glint/ember-tsc':
-        specifier: 1.14.5
-        version: 1.14.5(399c9bed69720d8c2b16b45adf8fcf5e)
+        specifier: 1.14.6
+        version: 1.14.6(399c9bed69720d8c2b16b45adf8fcf5e)
       '@glint/template':
         specifier: 1.11.2
         version: 1.11.2
@@ -2928,7 +2928,7 @@ importers:
         version: 2.4.0(@babel/core@7.29.19)
       ember-content-mapper:
         specifier: 'catalog:'
-        version: 0.5.0(7424cd7a896e9c0d6e331588aae2a73a)
+        version: 0.7.0(fe9227ed3c1329412f7e324f3c9ca3db)
       ember-page-title:
         specifier: 'catalog:'
         version: 9.1.0(0f9d6971346f4de5ed5aa61bd6b0513b)
@@ -3023,8 +3023,8 @@ importers:
         specifier: 'catalog:'
         version: 2.2.1
       '@glint/ember-tsc':
-        specifier: 1.14.5
-        version: 1.14.5(399c9bed69720d8c2b16b45adf8fcf5e)
+        specifier: 1.14.6
+        version: 1.14.6(399c9bed69720d8c2b16b45adf8fcf5e)
       '@glint/template':
         specifier: 1.11.2
         version: 1.11.2
@@ -3113,8 +3113,8 @@ importers:
         specifier: 'catalog:'
         version: 2.2.1
       '@glint/ember-tsc':
-        specifier: 1.14.5
-        version: 1.14.5(816c1efd806ea69acb0fb603eedc4b61)
+        specifier: 1.14.6
+        version: 1.14.6(816c1efd806ea69acb0fb603eedc4b61)
       '@glint/template':
         specifier: 1.11.2
         version: 1.11.2
@@ -3156,7 +3156,7 @@ importers:
         version: 2.4.0(@babel/core@7.29.19)
       ember-content-mapper:
         specifier: 'catalog:'
-        version: 0.5.0(cafb60c667867211ee00ce4f65c6c367)
+        version: 0.7.0(be3c6f7881d00c9ccbaec41c822bbd1f)
       ember-source:
         specifier: 'catalog:'
         version: 7.4.2(@glimmer/component@2.2.1)
@@ -3479,8 +3479,8 @@ importers:
         specifier: 'catalog:'
         version: 2.2.1
       '@glint/ember-tsc':
-        specifier: 1.14.5
-        version: 1.14.5(816c1efd806ea69acb0fb603eedc4b61)
+        specifier: 1.14.6
+        version: 1.14.6(816c1efd806ea69acb0fb603eedc4b61)
       '@glint/template':
         specifier: 1.11.2
         version: 1.11.2
@@ -3519,7 +3519,7 @@ importers:
         version: 2.4.0(@babel/core@7.29.19)
       ember-content-mapper:
         specifier: 'catalog:'
-        version: 0.5.0(cafb60c667867211ee00ce4f65c6c367)
+        version: 0.7.0(be3c6f7881d00c9ccbaec41c822bbd1f)
       ember-source:
         specifier: 'catalog:'
         version: 7.4.2(@glimmer/component@2.2.1)
@@ -4010,8 +4010,8 @@ importers:
         specifier: 'catalog:'
         version: 2.2.1
       '@glint/ember-tsc':
-        specifier: 1.14.5
-        version: 1.14.5(816c1efd806ea69acb0fb603eedc4b61)
+        specifier: 1.14.6
+        version: 1.14.6(816c1efd806ea69acb0fb603eedc4b61)
       '@glint/template':
         specifier: 1.11.2
         version: 1.11.2
@@ -4026,7 +4026,7 @@ importers:
         version: 2.4.0(@babel/core@7.29.19)
       ember-content-mapper:
         specifier: 'catalog:'
-        version: 0.5.0(cafb60c667867211ee00ce4f65c6c367)
+        version: 0.7.0(be3c6f7881d00c9ccbaec41c822bbd1f)
       ember-provide-consume-context:
         specifier: 'catalog:'
         version: 0.10.0(f4f818e3036c5cb4e51cd1012b876d31)
@@ -5503,8 +5503,8 @@ packages:
   '@glimmer/syntax@0.97.0':
     resolution: {integrity: sha512-uDUqlAxU40eJHJjMUR6ffdpDp6W53gNvS9YZNrBbf77sUL5xUFsBAaReB3FuyVPbwRg09p5rviioUJ8nyg7BBA==}
 
-  '@glint/ember-tsc@1.14.5':
-    resolution: {integrity: sha512-e4MAHnN+sYVSFxqEuYhYgoXnqy3d/iTrED1zucVL5CnM1tVhtyjkLuLqbCIumBKyUq6at2yWIh4RjVpE8efMYQ==}
+  '@glint/ember-tsc@1.14.6':
+    resolution: {integrity: sha512-q6S+1nf00YIRdDVyIi83Q7ZP70CVPLkoXryOfGnyVPdJlF5nh7GoskeWmQ6trEoh1W08bhaNk6QgdbGphy7nWQ==}
     hasBin: true
     peerDependencies:
       ember-modifier: '*'
@@ -9268,11 +9268,11 @@ packages:
   ember-cli-string-utils@1.1.0:
     resolution: {integrity: sha512-PlJt4fUDyBrC/0X+4cOpaGCiMawaaB//qD85AXmDRikxhxVzfVdpuoec02HSiTGTTB85qCIzWBIh8lDOiMyyFg==}
 
-  ember-content-mapper@0.5.0:
-    resolution: {integrity: sha512-8UVletFWhd/4d6qVNp7MvRirZrkr4OmOaWndpeiE+p8/EX7MbRKWJXR5k3JQzRk5m8jefUUyZxwgp3FGr4p/5Q==}
+  ember-content-mapper@0.7.0:
+    resolution: {integrity: sha512-ykm2mLyVtH6o5vLT3pEF768zVIrc34npaJPdrlRg0UBweLkgdC0/nxx5j9+YoUFxc18ODqZbBiMqLTWqL+uT4w==}
     engines: {node: ^22.21.1 || >=24.10.0}
     peerDependencies:
-      '@glint/ember-tsc': 1.14.5
+      '@glint/ember-tsc': 1.14.6
 
   ember-data@file:packages/-ember-data:
     resolution: {directory: packages/-ember-data, type: directory}
@@ -14793,23 +14793,23 @@ snapshots:
       '@glimmer/env': 0.1.7
       simple-html-tokenizer: 1.0.0
 
-  '@glint/ember-tsc@1.14.5(399c9bed69720d8c2b16b45adf8fcf5e)':
+  '@glint/ember-tsc@1.14.6(399c9bed69720d8c2b16b45adf8fcf5e)':
     dependencies:
       '@glimmer/syntax': 0.97.0
       '@glint/template': 1.11.2
       '@volar/kit': 2.4.30(typescript@7.1.0-beta)
-      '@volar/language-core': 2.4.30
+      '@volar/language-core': 2.4.32
       '@volar/language-server': 2.4.30(typescript@7.1.0-beta)
-      '@volar/language-service': 2.4.30(typescript@7.1.0-beta)
-      '@volar/source-map': 2.4.30
+      '@volar/language-service': 2.4.32(typescript@7.1.0-beta)
+      '@volar/source-map': 2.4.32
       '@volar/test-utils': 2.4.30(typescript@7.1.0-beta)
-      '@volar/typescript': 2.4.30(typescript@7.1.0-beta)
+      '@volar/typescript': 2.4.32(typescript@7.1.0-beta)
       content-tag: 4.2.1
       ember-estree: 0.9.0
       silent-error: 1.1.1
       typescript: 7.1.0-beta
-      volar-service-html: 0.0.71(5564d18d309fd6be2b84e87841cf15e8)
-      volar-service-typescript: 0.0.71(0e026307b6a77863f3197b5abeb4bd84)
+      volar-service-html: 0.0.71(9ff5a4034841a44ac40c83ac7e9febf9)
+      volar-service-typescript: 0.0.71(9a9afaeb29cb015b1c4a805c913a9da7)
       vscode-languageserver-protocol: 3.18.5
       vscode-languageserver-textdocument: 1.0.16
       vscode-uri: 3.2.0
@@ -14818,23 +14818,23 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@glint/ember-tsc@1.14.5(816c1efd806ea69acb0fb603eedc4b61)':
+  '@glint/ember-tsc@1.14.6(816c1efd806ea69acb0fb603eedc4b61)':
     dependencies:
       '@glimmer/syntax': 0.97.0
       '@glint/template': 1.11.2
       '@volar/kit': 2.4.30(typescript@6.0.3)
-      '@volar/language-core': 2.4.30
+      '@volar/language-core': 2.4.32
       '@volar/language-server': 2.4.30(typescript@6.0.3)
-      '@volar/language-service': 2.4.30(typescript@6.0.3)
-      '@volar/source-map': 2.4.30
+      '@volar/language-service': 2.4.32(typescript@6.0.3)
+      '@volar/source-map': 2.4.32
       '@volar/test-utils': 2.4.30(typescript@6.0.3)
-      '@volar/typescript': 2.4.30(typescript@6.0.3)
+      '@volar/typescript': 2.4.32(typescript@6.0.3)
       content-tag: 4.2.1
       ember-estree: 0.9.0
       silent-error: 1.1.1
       typescript: 6.0.3
-      volar-service-html: 0.0.71(19c6d94fec9a88b7e05151a9c26f1059)
-      volar-service-typescript: 0.0.71(609e4c5ed24d3e7395eb97e8f13e9083)
+      volar-service-html: 0.0.71(1da00f019a1d3705f41c42747cdc86bb)
+      volar-service-typescript: 0.0.71(eaff82ec1a236f7c0542dfd462da6504)
       vscode-languageserver-protocol: 3.18.5
       vscode-languageserver-textdocument: 1.0.16
       vscode-uri: 3.2.0
@@ -14843,23 +14843,23 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@glint/ember-tsc@1.14.5(ed46017ba98bccf8414d13005ef8b016)':
+  '@glint/ember-tsc@1.14.6(ed46017ba98bccf8414d13005ef8b016)':
     dependencies:
       '@glimmer/syntax': 0.97.0
       '@glint/template': 1.11.2
       '@volar/kit': 2.4.30(typescript@7.1.0-beta)
-      '@volar/language-core': 2.4.30
+      '@volar/language-core': 2.4.32
       '@volar/language-server': 2.4.30(typescript@7.1.0-beta)
-      '@volar/language-service': 2.4.30(typescript@7.1.0-beta)
-      '@volar/source-map': 2.4.30
+      '@volar/language-service': 2.4.32(typescript@7.1.0-beta)
+      '@volar/source-map': 2.4.32
       '@volar/test-utils': 2.4.30(typescript@7.1.0-beta)
-      '@volar/typescript': 2.4.30(typescript@7.1.0-beta)
+      '@volar/typescript': 2.4.32(typescript@7.1.0-beta)
       content-tag: 4.2.1
       ember-estree: 0.9.0
       silent-error: 1.1.1
       typescript: 7.1.0-beta
-      volar-service-html: 0.0.71(5564d18d309fd6be2b84e87841cf15e8)
-      volar-service-typescript: 0.0.71(0e026307b6a77863f3197b5abeb4bd84)
+      volar-service-html: 0.0.71(9ff5a4034841a44ac40c83ac7e9febf9)
+      volar-service-typescript: 0.0.71(9a9afaeb29cb015b1c4a805c913a9da7)
       vscode-languageserver-protocol: 3.18.5
       vscode-languageserver-textdocument: 1.0.16
       vscode-uri: 3.2.0
@@ -17227,6 +17227,15 @@ snapshots:
     optionalDependencies:
       typescript: 7.1.0-beta
 
+  '@volar/language-service@2.4.32(typescript@6.0.3)':
+    dependencies:
+      '@volar/language-core': 2.4.32
+      vscode-languageserver-protocol: 3.18.5
+      vscode-languageserver-textdocument: 1.0.16
+      vscode-uri: 3.2.0
+    optionalDependencies:
+      typescript: 6.0.3
+
   '@volar/language-service@2.4.32(typescript@7.1.0-beta)':
     dependencies:
       '@volar/language-core': 2.4.32
@@ -17275,6 +17284,15 @@ snapshots:
       vscode-uri: 3.2.0
     optionalDependencies:
       typescript: 7.1.0-beta
+
+  '@volar/typescript@2.4.32(typescript@6.0.3)':
+    dependencies:
+      '@volar/language-core': 2.4.32
+      '@volar/language-service': 2.4.32(typescript@6.0.3)
+      path-browserify: 1.0.1
+      vscode-uri: 3.2.0
+    optionalDependencies:
+      typescript: 6.0.3
 
   '@volar/typescript@2.4.32(typescript@7.1.0-beta)':
     dependencies:
@@ -19818,21 +19836,21 @@ snapshots:
 
   ember-cli-string-utils@1.1.0: {}
 
-  ember-content-mapper@0.5.0(7424cd7a896e9c0d6e331588aae2a73a):
+  ember-content-mapper@0.7.0(9d41e799e668be95aa78e21155cb4ba6):
     dependencies:
-      '@glint/ember-tsc': 1.14.5(399c9bed69720d8c2b16b45adf8fcf5e)
+      '@glint/ember-tsc': 1.14.6(ed46017ba98bccf8414d13005ef8b016)
       tinypool: 2.1.2
       vscode-jsonrpc: 9.0.3
 
-  ember-content-mapper@0.5.0(cafb60c667867211ee00ce4f65c6c367):
+  ember-content-mapper@0.7.0(be3c6f7881d00c9ccbaec41c822bbd1f):
     dependencies:
-      '@glint/ember-tsc': 1.14.5(816c1efd806ea69acb0fb603eedc4b61)
+      '@glint/ember-tsc': 1.14.6(816c1efd806ea69acb0fb603eedc4b61)
       tinypool: 2.1.2
       vscode-jsonrpc: 9.0.3
 
-  ember-content-mapper@0.5.0(ef56774b59f0012a5438bb0877867fda):
+  ember-content-mapper@0.7.0(fe9227ed3c1329412f7e324f3c9ca3db):
     dependencies:
-      '@glint/ember-tsc': 1.14.5(ed46017ba98bccf8414d13005ef8b016)
+      '@glint/ember-tsc': 1.14.6(399c9bed69720d8c2b16b45adf8fcf5e)
       tinypool: 2.1.2
       vscode-jsonrpc: 9.0.3
 
@@ -23773,23 +23791,23 @@ snapshots:
     transitivePeerDependencies:
       - msw
 
-  volar-service-html@0.0.71(19c6d94fec9a88b7e05151a9c26f1059):
+  volar-service-html@0.0.71(1da00f019a1d3705f41c42747cdc86bb):
     dependencies:
       vscode-html-languageservice: 5.6.2
       vscode-languageserver-textdocument: 1.0.16
       vscode-uri: 3.2.0
     optionalDependencies:
-      '@volar/language-service': 2.4.30(typescript@6.0.3)
+      '@volar/language-service': 2.4.32(typescript@6.0.3)
 
-  volar-service-html@0.0.71(5564d18d309fd6be2b84e87841cf15e8):
+  volar-service-html@0.0.71(9ff5a4034841a44ac40c83ac7e9febf9):
     dependencies:
       vscode-html-languageservice: 5.6.2
       vscode-languageserver-textdocument: 1.0.16
       vscode-uri: 3.2.0
     optionalDependencies:
-      '@volar/language-service': 2.4.30(typescript@7.1.0-beta)
+      '@volar/language-service': 2.4.32(typescript@7.1.0-beta)
 
-  volar-service-typescript@0.0.71(0e026307b6a77863f3197b5abeb4bd84):
+  volar-service-typescript@0.0.71(9a9afaeb29cb015b1c4a805c913a9da7):
     dependencies:
       path-browserify: 1.0.1
       semver: 7.8.6
@@ -23798,10 +23816,10 @@ snapshots:
       vscode-nls: 5.2.0
       vscode-uri: 3.2.0
     optionalDependencies:
-      '@volar/language-service': 2.4.30(typescript@7.1.0-beta)
+      '@volar/language-service': 2.4.32(typescript@7.1.0-beta)
       typescript: 7.1.0-beta
 
-  volar-service-typescript@0.0.71(609e4c5ed24d3e7395eb97e8f13e9083):
+  volar-service-typescript@0.0.71(eaff82ec1a236f7c0542dfd462da6504):
     dependencies:
       path-browserify: 1.0.1
       semver: 7.8.6
@@ -23810,7 +23828,7 @@ snapshots:
       vscode-nls: 5.2.0
       vscode-uri: 3.2.0
     optionalDependencies:
-      '@volar/language-service': 2.4.30(typescript@6.0.3)
+      '@volar/language-service': 2.4.32(typescript@6.0.3)
       typescript: 6.0.3
 
   vscode-html-languageservice@5.6.2:
