@@ -46,6 +46,7 @@
     "vite-plugin-image-optimizer": "catalog:",
     "vite-plugin-pwa": "catalog:",
     "rolldown": "catalog:",
+    "magicast": "catalog:",
     "vue": "catalog:",
     "vite": "catalog:",
     "execa": "catalog:"

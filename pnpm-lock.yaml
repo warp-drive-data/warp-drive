@@ -446,6 +446,9 @@ catalogs:
     lerna-changelog:
       specifier: ^2.2.0
       version: 2.2.0
+    magicast:
+      specifier: ^0.5.0
+      version: 0.5.5
     markdown-title:
       specifier: ^1.0.2
       version: 1.0.2
@@ -741,7 +744,7 @@ importers:
         version: 26.6.11
       '@vite-pwa/vitepress':
         specifier: 'catalog:'
-        version: 2.0.6(8dca805c4f5761713d0e76a419ed3f65)
+        version: 2.0.6(c29d160c7190259e8036d2177189346a)
       debug:
         specifier: 'catalog:'
         version: 4.4.3
@@ -751,6 +754,9 @@ importers:
       front-matter:
         specifier: 'catalog:'
         version: 4.0.2
+      magicast:
+        specifier: 'catalog:'
+        version: 0.5.5
       markdown-title:
         specifier: 'catalog:'
         version: 1.0.2
@@ -10971,6 +10977,9 @@ packages:
   magic-string@1.4.5:
     resolution: {integrity: sha512-oLLC2+YvQUfAa+vxoufE/yc1icb87M9iXIRqAoR/2EhE/8cb3SF/+Gi0c2By1B+5Vz2e2vQtUvHiu1+63Znh+w==}
 
+  magicast@0.5.5:
+    resolution: {integrity: sha512-UicdXN8zQ3JHlxVq+28afMXPr1z7WNY6+7EJnzTdQWkTAlMLF5fNCCKxJHBQwGaNGR11581EiQmQzx73+MvszA==}
+
   make-dir@2.1.0:
     resolution: {integrity: sha512-LS9X+dc8KLxXCb8dni79fLIIUA5VyZoyjSMCwTluaXA0o27cCK0bhXkpgw+sTXVpPy/lSO57ilRixqk0vDmtRA==}
     engines: {node: '>=6'}
@@ -17780,9 +17789,9 @@ snapshots:
 
   '@ungap/structured-clone@1.4.0': {}
 
-  '@unplugin-pwa/core@0.0.10(69b592814aea6155751224f7ec80f712)':
+  '@unplugin-pwa/core@0.0.10(ec776983ec0f0187f571712028639a0a)':
     dependencies:
-      '@vite-pwa/workbox-build': 8.0.15(69b592814aea6155751224f7ec80f712)
+      '@vite-pwa/workbox-build': 8.0.15(ec776983ec0f0187f571712028639a0a)
       '@vite-pwa/workbox-window': 8.0.15
       hookable: 6.1.2
     optionalDependencies:
@@ -17796,15 +17805,16 @@ snapshots:
 
   '@unplugin-pwa/inspector@0.0.10': {}
 
-  '@unplugin-pwa/vite@0.0.10(69b592814aea6155751224f7ec80f712)':
+  '@unplugin-pwa/vite@0.0.10(ec776983ec0f0187f571712028639a0a)':
     dependencies:
       '@rolldown/pluginutils': 1.1.1
-      '@unplugin-pwa/core': 0.0.10(69b592814aea6155751224f7ec80f712)
+      '@unplugin-pwa/core': 0.0.10(ec776983ec0f0187f571712028639a0a)
       '@unplugin-pwa/inspector': 0.0.10
-      '@vite-pwa/workbox-build': 8.0.15(69b592814aea6155751224f7ec80f712)
+      '@vite-pwa/workbox-build': 8.0.15(ec776983ec0f0187f571712028639a0a)
       '@vite-pwa/workbox-swkit': 8.0.15
       '@vite-pwa/workbox-window': 8.0.15
     optionalDependencies:
+      magicast: 0.5.5
       rolldown: 1.5.0
       vite: 8.4.2(@types/node@26.6.11)
     transitivePeerDependencies:
@@ -17880,16 +17890,17 @@ snapshots:
       d3-selection: 3.0.1
       d3-transition: 3.0.2(d3-selection@3.0.1)
 
-  '@vite-pwa/vitepress@2.0.6(8dca805c4f5761713d0e76a419ed3f65)':
+  '@vite-pwa/vitepress@2.0.6(c29d160c7190259e8036d2177189346a)':
     dependencies:
-      '@unplugin-pwa/core': 0.0.10(69b592814aea6155751224f7ec80f712)
+      '@unplugin-pwa/core': 0.0.10(ec776983ec0f0187f571712028639a0a)
       '@unplugin-pwa/inspector': 0.0.10
-      '@unplugin-pwa/vite': 0.0.10(69b592814aea6155751224f7ec80f712)
-      '@vite-pwa/workbox-build': 8.0.15(69b592814aea6155751224f7ec80f712)
+      '@unplugin-pwa/vite': 0.0.10(ec776983ec0f0187f571712028639a0a)
+      '@vite-pwa/workbox-build': 8.0.15(ec776983ec0f0187f571712028639a0a)
       '@vite-pwa/workbox-swkit': 8.0.15
       '@vite-pwa/workbox-window': 8.0.15
       vitepress: 2.0.0-alpha.21(@types/node@26.6.11)(typescript@6.0.3)
     optionalDependencies:
+      magicast: 0.5.5
       rolldown: 1.5.0
     transitivePeerDependencies:
       - '@rspack/core'
@@ -17897,7 +17908,7 @@ snapshots:
       - vite
       - webpack
 
-  '@vite-pwa/workbox-build@8.0.15(69b592814aea6155751224f7ec80f712)':
+  '@vite-pwa/workbox-build@8.0.15(ec776983ec0f0187f571712028639a0a)':
     dependencies:
       '@jridgewell/remapping': 2.3.5
       '@vite-pwa/workbox-swkit': 8.0.15
@@ -17909,6 +17920,7 @@ snapshots:
       valibot: 1.5.0(typescript@6.0.3)
       verkit: 0.5.0
     optionalDependencies:
+      magicast: 0.5.5
       rolldown: 1.5.0
       vite: 8.4.2(@types/node@26.6.11)
     transitivePeerDependencies:
@@ -19298,10 +19310,11 @@ snapshots:
       '@pnpm/logger': 1100.0.0
       '@types/debug': 4.1.13
       '@types/node': 26.6.11
-      '@vite-pwa/vitepress': 2.0.6(8dca805c4f5761713d0e76a419ed3f65)
+      '@vite-pwa/vitepress': 2.0.6(c29d160c7190259e8036d2177189346a)
       debug: 4.4.3
       execa: 10.2.1
       front-matter: 4.0.2
+      magicast: 0.5.5
       markdown-title: 1.0.2
       mermaid: 12.4.1
       rolldown: 1.5.0
@@ -19337,7 +19350,6 @@ snapshots:
       - jiti
       - jwt-decode
       - less
-      - magicast
       - markdown-it
       - markdown-it-mathjax3
       - nprogress
@@ -22148,6 +22160,12 @@ snapshots:
   magic-string@1.4.5:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
+
+  magicast@0.5.5:
+    dependencies:
+      '@babel/parser': 7.29.19
+      '@babel/types': 7.29.18
+      source-map-js: 1.3.0
 
   make-dir@2.1.0:
     dependencies:
