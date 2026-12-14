@@ -5,7 +5,7 @@
 // (.github/workflows/docs-preview-deploy.yml). Both upload whatever is in `assets.directory`,
 // i.e. a finished `pnpm run build`; the preview workflow moves the PR's build into place first.
 {
-  "name": "warp-drive-docs",
+  "name": "docs",
   "compatibility_date": "2026-12-10",
   "assets": {
     "directory": "./docs.warp-drive.io/.vitepress/dist",

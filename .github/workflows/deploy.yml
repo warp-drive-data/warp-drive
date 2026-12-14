@@ -1,5 +1,5 @@
 # Builds the docs from `main` and publishes them to https://canary.warp-drive.io as the
-# production deployment of the `warp-drive-docs` Cloudflare Worker (static assets only; see
+# production deployment of the `docs` Cloudflare Worker (static assets only; see
 # docs-viewer/wrangler.jsonc).
 #
 # Per-PR previews are the other half of this setup: see docs-preview-build.yml and

@@ -24,7 +24,7 @@
 # Anyone may also add "docs-preview" to a same-repo PR to force a preview. `labeled` is included so a
 # preview appears as soon as a qualifying label is added, not just on the next push.
 #
-# Previews are served at https://pr-<number>-warp-drive-docs.<subdomain>.workers.dev/ -- the site
+# Previews are served at https://pr-<number>-docs.<subdomain>.workers.dev/ -- the site
 # root, so BASE is '' exactly as in production.
 #
 # First-time contributors' workflow runs need a maintainer's approval before they start (repo

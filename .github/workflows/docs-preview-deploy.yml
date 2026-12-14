@@ -120,7 +120,7 @@ jobs:
           pnpm exec wrangler preview --name "pr-$PR_NUMBER" 2>&1 | tee "$RUNNER_TEMP/preview.log"
           # wrangler prints the Preview URL (<name>-<worker>.<subdomain>.workers.dev); pick it out
           # rather than hardcoding the account's workers.dev subdomain
-          url="$(grep -oE "https://pr-${PR_NUMBER}-warp-drive-docs\.[a-z0-9-]+\.workers\.dev" "$RUNNER_TEMP/preview.log" | head -1 || true)"
+          url="$(grep -oE "https://pr-${PR_NUMBER}-docs\.[a-z0-9-]+\.workers\.dev" "$RUNNER_TEMP/preview.log" | head -1 || true)"
           echo "url=$url" >> "$GITHUB_OUTPUT"
       - name: Comment the preview URL
         if: steps.pr.outputs.deploy == 'true'

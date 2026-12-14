@@ -101,7 +101,7 @@ Three things to know when testing this locally:
 ### PR Preview
 
 Pull requests from branches in this repository labeled `:label: doc`, `:label: feat`, or `:label: rfc` (the label names literally
-contain `:label:`), and any pull request a maintainer labels `docs-preview`, get a full build of the site deployed as a Cloudflare Workers Preview at `https://pr-<number>-warp-drive-docs.<subdomain>.workers.dev/`, linked from a
+contain `:label:`), and any pull request a maintainer labels `docs-preview`, get a full build of the site deployed as a Cloudflare Workers Preview at `https://pr-<number>-docs.<subdomain>.workers.dev/`, linked from a
 sticky comment on the PR. The preview deploys as soon as one of those labels is added and redeploys on each
 push. Pull requests from forks only get one once a maintainer adds the `docs-preview` label by hand, and the label is taken off again after each deploy, so a maintainer reviews and re-applies it for every push they want previewed. The PR's code is built by
 [`docs-preview-build.yml`](../.github/workflows/docs-preview-build.yml), which has no secrets, and the result is
