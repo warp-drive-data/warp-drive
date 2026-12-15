@@ -49,7 +49,9 @@ export function useVersions() {
  * any other host (a local preview, a workers.dev URL).
  */
 export function currentVersion(list: DocsVersion[], origin: string): DocsVersion | undefined {
-  return list.find((version) => version.url === origin) ?? list.find((version) => isCurrentVersion(DOCS_BUILD, version));
+  return (
+    list.find((version) => version.url === origin) ?? list.find((version) => isCurrentVersion(DOCS_BUILD, version))
+  );
 }
 
 /** The latest stable release in the list, if it has one. */

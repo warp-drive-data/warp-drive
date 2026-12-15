@@ -7,14 +7,14 @@
  * viewed. Picking another version opens the same page on that version's site; if the page doesn't
  * exist there, that site's 404 page links to its home.
  */
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from "vue";
 
-import { currentVersion, DOCS_BUILD, loadVersions, sameUrlOn, useVersions } from './docs-versions.ts';
+import { currentVersion, DOCS_BUILD, loadVersions, sameUrlOn, useVersions } from "./docs-versions.ts";
 
 defineProps<{ screen?: boolean }>();
 
 const versions = useVersions();
-const origin = ref('');
+const origin = ref("");
 
 onMounted(() => {
   origin.value = window.location.origin;
@@ -24,11 +24,11 @@ onMounted(() => {
 const current = computed(() => currentVersion(versions.value, origin.value));
 
 // the value of this site's own option; `this` stands for a build the list doesn't name
-const selected = computed(() => current.value?.url ?? 'this');
+const selected = computed(() => current.value?.url ?? "this");
 
 function labelFor(url: string, label: string): string {
   // the switcher names the commit of the site being viewed, e.g. "canary · 1a2b3c4"
-  return current.value?.url === url && DOCS_BUILD.channel === 'canary' ? DOCS_BUILD.label : label;
+  return current.value?.url === url && DOCS_BUILD.channel === "canary" ? DOCS_BUILD.label : label;
 }
 
 function onChange(event: Event): void {

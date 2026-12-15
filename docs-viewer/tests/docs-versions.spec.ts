@@ -78,7 +78,10 @@ describe('buildVersionsManifest', () => {
   });
 
   test('with no stable tags, offers canary alone', () => {
-    assert.deepEqual(buildVersionsManifest(['v5.10.0-alpha.1']).versions.map((v) => v.kind), ['canary']);
+    assert.deepEqual(
+      buildVersionsManifest(['v5.10.0-alpha.1']).versions.map((v) => v.kind),
+      ['canary']
+    );
   });
 
   test('the emitter writes the same manifest to versions.json', () => {
@@ -165,7 +168,13 @@ describe('parseVersionsManifest', () => {
       parseVersionsManifest({ versions: [{ kind: 'stable', label: 'x', url: 'https://warp-drive.io.evil.example' }] }),
       null
     );
-    assert.equal(parseVersionsManifest({ versions: [{ kind: 'stable', label: 'x', url: 'http://warp-drive.io' }] }), null);
-    assert.equal(parseVersionsManifest({ versions: [{ kind: 'stable', label: 'x', url: 'javascript:alert(1)' }] }), null);
+    assert.equal(
+      parseVersionsManifest({ versions: [{ kind: 'stable', label: 'x', url: 'http://warp-drive.io' }] }),
+      null
+    );
+    assert.equal(
+      parseVersionsManifest({ versions: [{ kind: 'stable', label: 'x', url: 'javascript:alert(1)' }] }),
+      null
+    );
   });
 });
