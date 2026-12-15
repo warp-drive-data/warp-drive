@@ -435,8 +435,8 @@ catalogs:
       specifier: ^17.15.0
       version: 17.15.0
     hono:
-      specifier: ^5.0.1
-      version: 5.0.1
+      specifier: ^5.0.2
+      version: 5.0.2
     ignore:
       specifier: ^7.0.17
       version: 7.0.17
@@ -1154,10 +1154,10 @@ importers:
         version: 1.21.4
       '@hono/node-server':
         specifier: 'catalog:'
-        version: 2.1.11(hono@5.0.1)
+        version: 2.1.11(hono@5.0.2)
       '@hono/node-ws':
         specifier: 'catalog:'
-        version: 1.3.2(6b1e3f1282bc5e9420b2901909ca8b18)
+        version: 1.3.2(49bbb148522aa7a9bf43789f634939bb)
       '@warp-drive/core':
         specifier: workspace:*
         version: file:warp-drive-packages/core(@babel/core@7.29.19)
@@ -1172,7 +1172,7 @@ importers:
         version: 0.5.1
       hono:
         specifier: 'catalog:'
-        version: 5.0.1
+        version: 5.0.2
       qunit-dom:
         specifier: 'catalog:'
         version: 3.6.0
@@ -1295,10 +1295,10 @@ importers:
     dependencies:
       '@hono/node-server':
         specifier: ^2.1.11
-        version: 2.1.11(hono@5.0.1)
+        version: 2.1.11(hono@5.0.2)
       hono:
-        specifier: ^5.0.1
-        version: 5.0.1
+        specifier: ^5.0.2
+        version: 5.0.2
     devDependencies:
       '@babel/core':
         specifier: 'catalog:'
@@ -10389,8 +10389,8 @@ packages:
   highlight.js@10.7.3:
     resolution: {integrity: sha512-tzcUFauisWKNHaRkN4Wjl/ZA07gENAjFl3J/c480dprkGTg5EQstgaNFqBfUqCq54kZRIEcreTsAgF/m2quD7A==}
 
-  hono@5.0.1:
-    resolution: {integrity: sha512-siurwv4W+0FS3eK2HSrvq01HB3HPC4dQCKtjiKVArZfCFgZldKjAqjrSJwjGTFY3oDjOrholT29hcV/VzMiiWw==}
+  hono@5.0.2:
+    resolution: {integrity: sha512-vaAqPgcBs82Oe037YZbFX8gzufCZ6iUQWuRRbAdOI1Gw2CWXaJ0Ytdi0BAFyiKfMn6t7HimkOWtpldE9ne547w==}
     engines: {node: '>=22.12.0'}
 
   hookable@5.5.3:
@@ -15394,14 +15394,14 @@ snapshots:
 
   '@gwhitney/detect-indent@7.0.1': {}
 
-  '@hono/node-server@2.1.11(hono@5.0.1)':
+  '@hono/node-server@2.1.11(hono@5.0.2)':
     dependencies:
-      hono: 5.0.1
+      hono: 5.0.2
 
-  '@hono/node-ws@1.3.2(6b1e3f1282bc5e9420b2901909ca8b18)':
+  '@hono/node-ws@1.3.2(49bbb148522aa7a9bf43789f634939bb)':
     dependencies:
-      '@hono/node-server': 2.1.11(hono@5.0.1)
-      hono: 5.0.1
+      '@hono/node-server': 2.1.11(hono@5.0.2)
+      hono: 5.0.2
       ws: 8.22.1
     transitivePeerDependencies:
       - bufferutil
@@ -18302,13 +18302,13 @@ snapshots:
   '@warp-drive/diagnostic@file:packages/diagnostic(6883d699bfe23a1b63063b22eedafbfe)':
     dependencies:
       '@embroider/macros': 1.21.4(@glint/template@1.11.2)
-      '@hono/node-server': 2.1.11(hono@5.0.1)
-      '@hono/node-ws': 1.3.2(6b1e3f1282bc5e9420b2901909ca8b18)
+      '@hono/node-server': 2.1.11(hono@5.0.2)
+      '@hono/node-ws': 1.3.2(49bbb148522aa7a9bf43789f634939bb)
       '@warp-drive/core': file:warp-drive-packages/core(b27b0a0c50765d7ac33bc8b07b29fe67)
       '@warp-drive/react': file:warp-drive-packages/react(b27b0a0c50765d7ac33bc8b07b29fe67)
       debug: 4.4.3
       dom-element-descriptors: 0.5.1
-      hono: 5.0.1
+      hono: 5.0.2
       qunit-dom: 3.6.0
     optionalDependencies:
       '@ember/test-helpers': 5.8.1(patch_hash=4a834c46744f4df630bfb11ce43071372039b833980aed310942236865d4373e)(@babel/core@7.29.19)
@@ -18322,13 +18322,13 @@ snapshots:
   '@warp-drive/diagnostic@file:packages/diagnostic(@babel/core@7.29.19)':
     dependencies:
       '@embroider/macros': 1.21.4
-      '@hono/node-server': 2.1.11(hono@5.0.1)
-      '@hono/node-ws': 1.3.2(6b1e3f1282bc5e9420b2901909ca8b18)
+      '@hono/node-server': 2.1.11(hono@5.0.2)
+      '@hono/node-ws': 1.3.2(49bbb148522aa7a9bf43789f634939bb)
       '@warp-drive/core': file:warp-drive-packages/core(@babel/core@7.29.19)
       '@warp-drive/react': file:warp-drive-packages/react(@babel/core@7.29.19)
       debug: 4.4.3
       dom-element-descriptors: 0.5.1
-      hono: 5.0.1
+      hono: 5.0.2
       qunit-dom: 3.6.0
     transitivePeerDependencies:
       - '@babel/core'
@@ -18340,13 +18340,13 @@ snapshots:
   '@warp-drive/diagnostic@file:packages/diagnostic(a0f3c9541b7f5cbd324e831e790ab018)':
     dependencies:
       '@embroider/macros': 1.21.4
-      '@hono/node-server': 2.1.11(hono@5.0.1)
-      '@hono/node-ws': 1.3.2(6b1e3f1282bc5e9420b2901909ca8b18)
+      '@hono/node-server': 2.1.11(hono@5.0.2)
+      '@hono/node-ws': 1.3.2(49bbb148522aa7a9bf43789f634939bb)
       '@warp-drive/core': file:warp-drive-packages/core(@babel/core@7.29.19)
       '@warp-drive/react': file:warp-drive-packages/react(@babel/core@7.29.19)
       debug: 4.4.3
       dom-element-descriptors: 0.5.1
-      hono: 5.0.1
+      hono: 5.0.2
       qunit-dom: 3.6.0
     optionalDependencies:
       react: 19.3.1
@@ -18361,13 +18361,13 @@ snapshots:
   '@warp-drive/diagnostic@file:packages/diagnostic(b3f4e44cf44445bde0996eff0352b3b6)':
     dependencies:
       '@embroider/macros': 1.21.4
-      '@hono/node-server': 2.1.11(hono@5.0.1)
-      '@hono/node-ws': 1.3.2(6b1e3f1282bc5e9420b2901909ca8b18)
+      '@hono/node-server': 2.1.11(hono@5.0.2)
+      '@hono/node-ws': 1.3.2(49bbb148522aa7a9bf43789f634939bb)
       '@warp-drive/core': file:warp-drive-packages/core(@babel/core@7.29.19)
       '@warp-drive/react': file:warp-drive-packages/react(@babel/core@7.29.19)
       debug: 4.4.3
       dom-element-descriptors: 0.5.1
-      hono: 5.0.1
+      hono: 5.0.2
       qunit-dom: 3.6.0
     optionalDependencies:
       '@ember/test-helpers': 5.8.1(patch_hash=4a834c46744f4df630bfb11ce43071372039b833980aed310942236865d4373e)(@babel/core@7.29.19)
@@ -18425,40 +18425,40 @@ snapshots:
 
   '@warp-drive/holodeck@file:packages/holodeck(0e4afc815f3b746baf02971ae0c3fc63)':
     dependencies:
-      '@hono/node-server': 2.1.11(hono@5.0.1)
+      '@hono/node-server': 2.1.11(hono@5.0.2)
       '@warp-drive/core': file:warp-drive-packages/core(b27b0a0c50765d7ac33bc8b07b29fe67)
-      hono: 5.0.1
+      hono: 5.0.2
     optionalDependencies:
       '@warp-drive/legacy': file:warp-drive-packages/legacy(1f1d1021ac1b45f60b31ed3aa6680373)
       '@warp-drive/utilities': file:warp-drive-packages/utilities(cddd3369da3e375e4978a203e6d67d2c)
 
   '@warp-drive/holodeck@file:packages/holodeck(1698552a1df80c204c0236186ff2a4b1)':
     dependencies:
-      '@hono/node-server': 2.1.11(hono@5.0.1)
+      '@hono/node-server': 2.1.11(hono@5.0.2)
       '@warp-drive/core': file:warp-drive-packages/core(b27b0a0c50765d7ac33bc8b07b29fe67)
-      hono: 5.0.1
+      hono: 5.0.2
     optionalDependencies:
       '@warp-drive/utilities': file:warp-drive-packages/utilities(cddd3369da3e375e4978a203e6d67d2c)
 
   '@warp-drive/holodeck@file:packages/holodeck(b26a565ce848fca803e51ff7426152bd)':
     dependencies:
-      '@hono/node-server': 2.1.11(hono@5.0.1)
+      '@hono/node-server': 2.1.11(hono@5.0.2)
       '@warp-drive/core': file:warp-drive-packages/core(@babel/core@7.29.19)
-      hono: 5.0.1
+      hono: 5.0.2
 
   '@warp-drive/holodeck@file:packages/holodeck(dac767c886d02f54ab97059ada96a59e)':
     dependencies:
-      '@hono/node-server': 2.1.11(hono@5.0.1)
+      '@hono/node-server': 2.1.11(hono@5.0.2)
       '@warp-drive/core': file:warp-drive-packages/core(@babel/core@7.29.19)
-      hono: 5.0.1
+      hono: 5.0.2
     optionalDependencies:
       '@warp-drive/utilities': file:warp-drive-packages/utilities(b26a565ce848fca803e51ff7426152bd)
 
   '@warp-drive/holodeck@file:packages/holodeck(f9b7ed26024647d285160cde55dd05bf)':
     dependencies:
-      '@hono/node-server': 2.1.11(hono@5.0.1)
+      '@hono/node-server': 2.1.11(hono@5.0.2)
       '@warp-drive/core': file:warp-drive-packages/core(@babel/core@7.29.19)
-      hono: 5.0.1
+      hono: 5.0.2
     optionalDependencies:
       '@warp-drive/legacy': file:warp-drive-packages/legacy(5c64e8b432cdbdf3665d06ab935178f6)
       '@warp-drive/utilities': file:warp-drive-packages/utilities(b26a565ce848fca803e51ff7426152bd)
@@ -21561,7 +21561,7 @@ snapshots:
 
   highlight.js@10.7.3: {}
 
-  hono@5.0.1: {}
+  hono@5.0.2: {}
 
   hookable@5.5.3: {}
 
