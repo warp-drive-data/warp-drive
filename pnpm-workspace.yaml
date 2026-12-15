@@ -507,7 +507,7 @@ overrides:
   testem: ~3.21.5
   typescript: 6.0.3
   lodash: ^4.18.1
-  caniuse-lite: ^1.0.30001832
+  caniuse-lite: ^1.0.30001833
   rollup: ^4.70.2
   "@babel/types": ^7.29.18
   "@babel/parser": ^7.29.19
