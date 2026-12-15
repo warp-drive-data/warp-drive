@@ -95,8 +95,8 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
       # Not ./.github/actions/setup: that would be the release's copy of it, and it saves caches.
-      # This installs the Node (and, for older releases, Bun) versions the release's package.json
-      # asks for, without caching.
+      # This installs the runtimes the release's own package.json asks for (older releases build
+      # their docs with a different one), without caching.
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           install: false
