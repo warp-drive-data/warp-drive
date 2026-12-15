@@ -26,7 +26,7 @@ const message = computed(() => {
   return null;
 });
 
-const latestHref = computed(() => (latest.value && mounted.value ? sameUrlOn(latest.value) : ""));
+const latestHref = computed(() => (latest.value && mounted.value ? sameUrlOn(latest.value, window.location) : ""));
 </script>
 
 <template>

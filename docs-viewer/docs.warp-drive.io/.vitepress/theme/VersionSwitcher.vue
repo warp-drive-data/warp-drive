@@ -34,7 +34,7 @@ function labelFor(url: string, label: string): string {
 function onChange(event: Event): void {
   const url = (event.target as HTMLSelectElement).value;
   const version = versions.value.find((entry) => entry.url === url);
-  if (version && version.url !== origin.value) window.location.href = sameUrlOn(version);
+  if (version && version.url !== origin.value) window.location.href = sameUrlOn(version, window.location);
 }
 </script>
 

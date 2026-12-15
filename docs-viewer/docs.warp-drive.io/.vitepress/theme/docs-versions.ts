@@ -69,8 +69,8 @@ export function isOutdated(list: DocsVersion[]): boolean {
   return own.major < newest.major || (own.major === newest.major && own.minor < newest.minor);
 }
 
-/** The same page on another version's site. */
-export function sameUrlOn(version: DocsVersion): string {
-  const { pathname, search, hash } = window.location;
+/** The page at `location` (the browser's `window.location`) on another version's site. */
+export function sameUrlOn(version: DocsVersion, location: { pathname: string; search: string; hash: string }): string {
+  const { pathname, search, hash } = location;
   return `${version.url}${pathname}${search}${hash}`;
 }
