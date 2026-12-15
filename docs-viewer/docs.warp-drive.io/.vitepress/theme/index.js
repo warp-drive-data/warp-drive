@@ -13,7 +13,8 @@ import StatusBadge from './StatusBadge.vue';
 
 export default {
   extends: DefaultTheme,
-  // wraps the default layout to add the "Copy page" button above every doc page's title
+  // wraps the default layout to add the version switcher to the nav bar, and the version banner
+  // and "Copy page" button above every doc page's title
   Layout,
   enhanceApp({ app }) {
     enhanceAppWithTabs(app);

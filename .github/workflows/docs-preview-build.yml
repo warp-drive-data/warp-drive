@@ -93,6 +93,11 @@ jobs:
         env:
           BASE: ''
           HOSTNAME: https://canary.warp-drive.io
+          # labels the version switcher "PR #<n> · <sha>" and lists this PR only in its own
+          # preview; see docs-viewer/src/docs-versions.ts
+          DOCS_CHANNEL: pr
+          DOCS_PR: ${{ github.event.number }}
+          DOCS_SHA: ${{ github.event.pull_request.head.sha }}
           # see the matching comment on `pwa` in config.mts
           DISABLE_PWA: 'true'
           # see the matching comment in deploy.yml
