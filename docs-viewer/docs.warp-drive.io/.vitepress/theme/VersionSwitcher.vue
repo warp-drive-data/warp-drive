@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * The docs version picker in the nav bar (and the mobile nav screen; see Layout.vue).
+ * The docs version picker in the nav bar (see Layout.vue), shown at every screen width.
  *
  * It lists `latest`, `canary` and each stable minor line from `versions.json`. A PR preview, or a
  * release not yet in the list, adds itself at the top so the picker always shows the site being
@@ -10,8 +10,6 @@
 import { computed, onMounted, ref } from "vue";
 
 import { currentVersion, DOCS_BUILD, loadVersions, sameUrlOn, useVersions } from "./docs-versions.ts";
-
-defineProps<{ screen?: boolean }>();
 
 const versions = useVersions();
 const origin = ref("");
@@ -39,7 +37,7 @@ function onChange(event: Event): void {
 </script>
 
 <template>
-  <div class="version-switcher" :class="{ screen }">
+  <div class="version-switcher">
     <label class="version-switcher-label">
       <span class="visually-hidden">Documentation version</span>
       <select class="version-switcher-select" :value="selected" @change="onChange">
@@ -57,11 +55,6 @@ function onChange(event: Event): void {
   display: flex;
   align-items: center;
   margin-left: 12px;
-}
-
-.version-switcher.screen {
-  margin: 24px 0 0;
-  justify-content: center;
 }
 
 .version-switcher-select {
@@ -85,6 +78,16 @@ function onChange(event: Event): void {
 .version-switcher-select:hover,
 .version-switcher-select:focus-visible {
   border-color: var(--vp-c-brand-1);
+}
+
+@media (max-width: 400px) {
+  .version-switcher {
+    margin-left: 4px;
+  }
+
+  .version-switcher-select {
+    max-width: 8.5rem;
+  }
 }
 
 .visually-hidden {

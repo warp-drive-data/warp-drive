@@ -16,8 +16,5 @@ import VersionSwitcher from "./VersionSwitcher.vue";
     <template #nav-bar-content-after>
       <VersionSwitcher />
     </template>
-    <template #nav-screen-content-after>
-      <VersionSwitcher screen />
-    </template>
   </DefaultTheme.Layout>
 </template>
