@@ -438,7 +438,7 @@ catalog:
   vitepress-plugin-tabs: ^0.9.1
   vitest: ^5.1.2
   vue: ^3.5.47
-  vue-tsc: ^3.4.0
+  vue-tsc: ^3.4.1
   winston: ^3.19.0
   ## Deploys the docs site (docs-viewer/wrangler.jsonc). Installed from the lockfile rather than via
   ## `npx`, so it is subject to minimumReleaseAge like every other dependency that handles a token.
