@@ -5,6 +5,7 @@ import { defineConfig, type DefaultTheme, type Plugin } from 'vitepress';
 import { withMermaid } from 'vitepress-plugin-mermaid';
 import { tabsMarkdownPlugin } from 'vitepress-plugin-tabs';
 
+import { docsBuildFromEnv } from '../../src/docs-versions.ts';
 import { BLOG_FEED_PATH, emitBlogFeed } from '../../src/emit-blog-feed.ts';
 import {
   draftPages,
@@ -36,6 +37,11 @@ const SITE_ORIGIN = (process.env.HOSTNAME || 'https://canary.warp-drive.io').rep
 // VitePress doesn't prefix `head` hrefs with `base`, so the feed link carries it explicitly to stay
 // correct on PR previews, which are served from a sub-path.
 const SITE_BASE = (process.env.BASE || '/').replace(/\/?$/, '/');
+
+// Which docs site this build is (stable release, canary or PR preview), for the version switcher
+// in theme/VersionSwitcher.vue. The docs workflows set DOCS_CHANNEL and friends; see
+// src/docs-versions.ts.
+const DOCS_BUILD = docsBuildFromEnv(process.env);
 
 const TypeDocSidebar = await postProcessApiDocs();
 
@@ -199,6 +205,9 @@ export default withPwa(
       },
 
       vite: {
+        define: {
+          __DOCS_BUILD__: JSON.stringify(DOCS_BUILD),
+        },
         resolve: {
           // withMermaid injects `import Mermaid from 'vitepress-plugin-mermaid/Mermaid.vue'`
           // into VitePress's own client entry, which cannot see this package under pnpm's

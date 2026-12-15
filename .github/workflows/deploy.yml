@@ -56,6 +56,9 @@ jobs:
         env:
           BASE: ''
           HOSTNAME: 'https://canary.warp-drive.io'
+          # labels the version switcher "canary · <sha>"; see docs-viewer/src/docs-versions.ts
+          DOCS_CHANNEL: canary
+          DOCS_SHA: ${{ github.sha }}
           # authenticates the docs build's calls to api.github.com (contributor list +
           # profile lookups) so they get the 5,000/hour per-token limit instead of the
           # 60/hour per-IP anonymous limit, which is shared with unrelated jobs across
