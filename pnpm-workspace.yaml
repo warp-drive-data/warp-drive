@@ -481,7 +481,7 @@ packageExtensions:
 
 overrides:
   "@embroider/macros": ^1.21.4
-  ember-auto-import: ^2.13.1
+  ember-auto-import: ^2.13.2
   "@embroider/addon-shim>broccoli-funnel": "-"
   ember-cli-babel>broccoli-funnel: "-"
   qunit-console-grouper>broccoli-funnel: "-"
