@@ -189,8 +189,8 @@ catalogs:
       specifier: ^7.29.19
       version: 7.29.19
     '@babel/eslint-parser':
-      specifier: ^8.1.5
-      version: 8.1.5
+      specifier: ^8.1.7
+      version: 8.1.7
     '@babel/plugin-proposal-decorators':
       specifier: 7.29.17
       version: 7.29.17
@@ -324,11 +324,11 @@ catalogs:
       specifier: ^7.8.0
       version: 7.8.0
     '@typescript-eslint/eslint-plugin':
-      specifier: ^8.74.0
-      version: 8.74.0
+      specifier: ^8.75.0
+      version: 8.75.0
     '@typescript-eslint/parser':
-      specifier: ^8.74.0
-      version: 8.74.0
+      specifier: ^8.75.0
+      version: 8.75.0
     '@vite-pwa/vitepress':
       specifier: ^2.0.6
       version: 2.0.6
@@ -396,14 +396,14 @@ catalogs:
       specifier: ^0.2.0
       version: 0.2.0
     eslint:
-      specifier: ^10.16.0
-      version: 10.16.0
+      specifier: ^10.17.0
+      version: 10.17.0
     eslint-config-prettier:
-      specifier: ^10.1.9
-      version: 10.1.9
+      specifier: ^10.2.0
+      version: 10.2.0
     eslint-plugin-import-x:
-      specifier: ^4.19.0
-      version: 4.19.0
+      specifier: ^4.20.0
+      version: 4.20.0
     eslint-plugin-mocha:
       specifier: ^12.0.2
       version: 12.0.2
@@ -540,8 +540,8 @@ catalogs:
       specifier: npm:typescript@7.1.0-beta
       version: 7.1.0-beta
     typescript-eslint:
-      specifier: ^8.74.0
-      version: 8.74.0
+      specifier: ^8.75.0
+      version: 8.75.0
     typescript-toastify:
       specifier: ^1.0.4
       version: 1.0.4
@@ -911,7 +911,7 @@ importers:
         version: 7.4.2
       eslint:
         specifier: 'catalog:'
-        version: 10.16.0
+        version: 10.17.0
       qunit:
         specifier: 3.0.0
         version: 3.0.0
@@ -1059,7 +1059,7 @@ importers:
         version: 15.1.0
       eslint:
         specifier: 'catalog:'
-        version: 10.16.0
+        version: 10.17.0
       ignore:
         specifier: 'catalog:'
         version: 7.0.17
@@ -1236,7 +1236,7 @@ importers:
         version: file:warp-drive-packages/utilities(b26a565ce848fca803e51ff7426152bd)
       ember-eslint-parser:
         specifier: ^0.16.1
-        version: 0.16.1(0d16880c9663bf77ac589aa770fcfe29)
+        version: 0.16.1(aaabfd73b725ab765673ddb74b27f317)
       requireindex:
         specifier: ^1.2.0
         version: 1.2.0
@@ -1246,7 +1246,7 @@ importers:
         version: 7.29.19
       '@babel/eslint-parser':
         specifier: 'catalog:'
-        version: 8.1.5(@babel/core@7.29.19)(eslint@10.16.0)
+        version: 8.1.7(@babel/core@7.29.19)(eslint@10.17.0)
       '@babel/plugin-proposal-decorators':
         specifier: 'catalog:'
         version: 7.29.17(@babel/core@7.29.19)
@@ -1255,7 +1255,7 @@ importers:
         version: file:tools/internal-config
       eslint:
         specifier: 'catalog:'
-        version: 10.16.0
+        version: 10.17.0
       mocha:
         specifier: 'catalog:'
         version: 12.0.3
@@ -2226,7 +2226,7 @@ importers:
         version: file:tools/internal-config(vite@8.4.2(@types/node@26.6.12))
       eslint:
         specifier: 'catalog:'
-        version: 10.16.0
+        version: 10.17.0
       qunit:
         specifier: 3.0.0
         version: 3.0.0
@@ -3759,10 +3759,10 @@ importers:
         version: 7.29.19
       '@babel/eslint-parser':
         specifier: 'catalog:'
-        version: 8.1.5(@babel/core@7.29.19)(eslint@10.16.0)
+        version: 8.1.7(@babel/core@7.29.19)(eslint@10.17.0)
       '@eslint/js':
         specifier: 'catalog:'
-        version: 10.0.1(eslint@10.16.0)
+        version: 10.0.1(eslint@10.17.0)
       '@nullvoxpopuli/ember-rolldown':
         specifier: 'catalog:'
         version: 3.0.3(eafc8d9ae7f609b53e86493d86d1dcc9)
@@ -3777,10 +3777,10 @@ importers:
         version: 4.1.13
       '@typescript-eslint/eslint-plugin':
         specifier: 'catalog:'
-        version: 8.74.0(0a94806e6e966b2128bda7549ade5be2)
+        version: 8.75.0(dd4cdae7ac7a90bd63c833924f63b752)
       '@typescript-eslint/parser':
         specifier: 'catalog:'
-        version: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+        version: 8.75.0(eslint@10.17.0)(typescript@6.0.3)
       comment-json:
         specifier: 'catalog:'
         version: 5.0.0
@@ -3789,25 +3789,25 @@ importers:
         version: 4.4.3
       ember-eslint-parser:
         specifier: 'catalog:'
-        version: 0.16.1(7432f2dc9d3033fabdc369a1a6ae53d1)
+        version: 0.16.1(61fabf1c491654b8051323fc62e1f7c8)
       eslint:
         specifier: 'catalog:'
-        version: 10.16.0
+        version: 10.17.0
       eslint-config-prettier:
         specifier: 'catalog:'
-        version: 10.1.9(eslint@10.16.0)
+        version: 10.2.0(eslint@10.17.0)
       eslint-plugin-import-x:
         specifier: 'catalog:'
-        version: 4.19.0(e5a10a80129f2eef1eed12abae0a7ec3)
+        version: 4.20.0(d6834df06bc52caf3afb3b0db0dca13d)
       eslint-plugin-mocha:
         specifier: 'catalog:'
-        version: 12.0.2(eslint@10.16.0)
+        version: 12.0.2(eslint@10.17.0)
       eslint-plugin-n:
         specifier: 'catalog:'
-        version: 18.6.0(eslint@10.16.0)(typescript@6.0.3)
+        version: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
       eslint-plugin-qunit:
         specifier: 'catalog:'
-        version: 8.2.6(eslint@10.16.0)
+        version: 8.2.6(eslint@10.17.0)
       globals:
         specifier: 'catalog:'
         version: 17.15.0
@@ -3819,7 +3819,7 @@ importers:
         version: 6.0.3
       typescript-eslint:
         specifier: 'catalog:'
-        version: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+        version: 8.75.0(eslint@10.17.0)(typescript@6.0.3)
 
   tools/internal-tooling:
     dependencies:
@@ -4512,8 +4512,8 @@ packages:
     resolution: {integrity: sha512-NX8UhmsppfWGTOgqJBs5XF4NopcF8/7kKvFm+1DieVDt+58Jg/rzHkERYvnipkQ/CaYuDlMOY0XpHLQuiAIRPw==}
     engines: {node: '>=6.9.0'}
 
-  '@babel/eslint-parser@8.1.5':
-    resolution: {integrity: sha512-valPAUdNCdijlV2TcRZeA+d5e1Q4F8yqEX8xNV//Qe11l7QVdiSCq1Pj3Ey874MLzWpYQuWCNwG8TboC3jIDFw==}
+  '@babel/eslint-parser@8.1.7':
+    resolution: {integrity: sha512-yIpiffZ/vomatGRl2fDpc64hQoZclblHyo4V/xgW24y9oKG6D/JFBYvNYkb1FP3A2qvRm+3jlIdASnzCCWy7wg==}
     engines: {node: ^22.18.0 || >=24.11.0}
     peerDependencies:
       '@babel/core': ^8.0.0
@@ -7752,29 +7752,29 @@ packages:
   '@types/yargs@17.0.24':
     resolution: {integrity: sha512-6i0aC7jV6QzQB8ne1joVZ0eSFIstHsCrobmOtghM11yGlH0j43FKL2UhWdELkyps0zuf7qVTUVCCR+tgSlyLLw==}
 
-  '@typescript-eslint/eslint-plugin@8.74.0':
-    resolution: {integrity: sha512-z3KXk1+Vm+d82ZRplOoC89ho4Rf1da5ju6sx8//92GnN532U62DGPjECXkkVqtYzIv0zoJlpO39SX2Z9tk6LVw==}
+  '@typescript-eslint/eslint-plugin@8.75.0':
+    resolution: {integrity: sha512-v5P+L8ewNJEfnuJ7wxiSeBGsMc+iExY2nqAk5Yc57VPWBtZTh6PpNvnUlZ+KqqeWGPKjOe6S+aHkZVePCzrA/Q==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
-      '@typescript-eslint/parser': ^8.74.0
+      '@typescript-eslint/parser': ^8.75.0
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
       typescript: 6.0.3
 
-  '@typescript-eslint/parser@8.74.0':
-    resolution: {integrity: sha512-ecr8AYdig7avVkxaHdQvxHnIJ/mOyliO4Gv/uWF8q69vBew/z3sexqBwHUZX5Vql+Ns0w4sH6gBLkICGbOvJkA==}
+  '@typescript-eslint/parser@8.75.0':
+    resolution: {integrity: sha512-mhMAw99nJSrdPR+UWSy7UDvBGpfMGE9hPujCEY1vmYKj4QHos5numYOkRn+5qRmHyKX5LVjBtHVNZZNU+rmHJQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
       typescript: 6.0.3
 
-  '@typescript-eslint/project-service@8.74.0':
-    resolution: {integrity: sha512-z/mymuE+JlEeSFIv3Mo70EvgG1Zz74Hl0IDfExfXutARAP834bt+MppTD7mVAwmZO0GdxdOAi0jbTam749eH6g==}
+  '@typescript-eslint/project-service@8.75.0':
+    resolution: {integrity: sha512-3D9zcinMobQCS9X/hdSJORXEgdzG57172peZak1I3bJiHQaZqBFyhDWdf+oUUcnOtytrL/vCZGUqGF40QsfEIQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
       typescript: 6.0.3
 
-  '@typescript-eslint/scope-manager@8.74.0':
-    resolution: {integrity: sha512-kpOdpu4CpWN5U38ox3f727DwWRBtUAVhyUJtqTBYe5gf2wYoxac7PgKP14txrxN7ICVtcjlLdzjqfRgpSnDKvQ==}
+  '@typescript-eslint/scope-manager@8.75.0':
+    resolution: {integrity: sha512-c3F79eSLeoPUA1fHaazW9yaGGWms685tI776J97YYaQhcf+k5FggeOeQdc8TAkXixsSOMSbwFkCzCG21Dc/xeg==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
   '@typescript-eslint/tsconfig-utils@8.72.1':
@@ -7783,29 +7783,29 @@ packages:
     peerDependencies:
       typescript: 6.0.3
 
-  '@typescript-eslint/tsconfig-utils@8.74.0':
-    resolution: {integrity: sha512-p07wAuaS6BjCYgOSXKJi4YhvTnAf7fiG37e9THcpnYaQEt2QiTTYZWKwUFNgeRiywiMudazhzgddAirZ0GgHtQ==}
+  '@typescript-eslint/tsconfig-utils@8.75.0':
+    resolution: {integrity: sha512-e5qNxB9FM2WS11K68FG6wG8IOqu7chP+UF8a9iRE3qqUCn3xyJfTYtwV9UGkkjeYnIfRRhEKgAKLUuEJw/Wb5A==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
       typescript: 6.0.3
 
-  '@typescript-eslint/type-utils@8.74.0':
-    resolution: {integrity: sha512-CV3Y3la8l3F9ANfxcfpgSSiQgJTe4IeLEoZV4O/gcW86Ugp8X6SKiQ0vm+QegXaRIbbDMokZZSF3A1CgiU/kPw==}
+  '@typescript-eslint/type-utils@8.75.0':
+    resolution: {integrity: sha512-Btuk2h4MGSPwgwssHV7NNwhZMobMD6X37SMsIazKc83g4jDqocXsAlCaR0HZP/ro/pxsleEqpIUujWu7qZRnyQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
       typescript: 6.0.3
 
-  '@typescript-eslint/types@8.72.1':
-    resolution: {integrity: sha512-LmE5IhQet1BWOWEXqBrVtBPsMAOQ6Nzk35d+WLh3mk4EUF33sqlfxjio1MdYeSvKSG5skactKKuixBIKXhL4Rw==}
-    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
-
   '@typescript-eslint/types@8.74.0':
     resolution: {integrity: sha512-MpnMrJCVNpP1iVL8NiHkQZgQqIMBH5ewDGUPBh1pqQXwFtMFjsl1M03QcYPXmv6stCKEiF0PN7CGbU1ZbXFzEA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  '@typescript-eslint/typescript-estree@8.74.0':
-    resolution: {integrity: sha512-wL348k6l92DNG+kPP5rVpKwNBoz7a3xRZy3TPKc1uymQttd7u7gcMv3eENmcuh4CjC4mO3FTM0DYstFXMyDLuw==}
+  '@typescript-eslint/types@8.75.0':
+    resolution: {integrity: sha512-bDZr54iF5Mv8+sgb4bMmR/mnEDW2MC8Ge0ZtCTWyHNOtNgYWrV4QzJsw6/pTXmpduX6TSKKExuX/ylh4rFIePg==}
+    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+
+  '@typescript-eslint/typescript-estree@8.75.0':
+    resolution: {integrity: sha512-/YV664D7yeU8cQDrEFZTBJQYJVHcCBS1KF5SvpxBdrLlSxC1Y/UYFZ63sg5EvsKa4ttmyVtWJ6esDn0oiShwiw==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
       '@typescript/native': npm:typescript@>=7.1.0-dev.20261009.1 || >=7.1.0-beta <7.1.0-dev
@@ -7814,15 +7814,15 @@ packages:
       '@typescript/native':
         optional: true
 
-  '@typescript-eslint/utils@8.74.0':
-    resolution: {integrity: sha512-IpWXPxXXomzxyTcvjhZJexgdvtTR1TooLAPpuxzaGqQ8BHll1lf4Ysp/BTE/l0U5TJ+x1j7B4bEM8pLRrvY+XA==}
+  '@typescript-eslint/utils@8.75.0':
+    resolution: {integrity: sha512-VEYPv7w9qaqhXWmrueSMdKvlMUyPKYzXuIaJNQsns/l/fcS/2mZ3RmL1RyW9fnO3Q+odgu7SF/Qv1idQigaAlQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
       typescript: 6.0.3
 
-  '@typescript-eslint/visitor-keys@8.74.0':
-    resolution: {integrity: sha512-XSZmOtMUbWCBIM+2BK134FyMFxmll1mW2mPLk/PSwYQYzGIPMgJAqL929U4qXVizLv7Xq5b7r41/o7Ombuwk0g==}
+  '@typescript-eslint/visitor-keys@8.75.0':
+    resolution: {integrity: sha512-uuz/zMKujKQzgU4k5ehS/H85l1tWgRq6W4Lk2YsQqPeNwM4YuiP1ri/jlhow3UZvGOdbVuphzKLojMml5YTEJQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
   '@typescript/typescript-aix-ppc64@7.1.0-beta':
@@ -9869,8 +9869,8 @@ packages:
     peerDependencies:
       eslint: '>=6.0.0'
 
-  eslint-config-prettier@10.1.9:
-    resolution: {integrity: sha512-JnOR0K4u67CWOiSS3vaduGlLUWS32lGiyglMIV6AyvK9DBRpS+QhR2ESKaUe2eWGRsdVmrxy77yaOk2hzDa4Bg==}
+  eslint-config-prettier@10.2.0:
+    resolution: {integrity: sha512-cHIX3FC55lfB6ZTW6Gim/z4/y5kXu+GMGvlU8TJ6QzZFMs3M4SPiUvTx1jp8F7lE/hPv0pXAB3J7AcBo/DINvA==}
     hasBin: true
     peerDependencies:
       eslint: '>=7.0.0'
@@ -9890,8 +9890,8 @@ packages:
     peerDependencies:
       eslint: '>=8'
 
-  eslint-plugin-import-x@4.19.0:
-    resolution: {integrity: sha512-s02TswBLKaJML77vJAUNJuB1BUKbXJUzvdWXN5tiWrSfJ7m43vpPkEh2TsgUP5UR8gTL+Ywuydcw4ndkun5vAQ==}
+  eslint-plugin-import-x@4.20.0:
+    resolution: {integrity: sha512-wTzblHd5CxJMHVeVixJPw6RcKdnadqcr2Wmb8HRCZ+uMsQochCBKSV30FnvfkaXjBipFzTHTB11nUvdvDdAIVA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
       '@typescript-eslint/parser': '*'
@@ -9938,6 +9938,10 @@ packages:
     resolution: {integrity: sha512-xS90H51cKw0jltxmvmHy2Iai1LIqrfbw57b79w/J7MfvDfkIkFZ+kj6zC3BjtUwh150HsSSdxXZcsuv72miDFQ==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
+  eslint-scope@9.1.3:
+    resolution: {integrity: sha512-2xcpwhZm063GTeitwFjQM9AXfCFCNVJVMbvCmNbFs1H+Q8RTx/VkH3HvfvDmDAvg3xiThSTqZ7XcTMsLsHfitQ==}
+    engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+
   eslint-visitor-keys@3.4.3:
     resolution: {integrity: sha512-wpc+LXeiyiisxPlEkUzU6svyS1frIO3Mgxj1fdy7Pm8Ygzguax2N3Fa/D/ag1WqbOprdI+uY6wMUl8/a2G+iag==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
@@ -9946,8 +9950,8 @@ packages:
     resolution: {integrity: sha512-tD40eHxA35h0PEIZNeIjkHoDR4YjjJp34biM0mDvplBe//mB+IHCqHDGV7pxF+7MklTvighcCPPZC7ynWyjdTA==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  eslint@10.16.0:
-    resolution: {integrity: sha512-Xu3PRLG/wCaZWZ20gkExUcNqL2mWWsXTR+Lln3Sof4Y9WuA678fH9hrlQ8B6UNwbTnsKdDdBYOd2jxtycXVTGQ==}
+  eslint@10.17.0:
+    resolution: {integrity: sha512-R1P81bAAOJ6qFbOHejCVcrTNSYJkXGLeCbl5Uv6nCUmJwZ5VhCMp/69aFerVxFLe2hfD14vudMFsI9JeLmoMgQ==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
     hasBin: true
     peerDependencies:
@@ -12592,8 +12596,8 @@ packages:
   typescript-auto-import-cache@0.3.6:
     resolution: {integrity: sha512-RpuHXrknHdVdK7wv/8ug3Fr0WNsNi5l5aB8MYYuXhq2UH5lnEB1htJ1smhtD5VeCsGr2p8mUDtd83LCQDFVgjQ==}
 
-  typescript-eslint@8.74.0:
-    resolution: {integrity: sha512-OsWQlsedt1ZpZXfZZMNK3m4SoQONFFcy4h/uRznsCeRfVuEic3gh4KGUs2pJJ5o0Jj0Jr7keUHQGN1Ns9aDw7Q==}
+  typescript-eslint@8.75.0:
+    resolution: {integrity: sha512-78XFXqlBBqxVTIeaGGx4bRah1MR7c+QOofHwMYbb7stqu81k1ZN05e9/jF6LocJO79iYbh8omJieVyybXbYmzQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
@@ -13414,10 +13418,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/eslint-parser@8.1.5(@babel/core@7.29.19)(eslint@10.16.0)':
+  '@babel/eslint-parser@8.1.7(@babel/core@7.29.19)(eslint@10.17.0)':
     dependencies:
       '@babel/core': 7.29.19
-      eslint: 10.16.0
+      eslint: 10.17.0
       eslint-scope: 9.1.2
       eslint-visitor-keys: 5.0.1
       verkit: 0.5.0
@@ -15259,9 +15263,9 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@eslint-community/eslint-utils@4.10.1(eslint@10.16.0)':
+  '@eslint-community/eslint-utils@4.10.1(eslint@10.17.0)':
     dependencies:
-      eslint: 10.16.0
+      eslint: 10.17.0
       eslint-visitor-keys: 3.4.3
 
   '@eslint-community/regexpp@4.12.2': {}
@@ -15282,9 +15286,9 @@ snapshots:
     dependencies:
       '@types/json-schema': 7.0.15
 
-  '@eslint/js@10.0.1(eslint@10.16.0)':
+  '@eslint/js@10.0.1(eslint@10.17.0)':
     optionalDependencies:
-      eslint: 10.16.0
+      eslint: 10.17.0
 
   '@eslint/object-schema@3.0.5': {}
 
@@ -17488,15 +17492,15 @@ snapshots:
     dependencies:
       '@types/yargs-parser': 21.0.3
 
-  '@typescript-eslint/eslint-plugin@8.74.0(0a94806e6e966b2128bda7549ade5be2)':
+  '@typescript-eslint/eslint-plugin@8.75.0(dd4cdae7ac7a90bd63c833924f63b752)':
     dependencies:
       '@eslint-community/regexpp': 4.12.2
-      '@typescript-eslint/parser': 8.74.0(eslint@10.16.0)(typescript@6.0.3)
-      '@typescript-eslint/scope-manager': 8.74.0
-      '@typescript-eslint/type-utils': 8.74.0(eslint@10.16.0)(typescript@6.0.3)
-      '@typescript-eslint/utils': 8.74.0(eslint@10.16.0)(typescript@6.0.3)
-      '@typescript-eslint/visitor-keys': 8.74.0
-      eslint: 10.16.0
+      '@typescript-eslint/parser': 8.75.0(eslint@10.17.0)(typescript@6.0.3)
+      '@typescript-eslint/scope-manager': 8.75.0
+      '@typescript-eslint/type-utils': 8.75.0(eslint@10.17.0)(typescript@6.0.3)
+      '@typescript-eslint/utils': 8.75.0(eslint@10.17.0)(typescript@6.0.3)
+      '@typescript-eslint/visitor-keys': 8.75.0
+      eslint: 10.17.0
       ignore: 7.0.17
       natural-compare: 1.4.0
       ts-api-utils: 2.5.0(typescript@6.0.3)
@@ -17505,32 +17509,32 @@ snapshots:
       - '@typescript/native'
       - supports-color
 
-  '@typescript-eslint/parser@8.74.0(eslint@10.16.0)(typescript@6.0.3)':
+  '@typescript-eslint/parser@8.75.0(eslint@10.17.0)(typescript@6.0.3)':
     dependencies:
-      '@typescript-eslint/scope-manager': 8.74.0
-      '@typescript-eslint/types': 8.74.0
-      '@typescript-eslint/typescript-estree': 8.74.0(typescript@6.0.3)
-      '@typescript-eslint/visitor-keys': 8.74.0
+      '@typescript-eslint/scope-manager': 8.75.0
+      '@typescript-eslint/types': 8.75.0
+      '@typescript-eslint/typescript-estree': 8.75.0(typescript@6.0.3)
+      '@typescript-eslint/visitor-keys': 8.75.0
       debug: 4.4.3
-      eslint: 10.16.0
+      eslint: 10.17.0
       typescript: 6.0.3
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
 
-  '@typescript-eslint/project-service@8.74.0(typescript@6.0.3)':
+  '@typescript-eslint/project-service@8.75.0(typescript@6.0.3)':
     dependencies:
-      '@typescript-eslint/tsconfig-utils': 8.74.0(typescript@6.0.3)
-      '@typescript-eslint/types': 8.74.0
+      '@typescript-eslint/tsconfig-utils': 8.75.0(typescript@6.0.3)
+      '@typescript-eslint/types': 8.75.0
       debug: 4.4.3
       typescript: 6.0.3
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/scope-manager@8.74.0':
+  '@typescript-eslint/scope-manager@8.75.0':
     dependencies:
-      '@typescript-eslint/types': 8.74.0
-      '@typescript-eslint/visitor-keys': 8.74.0
+      '@typescript-eslint/types': 8.75.0
+      '@typescript-eslint/visitor-keys': 8.75.0
 
   '@typescript-eslint/tsconfig-utils@8.72.1': {}
 
@@ -17538,33 +17542,33 @@ snapshots:
     dependencies:
       typescript: 6.0.3
 
-  '@typescript-eslint/tsconfig-utils@8.74.0(typescript@6.0.3)':
+  '@typescript-eslint/tsconfig-utils@8.75.0(typescript@6.0.3)':
     dependencies:
       typescript: 6.0.3
 
-  '@typescript-eslint/type-utils@8.74.0(eslint@10.16.0)(typescript@6.0.3)':
+  '@typescript-eslint/type-utils@8.75.0(eslint@10.17.0)(typescript@6.0.3)':
     dependencies:
-      '@typescript-eslint/types': 8.74.0
-      '@typescript-eslint/typescript-estree': 8.74.0(typescript@6.0.3)
-      '@typescript-eslint/utils': 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      '@typescript-eslint/types': 8.75.0
+      '@typescript-eslint/typescript-estree': 8.75.0(typescript@6.0.3)
+      '@typescript-eslint/utils': 8.75.0(eslint@10.17.0)(typescript@6.0.3)
       debug: 4.4.3
-      eslint: 10.16.0
+      eslint: 10.17.0
       ts-api-utils: 2.5.0(typescript@6.0.3)
       typescript: 6.0.3
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
 
-  '@typescript-eslint/types@8.72.1': {}
-
   '@typescript-eslint/types@8.74.0': {}
 
-  '@typescript-eslint/typescript-estree@8.74.0(typescript@6.0.3)':
+  '@typescript-eslint/types@8.75.0': {}
+
+  '@typescript-eslint/typescript-estree@8.75.0(typescript@6.0.3)':
     dependencies:
-      '@typescript-eslint/project-service': 8.74.0(typescript@6.0.3)
-      '@typescript-eslint/tsconfig-utils': 8.74.0(typescript@6.0.3)
-      '@typescript-eslint/types': 8.74.0
-      '@typescript-eslint/visitor-keys': 8.74.0
+      '@typescript-eslint/project-service': 8.75.0(typescript@6.0.3)
+      '@typescript-eslint/tsconfig-utils': 8.75.0(typescript@6.0.3)
+      '@typescript-eslint/types': 8.75.0
+      '@typescript-eslint/visitor-keys': 8.75.0
       debug: 4.4.3
       minimatch: 11.0.5
       semver: 7.8.6
@@ -17574,21 +17578,21 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/utils@8.74.0(eslint@10.16.0)(typescript@6.0.3)':
+  '@typescript-eslint/utils@8.75.0(eslint@10.17.0)(typescript@6.0.3)':
     dependencies:
-      '@eslint-community/eslint-utils': 4.10.1(eslint@10.16.0)
-      '@typescript-eslint/scope-manager': 8.74.0
-      '@typescript-eslint/types': 8.74.0
-      '@typescript-eslint/typescript-estree': 8.74.0(typescript@6.0.3)
-      eslint: 10.16.0
+      '@eslint-community/eslint-utils': 4.10.1(eslint@10.17.0)
+      '@typescript-eslint/scope-manager': 8.75.0
+      '@typescript-eslint/types': 8.75.0
+      '@typescript-eslint/typescript-estree': 8.75.0(typescript@6.0.3)
+      eslint: 10.17.0
       typescript: 6.0.3
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
 
-  '@typescript-eslint/visitor-keys@8.74.0':
+  '@typescript-eslint/visitor-keys@8.75.0':
     dependencies:
-      '@typescript-eslint/types': 8.74.0
+      '@typescript-eslint/types': 8.75.0
       eslint-visitor-keys: 5.0.1
 
   '@typescript/typescript-aix-ppc64@7.1.0-beta':
@@ -18468,27 +18472,27 @@ snapshots:
   '@warp-drive/internal-config@file:tools/internal-config':
     dependencies:
       '@babel/core': 7.29.19
-      '@babel/eslint-parser': 8.1.5(@babel/core@7.29.19)(eslint@10.16.0)
-      '@eslint/js': 10.0.1(eslint@10.16.0)
+      '@babel/eslint-parser': 8.1.7(@babel/core@7.29.19)(eslint@10.17.0)
+      '@eslint/js': 10.0.1(eslint@10.17.0)
       '@nullvoxpopuli/ember-rolldown': 3.0.3(eafc8d9ae7f609b53e86493d86d1dcc9)
       '@rolldown/plugin-babel': 0.3.2(@babel/core@7.29.19)
       '@rollup/plugin-babel': 7.2.1(@babel/core@7.29.19)
       '@types/debug': 4.1.13
-      '@typescript-eslint/eslint-plugin': 8.74.0(0a94806e6e966b2128bda7549ade5be2)
-      '@typescript-eslint/parser': 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      '@typescript-eslint/eslint-plugin': 8.75.0(dd4cdae7ac7a90bd63c833924f63b752)
+      '@typescript-eslint/parser': 8.75.0(eslint@10.17.0)(typescript@6.0.3)
       comment-json: 5.0.0
       debug: 4.4.3
-      ember-eslint-parser: 0.16.1(7432f2dc9d3033fabdc369a1a6ae53d1)
-      eslint: 10.16.0
-      eslint-config-prettier: 10.1.9(eslint@10.16.0)
-      eslint-plugin-import-x: 4.19.0(e5a10a80129f2eef1eed12abae0a7ec3)
-      eslint-plugin-mocha: 12.0.2(eslint@10.16.0)
-      eslint-plugin-n: 18.6.0(eslint@10.16.0)(typescript@6.0.3)
-      eslint-plugin-qunit: 8.2.6(eslint@10.16.0)
+      ember-eslint-parser: 0.16.1(61fabf1c491654b8051323fc62e1f7c8)
+      eslint: 10.17.0
+      eslint-config-prettier: 10.2.0(eslint@10.17.0)
+      eslint-plugin-import-x: 4.20.0(d6834df06bc52caf3afb3b0db0dca13d)
+      eslint-plugin-mocha: 12.0.2(eslint@10.17.0)
+      eslint-plugin-n: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
+      eslint-plugin-qunit: 8.2.6(eslint@10.17.0)
       globals: 17.15.0
       tsdown: 0.23.10(typescript@6.0.3)
       typescript: 6.0.3
-      typescript-eslint: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      typescript-eslint: 8.75.0(eslint@10.17.0)(typescript@6.0.3)
     transitivePeerDependencies:
       - '@arethetypeswrong/core'
       - '@babel/plugin-transform-runtime'
@@ -18523,27 +18527,27 @@ snapshots:
   '@warp-drive/internal-config@file:tools/internal-config(0fbfb9952a459a51d73e3f3a0c80f522)':
     dependencies:
       '@babel/core': 7.29.19
-      '@babel/eslint-parser': 8.1.5(@babel/core@7.29.19)(eslint@10.16.0)
-      '@eslint/js': 10.0.1(eslint@10.16.0)
+      '@babel/eslint-parser': 8.1.7(@babel/core@7.29.19)(eslint@10.17.0)
+      '@eslint/js': 10.0.1(eslint@10.17.0)
       '@nullvoxpopuli/ember-rolldown': 3.0.3(594d43c9b0397e3193bdb250df7a7adf)
       '@rolldown/plugin-babel': 0.3.2(224b582da7990f724f3f90ba745e93b3)
       '@rollup/plugin-babel': 7.2.1(@babel/core@7.29.19)
       '@types/debug': 4.1.13
-      '@typescript-eslint/eslint-plugin': 8.74.0(0a94806e6e966b2128bda7549ade5be2)
-      '@typescript-eslint/parser': 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      '@typescript-eslint/eslint-plugin': 8.75.0(dd4cdae7ac7a90bd63c833924f63b752)
+      '@typescript-eslint/parser': 8.75.0(eslint@10.17.0)(typescript@6.0.3)
       comment-json: 5.0.0
       debug: 4.4.3
-      ember-eslint-parser: 0.16.1(7432f2dc9d3033fabdc369a1a6ae53d1)
-      eslint: 10.16.0
-      eslint-config-prettier: 10.1.9(eslint@10.16.0)
-      eslint-plugin-import-x: 4.19.0(e5a10a80129f2eef1eed12abae0a7ec3)
-      eslint-plugin-mocha: 12.0.2(eslint@10.16.0)
-      eslint-plugin-n: 18.6.0(eslint@10.16.0)(typescript@6.0.3)
-      eslint-plugin-qunit: 8.2.6(eslint@10.16.0)
+      ember-eslint-parser: 0.16.1(61fabf1c491654b8051323fc62e1f7c8)
+      eslint: 10.17.0
+      eslint-config-prettier: 10.2.0(eslint@10.17.0)
+      eslint-plugin-import-x: 4.20.0(d6834df06bc52caf3afb3b0db0dca13d)
+      eslint-plugin-mocha: 12.0.2(eslint@10.17.0)
+      eslint-plugin-n: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
+      eslint-plugin-qunit: 8.2.6(eslint@10.17.0)
       globals: 17.15.0
       tsdown: 0.23.10(typescript@6.0.3)
       typescript: 6.0.3
-      typescript-eslint: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      typescript-eslint: 8.75.0(eslint@10.17.0)(typescript@6.0.3)
     transitivePeerDependencies:
       - '@arethetypeswrong/core'
       - '@babel/plugin-transform-runtime'
@@ -18578,27 +18582,27 @@ snapshots:
   '@warp-drive/internal-config@file:tools/internal-config(22c35115475023d6f986e3da42a55386)':
     dependencies:
       '@babel/core': 7.29.19
-      '@babel/eslint-parser': 8.1.5(@babel/core@7.29.19)(eslint@10.16.0)
-      '@eslint/js': 10.0.1(eslint@10.16.0)
+      '@babel/eslint-parser': 8.1.7(@babel/core@7.29.19)(eslint@10.17.0)
+      '@eslint/js': 10.0.1(eslint@10.17.0)
       '@nullvoxpopuli/ember-rolldown': 3.0.3(6d5cdbaa0e108502b3889d04727db881)
       '@rolldown/plugin-babel': 0.3.2(f6122af182569da39a33fbcd8711d4f4)
       '@rollup/plugin-babel': 7.2.1(@babel/core@7.29.19)
       '@types/debug': 4.1.13
-      '@typescript-eslint/eslint-plugin': 8.74.0(0a94806e6e966b2128bda7549ade5be2)
-      '@typescript-eslint/parser': 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      '@typescript-eslint/eslint-plugin': 8.75.0(dd4cdae7ac7a90bd63c833924f63b752)
+      '@typescript-eslint/parser': 8.75.0(eslint@10.17.0)(typescript@6.0.3)
       comment-json: 5.0.0
       debug: 4.4.3
-      ember-eslint-parser: 0.16.1(7432f2dc9d3033fabdc369a1a6ae53d1)
-      eslint: 10.16.0
-      eslint-config-prettier: 10.1.9(eslint@10.16.0)
-      eslint-plugin-import-x: 4.19.0(e5a10a80129f2eef1eed12abae0a7ec3)
-      eslint-plugin-mocha: 12.0.2(eslint@10.16.0)
-      eslint-plugin-n: 18.6.0(eslint@10.16.0)(typescript@6.0.3)
-      eslint-plugin-qunit: 8.2.6(eslint@10.16.0)
+      ember-eslint-parser: 0.16.1(61fabf1c491654b8051323fc62e1f7c8)
+      eslint: 10.17.0
+      eslint-config-prettier: 10.2.0(eslint@10.17.0)
+      eslint-plugin-import-x: 4.20.0(d6834df06bc52caf3afb3b0db0dca13d)
+      eslint-plugin-mocha: 12.0.2(eslint@10.17.0)
+      eslint-plugin-n: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
+      eslint-plugin-qunit: 8.2.6(eslint@10.17.0)
       globals: 17.15.0
       tsdown: 0.23.10(typescript@6.0.3)
       typescript: 6.0.3
-      typescript-eslint: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      typescript-eslint: 8.75.0(eslint@10.17.0)(typescript@6.0.3)
     transitivePeerDependencies:
       - '@arethetypeswrong/core'
       - '@babel/plugin-transform-runtime'
@@ -18633,27 +18637,27 @@ snapshots:
   '@warp-drive/internal-config@file:tools/internal-config(4bf010564766798d4e89f8f3b72b1d97)':
     dependencies:
       '@babel/core': 7.29.19
-      '@babel/eslint-parser': 8.1.5(@babel/core@7.29.19)(eslint@10.16.0)
-      '@eslint/js': 10.0.1(eslint@10.16.0)
+      '@babel/eslint-parser': 8.1.7(@babel/core@7.29.19)(eslint@10.17.0)
+      '@eslint/js': 10.0.1(eslint@10.17.0)
       '@nullvoxpopuli/ember-rolldown': 3.0.3(7822ae7218428a4ea007adc39ecbe24a)
       '@rolldown/plugin-babel': 0.3.2(21b856de2c8034666a67da6395711c9c)
       '@rollup/plugin-babel': 7.2.1(@babel/core@7.29.19)
       '@types/debug': 4.1.13
-      '@typescript-eslint/eslint-plugin': 8.74.0(0a94806e6e966b2128bda7549ade5be2)
-      '@typescript-eslint/parser': 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      '@typescript-eslint/eslint-plugin': 8.75.0(dd4cdae7ac7a90bd63c833924f63b752)
+      '@typescript-eslint/parser': 8.75.0(eslint@10.17.0)(typescript@6.0.3)
       comment-json: 5.0.0
       debug: 4.4.3
-      ember-eslint-parser: 0.16.1(7432f2dc9d3033fabdc369a1a6ae53d1)
-      eslint: 10.16.0
-      eslint-config-prettier: 10.1.9(eslint@10.16.0)
-      eslint-plugin-import-x: 4.19.0(e5a10a80129f2eef1eed12abae0a7ec3)
-      eslint-plugin-mocha: 12.0.2(eslint@10.16.0)
-      eslint-plugin-n: 18.6.0(eslint@10.16.0)(typescript@6.0.3)
-      eslint-plugin-qunit: 8.2.6(eslint@10.16.0)
+      ember-eslint-parser: 0.16.1(61fabf1c491654b8051323fc62e1f7c8)
+      eslint: 10.17.0
+      eslint-config-prettier: 10.2.0(eslint@10.17.0)
+      eslint-plugin-import-x: 4.20.0(d6834df06bc52caf3afb3b0db0dca13d)
+      eslint-plugin-mocha: 12.0.2(eslint@10.17.0)
+      eslint-plugin-n: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
+      eslint-plugin-qunit: 8.2.6(eslint@10.17.0)
       globals: 17.15.0
       tsdown: 0.23.10(ce8e3bdfd25691c27c04fe06da4742b4)
       typescript: 6.0.3
-      typescript-eslint: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      typescript-eslint: 8.75.0(eslint@10.17.0)(typescript@6.0.3)
     transitivePeerDependencies:
       - '@arethetypeswrong/core'
       - '@babel/plugin-transform-runtime'
@@ -18688,27 +18692,27 @@ snapshots:
   '@warp-drive/internal-config@file:tools/internal-config(58d4c6a74f07e137df3d6b82e098aee6)':
     dependencies:
       '@babel/core': 7.29.19
-      '@babel/eslint-parser': 8.1.5(@babel/core@7.29.19)(eslint@10.16.0)
-      '@eslint/js': 10.0.1(eslint@10.16.0)
+      '@babel/eslint-parser': 8.1.7(@babel/core@7.29.19)(eslint@10.17.0)
+      '@eslint/js': 10.0.1(eslint@10.17.0)
       '@nullvoxpopuli/ember-rolldown': 3.0.3(cd7c8c96d0ca661805a39f50374824a9)
       '@rolldown/plugin-babel': 0.3.2(ccc7d2217be7b06e24698780668e444e)
       '@rollup/plugin-babel': 7.2.1(@babel/core@7.29.19)
       '@types/debug': 4.1.13
-      '@typescript-eslint/eslint-plugin': 8.74.0(0a94806e6e966b2128bda7549ade5be2)
-      '@typescript-eslint/parser': 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      '@typescript-eslint/eslint-plugin': 8.75.0(dd4cdae7ac7a90bd63c833924f63b752)
+      '@typescript-eslint/parser': 8.75.0(eslint@10.17.0)(typescript@6.0.3)
       comment-json: 5.0.0
       debug: 4.4.3
-      ember-eslint-parser: 0.16.1(7432f2dc9d3033fabdc369a1a6ae53d1)
-      eslint: 10.16.0
-      eslint-config-prettier: 10.1.9(eslint@10.16.0)
-      eslint-plugin-import-x: 4.19.0(e5a10a80129f2eef1eed12abae0a7ec3)
-      eslint-plugin-mocha: 12.0.2(eslint@10.16.0)
-      eslint-plugin-n: 18.6.0(eslint@10.16.0)(typescript@6.0.3)
-      eslint-plugin-qunit: 8.2.6(eslint@10.16.0)
+      ember-eslint-parser: 0.16.1(61fabf1c491654b8051323fc62e1f7c8)
+      eslint: 10.17.0
+      eslint-config-prettier: 10.2.0(eslint@10.17.0)
+      eslint-plugin-import-x: 4.20.0(d6834df06bc52caf3afb3b0db0dca13d)
+      eslint-plugin-mocha: 12.0.2(eslint@10.17.0)
+      eslint-plugin-n: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
+      eslint-plugin-qunit: 8.2.6(eslint@10.17.0)
       globals: 17.15.0
       tsdown: 0.23.10(typescript@6.0.3)
       typescript: 6.0.3
-      typescript-eslint: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      typescript-eslint: 8.75.0(eslint@10.17.0)(typescript@6.0.3)
     transitivePeerDependencies:
       - '@arethetypeswrong/core'
       - '@babel/plugin-transform-runtime'
@@ -18743,27 +18747,27 @@ snapshots:
   '@warp-drive/internal-config@file:tools/internal-config(@babel/runtime@7.29.19)':
     dependencies:
       '@babel/core': 7.29.19
-      '@babel/eslint-parser': 8.1.5(@babel/core@7.29.19)(eslint@10.16.0)
-      '@eslint/js': 10.0.1(eslint@10.16.0)
+      '@babel/eslint-parser': 8.1.7(@babel/core@7.29.19)(eslint@10.17.0)
+      '@eslint/js': 10.0.1(eslint@10.17.0)
       '@nullvoxpopuli/ember-rolldown': 3.0.3(daa63d9938c5f4230f51251934a0cc6f)
       '@rolldown/plugin-babel': 0.3.2(f6122af182569da39a33fbcd8711d4f4)
       '@rollup/plugin-babel': 7.2.1(@babel/core@7.29.19)
       '@types/debug': 4.1.13
-      '@typescript-eslint/eslint-plugin': 8.74.0(0a94806e6e966b2128bda7549ade5be2)
-      '@typescript-eslint/parser': 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      '@typescript-eslint/eslint-plugin': 8.75.0(dd4cdae7ac7a90bd63c833924f63b752)
+      '@typescript-eslint/parser': 8.75.0(eslint@10.17.0)(typescript@6.0.3)
       comment-json: 5.0.0
       debug: 4.4.3
-      ember-eslint-parser: 0.16.1(7432f2dc9d3033fabdc369a1a6ae53d1)
-      eslint: 10.16.0
-      eslint-config-prettier: 10.1.9(eslint@10.16.0)
-      eslint-plugin-import-x: 4.19.0(e5a10a80129f2eef1eed12abae0a7ec3)
-      eslint-plugin-mocha: 12.0.2(eslint@10.16.0)
-      eslint-plugin-n: 18.6.0(eslint@10.16.0)(typescript@6.0.3)
-      eslint-plugin-qunit: 8.2.6(eslint@10.16.0)
+      ember-eslint-parser: 0.16.1(61fabf1c491654b8051323fc62e1f7c8)
+      eslint: 10.17.0
+      eslint-config-prettier: 10.2.0(eslint@10.17.0)
+      eslint-plugin-import-x: 4.20.0(d6834df06bc52caf3afb3b0db0dca13d)
+      eslint-plugin-mocha: 12.0.2(eslint@10.17.0)
+      eslint-plugin-n: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
+      eslint-plugin-qunit: 8.2.6(eslint@10.17.0)
       globals: 17.15.0
       tsdown: 0.23.10(typescript@6.0.3)
       typescript: 6.0.3
-      typescript-eslint: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      typescript-eslint: 8.75.0(eslint@10.17.0)(typescript@6.0.3)
     transitivePeerDependencies:
       - '@arethetypeswrong/core'
       - '@babel/plugin-transform-runtime'
@@ -18798,27 +18802,27 @@ snapshots:
   '@warp-drive/internal-config@file:tools/internal-config(@babel/runtime@7.29.19)(vite@8.4.2)':
     dependencies:
       '@babel/core': 7.29.19
-      '@babel/eslint-parser': 8.1.5(@babel/core@7.29.19)(eslint@10.16.0)
-      '@eslint/js': 10.0.1(eslint@10.16.0)
+      '@babel/eslint-parser': 8.1.7(@babel/core@7.29.19)(eslint@10.17.0)
+      '@eslint/js': 10.0.1(eslint@10.17.0)
       '@nullvoxpopuli/ember-rolldown': 3.0.3(c5a6b83047f6cd58e8a306e9b0d4a3f5)
       '@rolldown/plugin-babel': 0.3.2(21b856de2c8034666a67da6395711c9c)
       '@rollup/plugin-babel': 7.2.1(@babel/core@7.29.19)
       '@types/debug': 4.1.13
-      '@typescript-eslint/eslint-plugin': 8.74.0(0a94806e6e966b2128bda7549ade5be2)
-      '@typescript-eslint/parser': 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      '@typescript-eslint/eslint-plugin': 8.75.0(dd4cdae7ac7a90bd63c833924f63b752)
+      '@typescript-eslint/parser': 8.75.0(eslint@10.17.0)(typescript@6.0.3)
       comment-json: 5.0.0
       debug: 4.4.3
-      ember-eslint-parser: 0.16.1(7432f2dc9d3033fabdc369a1a6ae53d1)
-      eslint: 10.16.0
-      eslint-config-prettier: 10.1.9(eslint@10.16.0)
-      eslint-plugin-import-x: 4.19.0(e5a10a80129f2eef1eed12abae0a7ec3)
-      eslint-plugin-mocha: 12.0.2(eslint@10.16.0)
-      eslint-plugin-n: 18.6.0(eslint@10.16.0)(typescript@6.0.3)
-      eslint-plugin-qunit: 8.2.6(eslint@10.16.0)
+      ember-eslint-parser: 0.16.1(61fabf1c491654b8051323fc62e1f7c8)
+      eslint: 10.17.0
+      eslint-config-prettier: 10.2.0(eslint@10.17.0)
+      eslint-plugin-import-x: 4.20.0(d6834df06bc52caf3afb3b0db0dca13d)
+      eslint-plugin-mocha: 12.0.2(eslint@10.17.0)
+      eslint-plugin-n: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
+      eslint-plugin-qunit: 8.2.6(eslint@10.17.0)
       globals: 17.15.0
       tsdown: 0.23.10(typescript@6.0.3)
       typescript: 6.0.3
-      typescript-eslint: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      typescript-eslint: 8.75.0(eslint@10.17.0)(typescript@6.0.3)
     transitivePeerDependencies:
       - '@arethetypeswrong/core'
       - '@babel/plugin-transform-runtime'
@@ -18853,27 +18857,27 @@ snapshots:
   '@warp-drive/internal-config@file:tools/internal-config(@types/babel__core@7.20.5)':
     dependencies:
       '@babel/core': 7.29.19
-      '@babel/eslint-parser': 8.1.5(@babel/core@7.29.19)(eslint@10.16.0)
-      '@eslint/js': 10.0.1(eslint@10.16.0)
+      '@babel/eslint-parser': 8.1.7(@babel/core@7.29.19)(eslint@10.17.0)
+      '@eslint/js': 10.0.1(eslint@10.17.0)
       '@nullvoxpopuli/ember-rolldown': 3.0.3(eafc8d9ae7f609b53e86493d86d1dcc9)
       '@rolldown/plugin-babel': 0.3.2(@babel/core@7.29.19)
       '@rollup/plugin-babel': 7.2.1(b78b127febe01c50bbcc52409e01bdf8)
       '@types/debug': 4.1.13
-      '@typescript-eslint/eslint-plugin': 8.74.0(0a94806e6e966b2128bda7549ade5be2)
-      '@typescript-eslint/parser': 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      '@typescript-eslint/eslint-plugin': 8.75.0(dd4cdae7ac7a90bd63c833924f63b752)
+      '@typescript-eslint/parser': 8.75.0(eslint@10.17.0)(typescript@6.0.3)
       comment-json: 5.0.0
       debug: 4.4.3
-      ember-eslint-parser: 0.16.1(7432f2dc9d3033fabdc369a1a6ae53d1)
-      eslint: 10.16.0
-      eslint-config-prettier: 10.1.9(eslint@10.16.0)
-      eslint-plugin-import-x: 4.19.0(e5a10a80129f2eef1eed12abae0a7ec3)
-      eslint-plugin-mocha: 12.0.2(eslint@10.16.0)
-      eslint-plugin-n: 18.6.0(eslint@10.16.0)(typescript@6.0.3)
-      eslint-plugin-qunit: 8.2.6(eslint@10.16.0)
+      ember-eslint-parser: 0.16.1(61fabf1c491654b8051323fc62e1f7c8)
+      eslint: 10.17.0
+      eslint-config-prettier: 10.2.0(eslint@10.17.0)
+      eslint-plugin-import-x: 4.20.0(d6834df06bc52caf3afb3b0db0dca13d)
+      eslint-plugin-mocha: 12.0.2(eslint@10.17.0)
+      eslint-plugin-n: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
+      eslint-plugin-qunit: 8.2.6(eslint@10.17.0)
       globals: 17.15.0
       tsdown: 0.23.10(typescript@6.0.3)
       typescript: 6.0.3
-      typescript-eslint: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      typescript-eslint: 8.75.0(eslint@10.17.0)(typescript@6.0.3)
     transitivePeerDependencies:
       - '@arethetypeswrong/core'
       - '@babel/plugin-transform-runtime'
@@ -18908,27 +18912,27 @@ snapshots:
   '@warp-drive/internal-config@file:tools/internal-config(e41875aae20bb5d708e49272b4c280d8)':
     dependencies:
       '@babel/core': 7.29.19
-      '@babel/eslint-parser': 8.1.5(@babel/core@7.29.19)(eslint@10.16.0)
-      '@eslint/js': 10.0.1(eslint@10.16.0)
+      '@babel/eslint-parser': 8.1.7(@babel/core@7.29.19)(eslint@10.17.0)
+      '@eslint/js': 10.0.1(eslint@10.17.0)
       '@nullvoxpopuli/ember-rolldown': 3.0.3(aa1a1ab54d864164523cc0f72e9ab057)
       '@rolldown/plugin-babel': 0.3.2(ccc7d2217be7b06e24698780668e444e)
       '@rollup/plugin-babel': 7.2.1(@babel/core@7.29.19)
       '@types/debug': 4.1.13
-      '@typescript-eslint/eslint-plugin': 8.74.0(0a94806e6e966b2128bda7549ade5be2)
-      '@typescript-eslint/parser': 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      '@typescript-eslint/eslint-plugin': 8.75.0(dd4cdae7ac7a90bd63c833924f63b752)
+      '@typescript-eslint/parser': 8.75.0(eslint@10.17.0)(typescript@6.0.3)
       comment-json: 5.0.0
       debug: 4.4.3
-      ember-eslint-parser: 0.16.1(7432f2dc9d3033fabdc369a1a6ae53d1)
-      eslint: 10.16.0
-      eslint-config-prettier: 10.1.9(eslint@10.16.0)
-      eslint-plugin-import-x: 4.19.0(e5a10a80129f2eef1eed12abae0a7ec3)
-      eslint-plugin-mocha: 12.0.2(eslint@10.16.0)
-      eslint-plugin-n: 18.6.0(eslint@10.16.0)(typescript@6.0.3)
-      eslint-plugin-qunit: 8.2.6(eslint@10.16.0)
+      ember-eslint-parser: 0.16.1(61fabf1c491654b8051323fc62e1f7c8)
+      eslint: 10.17.0
+      eslint-config-prettier: 10.2.0(eslint@10.17.0)
+      eslint-plugin-import-x: 4.20.0(d6834df06bc52caf3afb3b0db0dca13d)
+      eslint-plugin-mocha: 12.0.2(eslint@10.17.0)
+      eslint-plugin-n: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
+      eslint-plugin-qunit: 8.2.6(eslint@10.17.0)
       globals: 17.15.0
       tsdown: 0.23.10(typescript@6.0.3)
       typescript: 6.0.3
-      typescript-eslint: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      typescript-eslint: 8.75.0(eslint@10.17.0)(typescript@6.0.3)
     transitivePeerDependencies:
       - '@arethetypeswrong/core'
       - '@babel/plugin-transform-runtime'
@@ -18963,27 +18967,27 @@ snapshots:
   '@warp-drive/internal-config@file:tools/internal-config(ed40188c7e432b7a68b4f8dac5950e98)':
     dependencies:
       '@babel/core': 7.29.19
-      '@babel/eslint-parser': 8.1.5(@babel/core@7.29.19)(eslint@10.16.0)
-      '@eslint/js': 10.0.1(eslint@10.16.0)
+      '@babel/eslint-parser': 8.1.7(@babel/core@7.29.19)(eslint@10.17.0)
+      '@eslint/js': 10.0.1(eslint@10.17.0)
       '@nullvoxpopuli/ember-rolldown': 3.0.3(714450bd38055bde098ac0a206ba75bb)
       '@rolldown/plugin-babel': 0.3.2(f6122af182569da39a33fbcd8711d4f4)
       '@rollup/plugin-babel': 7.2.1(@babel/core@7.29.19)
       '@types/debug': 4.1.13
-      '@typescript-eslint/eslint-plugin': 8.74.0(0a94806e6e966b2128bda7549ade5be2)
-      '@typescript-eslint/parser': 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      '@typescript-eslint/eslint-plugin': 8.75.0(dd4cdae7ac7a90bd63c833924f63b752)
+      '@typescript-eslint/parser': 8.75.0(eslint@10.17.0)(typescript@6.0.3)
       comment-json: 5.0.0
       debug: 4.4.3
-      ember-eslint-parser: 0.16.1(7432f2dc9d3033fabdc369a1a6ae53d1)
-      eslint: 10.16.0
-      eslint-config-prettier: 10.1.9(eslint@10.16.0)
-      eslint-plugin-import-x: 4.19.0(e5a10a80129f2eef1eed12abae0a7ec3)
-      eslint-plugin-mocha: 12.0.2(eslint@10.16.0)
-      eslint-plugin-n: 18.6.0(eslint@10.16.0)(typescript@6.0.3)
-      eslint-plugin-qunit: 8.2.6(eslint@10.16.0)
+      ember-eslint-parser: 0.16.1(61fabf1c491654b8051323fc62e1f7c8)
+      eslint: 10.17.0
+      eslint-config-prettier: 10.2.0(eslint@10.17.0)
+      eslint-plugin-import-x: 4.20.0(d6834df06bc52caf3afb3b0db0dca13d)
+      eslint-plugin-mocha: 12.0.2(eslint@10.17.0)
+      eslint-plugin-n: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
+      eslint-plugin-qunit: 8.2.6(eslint@10.17.0)
       globals: 17.15.0
       tsdown: 0.23.10(ce8e3bdfd25691c27c04fe06da4742b4)
       typescript: 6.0.3
-      typescript-eslint: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      typescript-eslint: 8.75.0(eslint@10.17.0)(typescript@6.0.3)
     transitivePeerDependencies:
       - '@arethetypeswrong/core'
       - '@babel/plugin-transform-runtime'
@@ -19018,27 +19022,27 @@ snapshots:
   '@warp-drive/internal-config@file:tools/internal-config(f79451580e3c2369d94e78b7c59f5f47)':
     dependencies:
       '@babel/core': 7.29.19
-      '@babel/eslint-parser': 8.1.5(@babel/core@7.29.19)(eslint@10.16.0)
-      '@eslint/js': 10.0.1(eslint@10.16.0)
+      '@babel/eslint-parser': 8.1.7(@babel/core@7.29.19)(eslint@10.17.0)
+      '@eslint/js': 10.0.1(eslint@10.17.0)
       '@nullvoxpopuli/ember-rolldown': 3.0.3(271985e1d41cc7e9065758036670bccb)
       '@rolldown/plugin-babel': 0.3.2(d05c103c1e38adde3ea90fb21f953a19)
       '@rollup/plugin-babel': 7.2.1(@babel/core@7.29.19)
       '@types/debug': 4.1.13
-      '@typescript-eslint/eslint-plugin': 8.74.0(0a94806e6e966b2128bda7549ade5be2)
-      '@typescript-eslint/parser': 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      '@typescript-eslint/eslint-plugin': 8.75.0(dd4cdae7ac7a90bd63c833924f63b752)
+      '@typescript-eslint/parser': 8.75.0(eslint@10.17.0)(typescript@6.0.3)
       comment-json: 5.0.0
       debug: 4.4.3
-      ember-eslint-parser: 0.16.1(7432f2dc9d3033fabdc369a1a6ae53d1)
-      eslint: 10.16.0
-      eslint-config-prettier: 10.1.9(eslint@10.16.0)
-      eslint-plugin-import-x: 4.19.0(e5a10a80129f2eef1eed12abae0a7ec3)
-      eslint-plugin-mocha: 12.0.2(eslint@10.16.0)
-      eslint-plugin-n: 18.6.0(eslint@10.16.0)(typescript@6.0.3)
-      eslint-plugin-qunit: 8.2.6(eslint@10.16.0)
+      ember-eslint-parser: 0.16.1(61fabf1c491654b8051323fc62e1f7c8)
+      eslint: 10.17.0
+      eslint-config-prettier: 10.2.0(eslint@10.17.0)
+      eslint-plugin-import-x: 4.20.0(d6834df06bc52caf3afb3b0db0dca13d)
+      eslint-plugin-mocha: 12.0.2(eslint@10.17.0)
+      eslint-plugin-n: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
+      eslint-plugin-qunit: 8.2.6(eslint@10.17.0)
       globals: 17.15.0
       tsdown: 0.23.10(typescript@6.0.3)
       typescript: 6.0.3
-      typescript-eslint: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      typescript-eslint: 8.75.0(eslint@10.17.0)(typescript@6.0.3)
     transitivePeerDependencies:
       - '@arethetypeswrong/core'
       - '@babel/plugin-transform-runtime'
@@ -19073,27 +19077,27 @@ snapshots:
   '@warp-drive/internal-config@file:tools/internal-config(vite@8.4.2(@types/node@26.6.12))':
     dependencies:
       '@babel/core': 7.29.19
-      '@babel/eslint-parser': 8.1.5(@babel/core@7.29.19)(eslint@10.16.0)
-      '@eslint/js': 10.0.1(eslint@10.16.0)
+      '@babel/eslint-parser': 8.1.7(@babel/core@7.29.19)(eslint@10.17.0)
+      '@eslint/js': 10.0.1(eslint@10.17.0)
       '@nullvoxpopuli/ember-rolldown': 3.0.3(3501f60c2ed2ee99c2805a8d79555449)
       '@rolldown/plugin-babel': 0.3.2(1680f6d3aa3a5753821e89301eba26b9)
       '@rollup/plugin-babel': 7.2.1(@babel/core@7.29.19)
       '@types/debug': 4.1.13
-      '@typescript-eslint/eslint-plugin': 8.74.0(0a94806e6e966b2128bda7549ade5be2)
-      '@typescript-eslint/parser': 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      '@typescript-eslint/eslint-plugin': 8.75.0(dd4cdae7ac7a90bd63c833924f63b752)
+      '@typescript-eslint/parser': 8.75.0(eslint@10.17.0)(typescript@6.0.3)
       comment-json: 5.0.0
       debug: 4.4.3
-      ember-eslint-parser: 0.16.1(7432f2dc9d3033fabdc369a1a6ae53d1)
-      eslint: 10.16.0
-      eslint-config-prettier: 10.1.9(eslint@10.16.0)
-      eslint-plugin-import-x: 4.19.0(e5a10a80129f2eef1eed12abae0a7ec3)
-      eslint-plugin-mocha: 12.0.2(eslint@10.16.0)
-      eslint-plugin-n: 18.6.0(eslint@10.16.0)(typescript@6.0.3)
-      eslint-plugin-qunit: 8.2.6(eslint@10.16.0)
+      ember-eslint-parser: 0.16.1(61fabf1c491654b8051323fc62e1f7c8)
+      eslint: 10.17.0
+      eslint-config-prettier: 10.2.0(eslint@10.17.0)
+      eslint-plugin-import-x: 4.20.0(d6834df06bc52caf3afb3b0db0dca13d)
+      eslint-plugin-mocha: 12.0.2(eslint@10.17.0)
+      eslint-plugin-n: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
+      eslint-plugin-qunit: 8.2.6(eslint@10.17.0)
       globals: 17.15.0
       tsdown: 0.23.10(typescript@6.0.3)
       typescript: 6.0.3
-      typescript-eslint: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      typescript-eslint: 8.75.0(eslint@10.17.0)(typescript@6.0.3)
     transitivePeerDependencies:
       - '@arethetypeswrong/core'
       - '@babel/plugin-transform-runtime'
@@ -19128,27 +19132,27 @@ snapshots:
   '@warp-drive/internal-config@file:tools/internal-config(vite@8.4.2)':
     dependencies:
       '@babel/core': 7.29.19
-      '@babel/eslint-parser': 8.1.5(@babel/core@7.29.19)(eslint@10.16.0)
-      '@eslint/js': 10.0.1(eslint@10.16.0)
+      '@babel/eslint-parser': 8.1.7(@babel/core@7.29.19)(eslint@10.17.0)
+      '@eslint/js': 10.0.1(eslint@10.17.0)
       '@nullvoxpopuli/ember-rolldown': 3.0.3(0a9a4a7ef3600f6b6bf766f3341d9482)
       '@rolldown/plugin-babel': 0.3.2(@babel/core@7.29.19)(vite@8.4.2)
       '@rollup/plugin-babel': 7.2.1(@babel/core@7.29.19)
       '@types/debug': 4.1.13
-      '@typescript-eslint/eslint-plugin': 8.74.0(0a94806e6e966b2128bda7549ade5be2)
-      '@typescript-eslint/parser': 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      '@typescript-eslint/eslint-plugin': 8.75.0(dd4cdae7ac7a90bd63c833924f63b752)
+      '@typescript-eslint/parser': 8.75.0(eslint@10.17.0)(typescript@6.0.3)
       comment-json: 5.0.0
       debug: 4.4.3
-      ember-eslint-parser: 0.16.1(7432f2dc9d3033fabdc369a1a6ae53d1)
-      eslint: 10.16.0
-      eslint-config-prettier: 10.1.9(eslint@10.16.0)
-      eslint-plugin-import-x: 4.19.0(e5a10a80129f2eef1eed12abae0a7ec3)
-      eslint-plugin-mocha: 12.0.2(eslint@10.16.0)
-      eslint-plugin-n: 18.6.0(eslint@10.16.0)(typescript@6.0.3)
-      eslint-plugin-qunit: 8.2.6(eslint@10.16.0)
+      ember-eslint-parser: 0.16.1(61fabf1c491654b8051323fc62e1f7c8)
+      eslint: 10.17.0
+      eslint-config-prettier: 10.2.0(eslint@10.17.0)
+      eslint-plugin-import-x: 4.20.0(d6834df06bc52caf3afb3b0db0dca13d)
+      eslint-plugin-mocha: 12.0.2(eslint@10.17.0)
+      eslint-plugin-n: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
+      eslint-plugin-qunit: 8.2.6(eslint@10.17.0)
       globals: 17.15.0
       tsdown: 0.23.10(typescript@6.0.3)
       typescript: 6.0.3
-      typescript-eslint: 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      typescript-eslint: 8.75.0(eslint@10.17.0)(typescript@6.0.3)
     transitivePeerDependencies:
       - '@arethetypeswrong/core'
       - '@babel/plugin-transform-runtime'
@@ -20620,22 +20624,7 @@ snapshots:
       - ember-provide-consume-context
       - supports-color
 
-  ember-eslint-parser@0.16.1(0d16880c9663bf77ac589aa770fcfe29):
-    dependencies:
-      '@glimmer/syntax': 0.97.0
-      '@typescript-eslint/tsconfig-utils': 8.72.1
-      content-tag: 4.2.1
-      ember-estree: 0.9.0
-      eslint-scope: 9.1.2
-      html-tags: 5.1.0
-      mathml-tag-names: 4.0.0
-      svg-tags: 1.0.0
-    optionalDependencies:
-      '@babel/eslint-parser': 8.1.5(@babel/core@7.29.19)(eslint@10.16.0)
-    transitivePeerDependencies:
-      - typescript
-
-  ember-eslint-parser@0.16.1(7432f2dc9d3033fabdc369a1a6ae53d1):
+  ember-eslint-parser@0.16.1(61fabf1c491654b8051323fc62e1f7c8):
     dependencies:
       '@glimmer/syntax': 0.97.0
       '@typescript-eslint/tsconfig-utils': 8.72.1(typescript@6.0.3)
@@ -20646,8 +20635,23 @@ snapshots:
       mathml-tag-names: 4.0.0
       svg-tags: 1.0.0
     optionalDependencies:
-      '@babel/eslint-parser': 8.1.5(@babel/core@7.29.19)(eslint@10.16.0)
-      '@typescript-eslint/parser': 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      '@babel/eslint-parser': 8.1.7(@babel/core@7.29.19)(eslint@10.17.0)
+      '@typescript-eslint/parser': 8.75.0(eslint@10.17.0)(typescript@6.0.3)
+    transitivePeerDependencies:
+      - typescript
+
+  ember-eslint-parser@0.16.1(aaabfd73b725ab765673ddb74b27f317):
+    dependencies:
+      '@glimmer/syntax': 0.97.0
+      '@typescript-eslint/tsconfig-utils': 8.72.1
+      content-tag: 4.2.1
+      ember-estree: 0.9.0
+      eslint-scope: 9.1.2
+      html-tags: 5.1.0
+      mathml-tag-names: 4.0.0
+      svg-tags: 1.0.0
+    optionalDependencies:
+      '@babel/eslint-parser': 8.1.7(@babel/core@7.29.19)(eslint@10.17.0)
     transitivePeerDependencies:
       - typescript
 
@@ -20897,14 +20901,14 @@ snapshots:
 
   escape-string-regexp@5.0.0: {}
 
-  eslint-compat-utils@0.5.1(eslint@10.16.0):
+  eslint-compat-utils@0.5.1(eslint@10.17.0):
     dependencies:
-      eslint: 10.16.0
+      eslint: 10.17.0
       semver: 7.8.6
 
-  eslint-config-prettier@10.1.9(eslint@10.16.0):
+  eslint-config-prettier@10.2.0(eslint@10.17.0):
     dependencies:
-      eslint: 10.16.0
+      eslint: 10.17.0
 
   eslint-import-context@0.1.9(unrs-resolver@1.13.0):
     dependencies:
@@ -20913,21 +20917,21 @@ snapshots:
     optionalDependencies:
       unrs-resolver: 1.13.0
 
-  eslint-plugin-es-x@7.8.0(eslint@10.16.0):
+  eslint-plugin-es-x@7.8.0(eslint@10.17.0):
     dependencies:
-      '@eslint-community/eslint-utils': 4.10.1(eslint@10.16.0)
+      '@eslint-community/eslint-utils': 4.10.1(eslint@10.17.0)
       '@eslint-community/regexpp': 4.12.2
-      eslint: 10.16.0
-      eslint-compat-utils: 0.5.1(eslint@10.16.0)
+      eslint: 10.17.0
+      eslint-compat-utils: 0.5.1(eslint@10.17.0)
 
-  eslint-plugin-import-x@4.19.0(e5a10a80129f2eef1eed12abae0a7ec3):
+  eslint-plugin-import-x@4.20.0(d6834df06bc52caf3afb3b0db0dca13d):
     dependencies:
-      '@typescript-eslint/types': 8.72.1
+      '@typescript-eslint/types': 8.74.0
       cjs-module-lexer: 2.3.0
       comment-parser: 1.4.9
       debug: 4.4.3
       es-module-lexer: 3.0.4
-      eslint: 10.16.0
+      eslint: 10.17.0
       eslint-import-context: 0.1.9(unrs-resolver@1.13.0)
       is-glob: 4.0.3
       minimatch: 10.2.6
@@ -20935,26 +20939,26 @@ snapshots:
       stable-hash-x: 0.2.0
       unrs-resolver: 1.13.0
     optionalDependencies:
-      '@typescript-eslint/parser': 8.74.0(eslint@10.16.0)(typescript@6.0.3)
+      '@typescript-eslint/parser': 8.75.0(eslint@10.17.0)(typescript@6.0.3)
     transitivePeerDependencies:
       - supports-color
 
-  eslint-plugin-mocha@12.0.2(eslint@10.16.0):
+  eslint-plugin-mocha@12.0.2(eslint@10.17.0):
     dependencies:
-      '@eslint-community/eslint-utils': 4.10.1(eslint@10.16.0)
+      '@eslint-community/eslint-utils': 4.10.1(eslint@10.17.0)
       '@eslint/core': 1.2.1
       '@types/estree': 1.0.9
-      eslint: 10.16.0
+      eslint: 10.17.0
       globals: 17.8.0
       json-schema-to-ts: 3.1.1
       type-fest: 5.8.0
 
-  eslint-plugin-n@18.6.0(eslint@10.16.0)(typescript@6.0.3):
+  eslint-plugin-n@18.6.0(eslint@10.17.0)(typescript@6.0.3):
     dependencies:
-      '@eslint-community/eslint-utils': 4.10.1(eslint@10.16.0)
+      '@eslint-community/eslint-utils': 4.10.1(eslint@10.17.0)
       enhanced-resolve: 5.26.1
-      eslint: 10.16.0
-      eslint-plugin-es-x: 7.8.0(eslint@10.16.0)
+      eslint: 10.17.0
+      eslint-plugin-es-x: 7.8.0(eslint@10.17.0)
       get-tsconfig: 4.14.3
       globals: 15.15.0
       globrex: 0.1.2
@@ -20964,10 +20968,10 @@ snapshots:
     optionalDependencies:
       typescript: 6.0.3
 
-  eslint-plugin-qunit@8.2.6(eslint@10.16.0):
+  eslint-plugin-qunit@8.2.6(eslint@10.17.0):
     dependencies:
-      '@eslint-community/eslint-utils': 4.10.1(eslint@10.16.0)
-      eslint: 10.16.0
+      '@eslint-community/eslint-utils': 4.10.1(eslint@10.17.0)
+      eslint: 10.17.0
       requireindex: 1.2.0
 
   eslint-plugin-warp-drive@file:packages/eslint-plugin-warp-drive(219b7de18a121081ee15a3e30fb75b85):
@@ -20987,17 +20991,22 @@ snapshots:
   eslint-scope@9.1.2:
     dependencies:
       '@types/esrecurse': 4.3.1
-      '@types/estree': 1.0.10
+      '@types/estree': 1.0.11
       esrecurse: 4.3.0
+      estraverse: 5.3.0
+
+  eslint-scope@9.1.3:
+    dependencies:
+      '@types/estree': 1.0.11
       estraverse: 5.3.0
 
   eslint-visitor-keys@3.4.3: {}
 
   eslint-visitor-keys@5.0.1: {}
 
-  eslint@10.16.0:
+  eslint@10.17.0:
     dependencies:
-      '@eslint-community/eslint-utils': 4.10.1(eslint@10.16.0)
+      '@eslint-community/eslint-utils': 4.10.1(eslint@10.17.0)
       '@eslint-community/regexpp': 4.12.2
       '@eslint/config-array': 0.23.7
       '@eslint/config-helpers': 0.7.0
@@ -21006,12 +21015,12 @@ snapshots:
       '@humanfs/node': 0.16.8
       '@humanwhocodes/module-importer': 1.0.1
       '@humanwhocodes/retry': 0.4.3
-      '@types/estree': 1.0.10
+      '@types/estree': 1.0.11
       ajv: 6.15.0
       cross-spawn: 7.0.6
       debug: 4.4.3
       escape-string-regexp: 4.0.0
-      eslint-scope: 9.1.2
+      eslint-scope: 9.1.3
       eslint-visitor-keys: 5.0.1
       espree: 11.2.0
       esquery: 1.7.0
@@ -24180,13 +24189,13 @@ snapshots:
     dependencies:
       semver: 7.8.6
 
-  typescript-eslint@8.74.0(eslint@10.16.0)(typescript@6.0.3):
+  typescript-eslint@8.75.0(eslint@10.17.0)(typescript@6.0.3):
     dependencies:
-      '@typescript-eslint/eslint-plugin': 8.74.0(0a94806e6e966b2128bda7549ade5be2)
-      '@typescript-eslint/parser': 8.74.0(eslint@10.16.0)(typescript@6.0.3)
-      '@typescript-eslint/typescript-estree': 8.74.0(typescript@6.0.3)
-      '@typescript-eslint/utils': 8.74.0(eslint@10.16.0)(typescript@6.0.3)
-      eslint: 10.16.0
+      '@typescript-eslint/eslint-plugin': 8.75.0(dd4cdae7ac7a90bd63c833924f63b752)
+      '@typescript-eslint/parser': 8.75.0(eslint@10.17.0)(typescript@6.0.3)
+      '@typescript-eslint/typescript-estree': 8.75.0(typescript@6.0.3)
+      '@typescript-eslint/utils': 8.75.0(eslint@10.17.0)(typescript@6.0.3)
+      eslint: 10.17.0
       typescript: 6.0.3
     transitivePeerDependencies:
       - '@typescript/native'
