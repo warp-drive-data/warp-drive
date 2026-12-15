@@ -628,7 +628,7 @@ overrides:
   '@babel/parser': ^7.29.19
   '@babel/traverse': ^7.29.18
   prettier: ^3.10.2
-  '@types/node': ^26.6.11
+  '@types/node': ^26.6.12
   '@vue/compiler-sfc': 3.5.47
   '@shikijs/langs': 4.6.1
   string.prototype.matchall: npm:@nolyfill/string.prototype.matchall@^1.0.44
@@ -740,11 +740,11 @@ importers:
         specifier: 'catalog:'
         version: 4.1.13
       '@types/node':
-        specifier: ^26.6.11
-        version: 26.6.11
+        specifier: ^26.6.12
+        version: 26.6.12
       '@vite-pwa/vitepress':
         specifier: 'catalog:'
-        version: 2.0.6(c29d160c7190259e8036d2177189346a)
+        version: 2.0.6(85da894284e81710e1dab730a41c4152)
       debug:
         specifier: 'catalog:'
         version: 4.4.3
@@ -768,7 +768,7 @@ importers:
         version: 1.5.0
       sharp:
         specifier: 'catalog:'
-        version: 0.35.6(@types/node@26.6.11)
+        version: 0.35.6(@types/node@26.6.12)
       svgo:
         specifier: 'catalog:'
         version: 4.1.0
@@ -792,35 +792,35 @@ importers:
         version: 6.0.3
       vite:
         specifier: 'catalog:'
-        version: 8.4.2(@types/node@26.6.11)
+        version: 8.4.2(@types/node@26.6.12)
       vite-plugin-image-optimizer:
         specifier: 'catalog:'
-        version: 2.0.3(6caca09c879bafa0710053b4fbba2c72)
+        version: 2.0.3(d19014b3a8da85bf7a48f748f51eae63)
       vite-plugin-pwa:
         specifier: 'catalog:'
-        version: 2.0.0(vite@8.4.2(@types/node@26.6.11))
+        version: 2.0.0(vite@8.4.2(@types/node@26.6.12))
       vitepress:
         specifier: 'catalog:'
-        version: 2.0.0-alpha.21(@types/node@26.6.11)(typescript@6.0.3)
+        version: 2.0.0-alpha.21(@types/node@26.6.12)(typescript@6.0.3)
       vitepress-plugin-group-icons:
         specifier: 'catalog:'
-        version: 1.8.2(vite@8.4.2(@types/node@26.6.11))
+        version: 1.8.2(vite@8.4.2(@types/node@26.6.12))
       vitepress-plugin-llms:
         specifier: 'catalog:'
         version: 1.15.0
       vitepress-plugin-mermaid:
         specifier: 'catalog:'
-        version: 2.0.17(32e8746e3973ca9973adaafc4af1b57a)
+        version: 2.0.17(a92fbb73d0eaa5652a2af2530c502c59)
       vitepress-plugin-tabs:
         specifier: 'catalog:'
-        version: 0.9.1(1ccf6cd9facfa2976469bacf8f535eef)
+        version: 0.9.1(737d9c299d77823280d2df6c09e57b1a)
       vue:
         specifier: 'catalog:'
         version: 3.5.47(typescript@6.0.3)
     devDependencies:
       wrangler:
         specifier: 'catalog:'
-        version: 4.173.1(@types/node@26.6.11)
+        version: 4.173.1(@types/node@26.6.12)
 
   packages/-ember-data:
     dependencies:
@@ -959,8 +959,8 @@ importers:
         specifier: 'catalog:'
         version: 4.1.13
       '@types/node':
-        specifier: ^26.6.11
-        version: 26.6.11
+        specifier: ^26.6.12
+        version: 26.6.12
       '@types/semver':
         specifier: 'catalog:'
         version: 7.8.0
@@ -1049,8 +1049,8 @@ importers:
         specifier: 'catalog:'
         version: 17.3.0
       '@types/node':
-        specifier: ^26.6.11
-        version: 26.6.11
+        specifier: ^26.6.12
+        version: 26.6.12
       '@warp-drive/internal-config':
         specifier: workspace:*
         version: file:tools/internal-config
@@ -1205,8 +1205,8 @@ importers:
         specifier: 'catalog:'
         version: 4.1.13
       '@types/node':
-        specifier: ^26.6.11
-        version: 26.6.11
+        specifier: ^26.6.12
+        version: 26.6.12
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.3
@@ -1316,8 +1316,8 @@ importers:
         specifier: 'catalog:'
         version: 7.29.19
       '@types/node':
-        specifier: ^26.6.11
-        version: 26.6.11
+        specifier: ^26.6.12
+        version: 26.6.12
       '@warp-drive/core':
         specifier: workspace:*
         version: file:warp-drive-packages/core(@babel/core@7.29.19)
@@ -1597,8 +1597,8 @@ importers:
         specifier: 7.28.0
         version: 7.28.0
       '@types/node':
-        specifier: ^26.6.11
-        version: 26.6.11
+        specifier: ^26.6.12
+        version: 26.6.12
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -2219,11 +2219,11 @@ importers:
         specifier: 'catalog:'
         version: 17.3.0
       '@types/node':
-        specifier: ^26.6.11
-        version: 26.6.11
+        specifier: ^26.6.12
+        version: 26.6.12
       '@warp-drive/internal-config':
         specifier: workspace:*
-        version: file:tools/internal-config(vite@8.4.2(@types/node@26.6.11))
+        version: file:tools/internal-config(vite@8.4.2(@types/node@26.6.12))
       eslint:
         specifier: 'catalog:'
         version: 10.16.0
@@ -2232,10 +2232,10 @@ importers:
         version: 3.0.0
       vite:
         specifier: 'catalog:'
-        version: 8.4.2(@types/node@26.6.11)
+        version: 8.4.2(@types/node@26.6.12)
       vitest:
         specifier: 'catalog:'
-        version: 5.1.2(4e27f1bd346ff63051f74b76cf3bd6bf)
+        version: 5.1.2(94847c2d49c13b50a95f1322a45e170a)
 
   tests/core:
     devDependencies:
@@ -3589,13 +3589,13 @@ importers:
         version: 1.21.4
       '@embroider/vite':
         specifier: 'catalog:'
-        version: 1.8.3(2cc4600ff96b7e1cff6bcbd9419f9368)
+        version: 1.8.3(4c0b2cb690c7ba04459aaadc98abb341)
       '@glimmer/component':
         specifier: 'catalog:'
         version: 2.2.1
       '@types/node':
-        specifier: ^26.6.11
-        version: 26.6.11
+        specifier: ^26.6.12
+        version: 26.6.12
       '@warp-drive/core':
         specifier: workspace:*
         version: file:warp-drive-packages/core(@babel/core@7.29.19)
@@ -3604,7 +3604,7 @@ importers:
         version: file:warp-drive-packages/ember(6f47e3fac05302f6bae19d9bbaee8b1b)
       '@warp-drive/internal-config':
         specifier: workspace:*
-        version: file:tools/internal-config(25abca480e5ebd04a50f83cf87a47275)
+        version: file:tools/internal-config(0fbfb9952a459a51d73e3f3a0c80f522)
       '@warp-drive/json-api':
         specifier: workspace:*
         version: file:warp-drive-packages/json-api(b26a565ce848fca803e51ff7426152bd)
@@ -3634,7 +3634,7 @@ importers:
         version: 6.0.3
       vite:
         specifier: 'catalog:'
-        version: 8.4.2(@types/node@26.6.11)(terser@5.51.4)
+        version: 8.4.2(@types/node@26.6.12)(terser@5.51.4)
       vite-bundle-analyzer:
         specifier: 'catalog:'
         version: 1.3.9
@@ -3842,8 +3842,8 @@ importers:
         specifier: 'catalog:'
         version: 4.1.13
       '@types/node':
-        specifier: ^26.6.11
-        version: 26.6.11
+        specifier: ^26.6.12
+        version: 26.6.12
       comment-json:
         specifier: 'catalog:'
         version: 5.0.0
@@ -3857,8 +3857,8 @@ importers:
   tools/release:
     dependencies:
       '@types/node':
-        specifier: ^26.6.11
-        version: 26.6.11
+        specifier: ^26.6.12
+        version: 26.6.12
       '@types/semver':
         specifier: 'catalog:'
         version: 7.8.0
@@ -3940,8 +3940,8 @@ importers:
         specifier: 'catalog:'
         version: 7.20.5
       '@types/node':
-        specifier: ^26.6.11
-        version: 26.6.11
+        specifier: ^26.6.12
+        version: 26.6.12
       '@types/semver':
         specifier: 'catalog:'
         version: 7.8.0
@@ -5308,7 +5308,7 @@ packages:
 
   '@ember-data/codemods@file:packages/codemods':
     resolution: {directory: packages/codemods, type: directory}
-    engines: {node: '>=26.14.0'}
+    engines: {node: '>=26.15.0'}
     hasBin: true
 
   '@ember-data/debug@file:packages/debug':
@@ -6079,7 +6079,7 @@ packages:
     resolution: {integrity: sha512-NY/S1EalQhlonqhwwsarrcnkH7s9ByQuvjWYdk1jB2Gb9EPQJjKkhCTWjM3yQ0UpHaLm1XbIL89b+32G8rhO5w==}
     engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
     peerDependencies:
-      '@types/node': ^26.6.11
+      '@types/node': ^26.6.12
     peerDependenciesMeta:
       '@types/node':
         optional: true
@@ -6088,7 +6088,7 @@ packages:
     resolution: {integrity: sha512-BJ59BOyURiZiAxdr9AuRu38/k+rV+DcTIM2fUF/c/BXrab6H8zMZTTOl3LgkSJH96Xob2vOJxDiBkHiz32Xx2w==}
     engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
     peerDependencies:
-      '@types/node': ^26.6.11
+      '@types/node': ^26.6.12
     peerDependenciesMeta:
       '@types/node':
         optional: true
@@ -6097,7 +6097,7 @@ packages:
     resolution: {integrity: sha512-Qd6GJT1yVyrZZCfN8W2qKF5ApmqryXRhRKCuip8h01x2w/esJQ2XIYc6f9abMIHgKQdBfFTSOdbHRLAhuM09UA==}
     engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
     peerDependencies:
-      '@types/node': ^26.6.11
+      '@types/node': ^26.6.12
     peerDependenciesMeta:
       '@types/node':
         optional: true
@@ -6106,7 +6106,7 @@ packages:
     resolution: {integrity: sha512-5yxn2LsJ8Tu4ei2a+yNkmFRhM/cb+JMEsEs/AW6CCOnBnpMy4IjYiPMFyHtYq8weOmlTyqqCx40y0DsD7OsEPw==}
     engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
     peerDependencies:
-      '@types/node': ^26.6.11
+      '@types/node': ^26.6.12
     peerDependenciesMeta:
       '@types/node':
         optional: true
@@ -6115,7 +6115,7 @@ packages:
     resolution: {integrity: sha512-Z5SOeRC5VNkINfKN4rY8BSaYKb3GYi8iSEqZZRqogsE2GhBBToQ0Xw25SbI+4bcatLzU009mZ5d9EuJNiJuUCg==}
     engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
     peerDependencies:
-      '@types/node': ^26.6.11
+      '@types/node': ^26.6.12
     peerDependenciesMeta:
       '@types/node':
         optional: true
@@ -6124,7 +6124,7 @@ packages:
     resolution: {integrity: sha512-dMEnTkpLqzM/sbILwL7QJgx9iX5hoEM8+bh6shgwd9mYJamdOnth7y2mMaFd08Glj9AXEFKllWcGYyBqnJsHrA==}
     engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
     peerDependencies:
-      '@types/node': ^26.6.11
+      '@types/node': ^26.6.12
     peerDependenciesMeta:
       '@types/node':
         optional: true
@@ -6133,7 +6133,7 @@ packages:
     resolution: {integrity: sha512-enNqTJpojgISCG+a5acjnfJ02hcRTFUBVm8uXiCY40PRPZtSzFnNLskOTU+kDUUEODYma90syxuea1rRtUFh0Q==}
     engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
     peerDependencies:
-      '@types/node': ^26.6.11
+      '@types/node': ^26.6.12
     peerDependenciesMeta:
       '@types/node':
         optional: true
@@ -6146,7 +6146,7 @@ packages:
     resolution: {integrity: sha512-2Vd5T7lTxfgJMpAd3aOu6bQpbUnCU7tBgvTQIZkP/7juJzmRmTM2t5XfOCuirFduWLTSJI/WZp32Cq1E01TVeg==}
     engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
     peerDependencies:
-      '@types/node': ^26.6.11
+      '@types/node': ^26.6.12
     peerDependenciesMeta:
       '@types/node':
         optional: true
@@ -6155,7 +6155,7 @@ packages:
     resolution: {integrity: sha512-22LnGGCDm1M/pKXxxF8n6ppr/1IztdsxqeqeBRUMTTNnJTkjIBiAkewiDM4u/gjtazj/FvZS+nk9AbO/vEcBFQ==}
     engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
     peerDependencies:
-      '@types/node': ^26.6.11
+      '@types/node': ^26.6.12
     peerDependenciesMeta:
       '@types/node':
         optional: true
@@ -6164,7 +6164,7 @@ packages:
     resolution: {integrity: sha512-0v0wLQA4uhWbybmdH6oPl7ooxCiymNylkvi2gCSc+mA5ZQB6QoJLVhoHq12T82lhozpp9fpMJnJkC1nJrU/A+A==}
     engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
     peerDependencies:
-      '@types/node': ^26.6.11
+      '@types/node': ^26.6.12
     peerDependenciesMeta:
       '@types/node':
         optional: true
@@ -6173,7 +6173,7 @@ packages:
     resolution: {integrity: sha512-l/IWwC+QhOyXgxkZloOh+n5quGzc1m5ZawyzBmoizCZaxbJeLRdS3pStoqg/JVInJRXaG5aHMhjK6H6oYiBC9A==}
     engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
     peerDependencies:
-      '@types/node': ^26.6.11
+      '@types/node': ^26.6.12
     peerDependenciesMeta:
       '@types/node':
         optional: true
@@ -6182,7 +6182,7 @@ packages:
     resolution: {integrity: sha512-h+6Y4pPvYvuRbksn1kIBdD9tCYD+E468W5sIcVfLmoLP5IasnY0r33N+r+46ej/P8b2PCREjyKR+MnnfPGdTzg==}
     engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
     peerDependencies:
-      '@types/node': ^26.6.11
+      '@types/node': ^26.6.12
     peerDependenciesMeta:
       '@types/node':
         optional: true
@@ -6191,7 +6191,7 @@ packages:
     resolution: {integrity: sha512-JZj9ttkIvuaFQIc2oxsyqC1ad05WL02ku6W/INVKTCzNaVq1KkhP3AfTRC0m7OWlKZyw+EWwPBFZfYiG9jF6Yw==}
     engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
     peerDependencies:
-      '@types/node': ^26.6.11
+      '@types/node': ^26.6.12
     peerDependenciesMeta:
       '@types/node':
         optional: true
@@ -6200,7 +6200,7 @@ packages:
     resolution: {integrity: sha512-BklkkAAOpjdCfuQw5fVGcDuhKxA7T1iBpn6b2JUvDDdkIsO3Ftlg+WnWUCVpkUBFagL2o036OFW+xL4lC9wIPw==}
     engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
     peerDependencies:
-      '@types/node': ^26.6.11
+      '@types/node': ^26.6.12
     peerDependenciesMeta:
       '@types/node':
         optional: true
@@ -6209,7 +6209,7 @@ packages:
     resolution: {integrity: sha512-lDkPsnv5M5CcYB2T1qTc3dobNTPkVr4DU3Ic2Q6SW8/qVRHgvzdRdmVZ6YqG9Ag1aJTeMsLU0s0WPRh3CZWDQQ==}
     engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
     peerDependencies:
-      '@types/node': ^26.6.11
+      '@types/node': ^26.6.12
     peerDependenciesMeta:
       '@types/node':
         optional: true
@@ -7702,8 +7702,8 @@ packages:
   '@types/node-fetch@2.6.13':
     resolution: {integrity: sha512-QGpRVpzSaUs30JBSGPjOg4Uveu384erbHBoT1zeONvyCfwQxIkUshLAOqN/k9EjGviPRmWTTe6aH2qySWKTVSw==}
 
-  '@types/node@26.6.11':
-    resolution: {integrity: sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==}
+  '@types/node@26.6.12':
+    resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
 
   '@types/qunit@2.19.14':
     resolution: {integrity: sha512-ou2RMtwyDnW1btrMnDMZeL6V5/yRRbuHKrRC6y8IuzDljjVzw6wPCVFb8p4qJD0NkUkf3BdZeJJIBzjK1BUUDQ==}
@@ -8436,7 +8436,7 @@ packages:
 
   '@warp-drive/holodeck@file:packages/holodeck':
     resolution: {directory: packages/holodeck, type: directory}
-    engines: {node: '>= 26.14.0'}
+    engines: {node: '>= 26.15.0'}
     hasBin: true
     peerDependencies:
       '@warp-drive/core': workspace:*
@@ -10523,7 +10523,7 @@ packages:
     resolution: {integrity: sha512-EPd3IqieHSavSOXh+LZhrIkdQcOELWeRblLT6kslQr+cF9XTh/HxZdSt1YkHH1iq4dvqBnV42uwg2YlorgOy6g==}
     engines: {node: '>=23.5.0 || ^22.13.0 || ^21.7.0 || ^20.12.0'}
     peerDependencies:
-      '@types/node': ^26.6.11
+      '@types/node': ^26.6.12
     peerDependenciesMeta:
       '@types/node':
         optional: true
@@ -12825,7 +12825,7 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
-      '@types/node': ^26.6.11
+      '@types/node': ^26.6.12
       '@vitejs/devtools': ^0.7.1 || ^0.8.0 || ^0.9.0
       esbuild: ^0.27.0 || ^0.28.0
       jiti: '>=1.21.0'
@@ -12915,7 +12915,7 @@ packages:
     peerDependencies:
       '@edge-runtime/vm': '*'
       '@opentelemetry/api': ^1.9.0
-      '@types/node': ^26.6.11
+      '@types/node': ^26.6.12
       '@vitest/browser-playwright': 5.1.2
       '@vitest/browser-preview': 5.1.2
       '@vitest/browser-webdriverio': ^5.0.0-beta.5 || >=5.0.0
@@ -15079,32 +15079,6 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@embroider/vite@1.8.3(2cc4600ff96b7e1cff6bcbd9419f9368)':
-    dependencies:
-      '@embroider/core': 4.6.11
-      '@embroider/macros': 1.21.4
-      '@embroider/reverse-exports': 0.2.0
-      assert-never: 1.4.0
-      browserslist: 4.29.5
-      browserslist-to-esbuild: 2.1.1(browserslist@4.29.5)
-      chalk: 5.6.2
-      content-tag: 4.2.1
-      debug: 4.4.3
-      fast-glob: 3.3.3
-      fs-extra: 10.1.0
-      jsdom: 25.0.1
-      send: 1.2.1
-      terser: 5.51.4
-      vite: 8.4.2(@types/node@26.6.11)(terser@5.51.4)
-    optionalDependencies:
-      '@babel/core': 7.29.19
-    transitivePeerDependencies:
-      - '@glint/template'
-      - bufferutil
-      - canvas
-      - supports-color
-      - utf-8-validate
-
   '@embroider/vite@1.8.3(48752372656fa28aca316eb94b84564d)':
     dependencies:
       '@embroider/core': 4.6.11(@glint/template@1.11.2)
@@ -15122,6 +15096,32 @@ snapshots:
       send: 1.2.1
       terser: 5.51.4
       vite: 8.4.2
+    optionalDependencies:
+      '@babel/core': 7.29.19
+    transitivePeerDependencies:
+      - '@glint/template'
+      - bufferutil
+      - canvas
+      - supports-color
+      - utf-8-validate
+
+  '@embroider/vite@1.8.3(4c0b2cb690c7ba04459aaadc98abb341)':
+    dependencies:
+      '@embroider/core': 4.6.11
+      '@embroider/macros': 1.21.4
+      '@embroider/reverse-exports': 0.2.0
+      assert-never: 1.4.0
+      browserslist: 4.29.5
+      browserslist-to-esbuild: 2.1.1(browserslist@4.29.5)
+      chalk: 5.6.2
+      content-tag: 4.2.1
+      debug: 4.4.3
+      fast-glob: 3.3.3
+      fs-extra: 10.1.0
+      jsdom: 25.0.1
+      send: 1.2.1
+      terser: 5.51.4
+      vite: 8.4.2(@types/node@26.6.12)(terser@5.51.4)
     optionalDependencies:
       '@babel/core': 7.29.19
     transitivePeerDependencies:
@@ -15895,10 +15895,10 @@ snapshots:
       - supports-color
       - vite
 
-  '@nullvoxpopuli/ember-build-tooling-utils@2.1.1(25abca480e5ebd04a50f83cf87a47275)':
+  '@nullvoxpopuli/ember-build-tooling-utils@2.1.1(0fbfb9952a459a51d73e3f3a0c80f522)':
     dependencies:
       '@babel/core': 7.29.19
-      '@rolldown/plugin-babel': 0.3.2(52c6d1e2b9316c681fbda8fc5cb48516)
+      '@rolldown/plugin-babel': 0.3.2(224b582da7990f724f3f90ba745e93b3)
       '@rolldown/pluginutils': 1.1.1
     transitivePeerDependencies:
       - '@babel/plugin-transform-runtime'
@@ -15950,10 +15950,10 @@ snapshots:
       - supports-color
       - vite
 
-  '@nullvoxpopuli/ember-build-tooling-utils@2.1.1(vite@8.4.2(@types/node@26.6.11))':
+  '@nullvoxpopuli/ember-build-tooling-utils@2.1.1(vite@8.4.2(@types/node@26.6.12))':
     dependencies:
       '@babel/core': 7.29.19
-      '@rolldown/plugin-babel': 0.3.2(870cca5076b8856543eaee3f449f6038)
+      '@rolldown/plugin-babel': 0.3.2(1680f6d3aa3a5753821e89301eba26b9)
       '@rolldown/pluginutils': 1.1.1
     transitivePeerDependencies:
       - '@babel/plugin-transform-runtime'
@@ -15998,13 +15998,13 @@ snapshots:
       - utf-8-validate
       - vite
 
-  '@nullvoxpopuli/ember-rolldown@3.0.3(265282cb9b3bf6cb7751490519ccf66f)':
+  '@nullvoxpopuli/ember-rolldown@3.0.3(271985e1d41cc7e9065758036670bccb)':
     dependencies:
       '@babel/core': 7.29.19
       '@babel/plugin-transform-typescript': 7.29.19(@babel/core@7.29.19)
-      '@embroider/core': 4.6.11
+      '@embroider/core': 4.6.11(@glint/template@1.11.2)
       '@jridgewell/remapping': 2.3.5
-      '@nullvoxpopuli/ember-build-tooling-utils': 2.1.1(vite@8.4.2(@types/node@26.6.11))
+      '@nullvoxpopuli/ember-build-tooling-utils': 2.1.1(79ec255bc55005d9e3e4fb4c7efff79a)
       babel-plugin-ember-template-compilation: 4.0.2
       content-tag: 4.2.1
       decorator-transforms: 2.4.0(@babel/core@7.29.19)
@@ -16024,13 +16024,39 @@ snapshots:
       - utf-8-validate
       - vite
 
-  '@nullvoxpopuli/ember-rolldown@3.0.3(271985e1d41cc7e9065758036670bccb)':
+  '@nullvoxpopuli/ember-rolldown@3.0.3(3501f60c2ed2ee99c2805a8d79555449)':
     dependencies:
       '@babel/core': 7.29.19
       '@babel/plugin-transform-typescript': 7.29.19(@babel/core@7.29.19)
-      '@embroider/core': 4.6.11(@glint/template@1.11.2)
+      '@embroider/core': 4.6.11
       '@jridgewell/remapping': 2.3.5
-      '@nullvoxpopuli/ember-build-tooling-utils': 2.1.1(79ec255bc55005d9e3e4fb4c7efff79a)
+      '@nullvoxpopuli/ember-build-tooling-utils': 2.1.1(vite@8.4.2(@types/node@26.6.12))
+      babel-plugin-ember-template-compilation: 4.0.2
+      content-tag: 4.2.1
+      decorator-transforms: 2.4.0(@babel/core@7.29.19)
+      get-tsconfig: 4.14.3
+      magic-string: 1.4.5
+    optionalDependencies:
+      tsdown: 0.23.10(typescript@6.0.3)
+      typescript: 6.0.3
+    transitivePeerDependencies:
+      - '@babel/plugin-transform-runtime'
+      - '@babel/runtime'
+      - '@glint/template'
+      - bufferutil
+      - canvas
+      - rolldown
+      - supports-color
+      - utf-8-validate
+      - vite
+
+  '@nullvoxpopuli/ember-rolldown@3.0.3(594d43c9b0397e3193bdb250df7a7adf)':
+    dependencies:
+      '@babel/core': 7.29.19
+      '@babel/plugin-transform-typescript': 7.29.19(@babel/core@7.29.19)
+      '@embroider/core': 4.6.11
+      '@jridgewell/remapping': 2.3.5
+      '@nullvoxpopuli/ember-build-tooling-utils': 2.1.1(0fbfb9952a459a51d73e3f3a0c80f522)
       babel-plugin-ember-template-compilation: 4.0.2
       content-tag: 4.2.1
       decorator-transforms: 2.4.0(@babel/core@7.29.19)
@@ -16239,32 +16265,6 @@ snapshots:
       '@embroider/core': 4.6.11
       '@jridgewell/remapping': 2.3.5
       '@nullvoxpopuli/ember-build-tooling-utils': 2.1.1
-      babel-plugin-ember-template-compilation: 4.0.2
-      content-tag: 4.2.1
-      decorator-transforms: 2.4.0(@babel/core@7.29.19)
-      get-tsconfig: 4.14.3
-      magic-string: 1.4.5
-    optionalDependencies:
-      tsdown: 0.23.10(typescript@6.0.3)
-      typescript: 6.0.3
-    transitivePeerDependencies:
-      - '@babel/plugin-transform-runtime'
-      - '@babel/runtime'
-      - '@glint/template'
-      - bufferutil
-      - canvas
-      - rolldown
-      - supports-color
-      - utf-8-validate
-      - vite
-
-  '@nullvoxpopuli/ember-rolldown@3.0.3(ef8bceed01800b1ac3292b787c6d2237)':
-    dependencies:
-      '@babel/core': 7.29.19
-      '@babel/plugin-transform-typescript': 7.29.19(@babel/core@7.29.19)
-      '@embroider/core': 4.6.11
-      '@jridgewell/remapping': 2.3.5
-      '@nullvoxpopuli/ember-build-tooling-utils': 2.1.1(25abca480e5ebd04a50f83cf87a47275)
       babel-plugin-ember-template-compilation: 4.0.2
       content-tag: 4.2.1
       decorator-transforms: 2.4.0(@babel/core@7.29.19)
@@ -16852,6 +16852,14 @@ snapshots:
   '@rolldown/binding-win32-x64-msvc@1.5.0':
     optional: true
 
+  '@rolldown/plugin-babel@0.3.2(1680f6d3aa3a5753821e89301eba26b9)':
+    dependencies:
+      '@babel/core': 7.29.19
+      artichokie: 0.4.5
+      picomatch: 4.0.7
+    optionalDependencies:
+      vite: 8.4.2(@types/node@26.6.12)
+
   '@rolldown/plugin-babel@0.3.2(21b856de2c8034666a67da6395711c9c)':
     dependencies:
       '@babel/core': 7.29.19
@@ -16861,7 +16869,7 @@ snapshots:
       '@babel/runtime': 7.29.19
       vite: 8.4.2
 
-  '@rolldown/plugin-babel@0.3.2(52c6d1e2b9316c681fbda8fc5cb48516)':
+  '@rolldown/plugin-babel@0.3.2(224b582da7990f724f3f90ba745e93b3)':
     dependencies:
       '@babel/core': 7.29.19
       artichokie: 0.4.5
@@ -16869,15 +16877,7 @@ snapshots:
     optionalDependencies:
       '@babel/plugin-transform-runtime': 7.29.18(@babel/core@7.29.19)
       '@babel/runtime': 7.29.19
-      vite: 8.4.2(@types/node@26.6.11)(terser@5.51.4)
-
-  '@rolldown/plugin-babel@0.3.2(870cca5076b8856543eaee3f449f6038)':
-    dependencies:
-      '@babel/core': 7.29.19
-      artichokie: 0.4.5
-      picomatch: 4.0.7
-    optionalDependencies:
-      vite: 8.4.2(@types/node@26.6.11)
+      vite: 8.4.2(@types/node@26.6.12)(terser@5.51.4)
 
   '@rolldown/plugin-babel@0.3.2(@babel/core@7.29.19)':
     dependencies:
@@ -17265,7 +17265,7 @@ snapshots:
 
   '@types/cors@2.8.19':
     dependencies:
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
 
   '@types/d3-array@3.2.2': {}
 
@@ -17430,16 +17430,16 @@ snapshots:
 
   '@types/morgan@1.9.10':
     dependencies:
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
 
   '@types/ms@2.1.0': {}
 
   '@types/node-fetch@2.6.13':
     dependencies:
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
       form-data: 4.0.6
 
-  '@types/node@26.6.11':
+  '@types/node@26.6.12':
     dependencies:
       undici-types: 8.9.0
 
@@ -17459,7 +17459,7 @@ snapshots:
 
   '@types/ssri@7.1.5':
     dependencies:
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
 
   '@types/symlink-or-copy@1.2.2': {}
 
@@ -17473,11 +17473,11 @@ snapshots:
 
   '@types/ws@8.18.2':
     dependencies:
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
 
   '@types/ws@8.5.10':
     dependencies:
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
 
   '@types/yargs-parser@21.0.3': {}
 
@@ -17653,14 +17653,14 @@ snapshots:
 
   '@ungap/structured-clone@1.4.0': {}
 
-  '@unplugin-pwa/core@0.0.10(ec776983ec0f0187f571712028639a0a)':
+  '@unplugin-pwa/core@0.0.10(4359e16ff2b7ed7cfccf23b419e229d2)':
     dependencies:
-      '@vite-pwa/workbox-build': 8.0.15(ec776983ec0f0187f571712028639a0a)
+      '@vite-pwa/workbox-build': 8.0.15(4359e16ff2b7ed7cfccf23b419e229d2)
       '@vite-pwa/workbox-window': 8.0.15
       hookable: 6.1.2
     optionalDependencies:
       rolldown: 1.5.0
-      vite: 8.4.2(@types/node@26.6.11)
+      vite: 8.4.2(@types/node@26.6.12)
     transitivePeerDependencies:
       - '@rspack/core'
       - magicast
@@ -17669,18 +17669,18 @@ snapshots:
 
   '@unplugin-pwa/inspector@0.0.10': {}
 
-  '@unplugin-pwa/vite@0.0.10(ec776983ec0f0187f571712028639a0a)':
+  '@unplugin-pwa/vite@0.0.10(4359e16ff2b7ed7cfccf23b419e229d2)':
     dependencies:
       '@rolldown/pluginutils': 1.1.1
-      '@unplugin-pwa/core': 0.0.10(ec776983ec0f0187f571712028639a0a)
+      '@unplugin-pwa/core': 0.0.10(4359e16ff2b7ed7cfccf23b419e229d2)
       '@unplugin-pwa/inspector': 0.0.10
-      '@vite-pwa/workbox-build': 8.0.15(ec776983ec0f0187f571712028639a0a)
+      '@vite-pwa/workbox-build': 8.0.15(4359e16ff2b7ed7cfccf23b419e229d2)
       '@vite-pwa/workbox-swkit': 8.0.15
       '@vite-pwa/workbox-window': 8.0.15
     optionalDependencies:
       magicast: 0.5.5
       rolldown: 1.5.0
-      vite: 8.4.2(@types/node@26.6.11)
+      vite: 8.4.2(@types/node@26.6.12)
     transitivePeerDependencies:
       - '@rspack/core'
       - typescript
@@ -17754,15 +17754,15 @@ snapshots:
       d3-selection: 3.0.1
       d3-transition: 3.0.2(d3-selection@3.0.1)
 
-  '@vite-pwa/vitepress@2.0.6(c29d160c7190259e8036d2177189346a)':
+  '@vite-pwa/vitepress@2.0.6(85da894284e81710e1dab730a41c4152)':
     dependencies:
-      '@unplugin-pwa/core': 0.0.10(ec776983ec0f0187f571712028639a0a)
+      '@unplugin-pwa/core': 0.0.10(4359e16ff2b7ed7cfccf23b419e229d2)
       '@unplugin-pwa/inspector': 0.0.10
-      '@unplugin-pwa/vite': 0.0.10(ec776983ec0f0187f571712028639a0a)
-      '@vite-pwa/workbox-build': 8.0.15(ec776983ec0f0187f571712028639a0a)
+      '@unplugin-pwa/vite': 0.0.10(4359e16ff2b7ed7cfccf23b419e229d2)
+      '@vite-pwa/workbox-build': 8.0.15(4359e16ff2b7ed7cfccf23b419e229d2)
       '@vite-pwa/workbox-swkit': 8.0.15
       '@vite-pwa/workbox-window': 8.0.15
-      vitepress: 2.0.0-alpha.21(@types/node@26.6.11)(typescript@6.0.3)
+      vitepress: 2.0.0-alpha.21(@types/node@26.6.12)(typescript@6.0.3)
     optionalDependencies:
       magicast: 0.5.5
       rolldown: 1.5.0
@@ -17772,7 +17772,7 @@ snapshots:
       - vite
       - webpack
 
-  '@vite-pwa/workbox-build@8.0.15(ec776983ec0f0187f571712028639a0a)':
+  '@vite-pwa/workbox-build@8.0.15(4359e16ff2b7ed7cfccf23b419e229d2)':
     dependencies:
       '@jridgewell/remapping': 2.3.5
       '@vite-pwa/workbox-swkit': 8.0.15
@@ -17786,7 +17786,7 @@ snapshots:
     optionalDependencies:
       magicast: 0.5.5
       rolldown: 1.5.0
-      vite: 8.4.2(@types/node@26.6.11)
+      vite: 8.4.2(@types/node@26.6.12)
     transitivePeerDependencies:
       - typescript
 
@@ -17798,26 +17798,26 @@ snapshots:
     dependencies:
       '@types/trusted-types': 2.0.7
 
+  '@vitejs/plugin-vue@6.1.1(731c1419bf8009f17ab0f0ae18acd2f0)':
+    dependencies:
+      '@rolldown/pluginutils': 1.1.1
+      vite: 8.4.2(@types/node@26.6.12)
+      vue: 3.5.47(typescript@6.0.3)
+
   '@vitejs/plugin-vue@6.1.1(813b91596a0271ae11e7e3e5803063b5)':
     dependencies:
       '@rolldown/pluginutils': 1.1.1
       vite: 8.4.2
       vue: 3.5.47(typescript@7.1.0-beta)
 
-  '@vitejs/plugin-vue@6.1.1(83e2f22998bd828cb3e2314e4badbc36)':
-    dependencies:
-      '@rolldown/pluginutils': 1.1.1
-      vite: 8.4.2(@types/node@26.6.11)
-      vue: 3.5.47(typescript@6.0.3)
-
-  '@vitest/mocker@5.1.2(vite@8.4.2(@types/node@26.6.11))':
+  '@vitest/mocker@5.1.2(vite@8.4.2(@types/node@26.6.12))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      vite: 8.4.2(@types/node@26.6.11)
+      vite: 8.4.2(@types/node@26.6.12)
 
   '@vitest/spy@5.1.2': {}
 
@@ -18517,13 +18517,13 @@ snapshots:
       - vite
       - vue-tsc
 
-  '@warp-drive/internal-config@file:tools/internal-config(22c35115475023d6f986e3da42a55386)':
+  '@warp-drive/internal-config@file:tools/internal-config(0fbfb9952a459a51d73e3f3a0c80f522)':
     dependencies:
       '@babel/core': 7.29.19
       '@babel/eslint-parser': 8.1.5(@babel/core@7.29.19)(eslint@10.16.0)
       '@eslint/js': 10.0.1(eslint@10.16.0)
-      '@nullvoxpopuli/ember-rolldown': 3.0.3(6d5cdbaa0e108502b3889d04727db881)
-      '@rolldown/plugin-babel': 0.3.2(f6122af182569da39a33fbcd8711d4f4)
+      '@nullvoxpopuli/ember-rolldown': 3.0.3(594d43c9b0397e3193bdb250df7a7adf)
+      '@rolldown/plugin-babel': 0.3.2(224b582da7990f724f3f90ba745e93b3)
       '@rollup/plugin-babel': 7.2.1(@babel/core@7.29.19)
       '@types/debug': 4.1.13
       '@typescript-eslint/eslint-plugin': 8.74.0(0a94806e6e966b2128bda7549ade5be2)
@@ -18572,13 +18572,13 @@ snapshots:
       - vite
       - vue-tsc
 
-  '@warp-drive/internal-config@file:tools/internal-config(25abca480e5ebd04a50f83cf87a47275)':
+  '@warp-drive/internal-config@file:tools/internal-config(22c35115475023d6f986e3da42a55386)':
     dependencies:
       '@babel/core': 7.29.19
       '@babel/eslint-parser': 8.1.5(@babel/core@7.29.19)(eslint@10.16.0)
       '@eslint/js': 10.0.1(eslint@10.16.0)
-      '@nullvoxpopuli/ember-rolldown': 3.0.3(ef8bceed01800b1ac3292b787c6d2237)
-      '@rolldown/plugin-babel': 0.3.2(52c6d1e2b9316c681fbda8fc5cb48516)
+      '@nullvoxpopuli/ember-rolldown': 3.0.3(6d5cdbaa0e108502b3889d04727db881)
+      '@rolldown/plugin-babel': 0.3.2(f6122af182569da39a33fbcd8711d4f4)
       '@rollup/plugin-babel': 7.2.1(@babel/core@7.29.19)
       '@types/debug': 4.1.13
       '@typescript-eslint/eslint-plugin': 8.74.0(0a94806e6e966b2128bda7549ade5be2)
@@ -19067,13 +19067,13 @@ snapshots:
       - vite
       - vue-tsc
 
-  '@warp-drive/internal-config@file:tools/internal-config(vite@8.4.2(@types/node@26.6.11))':
+  '@warp-drive/internal-config@file:tools/internal-config(vite@8.4.2(@types/node@26.6.12))':
     dependencies:
       '@babel/core': 7.29.19
       '@babel/eslint-parser': 8.1.5(@babel/core@7.29.19)(eslint@10.16.0)
       '@eslint/js': 10.0.1(eslint@10.16.0)
-      '@nullvoxpopuli/ember-rolldown': 3.0.3(265282cb9b3bf6cb7751490519ccf66f)
-      '@rolldown/plugin-babel': 0.3.2(870cca5076b8856543eaee3f449f6038)
+      '@nullvoxpopuli/ember-rolldown': 3.0.3(3501f60c2ed2ee99c2805a8d79555449)
+      '@rolldown/plugin-babel': 0.3.2(1680f6d3aa3a5753821e89301eba26b9)
       '@rollup/plugin-babel': 7.2.1(@babel/core@7.29.19)
       '@types/debug': 4.1.13
       '@typescript-eslint/eslint-plugin': 8.74.0(0a94806e6e966b2128bda7549ade5be2)
@@ -19184,8 +19184,8 @@ snapshots:
       '@pnpm/find-workspace-packages': 6.0.9(@pnpm/logger@1100.0.0)
       '@pnpm/logger': 1100.0.0
       '@types/debug': 4.1.13
-      '@types/node': 26.6.11
-      '@vite-pwa/vitepress': 2.0.6(c29d160c7190259e8036d2177189346a)
+      '@types/node': 26.6.12
+      '@vite-pwa/vitepress': 2.0.6(85da894284e81710e1dab730a41c4152)
       debug: 4.4.3
       execa: 10.2.1
       front-matter: 4.0.2
@@ -19193,7 +19193,7 @@ snapshots:
       markdown-title: 1.0.2
       mermaid: 12.4.1
       rolldown: 1.5.0
-      sharp: 0.35.6(@types/node@26.6.11)
+      sharp: 0.35.6(@types/node@26.6.12)
       svgo: 4.1.0
       typedoc: 0.28.20(typescript@6.0.3)
       typedoc-plugin-markdown: 4.14.1(typedoc@0.28.20(typescript@6.0.3))
@@ -19201,14 +19201,14 @@ snapshots:
       typedoc-plugin-no-inherit: 1.6.1(typedoc@0.28.20(typescript@6.0.3))
       typedoc-vitepress-theme: 1.1.4(a44ae4a1357d2f0290b63a61e0e7efe5)
       typescript: 6.0.3
-      vite: 8.4.2(@types/node@26.6.11)
-      vite-plugin-image-optimizer: 2.0.3(6caca09c879bafa0710053b4fbba2c72)
-      vite-plugin-pwa: 2.0.0(vite@8.4.2(@types/node@26.6.11))
-      vitepress: 2.0.0-alpha.21(@types/node@26.6.11)(typescript@6.0.3)
-      vitepress-plugin-group-icons: 1.8.2(vite@8.4.2(@types/node@26.6.11))
+      vite: 8.4.2(@types/node@26.6.12)
+      vite-plugin-image-optimizer: 2.0.3(d19014b3a8da85bf7a48f748f51eae63)
+      vite-plugin-pwa: 2.0.0(vite@8.4.2(@types/node@26.6.12))
+      vitepress: 2.0.0-alpha.21(@types/node@26.6.12)(typescript@6.0.3)
+      vitepress-plugin-group-icons: 1.8.2(vite@8.4.2(@types/node@26.6.12))
       vitepress-plugin-llms: 1.15.0
-      vitepress-plugin-mermaid: 2.0.17(32e8746e3973ca9973adaafc4af1b57a)
-      vitepress-plugin-tabs: 0.9.1(1ccf6cd9facfa2976469bacf8f535eef)
+      vitepress-plugin-mermaid: 2.0.17(a92fbb73d0eaa5652a2af2530c502c59)
+      vitepress-plugin-tabs: 0.9.1(737d9c299d77823280d2df6c09e57b1a)
       vue: 3.5.47(typescript@6.0.3)
     transitivePeerDependencies:
       - '@rspack/core'
@@ -19308,7 +19308,7 @@ snapshots:
       '@pnpm/find-workspace-packages': 6.0.9(@pnpm/logger@1100.0.0)
       '@pnpm/logger': 1100.0.0
       '@types/debug': 4.1.13
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
       comment-json: 5.0.0
       debug: 4.4.3
       typescript: 6.0.3
@@ -20028,7 +20028,7 @@ snapshots:
 
   cloudflare@5.2.0:
     dependencies:
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
       '@types/node-fetch': 2.6.13
       abort-controller: 3.0.0
       agentkeepalive: 4.6.0
@@ -20796,7 +20796,7 @@ snapshots:
   engine.io@6.6.11:
     dependencies:
       '@types/cors': 2.8.19
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
       '@types/ws': 8.18.2
       accepts: 1.3.8
       cookie: 0.7.2
@@ -22391,12 +22391,12 @@ snapshots:
 
   mimic-fn@3.1.0: {}
 
-  miniflare@5.20261208.1(@types/node@26.6.11):
+  miniflare@5.20261208.1(@types/node@26.6.12):
     dependencies:
       '@cloudflare/workers-types': 5.20261208.1
       '@cspotcode/source-map-support': 0.8.1
       '@types/ws': 8.5.10
-      sharp: 0.35.5(@types/node@26.6.11)
+      sharp: 0.35.5(@types/node@26.6.12)
       undici: 8.13.1
       workerd: 1.20261208.1
       ws: 8.23.1
@@ -23362,7 +23362,7 @@ snapshots:
     dependencies:
       kind-of: 6.0.3
 
-  sharp@0.35.5(@types/node@26.6.11):
+  sharp@0.35.5(@types/node@26.6.12):
     dependencies:
       '@img/colour': 1.1.0
       detect-libc: 2.1.2
@@ -23393,9 +23393,9 @@ snapshots:
       '@img/sharp-win32-arm64': 0.35.5
       '@img/sharp-win32-ia32': 0.35.5
       '@img/sharp-win32-x64': 0.35.5
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
 
-  sharp@0.35.6(@types/node@26.6.11):
+  sharp@0.35.6(@types/node@26.6.12):
     dependencies:
       '@img/colour': 1.1.0
       detect-libc: 2.1.2
@@ -23426,7 +23426,7 @@ snapshots:
       '@img/sharp-win32-arm64': 0.35.6
       '@img/sharp-win32-ia32': 0.35.6
       '@img/sharp-win32-x64': 0.35.6
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
 
   shebang-command@2.0.0:
     dependencies:
@@ -24420,21 +24420,21 @@ snapshots:
     transitivePeerDependencies:
       - rollup
 
-  vite-plugin-image-optimizer@2.0.3(6caca09c879bafa0710053b4fbba2c72):
+  vite-plugin-image-optimizer@2.0.3(d19014b3a8da85bf7a48f748f51eae63):
     dependencies:
       ansi-colors: 4.1.3
       pathe: 2.0.3
-      vite: 8.4.2(@types/node@26.6.11)
+      vite: 8.4.2(@types/node@26.6.12)
     optionalDependencies:
-      sharp: 0.35.6(@types/node@26.6.11)
+      sharp: 0.35.6(@types/node@26.6.12)
       svgo: 4.1.0
 
-  vite-plugin-pwa@2.0.0(vite@8.4.2(@types/node@26.6.11)):
+  vite-plugin-pwa@2.0.0(vite@8.4.2(@types/node@26.6.12)):
     dependencies:
       debug: 4.4.3
       pretty-bytes: 6.1.1
       tinyglobby: 0.2.17
-      vite: 8.4.2(@types/node@26.6.11)
+      vite: 8.4.2(@types/node@26.6.12)
       workbox-build: 7.4.1
       workbox-window: 7.4.1
     transitivePeerDependencies:
@@ -24452,7 +24452,7 @@ snapshots:
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
 
-  vite@8.4.2(@types/node@26.6.11):
+  vite@8.4.2(@types/node@26.6.12):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -24460,11 +24460,11 @@ snapshots:
       rolldown: 1.4.0
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
 
-  vite@8.4.2(@types/node@26.6.11)(terser@5.51.4):
+  vite@8.4.2(@types/node@26.6.12)(terser@5.51.4):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -24472,7 +24472,7 @@ snapshots:
       rolldown: 1.4.0
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
       terser: 5.51.4
@@ -24493,13 +24493,13 @@ snapshots:
     optionalDependencies:
       vite: 8.4.2
 
-  vitepress-plugin-group-icons@1.8.2(vite@8.4.2(@types/node@26.6.11)):
+  vitepress-plugin-group-icons@1.8.2(vite@8.4.2(@types/node@26.6.12)):
     dependencies:
       '@iconify-json/logos': 1.2.19
       '@iconify-json/vscode-icons': 1.2.96
       '@iconify/utils': 3.1.7
     optionalDependencies:
-      vite: 8.4.2(@types/node@26.6.11)
+      vite: 8.4.2(@types/node@26.6.12)
 
   vitepress-plugin-llms@1.15.0:
     dependencies:
@@ -24520,20 +24520,20 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  vitepress-plugin-mermaid@2.0.17(32e8746e3973ca9973adaafc4af1b57a):
+  vitepress-plugin-mermaid@2.0.17(a92fbb73d0eaa5652a2af2530c502c59):
     dependencies:
       mermaid: 12.4.1
-      vitepress: 2.0.0-alpha.21(@types/node@26.6.11)(typescript@6.0.3)
+      vitepress: 2.0.0-alpha.21(@types/node@26.6.12)(typescript@6.0.3)
       vue: 3.5.47(typescript@6.0.3)
     optionalDependencies:
       '@mermaid-js/mermaid-mindmap': 9.3.0
 
-  vitepress-plugin-tabs@0.9.1(1ccf6cd9facfa2976469bacf8f535eef):
+  vitepress-plugin-tabs@0.9.1(737d9c299d77823280d2df6c09e57b1a):
     dependencies:
-      vitepress: 2.0.0-alpha.21(@types/node@26.6.11)(typescript@6.0.3)
+      vitepress: 2.0.0-alpha.21(@types/node@26.6.12)(typescript@6.0.3)
       vue: 3.5.47(typescript@6.0.3)
 
-  vitepress@2.0.0-alpha.21(@types/node@26.6.11)(typescript@6.0.3):
+  vitepress@2.0.0-alpha.21(@types/node@26.6.12)(typescript@6.0.3):
     dependencies:
       '@docsearch/css': 4.7.1
       '@docsearch/js': 4.7.1
@@ -24541,7 +24541,7 @@ snapshots:
       '@iconify-json/simple-icons': 1.2.101
       '@shikijs/transformers': 4.6.0
       '@types/markdown-it': 14.2.0
-      '@vitejs/plugin-vue': 6.1.1(83e2f22998bd828cb3e2314e4badbc36)
+      '@vitejs/plugin-vue': 6.1.1(731c1419bf8009f17ab0f0ae18acd2f0)
       '@vue/devtools-api': 8.2.1
       '@vue/shared': 3.5.45
       '@vueuse/core': 15.0.0(vue@3.5.47(typescript@6.0.3))
@@ -24550,7 +24550,7 @@ snapshots:
       mark.js: 8.11.1
       minisearch: 7.2.0
       shiki: 4.6.0
-      vite: 8.4.2(@types/node@26.6.11)
+      vite: 8.4.2(@types/node@26.6.12)
       vue: 3.5.47(typescript@6.0.3)
     transitivePeerDependencies:
       - '@types/node'
@@ -24578,10 +24578,10 @@ snapshots:
       - universal-cookie
       - yaml
 
-  vitest@5.1.2(4e27f1bd346ff63051f74b76cf3bd6bf):
+  vitest@5.1.2(94847c2d49c13b50a95f1322a45e170a):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(vite@8.4.2(@types/node@26.6.11))
+      '@vitest/mocker': 5.1.2(vite@8.4.2(@types/node@26.6.12))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -24592,10 +24592,10 @@ snapshots:
       tinybench: 6.2.3
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
-      vite: 8.4.2(@types/node@26.6.11)
+      vite: 8.4.2(@types/node@26.6.12)
       why-is-node-running: 3.2.1
     optionalDependencies:
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
     transitivePeerDependencies:
       - msw
 
@@ -24959,7 +24959,7 @@ snapshots:
 
   workerpool@9.3.4: {}
 
-  wrangler@4.173.1(@types/node@26.6.11):
+  wrangler@4.173.1(@types/node@26.6.12):
     dependencies:
       '@cloudflare/kv-asset-handler': 0.5.1
       '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261208.1)
@@ -24970,7 +24970,7 @@ snapshots:
       cloudflare: 5.2.0
       devtools-protocol: 0.0.1182435
       esbuild: 0.28.2
-      miniflare: 5.20261208.1(@types/node@26.6.11)
+      miniflare: 5.20261208.1(@types/node@26.6.12)
       path-to-regexp: 6.3.0
       undici: 8.13.1
       unenv: 2.0.0-rc.24
