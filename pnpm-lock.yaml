@@ -447,7 +447,7 @@ catalogs:
       specifier: ^2.2.0
       version: 2.2.0
     magicast:
-      specifier: ^0.5.0
+      specifier: ^0.5.5
       version: 0.5.5
     markdown-title:
       specifier: ^1.0.2
