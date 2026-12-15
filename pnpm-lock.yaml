@@ -474,8 +474,8 @@ catalogs:
       specifier: ^3.4.7
       version: 3.4.7
     prettier-plugin-ember-template-tag:
-      specifier: ^2.1.8
-      version: 2.1.8
+      specifier: ^2.1.9
+      version: 2.1.9
     qunit-console-grouper:
       specifier: ^0.3.0
       version: 0.3.0
@@ -708,7 +708,7 @@ importers:
         version: 3.10.2
       prettier-plugin-ember-template-tag:
         specifier: 'catalog:'
-        version: 2.1.8(prettier@3.10.2)
+        version: 2.1.9(prettier@3.10.2)
       semver:
         specifier: 'catalog:'
         version: 7.8.6
@@ -9273,6 +9273,9 @@ packages:
   content-tag@4.2.1:
     resolution: {integrity: sha512-DZwqYmBVGfCrybcMpXv5y5wkbicXZ5zlktIy4hH4EE3q/Sk3W2SRENJa3re+Ak8aegoKgOPCGZSuFmbQQ+h+GQ==}
 
+  content-tag@4.3.0:
+    resolution: {integrity: sha512-SJEtsq8d2OyV/uzv0L48yEbsAL62HOfHg+t2pq3c86Xess39ujW+Uf/zO0Lec4Ny0wwbcxCLPcs99ZYA/Fv1QQ==}
+
   content-type@2.1.0:
     resolution: {integrity: sha512-mj7UPXE0jaqaOsukNZRUEfEi2AcL7C/vwmwcHV0O97eO1E1pxBZuyjlZrx5seTaNBg1U6+o35wpa35Qfcc+7ag==}
     engines: {node: '>=18'}
@@ -11608,8 +11611,8 @@ packages:
   pretender@3.4.7:
     resolution: {integrity: sha512-jkPAvt1BfRi0RKamweJdEcnjkeu7Es8yix3bJ+KgBC5VpG/Ln4JE3hYN6vJym4qprm8Xo5adhWpm3HCoft1dOw==}
 
-  prettier-plugin-ember-template-tag@2.1.8:
-    resolution: {integrity: sha512-ioLdBFoZ11kuiuFF9/bGwHgzjiU3vQVOF1rQhcuEqGc1jmKBH+G3i3BL2yHGum2Z2IQOE/7MPstYo5iAU0Uhlw==}
+  prettier-plugin-ember-template-tag@2.1.9:
+    resolution: {integrity: sha512-dCovhHDz0DBhoKJMWy1bWBx5W0OGFyEiylNCIx9NKVSpjHsLKx4nACRfvY9TSQrJMNZWZB/PR162AI7emuJs3Q==}
     engines: {node: 18.* || >= 20}
     peerDependencies:
       prettier: ^3.10.2
@@ -20139,6 +20142,8 @@ snapshots:
 
   content-tag@4.2.1: {}
 
+  content-tag@4.3.0: {}
+
   content-type@2.1.0: {}
 
   convert-source-map@2.0.0: {}
@@ -22855,10 +22860,10 @@ snapshots:
       fake-xml-http-request: 2.1.2
       route-recognizer: 0.3.4
 
-  prettier-plugin-ember-template-tag@2.1.8(prettier@3.10.2):
+  prettier-plugin-ember-template-tag@2.1.9(prettier@3.10.2):
     dependencies:
       '@babel/traverse': 7.29.18
-      content-tag: 4.2.1
+      content-tag: 4.3.0
       prettier: 3.10.2
     transitivePeerDependencies:
       - supports-color
