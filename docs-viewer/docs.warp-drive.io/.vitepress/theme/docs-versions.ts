@@ -3,7 +3,7 @@
  *
  * `__DOCS_BUILD__` is which site this build is, set by config.mts from the docs workflows'
  * environment (see `docsBuildFromEnv` in src/docs-versions.ts). The list of other sites starts as
- * the fallback baked into the build and is replaced by `versions.json` from warp-drive.io once it
+ * the fallback baked into the build and is replaced by `versions.json` from versions.warp-drive.io once it
  * loads, so an older site still offers releases made after it was built.
  */
 import { ref } from 'vue';
@@ -22,7 +22,7 @@ declare const __DOCS_BUILD__: DocsBuild;
 
 export const DOCS_BUILD: DocsBuild = __DOCS_BUILD__;
 
-const versions = ref<DocsVersion[]>(fallbackManifest().versions);
+const versions = ref<DocsVersion[]>(fallbackManifest(DOCS_BUILD.latestTag).versions);
 let loading: Promise<void> | null = null;
 
 /** Fetches `versions.json` once per page load; call from `onMounted` only, never during SSR. */
