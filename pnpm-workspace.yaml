@@ -393,7 +393,7 @@ catalog:
   oxlint-tsgolint: ^7.0.2009
   pretender: ^3.4.7
   prettier: ^3.10.2
-  prettier-plugin-ember-template-tag: ^2.1.8
+  prettier-plugin-ember-template-tag: ^2.1.9
   qunit: ^3.0.0
   qunit-console-grouper: ^0.3.0
   qunit-dom: ^3.6.0
