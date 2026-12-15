@@ -1,13 +1,9 @@
 #!/usr/bin/env node
 /**
- * Spec for the docs version switcher's data (src/docs-versions.ts) and the `versions.json`
- * emitter (src/emit-versions-manifest.ts).
+ * Spec for the docs version switcher's data (src/docs-versions.ts).
  */
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { after, describe, test } from 'node:test';
+import { describe, test } from 'node:test';
 
 import {
   buildVersionsManifest,
@@ -18,12 +14,6 @@ import {
   parseStableTag,
   parseVersionsManifest,
 } from '../src/docs-versions.ts';
-import { emitVersionsManifest } from '../src/emit-versions-manifest.ts';
-
-const tempDirs: string[] = [];
-after(() => {
-  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true });
-});
 
 const TAGS = [
   'v4.12.8',
@@ -83,12 +73,17 @@ describe('buildVersionsManifest', () => {
       ['canary']
     );
   });
+});
 
-  test('the emitter writes the same manifest to versions.json', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'versions-manifest-'));
-    tempDirs.push(dir);
-    const manifest = emitVersionsManifest(dir, TAGS);
-    assert.deepEqual(JSON.parse(readFileSync(join(dir, 'versions.json'), 'utf8')), manifest);
+describe('fallbackManifest', () => {
+  test('names the latest release when the build knew it', () => {
+    assert.deepEqual(fallbackManifest('v5.9.1').versions[0], {
+      kind: 'latest',
+      label: 'latest (v5.9.1)',
+      url: 'https://warp-drive.io',
+      tag: 'v5.9.1',
+    });
+    assert.equal(fallbackManifest().versions[0]?.label, 'latest');
   });
 });
 
@@ -114,6 +109,12 @@ describe('docsBuildFromEnv', () => {
       pr: 123,
       sha: '1a2b3c4',
     });
+  });
+
+  test('DOCS_LATEST_TAG is kept only when it is a stable tag', () => {
+    assert.equal(docsBuildFromEnv({ DOCS_CHANNEL: 'canary', DOCS_LATEST_TAG: 'v5.9.1' }).latestTag, 'v5.9.1');
+    assert.equal(docsBuildFromEnv({ DOCS_CHANNEL: 'canary', DOCS_LATEST_TAG: 'v5.10.0-beta.1' }).latestTag, undefined);
+    assert.equal(docsBuildFromEnv({ DOCS_CHANNEL: 'canary', DOCS_LATEST_TAG: '' }).latestTag, undefined);
   });
 
   test('a local build with nothing set is canary', () => {

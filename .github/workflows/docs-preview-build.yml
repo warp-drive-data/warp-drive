@@ -87,6 +87,14 @@ jobs:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
           ACTIONS_RUNNER_DEBUG: ${{ secrets.ACTIONS_RUNNER_DEBUG == 'true' }}
           DISABLE_TURBO_CACHE: ${{ secrets.ACTIONS_RUNNER_DEBUG == 'true' }}
+      - name: Look up the latest release
+        # names it in the version switcher's built-in list until versions.json loads; see
+        # DOCS_LATEST_TAG in docs-viewer/src/docs-versions.ts. Empty (and harmless) if it can't.
+        run: |
+          tag="$(curl -fsS --max-time 20 https://versions.warp-drive.io/versions.json \
+            | jq -r '.versions[] | select(.kind == "latest") | .tag // empty' \
+            | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)"
+          echo "DOCS_LATEST_TAG=$tag" >> "$GITHUB_ENV"
       - name: Build docs
         run: pnpm run build
         working-directory: docs-viewer

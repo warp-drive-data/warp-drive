@@ -9,8 +9,10 @@
  * - each PR preview is a Worker Preview on `workers.dev`
  *
  * The list of versions can't be fixed at build time, or an older site would never learn about
- * newer releases. So the stable release deploy publishes a `versions.json` manifest on
- * `warp-drive.io` (see `buildVersionsManifest`), and the switcher fetches it when the page loads.
+ * newer releases. So the release docs deploy (src/release-docs.ts) publishes a `versions.json`
+ * manifest from its own small Worker on `versions.warp-drive.io` (see `manifestFromLines`), and
+ * the switcher fetches it when the page loads. It has a host of its own so that a patch to an
+ * older minor line can update the list without redeploying the latest release.
  * `fallbackManifest` is what a build offers until that fetch succeeds, or if it fails.
  *
  * This module runs in the browser too (theme/VersionSwitcher.vue), so it must not import Node APIs.
@@ -18,7 +20,8 @@
 
 export const STABLE_ORIGIN = 'https://warp-drive.io';
 export const CANARY_ORIGIN = 'https://canary.warp-drive.io';
-export const VERSIONS_MANIFEST_URL = `${STABLE_ORIGIN}/versions.json`;
+export const VERSIONS_ORIGIN = 'https://versions.warp-drive.io';
+export const VERSIONS_MANIFEST_URL = `${VERSIONS_ORIGIN}/versions.json`;
 
 /** Docs for majors before this one live elsewhere, so their tags never get a docs site here. */
 export const FIRST_DOCS_MAJOR = 5;
@@ -35,6 +38,8 @@ export interface DocsBuild {
   sha?: string;
   /** the PR number, for a PR preview */
   pr?: number;
+  /** the latest stable release when this was built, so the fallback list can name it */
+  latestTag?: string;
 }
 
 export type DocsVersionKind = 'latest' | 'canary' | 'stable';
@@ -69,7 +74,7 @@ export function parseStableTag(tag: string): StableVersion | null {
   return { tag: tag.trim(), major: Number(match[1]), minor: Number(match[2]), patch: Number(match[3]) };
 }
 
-function compareVersions(a: StableVersion, b: StableVersion): number {
+export function compareVersions(a: StableVersion, b: StableVersion): number {
   return a.major - b.major || a.minor - b.minor || a.patch - b.patch;
 }
 
@@ -100,7 +105,14 @@ export function newestTagPerMinor(tags: Iterable<string>): StableVersion[] {
  * minor line appears once, labelled with its newest tag.
  */
 export function buildVersionsManifest(tags: Iterable<string>): DocsVersionsManifest {
-  const lines = newestTagPerMinor(tags);
+  return manifestFromLines(newestTagPerMinor(tags));
+}
+
+/**
+ * The manifest for a list of stable minor lines, newest first, each given as the tag its site
+ * shows. The first line is the latest release.
+ */
+export function manifestFromLines(lines: StableVersion[]): DocsVersionsManifest {
   const versions: DocsVersion[] = [];
   const latest = lines[0];
   if (latest) {
@@ -113,13 +125,16 @@ export function buildVersionsManifest(tags: Iterable<string>): DocsVersionsManif
   return { versions };
 }
 
-/** What a build offers before `versions.json` loads, or when it can't be fetched. */
-export function fallbackManifest(): DocsVersionsManifest {
+/**
+ * What a build offers before `versions.json` loads, or when it can't be fetched. `latestTag` is
+ * the latest release as of the build, if the build knew it.
+ */
+export function fallbackManifest(latestTag?: string): DocsVersionsManifest {
+  const latest: DocsVersion = latestTag
+    ? { kind: 'latest', label: `latest (${latestTag})`, url: STABLE_ORIGIN, tag: latestTag }
+    : { kind: 'latest', label: 'latest', url: STABLE_ORIGIN };
   return {
-    versions: [
-      { kind: 'latest', label: 'latest', url: STABLE_ORIGIN },
-      { kind: 'canary', label: 'canary', url: CANARY_ORIGIN },
-    ],
+    versions: [latest, { kind: 'canary', label: 'canary', url: CANARY_ORIGIN }],
   };
 }
 
@@ -130,6 +145,8 @@ export function fallbackManifest(): DocsVersionsManifest {
  * - `DOCS_TAG`: the release tag, for `stable`
  * - `DOCS_SHA`: the commit, for `canary` and `pr`
  * - `DOCS_PR`: the PR number, for `pr`
+ * - `DOCS_LATEST_TAG`: the latest stable release, for any channel (optional; ignored unless it is
+ *   a stable tag)
  *
  * A local build sets none of them and comes out as canary with no commit.
  */
@@ -137,6 +154,8 @@ export function docsBuildFromEnv(env: Record<string, string | undefined>): DocsB
   const channel = (env.DOCS_CHANNEL || 'canary') as DocsChannel;
   const sha = env.DOCS_SHA ? env.DOCS_SHA.slice(0, 7) : undefined;
   const withSha = (label: string) => (sha ? `${label} · ${sha}` : label);
+  const latest = env.DOCS_LATEST_TAG ? parseStableTag(env.DOCS_LATEST_TAG) : null;
+  const extra = latest ? { latestTag: latest.tag } : {};
 
   switch (channel) {
     case 'stable': {
@@ -144,17 +163,17 @@ export function docsBuildFromEnv(env: Record<string, string | undefined>): DocsB
       if (!tag || !parseStableTag(tag)) {
         throw new Error(`DOCS_CHANNEL=stable needs DOCS_TAG set to a stable release tag (vX.Y.Z), got "${tag ?? ''}"`);
       }
-      return { channel, label: tag, tag };
+      return { channel, label: tag, tag, ...extra };
     }
     case 'pr': {
       const pr = Number(env.DOCS_PR);
       if (!Number.isInteger(pr) || pr <= 0) {
         throw new Error(`DOCS_CHANNEL=pr needs DOCS_PR set to the PR number, got "${env.DOCS_PR ?? ''}"`);
       }
-      return { channel, label: withSha(`PR #${pr}`), pr, sha };
+      return { channel, label: withSha(`PR #${pr}`), pr, sha, ...extra };
     }
     case 'canary':
-      return { channel, label: withSha('canary'), sha };
+      return { channel, label: withSha('canary'), sha, ...extra };
     default:
       throw new Error(`DOCS_CHANNEL must be stable, canary or pr, got "${String(channel)}"`);
   }
