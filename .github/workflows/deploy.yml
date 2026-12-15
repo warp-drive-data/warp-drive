@@ -88,10 +88,15 @@ jobs:
       # lockfile, and without running any install scripts.
       - name: Install wrangler
         run: pnpm install --frozen-lockfile --ignore-scripts --filter @warp-drive/internal-docs-viewer
+      # not `gh run download`: that goes through the REST API on the repo's shared GITHUB_TOKEN
+      # quota, which a burst of CI runs (e.g. a Renovate rebase wave) can exhaust. With no
+      # `github-token` this action fetches the artifact from this run through the artifact
+      # service instead.
       - name: Download build
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh run download "$GITHUB_RUN_ID" --name docs-production --dir docs-viewer/docs.warp-drive.io/.vitepress/dist
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: docs-production
+          path: docs-viewer/docs.warp-drive.io/.vitepress/dist
       - name: Check build output
         run: scripts/docs-deploy/check-dist.sh docs-viewer/docs.warp-drive.io/.vitepress/dist
       - name: Deploy to Cloudflare Workers
