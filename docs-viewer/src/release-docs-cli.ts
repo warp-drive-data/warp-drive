@@ -5,8 +5,10 @@
  *
  *   node src/release-docs-cli.ts plan [--redeploy] --out <plan.json>
  *     Reads the release tags (git ls-remote), npm, and each live site's docs-build.json, and writes
- *     what to deploy. Writes `builds`, `has_builds`, `has_work` and `latest_tag` to $GITHUB_OUTPUT
- *     and a summary to $GITHUB_STEP_SUMMARY when those are set.
+ *     what to deploy. Writes `plan` (the same plan, as one line of JSON), `builds`, `has_builds`,
+ *     `has_work` and `latest_tag` to $GITHUB_OUTPUT and a summary to $GITHUB_STEP_SUMMARY when
+ *     those are set. The workflow hands the plan to its deploy job as that job output, not as an
+ *     artifact: the build jobs run release code, and an artifact is something a job can replace.
  *
  *   node src/release-docs-cli.ts confirm --plan <plan.json> --out <confirmed.json>
  *     Re-reads the tags and npm just before deploying and drops anything a newer release changed.
@@ -252,6 +254,7 @@ async function main(): Promise<void> {
       });
       writeJson(required('out'), plan);
       setOutputs({
+        plan: JSON.stringify(plan),
         builds: JSON.stringify(plan.builds),
         has_builds: String(plan.builds.length > 0),
         has_work: String(plan.deploy.length > 0 || plan.manifest !== null),

@@ -194,6 +194,23 @@ describe('confirmPlan', () => {
     assert.deepEqual(confirmPlan(plan, now), { plan, dropped: [] });
   });
 
+  test('deploys the site as it is now, whatever else the plan says about it', () => {
+    const plan = planAfter(['v5.9.2']);
+    const tampered = {
+      ...plan,
+      deploy: plan.deploy.map((site) => ({ ...site, origin: 'https://canary.warp-drive.io', pinned: false })),
+    };
+    const now = desiredState(tags(...BASE_TAGS, 'v5.9.2'), npm(...BASE_TAGS, 'v5.9.2'), config());
+    const { plan: confirmed } = confirmPlan(tampered, now);
+    assert.deepEqual(
+      confirmed.deploy.map((site) => [site.worker, site.origin, site.pinned]),
+      [
+        ['docs-v5-9', 'https://v5-9.warp-drive.io', true],
+        ['docs-stable', 'https://warp-drive.io', false],
+      ]
+    );
+  });
+
   test('drops what a release made since the plan changed, including the manifest', () => {
     const plan = planAfter(['v5.8.2', 'v5.9.2']);
     const now = desiredState(

@@ -286,18 +286,21 @@ export function planReleaseDocs(
  */
 export function confirmPlan(plan: ReleaseDocsPlan, now: DesiredState): { plan: ReleaseDocsPlan; dropped: string[] } {
   const dropped: string[] = [];
-  const deploy = plan.deploy.filter((site) => {
+  // Keeps the site as `now` describes it, not as the plan does: only `worker`, `tag` and `sha` are
+  // compared, so everything else the deploy uses (the host above all) must come from fresh state.
+  const deploy = plan.deploy.flatMap((site) => {
     const target = now.sites.find((candidate) => candidate.worker === site.worker);
     const ok = !!target && target.tag === site.tag && target.sha === site.sha;
     if (!ok) dropped.push(`${site.worker} (${site.tag}): now ${target ? target.tag : 'no longer deployed'}`);
-    return ok;
+    return ok ? [target] : [];
   });
 
-  let manifest = plan.manifest;
-  if (manifest && !sameManifest(manifest, now.manifest)) {
+  let manifest = plan.manifest ? now.manifest : null;
+  if (plan.manifest && !sameManifest(plan.manifest, now.manifest)) {
     dropped.push(`${VERSIONS_WORKER}: the list of releases changed since the plan`);
     manifest = null;
   }
 
-  return { plan: { ...plan, deploy, manifest }, dropped };
+  const builds = plan.builds.filter((build) => deploy.some((site) => site.tag === build.tag));
+  return { plan: { ...plan, deploy, builds, manifest }, dropped };
 }

@@ -13,14 +13,28 @@
 # - Nothing here runs on a tag push. `workflow_run` and `workflow_dispatch` always run this file as
 #   it is on `main`, so a tag can never bring its own workflow, and the `docs-release` environment
 #   that holds the Cloudflare credentials is restricted to `main` in repo Settings > Environments.
+# - Which commit a release's docs are built from is only as trustworthy as its tag. The npm check
+#   proves a version was published, not which commit it came from. What stops a tag from being
+#   created or moved is the repository's "All Tags" ruleset (Settings > Rules), which blocks
+#   creating, updating and deleting tags for everyone but its bypass list. Keep that list to the
+#   release identity.
 # - A release's own code (its install and build scripts, VitePress config, theme) runs only in the
-#   `build` job, which gets no secrets, a read-only token, and no caches: a cache saved from a run
-#   on `main` would be restored by `main`'s other workflows, some of which hold secrets.
+#   `build` job, which gets no secrets and a read-only token. This run is on `main`, so it shares
+#   `main`'s cache scope, and the runner's user has sudo: code running as that user could read the
+#   Actions runtime token from the runner's memory, write cache entries that `main`'s other
+#   workflows restore (some of which hold secrets), or replace this run's other artifacts. So the
+#   release's code runs as a separate user without sudo (scripts/docs-deploy/build-release-docs.sh),
+#   checked out next to `main`'s copy of the scripts that run it, and no job here uses the shared
+#   setup action or a cache: `pnpm/setup` runs with `cache: false`.
+# - The plan reaches the `deploy` job as a job output, which no other job can change, rather than as
+#   an artifact.
 # - The `deploy` job runs only `main`'s code. It treats each build as untrusted files: it strips
 #   anything Cloudflare reads as configuration (scripts/docs-deploy/check-dist.sh --untrusted), then
 #   adds its own `_headers`, `docs-build.json` and Worker config, with the Worker name and host
-#   worked out from the tag. Before deploying it re-reads the tags and npm, and drops anything a
-#   newer release changed in the meantime.
+#   worked out from the tag. Before deploying it re-reads the tags and npm, drops anything a newer
+#   release changed in the meantime, and takes every site's details from what it re-read.
+# - The Cloudflare token can edit every Worker in its account and DNS on the warp-drive.io zone, so
+#   it is kept in its own environment, apart from the token canary and the PR previews use.
 #
 # To retry a failed run, re-run it or dispatch this workflow from `main`. `redeploy` deploys every
 # site again even if it already shows the right release, for when the deploy itself changed.
@@ -52,6 +66,7 @@ jobs:
     if: github.repository == 'warp-drive-data/warp-drive' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:
+      plan: ${{ steps.plan.outputs.plan }}
       builds: ${{ steps.plan.outputs.builds }}
       has_builds: ${{ steps.plan.outputs.has_builds }}
       has_work: ${{ steps.plan.outputs.has_work }}
@@ -62,18 +77,14 @@ jobs:
         with:
           fetch-depth: 1
           persist-credentials: false
-      - uses: ./.github/actions/setup
-      # Needs no dependencies: the CLI uses only Node built-ins.
+      # Node only: the CLI uses nothing but Node built-ins.
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          install: false
+          cache: false
       - name: Plan
         id: plan
         run: node docs-viewer/src/release-docs-cli.ts plan --out release-docs/plan.json ${{ inputs.redeploy && '--redeploy' || '' }}
-      - name: Upload plan
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: docs-release-plan
-          path: release-docs/plan.json
-          retention-days: 7
-          if-no-files-found: error
 
   build:
     needs: plan
@@ -88,24 +99,31 @@ jobs:
         release: ${{ fromJSON(needs.plan.outputs.builds) }}
     name: build ${{ matrix.release.tag }}
     steps:
+      # `main`'s scripts, which run the build; never anything from the release
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: trusted
+          fetch-depth: 1
+          persist-credentials: false
       - name: Checkout ${{ matrix.release.tag }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ matrix.release.sha }}
+          path: release
           fetch-depth: 1
           persist-credentials: false
-      # Not ./.github/actions/setup: that would be the release's copy of it, and it saves caches.
-      # This installs the runtimes the release's own package.json asks for (older releases build
-      # their docs with a different one), without caching.
+      # Installs the runtimes the release's own package.json asks for (older releases build their
+      # docs with a different one), without caching. Not ./.github/actions/setup: that would be the
+      # release's copy of it, and it uses caches.
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
+          working-directory: release
           install: false
           cache: false
-      - name: Install
-        run: pnpm install --frozen-lockfile
+      # as a separate user without sudo; see the script, and the security model above
       - name: Build docs
-        run: pnpm run build
-        working-directory: docs-viewer
+        run: trusted/scripts/docs-deploy/build-release-docs.sh release release-docs-dist
         env:
           BASE: ''
           # every release site points search engines at warp-drive.io, the only one they index
@@ -119,7 +137,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: docs-release-${{ matrix.release.tag }}
-          path: docs-viewer/docs.warp-drive.io/.vitepress/dist
+          path: release-docs-dist
           retention-days: 7
           if-no-files-found: error
 
@@ -142,16 +160,21 @@ jobs:
         with:
           fetch-depth: 1
           persist-credentials: false
-      - uses: ./.github/actions/setup
+      # Not ./.github/actions/setup, whose caches the build jobs share a scope with
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          install: false
+          cache: false
       # Only docs-viewer's own dependencies (which include the pinned `wrangler`), straight from the
       # lockfile, and without running any install scripts.
       - name: Install wrangler
         run: pnpm install --frozen-lockfile --ignore-scripts --filter @warp-drive/internal-docs-viewer
-      - name: Download plan
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: docs-release-plan
-          path: release-docs
+      - name: Write plan
+        run: |
+          mkdir -p release-docs
+          printf '%s\n' "$PLAN" > release-docs/plan.json
+        env:
+          PLAN: ${{ needs.plan.outputs.plan }}
       - name: Download builds
         if: needs.plan.outputs.has_builds == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
