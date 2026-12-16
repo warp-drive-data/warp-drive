@@ -508,7 +508,7 @@ overrides:
   typescript: 6.0.3
   lodash: ^4.18.1
   caniuse-lite: ^1.0.30001833
-  rollup: ^4.70.2
+  rollup: ^4.71.0
   "@babel/types": ^7.29.18
   "@babel/parser": ^7.29.19
   "@babel/traverse": ^7.29.18
