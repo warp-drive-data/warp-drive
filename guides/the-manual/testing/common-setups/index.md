@@ -55,6 +55,7 @@ export function forwardToHolodeck({ host = 'https://localhost:7358' } = {}) {
     const chunks = [];
     for await (const chunk of req) chunks.push(chunk);
     let upstream;
+    let body;
     try {
       upstream = await fetch(url, {
         method: req.method,
@@ -64,6 +65,7 @@ export function forwardToHolodeck({ host = 'https://localhost:7358' } = {}) {
         },
         body: chunks.length ? Buffer.concat(chunks) : undefined,
       });
+      body = Buffer.from(await upstream.arrayBuffer());
     } catch (error) {
       return next(error);
     }
@@ -73,7 +75,7 @@ export function forwardToHolodeck({ host = 'https://localhost:7358' } = {}) {
         res.setHeader(name, value);
       }
     });
-    res.end(Buffer.from(await upstream.arrayBuffer()));
+    res.end(body);
   };
 }
 ```
@@ -93,6 +95,11 @@ The `if` forwards only the requests that are holodeck's.
 request, and the mock helpers post each fixture to `/__record`. Everything else falls through to
 whatever the server would have done with it. If holodeck is not running, a forwarded request
 fails with a 500 and the server prints `fetch failed`.
+
+The `try` covers the read of the body as well as the request. Holodeck sends a mock with a status
+of 500 or more with no body and with the `Content-Length` of its fixture, and `fetch` rejects when
+it reads that response. Under testem, a rejection outside the `try` ends the test run. Inside the
+`try`, the request arrives in the test as a plain `500`.
 
 The header filter drops `content-encoding`, `content-length`, and `transfer-encoding`. Holodeck
 replays fixtures brotli-compressed, `fetch` decodes them on the way through, and the browser would
