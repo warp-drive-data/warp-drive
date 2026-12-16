@@ -6,7 +6,7 @@
  *   node src/release-docs-cli.ts plan [--redeploy] --out <plan.json>
  *     Reads the release tags (git ls-remote), npm, and each live site's docs-build.json, and writes
  *     what to deploy. Writes `plan` (the same plan, as one line of JSON), `builds`, `has_builds`,
- *     `has_work` and `latest_tag` to $GITHUB_OUTPUT and a summary to $GITHUB_STEP_SUMMARY when
+ *     `has_work`, `has_moved` and `latest_tag` to $GITHUB_OUTPUT and a summary to $GITHUB_STEP_SUMMARY when
  *     those are set. The workflow hands the plan to its deploy job as that job output, not as an
  *     artifact: the build jobs run release code, and an artifact is something a job can replace.
  *
@@ -145,6 +145,18 @@ export function summarize(plan: ReleaseDocsPlan, dropped: string[] = []): string
   } else {
     lines.push('Nothing to deploy: every site shows the release it should.');
   }
+  if (plan.moved.length) {
+    lines.push('', 'Held back, because their tag now points at another commit:', '');
+    for (const { worker, tag, deployed, now } of plan.moved) {
+      lines.push(
+        `- \`${worker}\`: ${tag} was built from ${deployed.slice(0, 7)}, and now points at ${now.slice(0, 7)}`
+      );
+    }
+    lines.push(
+      '',
+      'Only the `core-data` team can move a tag. If the move was intended, dispatch this workflow with `redeploy` to deploy the new commit; otherwise move the tag back.'
+    );
+  }
   if (plan.upToDate.length) lines.push('', `Up to date: ${plan.upToDate.map((worker) => `\`${worker}\``).join(', ')}`);
   if (plan.excluded.length) {
     lines.push('', 'Not deployed:', '');
@@ -260,6 +272,7 @@ async function main(): Promise<void> {
         builds: JSON.stringify(plan.builds),
         has_builds: String(plan.builds.length > 0),
         has_work: String(plan.deploy.length > 0 || plan.manifest !== null),
+        has_moved: String(plan.moved.length > 0),
         latest_tag: plan.latestTag ?? '',
       });
       writeSummary(summarize(plan));

@@ -164,10 +164,36 @@ describe('planReleaseDocs: what each kind of release deploys', () => {
     assert.deepEqual(plan.upToDate, ['docs-v5-9']);
   });
 
-  test('a tag that now points at another commit is deployed again', () => {
+  test('a tag that now points at another commit is held back, not deployed', () => {
     const live = deployed();
     live.set('docs-v5-9', { tag: 'v5.9.1', sha: 'some-other-commit' });
-    assert.deepEqual(summary(planReleaseDocs(BASE, live, BASE.manifest)).deploy, ['docs-v5-9@v5.9.1']);
+    live.set('docs-stable', { tag: 'v5.9.1', sha: 'some-other-commit' });
+    const plan = planReleaseDocs(BASE, live, BASE.manifest);
+    assert.deepEqual(summary(plan), { deploy: [], manifest: false });
+    assert.deepEqual(plan.moved, [
+      { worker: 'docs-v5-9', tag: 'v5.9.1', deployed: 'some-other-commit', now: sha('v5.9.1') },
+      { worker: 'docs-stable', tag: 'v5.9.1', deployed: 'some-other-commit', now: sha('v5.9.1') },
+    ]);
+  });
+
+  test('a moved tag does not hold back other sites', () => {
+    const live = deployed();
+    live.set('docs-v5-9', { tag: 'v5.9.1', sha: 'some-other-commit' });
+    live.set('docs-v5-8', null);
+    const plan = planReleaseDocs(BASE, live, BASE.manifest);
+    assert.deepEqual(summary(plan).deploy, ['docs-v5-8@v5.8.1']);
+    assert.deepEqual(
+      plan.moved.map((entry) => entry.worker),
+      ['docs-v5-9']
+    );
+  });
+
+  test('redeploy deploys a moved tag on purpose', () => {
+    const live = deployed();
+    live.set('docs-v5-9', { tag: 'v5.9.1', sha: 'some-other-commit' });
+    const plan = planReleaseDocs(BASE, live, BASE.manifest, { redeploy: true });
+    assert.ok(plan.deploy.some((site) => site.worker === 'docs-v5-9'));
+    assert.deepEqual(plan.moved, []);
   });
 
   test('before any release reaches the floor, nothing deploys, not even versions.json', () => {

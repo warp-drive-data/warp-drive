@@ -105,6 +105,17 @@ export interface ReleaseDocsPlan {
   excluded: Excluded[];
   /** sites that already show the right release */
   upToDate: string[];
+  /** sites held back because their tag now points at another commit; see `planReleaseDocs` */
+  moved: MovedTag[];
+}
+
+export interface MovedTag {
+  worker: string;
+  tag: string;
+  /** the commit the site was built from */
+  deployed: string;
+  /** the commit the tag points at now */
+  now: string;
 }
 
 const MINOR_KEY = /^(\d+)\.(\d+)$/;
@@ -243,9 +254,14 @@ function sameManifest(a: DocsVersionsManifest, b: DocsVersionsManifest | null): 
 }
 
 /**
- * What to deploy: every site whose live `docs-build.json` names another tag or commit (or none),
- * and the manifest if the live one differs. `redeploy` deploys every site regardless, for when
- * the deploy itself changed (its headers, say) rather than a release.
+ * What to deploy: every site whose live `docs-build.json` names another tag (or none), and the
+ * manifest if the live one differs. `redeploy` deploys every site regardless, for when the deploy
+ * itself changed (its headers, say) rather than a release.
+ *
+ * A site that shows the right tag but was built from another commit means the tag was moved. The
+ * "All Tags" ruleset only lets the `core-data` team do that, so it is never routine: such a site is
+ * held back and listed in `moved`, and the workflow fails the run so someone looks before the new
+ * commit reaches readers. Dispatching with `redeploy` deploys it on purpose.
  */
 export function planReleaseDocs(
   desired: DesiredState,
@@ -255,12 +271,15 @@ export function planReleaseDocs(
 ): ReleaseDocsPlan {
   const deploy: SiteTarget[] = [];
   const upToDate: string[] = [];
+  const moved: MovedTag[] = [];
   for (const site of desired.sites) {
     const current = live.get(site.worker);
-    if (!options.redeploy && current && current.tag === site.tag && current.sha === site.sha) {
-      upToDate.push(site.worker);
-    } else {
+    if (options.redeploy || !current || current.tag !== site.tag) {
       deploy.push(site);
+    } else if (current.sha !== site.sha) {
+      moved.push({ worker: site.worker, tag: site.tag, deployed: current.sha, now: site.sha });
+    } else {
+      upToDate.push(site.worker);
     }
   }
 
@@ -280,6 +299,7 @@ export function planReleaseDocs(
     latestTag: desired.latestTag,
     excluded: desired.excluded,
     upToDate,
+    moved,
   };
 }
 

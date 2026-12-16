@@ -114,6 +114,88 @@ limit). To take one down, for example one that should not have been published, r
 `pnpm exec wrangler preview delete --name pr-<number>` from this directory with `CLOUDFLARE_API_TOKEN` and
 `CLOUDFLARE_ACCOUNT_ID` set for the account that owns the Worker.
 
+### Release Docs
+
+Each stable minor line from 5.10 on gets its own copy of the docs at `https://v<major>-<minor>.warp-drive.io`
+(for example `v5-10.warp-drive.io`), built from that line's newest release. The version switcher's list lives at
+`https://versions.warp-drive.io/versions.json`. Once `stableMirror` is turned on, the latest release is also
+mirrored at `warp-drive.io`. Each of these is its own Cloudflare Worker: `docs-v5-10`, `docs-versions` and `docs-stable`.
+
+[`docs-release.yml`](../.github/workflows/docs-release.yml) deploys them. It runs after every run of the release
+workflow, whatever the channel, and can be started by hand. It doesn't deploy "the release that just
+happened". Instead it works out which release each site should show, reads what each one does show, and deploys
+only the difference. So a canary or beta release finds nothing to do, and a patch to an older minor or LTS line
+updates only that line's site. A run that failed, or never ran, is caught up by the next one. The workflow's
+header comment explains its security model, and [`src/release-docs.ts`](./src/release-docs.ts) explains the decisions.
+
+[`release-docs.json`](./release-docs.json) steers it:
+
+- `floor`: the oldest minor line that gets a site (`"5.10"`). Until a release at or above it is published on npm,
+  nothing deploys.
+- `skip`: tags never to deploy.
+- `holds`: keeps a minor line at a given tag, for example `{ "5.10": "v5.10.0" }`.
+- `stableMirror`: whether to deploy the `warp-drive.io` mirror.
+
+Changes to that file take effect on the next run. Merging one doesn't start a run, so after merging, start one
+by hand (see [Retrying A Deploy](#retrying-a-deploy)).
+
+#### Checking What A Site Shows
+
+Every site serves `/docs-build.json`, naming the tag and commit it was built from, for example
+`https://v5-10.warp-drive.io/docs-build.json`. The runs are listed under Actions → "Release docs deployment". The
+one that ran after a release starts shortly after that release's run finishes. Each run's summary, under its
+`plan` job, lists what it deployed, what was already up to date, and every tag it left out and why: not published on
+npm yet, skipped, held, or moved.
+
+If any release's docs fail to build, that run deploys nothing at all. See
+[A Release Whose Docs Are Broken](#a-release-whose-docs-are-broken).
+
+#### Retrying A Deploy
+
+To retry a failed run, re-run its failed jobs. To start a fresh one, go to Actions → "Release docs deployment" →
+"Run workflow" on `main`. Either way, the run deploys whatever is still out of date. A later run that finds nothing
+wrong passes, whatever happened to earlier ones.
+
+Ticking `redeploy` deploys every site again even if it is up to date, rebuilding each release once. It still
+follows `skip` and `holds`. Use it after changing how sites are deployed (their headers, say) rather than which
+release they show, or to deploy a tag that moved (see [A Tag That Moved](#a-tag-that-moved)).
+
+#### A Release Whose Docs Are Broken
+
+If a release's docs fail to build, or build but are wrong, add its tag to `skip` in `release-docs.json`, merge it,
+and start a run. Its minor line goes back to that line's previous release, and the line's next patch deploys
+as usual. If the skipped tag was the line's first release, the line gets no site (its host doesn't exist yet) and
+drops out of the switcher until a later patch builds, while `warp-drive.io` stays on the previous minor.
+
+To take a bad build down without waiting for a run, roll its Worker back first. Run this from `docs-viewer/`,
+with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set for the account that owns the Workers:
+
+```sh
+pnpm exec wrangler rollback --name docs-v5-10
+```
+
+That goes back to the version deployed before the current one. To pick another, list them with
+`pnpm exec wrangler deployments list --name docs-v5-10` and pass the version's ID to `rollback`. If the
+release is the latest one and `stableMirror` is on, roll `docs-stable` back too. Then skip the tag as above, so
+the next run doesn't deploy it again.
+
+#### Holding A Line
+
+A hold, for example `"holds": { "5.10": "v5.10.1" }`, keeps a minor line at that tag whatever is released after
+it, until the hold is removed. A hold on the newest line also holds `warp-drive.io`. It's for keeping a line still
+on purpose. For one bad release, skip that tag instead, so the fix that follows deploys without anyone stepping in.
+
+#### A Tag That Moved
+
+If a release tag now points at another commit than its site was built from, the run deploys every other site,
+holds that one back, and fails. The `moved-tags` job and the run summary name the site and both commits. The
+repository's "All Tags" ruleset (Settings → Rules) lets only the `core-data` team create, move or delete tags, so
+find out who moved it and why before going on:
+
+- If the move was intended, start a run with `redeploy` ticked to deploy the new commit.
+- If it wasn't, ask someone on `core-data` to move the tag back to the commit the site was built from. The next
+  run then finds nothing to do.
+
 ### Deploying
 
 The latest commit on main can be deployed to [warp-drive.io](https://warp-drive.io)

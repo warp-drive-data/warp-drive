@@ -38,6 +38,11 @@
 #
 # To retry a failed run, re-run it or dispatch this workflow from `main`. `redeploy` deploys every
 # site again even if it already shows the right release, for when the deploy itself changed.
+#
+# A tag that now points at another commit than its site was built from is never deployed by
+# itself: the plan holds that site back and the `moved-tags` job fails the run, while every other
+# site still deploys. Dispatch with `redeploy` to deploy the new commit on purpose. Recovery steps
+# are in docs-viewer/README.md under "Release Docs".
 name: Release docs deployment
 
 on:
@@ -70,6 +75,7 @@ jobs:
       builds: ${{ steps.plan.outputs.builds }}
       has_builds: ${{ steps.plan.outputs.has_builds }}
       has_work: ${{ steps.plan.outputs.has_work }}
+      has_moved: ${{ steps.plan.outputs.has_moved }}
       latest_tag: ${{ steps.plan.outputs.latest_tag }}
     steps:
       - name: Checkout
@@ -85,6 +91,17 @@ jobs:
       - name: Plan
         id: plan
         run: node docs-viewer/src/release-docs-cli.ts plan --out release-docs/plan.json ${{ inputs.redeploy && '--redeploy' || '' }}
+
+  # Fails the run, so someone looks, when the plan held back a site whose tag was moved. The run
+  # summary names each one; see "A Tag That Moved" in docs-viewer/README.md.
+  moved-tags:
+    needs: plan
+    if: needs.plan.outputs.has_moved == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error::A release tag now points at another commit than its docs site was built from. That site was not deployed; see the plan job's summary. If the move was intended, dispatch this workflow with redeploy."
+          exit 1
 
   build:
     needs: plan
