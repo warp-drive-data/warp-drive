@@ -136,52 +136,65 @@ header comment explains its security model, and [`src/release-docs.ts`](./src/re
 - `holds`: keeps a minor line at a given tag, for example `{ "5.10": "v5.10.0" }`.
 - `stableMirror`: whether to deploy the `warp-drive.io` mirror.
 
-Changes to that file take effect on the next run, so merge them to `main` and then start a run (see below).
+Changes to that file take effect on the next run. Merging one doesn't start a run, so after merging, start one
+by hand (see [Retrying A Deploy](#retrying-a-deploy)).
 
 #### Checking What A Site Shows
 
 Every site serves `/docs-build.json`, naming the tag and commit it was built from, for example
-`https://v5-10.warp-drive.io/docs-build.json`. Each run's summary, on the run's page under the `plan` job, lists
-what it deployed, what was already up to date, and every tag it left out and why: not published on npm yet,
-skipped, held, or moved.
+`https://v5-10.warp-drive.io/docs-build.json`. The runs are listed under Actions → "Release docs deployment". The
+one that ran after a release starts shortly after that release's run finishes. Each run's summary, under its
+`plan` job, lists what it deployed, what was already up to date, and every tag it left out and why: not published on
+npm yet, skipped, held, or moved.
+
+If any release's docs fail to build, that run deploys nothing at all. See
+[A Release Whose Docs Are Broken](#a-release-whose-docs-are-broken).
 
 #### Retrying A Deploy
 
 To retry a failed run, re-run its failed jobs. To start a fresh one, go to Actions → "Release docs deployment" →
-"Run workflow" on `main`. Either way, the run deploys whatever is still out of date. Tick `redeploy` to deploy
-every site even if it is up to date, for example after changing how sites are deployed (their headers, say) rather
-than which release they show.
+"Run workflow" on `main`. Either way, the run deploys whatever is still out of date. A later run that finds nothing
+wrong passes, whatever happened to earlier ones.
 
-#### Rolling Back A Site
+Ticking `redeploy` deploys every site again even if it is up to date, rebuilding each release once. It still
+follows `skip` and `holds`. Use it after changing how sites are deployed (their headers, say) rather than which
+release they show, or to deploy a tag that moved (see [A Tag That Moved](#a-tag-that-moved)).
 
-To put a site back on the build it served before, roll its Worker back. Run this from this directory, with
-`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set for the account that owns the Workers:
+#### A Release Whose Docs Are Broken
+
+If a release's docs fail to build, or build but are wrong, add its tag to `skip` in `release-docs.json`, merge it,
+and start a run. Its minor line goes back to that line's previous release, and the line's next patch deploys
+as usual. If the skipped tag was the line's first release, the line gets no site (its host doesn't exist yet) and
+drops out of the switcher until a later patch builds, while `warp-drive.io` stays on the previous minor.
+
+To take a bad build down without waiting for a run, roll its Worker back first. Run this from `docs-viewer/`,
+with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set for the account that owns the Workers:
 
 ```sh
-pnpm exec wrangler deployments list --name docs-v5-10
 pnpm exec wrangler rollback --name docs-v5-10
 ```
 
-The next run would deploy the newer release again, so also add a hold for that line to `release-docs.json`, set
-to the tag the site now shows, and merge it. A hold on the newest line also holds `warp-drive.io`, so if
-`stableMirror` is on, roll `docs-stable` back too. When the problem is fixed, release a new patch, or remove the
-hold, and the next run deploys it.
+That goes back to the version deployed before the current one. To pick another, list them with
+`pnpm exec wrangler deployments list --name docs-v5-10` and pass the version's ID to `rollback`. If the
+release is the latest one and `stableMirror` is on, roll `docs-stable` back too. Then skip the tag as above, so
+the next run doesn't deploy it again.
 
-#### A Tag That Won't Build
+#### Holding A Line
 
-If a release's docs fail to build, add its tag to `skip` in `release-docs.json`. Its minor line then stays on
-(or goes back to) that line's previous release, until the next patch. If it was the line's first release, the
-line gets no site, and drops out of the switcher, until a later patch builds.
+A hold, for example `"holds": { "5.10": "v5.10.1" }`, keeps a minor line at that tag whatever is released after
+it, until the hold is removed. A hold on the newest line also holds `warp-drive.io`. It's for keeping a line still
+on purpose. For one bad release, skip that tag instead, so the fix that follows deploys without anyone stepping in.
 
 #### A Tag That Moved
 
 If a release tag now points at another commit than its site was built from, the run deploys every other site,
-holds that one back, and fails. The `moved-tags` job and the run summary name the site and both commits. Only the
-`core-data` team can move a tag, because of the repository's "All Tags" ruleset, so find out who moved it and why
-before going on:
+holds that one back, and fails. The `moved-tags` job and the run summary name the site and both commits. The
+repository's "All Tags" ruleset (Settings → Rules) lets only the `core-data` team create, move or delete tags, so
+find out who moved it and why before going on:
 
-- If the move was intended, dispatch the workflow with `redeploy` ticked to deploy the new commit.
-- If it wasn't, move the tag back to the commit the site was built from. The next run finds nothing to do.
+- If the move was intended, start a run with `redeploy` ticked to deploy the new commit.
+- If it wasn't, ask someone on `core-data` to move the tag back to the commit the site was built from. The next
+  run then finds nothing to do.
 
 ### Deploying
 
