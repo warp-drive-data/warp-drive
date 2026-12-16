@@ -1,6 +1,6 @@
 {
   "$comment": "Which stable releases get a docs site. Read by src/release-docs.ts; see the comment at the top of that file for what each field does.",
-  "floor": "5.9",
+  "floor": "5.10",
   "skip": [],
   "holds": {},
   "stableMirror": false

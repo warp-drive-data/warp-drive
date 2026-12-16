@@ -170,6 +170,25 @@ describe('planReleaseDocs: what each kind of release deploys', () => {
     assert.deepEqual(summary(planReleaseDocs(BASE, live, BASE.manifest)).deploy, ['docs-v5-9@v5.9.1']);
   });
 
+  test('before any release reaches the floor, nothing deploys, not even versions.json', () => {
+    const all = ['v5.9.0', 'v5.9.1', 'v5.10.0-alpha.27', 'v5.10.0-beta.1'];
+    const desired = desiredState(tags(...all), npm(...all), config({ floor: '5.10' }));
+    assert.equal(desired.latestTag, null);
+    assert.deepEqual(summary(planReleaseDocs(desired, new Map(), null, { redeploy: true })), {
+      deploy: [],
+      manifest: false,
+    });
+  });
+
+  test('the first release at the floor deploys its site and versions.json', () => {
+    const all = ['v5.9.1', 'v5.10.0-beta.1', 'v5.10.0'];
+    const desired = desiredState(tags(...all), npm(...all), config({ floor: '5.10' }));
+    assert.deepEqual(summary(planReleaseDocs(desired, new Map(), null)), {
+      deploy: ['docs-v5-10@v5.10.0', 'docs-stable@v5.10.0'],
+      manifest: true,
+    });
+  });
+
   test('a missing or malformed live versions.json is published', () => {
     assert.equal(planReleaseDocs(BASE, deployed(), null).manifest, BASE.manifest);
     assert.equal(planReleaseDocs(BASE, deployed(), { versions: 'nope' }).manifest, BASE.manifest);

@@ -140,6 +140,8 @@ export function summarize(plan: ReleaseDocsPlan, dropped: string[] = []): string
     for (const site of plan.deploy)
       lines.push(`- \`${site.worker}\` at ${site.origin}: ${site.tag} (${site.sha.slice(0, 7)})`);
     if (plan.manifest) lines.push(`- \`${VERSIONS_WORKER}\` at ${VERSIONS_ORIGIN}: versions.json`);
+  } else if (!plan.latestTag) {
+    lines.push('Nothing to deploy: no release at or above the floor in release-docs.json is published yet.');
   } else {
     lines.push('Nothing to deploy: every site shows the release it should.');
   }
