@@ -3,7 +3,14 @@ import { keepAssets } from '@warp-drive/internal-config/tsdown/keep-assets.js';
 
 import babelConfig from './babel.config.mjs';
 
-export const externals = ['@ember/runloop', '@ember/test-helpers', '@ember/template-compilation', '@glimmer/manager'];
+export const externals = [
+  '@ember/component',
+  '@ember/renderer',
+  '@ember/runloop',
+  '@ember/test-helpers',
+  '@ember/template-compilation',
+  '@glimmer/manager',
+];
 export const entryPoints = [
   './client/src/index.ts',
   './client/src/reporters/dom.ts',
