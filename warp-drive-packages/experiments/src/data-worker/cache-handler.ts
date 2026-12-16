@@ -3,7 +3,7 @@ import { DEBUG } from '@warp-drive/core/build-config/env';
 import { assert } from '@warp-drive/core/build-config/macros';
 import type { CacheHandler as CacheHandlerType, Future, NextFn } from '@warp-drive/core/request';
 import { assertPrivateStore } from '@warp-drive/core/store/-private';
-import type { RequestKey } from '@warp-drive/core/types/identifier';
+import type { RequestKey, ResourceKey } from '@warp-drive/core/types/identifier';
 import type {
   StructuredDataDocument,
   StructuredDocument,
@@ -139,7 +139,8 @@ function updateCacheForSuccess<T>(
     const record = request.data?.record || request.records?.[0];
     if (record) {
       // @ts-expect-error while this is valid, we should update the CacheHandler for transactional saves
-      response = store.cache.didCommit(record, document);
+      store.cache.didCommit(record, document);
+      return document.content;
 
       // a mutation combined with a 204 has no cache impact when no known records were involved
       // a createRecord with a 201 with an empty response and no known records should similarly
@@ -236,6 +237,12 @@ function handleFetchError<T>(
   throw newError;
 }
 
+function adoptRecordCreatedByTab(store: Store, record: ResourceKey): void {
+  if (store.cache.peek(record) === null) {
+    store.cache.clientDidCreate(record);
+  }
+}
+
 function fetchContentAndHydrate<T>(
   next: NextFn<T>,
   context: StoreRequestContext,
@@ -249,6 +256,9 @@ function fetchContentAndHydrate<T>(
     const record = request.data?.record || request.records?.[0];
     assert(`Expected to receive a list of records included in the ${request.op} request`, record);
     if (record) {
+      if (request.op === 'createRecord') {
+        adoptRecordCreatedByTab(store, record);
+      }
       store.cache.willCommit(record, context);
     }
   }

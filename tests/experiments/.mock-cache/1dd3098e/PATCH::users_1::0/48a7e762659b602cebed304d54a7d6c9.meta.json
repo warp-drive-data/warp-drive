@@ -1,0 +1,1 @@
+{"url":"users/1","status":422,"statusText":"Unprocessable Entity","headers":{"Content-Type":"application/vnd.api+json","Content-Encoding":"br","Cache-Control":"no-store","Content-Length":91},"method":"PATCH","requestBody":"{\"data\":{\"type\":\"user\",\"id\":\"1\",\"attributes\":{\"firstName\":\"Christopher\"}}}"}

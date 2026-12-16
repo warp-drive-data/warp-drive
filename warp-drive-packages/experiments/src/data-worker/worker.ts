@@ -1,9 +1,11 @@
 import type { Store } from '@warp-drive/core';
 import type { Future } from '@warp-drive/core/request';
+import type { ResourceKey } from '@warp-drive/core/types/identifier';
 import type { ResponseInfo, StructuredDataDocument } from '@warp-drive/core/types/request';
 
 import { DocumentStorage } from '../document-storage';
 import type { AbortEventData, RequestEventData, ThreadInitEventData, WorkerThreadEvent } from './types';
+import { MUTATION_OPS } from './utils';
 
 const WorkerScope = (globalThis as unknown as { SharedWorkerGlobalScope: FunctionConstructor }).SharedWorkerGlobalScope;
 
@@ -77,7 +79,7 @@ export class DataWorker {
           this.abortRequest(event.data);
           break;
         case 'request':
-          void this.request(prepareRequest(event.data));
+          void this.request(prepareRequest(this.store, event.data));
           break;
       }
     };
@@ -147,10 +149,23 @@ function prepareResponse<T>(result: StructuredDataDocument<T>) {
   return newResponse;
 }
 
-function prepareRequest(event: RequestEventData) {
-  if (event.data.headers) {
-    event.data.headers = new Headers(event.data.headers);
+function prepareRequest(store: Store, event: RequestEventData) {
+  const { data } = event;
+
+  if (data.headers) {
+    data.headers = new Headers(data.headers);
+  }
+
+  if (data.records) {
+    data.records = data.records.map((copy) => storeKeyFromCopiedKey(store, copy));
+  }
+  if (data.op && MUTATION_OPS.has(data.op) && data.data?.record) {
+    data.data.record = storeKeyFromCopiedKey(store, data.data.record as ResourceKey);
   }
 
   return event;
+}
+
+function storeKeyFromCopiedKey(store: Store, { type, id, lid }: ResourceKey): ResourceKey {
+  return store.cacheKeyManager.getOrCreateRecordIdentifier({ type, id, lid });
 }
