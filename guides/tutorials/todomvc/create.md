@@ -87,7 +87,7 @@ list holds.
 Without invalidation, the form would need to know every list on the page and
 refresh each one. It knows about none of them.
 
-See [Mutations](../../the-manual/mutations/index.md) for more on saving data.
+See [Saving Changes](../../the-manual/mutations/saving.md) for more on saving data.
 
 ## What's next
 

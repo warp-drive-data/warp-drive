@@ -167,7 +167,7 @@ store.cache.patch(
 **Unsaved edits.** A message changes the cache's remote state, the server's view, and leaves
 unsaved edits alone. A user editing a form keeps seeing their own value until they save or
 discard it. If a message brings the same value as their edit, the edit counts as saved and is
-dropped. See [Remote State Only](../mutations/operations.md#remote-state-only).
+dropped. See [Local and Remote State](../mutations/index.md#local-and-remote-state).
 
 **Your own changes come back.** Many servers broadcast a change to every client, including the
 one that made it. Applying it again is harmless: it merges the same state the save already put

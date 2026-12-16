@@ -1,4 +1,5 @@
 ---
+title: Patching The Cache
 description: Apply operations with cache.patch to add, update, or remove resources, relationship members, and request results in the cache's remote state without making a request.
 ---
 
@@ -9,6 +10,10 @@ you already know: a save succeeded and you know which lists it changed, or the s
 pushed a message saying a record was updated. In those cases you can apply the change
 to the cache yourself with [`cache.patch`](/api/@warp-drive/core/types/cache/types/Cache#patch),
 and skip the request.
+
+Patching changes the cache's **remote state**, its record of what the server has. It's the
+counterpart to [Mutating State](./mutations.md), which changes **local state**: the unsaved
+edits a user makes. The [Overview](./index.md#local-and-remote-state) explains the two.
 
 Each change is an **operation**: a plain object naming what to do (`op`), what to do it
 to (`record`), and usually a `field` and a `value`. Every record, relationship, and
@@ -37,18 +42,17 @@ can't move the todo out of that list. You either refetch the list, or patch it. 
 of the TodoMVC tutorial, [Toggle](../../tutorials/todomvc/toggle.md), walks through both
 choices.
 
-## Remote State Only
+## Unsaved Edits Are Kept
 
-The cache holds two layers of state for each resource. **Remote state** is what the server
-has. **Local state** is remote state with any unsaved edits laid on top. Operations change
-remote state only. They don't touch unsaved edits, and an edited field keeps showing its
-edit until it's saved or discarded.
+Operations don't touch unsaved edits. An edited field keeps showing its edit until it's
+saved or discarded, whatever an operation says.
 
 There is one exception. If an operation sets a field to the same value as an unsaved edit,
 the cache treats the edit as already saved and drops it, since the server now holds it.
 
 To change local state instead, the way a form would, edit the record. See
-[Mutating State](./mutations.md).
+[Mutating State](./mutations.md). To send local changes to the server, see
+[Saving Changes](./saving.md).
 
 ## Getting Cache Keys
 
@@ -57,7 +61,8 @@ Every operation's `record` is a cache key. There are two kinds.
 **A resource key** names one resource. Operations need the key of a saved resource, one with
 an `id`, which the types call a `PersistedResourceKey`.
 
-- For a record you already have, use [`recordIdentifierFor`](/api/@warp-drive/core/functions/recordIdentifierFor).
+- For a record you already have, use [`recordIdentifierFor`](/api/@warp-drive/core/functions/recordIdentifierFor),
+  also exported as `cacheKeyFor`.
   Its return type doesn't promise an `id`, because a record created in the browser has none
   until it's saved, so cast it when you know the record is saved.
 - For a resource you know by type and id, such as one named in a server message, use
@@ -143,12 +148,11 @@ doesn't know the server's ordering rules.
 
 Updating a request result with `'update'`, and removing one entirely, aren't supported yet.
 
-### Merging Two Keys
+One more `op`, `'mergeIdentifiers'`, tells the cache that two resource keys turned out to be
+the same resource. The store applies it for you when it discovers this, so you don't need to
+send it.
 
-`'mergeIdentifiers'` tells the cache that two resource keys turned out to be the same
-resource. The store applies it for you when it discovers this, so you don't need to send it.
-
-## Patching Many Things at Once
+### Several at Once
 
 Pass an array to apply several operations together:
 
@@ -174,6 +178,8 @@ In development builds, the cache asserts when an operation can't be applied:
 
 ## What's Next
 
+- [Saving Changes](./saving.md) covers what a save commits on its own, and what it leaves to
+  you to patch.
 - [Real-time](../realtime/index.md) shows how to turn WebSocket and server-sent event
   messages into operations.
 - [Bulk Operations](../../tutorials/todomvc/bulk-operations.md), chapter 8 of the TodoMVC
