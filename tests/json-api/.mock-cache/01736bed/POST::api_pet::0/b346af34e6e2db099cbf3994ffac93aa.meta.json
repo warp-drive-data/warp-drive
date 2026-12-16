@@ -1,0 +1,1 @@
+{"url":"api/pet","status":201,"statusText":"Created","headers":{"Content-Type":"application/vnd.api+json","Content-Encoding":"br","Cache-Control":"no-store","Content-Length":64},"method":"POST","requestBody":"{\"data\":{\"type\":\"pet\",\"attributes\":{\"name\":\"Muffin\"}}}","program":"users and pets"}

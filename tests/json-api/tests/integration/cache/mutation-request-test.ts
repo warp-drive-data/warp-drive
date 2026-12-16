@@ -1,14 +1,16 @@
 import type { Store } from '@warp-drive/core';
-import { recordIdentifierFor, useRecommendedStore } from '@warp-drive/core';
-import { checkout, withDefaults } from '@warp-drive/core/reactive';
+import { recordIdentifierFor } from '@warp-drive/core';
+import { checkout } from '@warp-drive/core/reactive';
 import { withReactiveResponse } from '@warp-drive/core/request';
 import type { Type } from '@warp-drive/core/types/symbols';
 import { module, test, todo } from '@warp-drive/diagnostic';
 import type { TestContext } from '@warp-drive/diagnostic/-types';
 import { MockServerHandler } from '@warp-drive/holodeck';
-import { PATCH, POST } from '@warp-drive/holodeck/mock';
-import { JSONAPICache } from '@warp-drive/json-api';
+import { startProgram } from '@warp-drive/holodeck/program';
 import { buildBaseURL } from '@warp-drive/utilities';
+
+import { createStore } from '../../programs/store';
+import { usersAndPets } from '../../programs/users-and-pets';
 
 interface NewUser {
   [Type]: 'user';
@@ -33,42 +35,12 @@ interface ExistingPet {
 }
 
 function setupStore(context: TestContext): Store {
-  const TestStore = useRecommendedStore({
-    handlers: [new MockServerHandler(context)],
-    cache: JSONAPICache,
-    schemas: [
-      withDefaults({
-        type: 'user',
-        fields: [
-          { name: 'firstName', kind: 'field' },
-          { name: 'lastName', kind: 'field' },
-          {
-            name: 'pets',
-            kind: 'hasMany',
-            type: 'pet',
-            options: { inverse: 'owner', async: false, linksMode: true },
-          },
-        ],
-      }),
-      withDefaults({
-        type: 'pet',
-        fields: [
-          { name: 'name', kind: 'field' },
-          {
-            name: 'owner',
-            kind: 'belongsTo',
-            type: 'user',
-            options: { inverse: 'pets', async: false, linksMode: true },
-          },
-        ],
-      }),
-    ],
-  });
-  return new TestStore();
+  return createStore([new MockServerHandler(context)]);
 }
 
 module('mutation-request', function () {
   test('bulk create', async function (assert) {
+    startProgram(this, usersAndPets);
     const store = setupStore(this);
     const reqBody = JSON.stringify({
       data: [
@@ -76,22 +48,6 @@ module('mutation-request', function () {
         { type: 'user', attributes: { firstName: 'Tom' } },
       ],
     });
-    await POST(
-      this,
-      '/api/user/ops/bulk.create',
-      () => {
-        return {
-          data: [
-            { type: 'user', id: 'id1', attributes: { firstName: 'Chris' } },
-            { type: 'user', id: 'id2', attributes: { firstName: 'Tom' } },
-          ],
-        };
-      },
-      {
-        body: reqBody,
-      }
-    );
-
     const user1 = store.createRecord<NewUser>('user', { firstName: 'Chris' });
     const lid1 = recordIdentifierFor(user1);
     const user2 = store.createRecord<NewUser>('user', { firstName: 'Tom' });
@@ -117,8 +73,9 @@ module('mutation-request', function () {
     assert.equal(record2, created2, 'second record is returned');
     assert.equal(record1?.firstName, 'Chris', 'first record has correct firstName');
     assert.equal(record2?.firstName, 'Tom', 'second record has correct firstName');
-    assert.equal(record1?.id, 'id1', 'first record has correct id');
-    assert.equal(record2?.id, 'id2', 'second record has correct id');
+    // the program holds users 1 and 2, so its bulk create handler assigns 3 and 4
+    assert.equal(record1?.id, '3', 'first record has correct id');
+    assert.equal(record2?.id, '4', 'second record has correct id');
 
     // @ts-expect-error we need to fix type here
     assert.notEqual(record1, user1, 'first record is not the same as user1');
@@ -126,11 +83,17 @@ module('mutation-request', function () {
     assert.notEqual(record2, user2, 'second record is not the same as user2');
 
     // make sure the created ones updated
-    assert.equal(user1?.id, 'id1', 'first record has correct id');
-    assert.equal(user2?.id, 'id2', 'second record has correct id');
+    assert.equal(user1?.id, '3', 'first record has correct id');
+    assert.equal(user2?.id, '4', 'second record has correct id');
+
+    // core keeps the lid of a created record in a page-wide map from type and id, and a store
+    // clears that map only when it is destroyed. Without this, a later test that loads user 3
+    // gets the lid of the record this test created.
+    store.destroy();
   });
 
   test('update hasMany with repeated patch', async function (assert) {
+    startProgram(this, usersAndPets);
     const store = setupStore(this);
     const url = buildBaseURL({ resourcePath: 'api/user/1' });
 
@@ -217,32 +180,6 @@ module('mutation-request', function () {
         },
       });
 
-      await PATCH(
-        this,
-        '/api/user/1',
-        () => {
-          return {
-            data: {
-              type: 'user',
-              id: '1',
-              attributes: { firstName: 'Chris', lastName: 'Thoburn' },
-              relationships: {
-                pets: {
-                  links: {
-                    self: '/api/user/1/relationships/pets',
-                    related: '/api/user/1/pets',
-                  },
-                  data: petIds.map((id) => ({ type: 'pet', id })),
-                },
-              },
-            },
-          };
-        },
-        {
-          body: reqBody,
-        }
-      );
-
       await store.request(
         withReactiveResponse<ExistingUser>({
           op: 'updateRecord',
@@ -299,6 +236,7 @@ module('mutation-request', function () {
   });
 
   test('a local edit matching the persisted server response still notifies the remote channel', async function (assert) {
+    startProgram(this, usersAndPets);
     const store = setupStore(this);
     const url = buildBaseURL({ resourcePath: 'api/user/1' });
 
@@ -330,22 +268,7 @@ module('mutation-request', function () {
       },
     });
 
-    // the server confirms the exact value we already anticipated locally
-    await PATCH(
-      this,
-      '/api/user/1',
-      () => {
-        return {
-          data: {
-            type: 'user',
-            id: '1',
-            attributes: { firstName: 'Christopher', lastName: 'Thoburn' },
-          },
-        };
-      },
-      { body: reqBody }
-    );
-
+    // the program confirms the exact value we already anticipated locally
     await store.request(
       withReactiveResponse<ExistingUser>({
         op: 'updateRecord',

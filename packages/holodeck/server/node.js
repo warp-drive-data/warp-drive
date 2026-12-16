@@ -21,6 +21,8 @@ import {
   getNiceUrl,
 } from './utils.js';
 
+const NULL_BODY_STATUS = new Set([204, 205, 304]);
+
 async function replayRequest(context, cacheKey) {
   let metaJson;
   try {
@@ -42,6 +44,13 @@ async function replayRequest(context, cacheKey) {
     );
   }
 
+  // A fixture can carry a delay, which a program behavior sets. While a suite
+  // records, the browser already waited for a part of it, and says how long.
+  const delay = (metaJson.delay ?? 0) - (Number(context.req.query('__xTestWaited')) || 0);
+  if (delay > 0) {
+    await new Promise((resolve) => setTimeout(resolve, delay));
+  }
+
   try {
     const bodyPath = `${cacheKey}.body.br`;
     // Hand `new Response()` a web stream explicitly. Undici treats a Node
@@ -52,10 +61,16 @@ async function replayRequest(context, cacheKey) {
     // so it is an `uncaughtException` -- unreachable by `.catch()` or an
     // `unhandledRejection` handler, and fatal to this process. Do not "fix" a
     // recurrence by installing one; keep the body a real `ReadableStream`.
-    const bodyInit =
-      metaJson.status !== 204 && metaJson.status < 500 ? Readable.toWeb(fs.createReadStream(bodyPath)) : '';
+    // A response with one of these statuses has no body, and `new Response()`
+    // throws when it is given one, even an empty string.
+    const hasNoBody = NULL_BODY_STATUS.has(metaJson.status);
+    const bodyInit = hasNoBody ? null : Readable.toWeb(fs.createReadStream(bodyPath));
 
     const headers = new Headers(metaJson.headers || {});
+    if (hasNoBody) {
+      headers.delete('Content-Length');
+      headers.delete('Content-Encoding');
+    }
     const response = new Response(/** @type {BodyInit} */ (bodyInit), {
       status: metaJson.status,
       statusText: metaJson.statusText,
@@ -137,7 +152,7 @@ function createTestHandler(projectRoot) {
 
       if (req.method === 'POST' && niceUrl === '__record') {
         const payload = await req.json();
-        const { url, headers, method, status, statusText, body, response } = payload;
+        const { url, headers, method, status, statusText, body, response, program, delay } = payload;
         const cacheKey = generateFilepath({
           projectRoot,
           testId,
@@ -148,7 +163,10 @@ function createTestHandler(projectRoot) {
         });
         const compressedResponse = compress(JSON.stringify(response));
         // allow Content-Type to be overridden
-        headers['Content-Type'] = headers['Content-Type'] || 'application/vnd.api+json';
+        // a header name has no letter case, so `content-type` also counts
+        if (!Object.keys(headers).some((name) => name.toLowerCase() === 'content-type' && headers[name])) {
+          headers['Content-Type'] = 'application/vnd.api+json';
+        }
         // We always compress and chunk the response
         headers['Content-Encoding'] = 'br';
         // we don't cache since tests will often reuse similar urls for different payload
@@ -168,7 +186,18 @@ function createTestHandler(projectRoot) {
 
         fs.writeFileSync(
           `${cacheKey}.meta.json`,
-          JSON.stringify({ url, status, statusText, headers, method, requestBody: body })
+          // `program` and `delay` are written only when set, so that a fixture
+          // without them keeps its bytes
+          JSON.stringify({
+            url,
+            status,
+            statusText,
+            headers,
+            method,
+            requestBody: body,
+            ...(program ? { program } : {}),
+            ...(delay > 0 ? { delay } : {}),
+          })
         );
         fs.writeFileSync(`${cacheKey}.body.br`, compressedResponse);
 
@@ -305,7 +334,7 @@ async function _createServer(options) {
         return result;
       },
       allowHeaders: ['Accept', 'Content-Type'],
-      allowMethods: ['GET', 'HEAD', 'PUT', 'POST', 'DELETE', 'PATCH'],
+      allowMethods: ['GET', 'HEAD', 'PUT', 'POST', 'DELETE', 'PATCH', 'QUERY'],
       exposeHeaders: ['Content-Length', 'Content-Type'],
       maxAge: 60_000,
       credentials: false,
@@ -384,7 +413,7 @@ export async function launchProgram(config = {}) {
     ) +
       styleText(
         'gray',
-        `\n\tHolodeck Access Granted\n\t\tprogram: ${styleText('magenta', name)}\n\t\tsettings: ${styleText(
+        `\n\tHolodeck Access Granted\n\t\tproject: ${styleText('magenta', name)}\n\t\tsettings: ${styleText(
           'green',
           JSON.stringify(config).split('\n').join(' ')
         )}\n\t\tdirectory: ${styleText('cyan', projectRoot)}\n\t\tengine: ${styleText(

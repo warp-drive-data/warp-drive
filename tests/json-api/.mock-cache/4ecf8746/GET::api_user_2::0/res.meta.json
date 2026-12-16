@@ -1,0 +1,1 @@
+{"url":"api/user/2","status":503,"statusText":"Service Unavailable","headers":{"Content-Type":"application/vnd.api+json","Content-Encoding":"br","Cache-Control":"no-store","Content-Length":8},"method":"GET","requestBody":null,"program":"always fails"}

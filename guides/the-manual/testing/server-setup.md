@@ -161,7 +161,7 @@ A correct start looks like this.
 	=================================
 
 	Holodeck Access Granted
-		program: json-api
+		project: json-api
 		port: 7358
 
 	Serving Holodeck HTTP Mocks from https://localhost:7358
