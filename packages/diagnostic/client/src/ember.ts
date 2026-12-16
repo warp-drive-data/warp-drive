@@ -12,8 +12,8 @@ import {
   teardownContext,
 } from '@ember/test-helpers';
 import type { Owner } from '@ember/test-helpers/build-owner';
-import { appEmberSatisfies, importSync, macroCondition } from '@embroider/macros';
 
+import { appEmberSatisfies, importSync, macroCondition } from '@embroider/macros';
 import { setup } from 'qunit-dom';
 
 import { module as _module, skip as _skip, test as _test, todo as _todo } from './-define';
@@ -287,12 +287,12 @@ export async function render(context: TestContext, template: object): Promise<vo
   if (renderComponent) {
     const component = isComponent(template) ? template : contextComponentFor(template, context);
     const into = (context as unknown as { rootElement: HTMLDivElement }).rootElement;
-    const render = renderComponent;
+    const renderInto = renderComponent;
     // `schedule` into `render` (rather than calling directly) keeps the same
     // first-paint timing as the legacy outlet path, and routes errors through
     // the runloop so `setupOnerror` still observes them.
     run(() => {
-      schedule('render', () => render(component, { into, owner }));
+      schedule('render', () => renderInto(component, { into, owner }));
     });
     return;
   }

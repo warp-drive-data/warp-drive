@@ -549,7 +549,6 @@
               "@ember/application/namespace",
               "@ember/array",
               "@ember/array/proxy",
-              "@ember/component",
               "@ember/component/helper",
               "@ember/controller",
               "@ember/debug",
