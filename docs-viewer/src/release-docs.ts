@@ -24,7 +24,8 @@
  *
  * `release-docs.json` (next to this package's package.json) steers it:
  *
- * - `floor`: the oldest minor line (`"5.9"`) that gets a site
+ * - `floor`: the oldest minor line (`"5.10"`) that gets a site. Until a release at or above it
+ *   is published, nothing deploys, `versions.json` included
  * - `skip`: tags never to deploy, e.g. one whose docs won't build
  * - `holds`: `{ "5.8": "v5.8.2" }` keeps a minor line at that tag, e.g. after rolling its Worker
  *   back with `wrangler rollback`, until the hold is removed. A hold on the newest minor line holds
@@ -266,7 +267,11 @@ export function planReleaseDocs(
   const builds = new Map<string, ReleaseTag>();
   for (const site of deploy) builds.set(site.tag, { tag: site.tag, sha: site.sha });
 
-  const manifestChanged = options.redeploy || !sameManifest(desired.manifest, parseVersionsManifest(liveManifest));
+  // Until a release at or above the floor exists, the manifest would list canary alone, and every
+  // switcher would lose its link to the latest release; leave versions.json as it is instead.
+  const manifestChanged =
+    desired.latestTag !== null &&
+    (options.redeploy || !sameManifest(desired.manifest, parseVersionsManifest(liveManifest)));
 
   return {
     deploy,
