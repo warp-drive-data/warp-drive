@@ -1,11 +1,10 @@
 import type { TOC } from '@ember/component/template-only';
-import type Route from '@ember/routing/route';
 
-import type { ModelFrom } from './model-from.ts';
+import type { ModelFrom, RouteWithModel } from './model-from.ts';
 
-export type RouteComponent<R extends Route> = TOC<RouteSignature<R>>;
+export type RouteComponent<R extends RouteWithModel> = TOC<RouteSignature<R>>;
 
-export interface RouteSignature<R extends Route> {
+export interface RouteSignature<R extends RouteWithModel> {
   Args: {
     model: ModelFrom<R>;
   };
