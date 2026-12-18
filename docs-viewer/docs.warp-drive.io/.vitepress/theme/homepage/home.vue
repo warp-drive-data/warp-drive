@@ -15,12 +15,12 @@ import CodeExample from "./code-example.vue";
 const cantarell = new FontFaceObserver("Cantarell");
 const syncopate = new FontFaceObserver("Syncopate");
 
-Promise.all([cantarell.load(), syncopate.load()]).then(() => {
-  document.documentElement.classList.add("fonts-loaded");
-});
-
 onMounted(() => {
   document.body.classList.add("homepage", "dark");
+
+  Promise.all([cantarell.load(), syncopate.load()]).then(() => {
+    document.documentElement.classList.add("fonts-loaded");
+  });
 });
 
 onUnmounted(() => {
