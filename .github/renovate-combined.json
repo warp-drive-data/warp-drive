@@ -1,0 +1,24 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "platform": "github",
+  "repositories": ["warp-drive-data/warp-drive"],
+  "onboarding": false,
+  "requireConfig": "optional",
+  "force": {
+    "branchPrefix": "renovate-combined/",
+    "dependencyDashboard": false,
+    "vulnerabilityAlerts": { "enabled": false },
+    "osvVulnerabilityAlerts": false,
+    "lockFileMaintenance": { "enabled": false },
+    "separateMajorMinor": false,
+    "separateMultipleMajor": false,
+    "packageRules": [
+      {
+        "description": "Fold every update into one PR. force appends this after the repo's own packageRules, so it overrides their groupName rules.",
+        "matchPackageNames": ["*"],
+        "groupName": "all dependencies",
+        "commitMessageTopic": "all dependencies"
+      }
+    ]
+  }
+}
