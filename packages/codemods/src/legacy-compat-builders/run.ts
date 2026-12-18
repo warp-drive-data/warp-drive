@@ -1,11 +1,12 @@
-import chalk from 'chalk';
 import ignore from 'ignore';
 import jscodeshift from 'jscodeshift';
+import { glob, readFile, writeFile } from 'node:fs/promises';
+import { inspect, styleText } from 'node:util';
 import path from 'path';
 
-import type { LegacyStoreMethod } from './config.js';
-import transform from './index.js';
-import { log } from './log.js';
+import type { LegacyStoreMethod } from './config.ts';
+import transform from './index.ts';
+import { log } from './log.ts';
 
 export interface RunOptions {
   patterns: string[];
@@ -21,7 +22,7 @@ export async function runTransform(runOptions: RunOptions) {
   const ig = ignore().add(['**/*.d.ts', '**/node_modules/**/*', '**/dist/**/*', ...(options.ignore ?? [])]);
 
   log.debug('Running with options:', { targetGlobPattern: patterns, ...options });
-  log.debug('Running for paths:', Bun.inspect(patterns));
+  log.debug('Running for paths:', inspect(patterns));
   if (options.dry) {
     log.warn('Running in dry mode. No files will be modified.');
   }
@@ -44,17 +45,22 @@ export async function runTransform(runOptions: RunOptions) {
   const j = jscodeshift.withParser('ts');
 
   for (const pattern of patterns) {
-    const glob = new Bun.Glob(pattern);
-    for await (const filepath of glob.scan('.')) {
-      if (ig.ignores(path.join(filepath))) {
+    // node's glob matches directories as well as files, so request dirents to filter
+    for await (const entry of glob(pattern, { withFileTypes: true })) {
+      if (!entry.isFile()) {
+        continue;
+      }
+      // dirents carry an absolute parentPath, but the `ignore` matcher (and our
+      // log output) expects cwd-relative posix-style paths.
+      const filepath = path.relative(process.cwd(), path.join(entry.parentPath, entry.name)).split(path.sep).join('/');
+      if (ig.ignores(filepath)) {
         log.warn('Skipping ignored file:', filepath);
         result.skipped++;
         continue;
       }
       log.debug('Transforming:', filepath);
       result.matches++;
-      const file = Bun.file(filepath);
-      const originalSource = await file.text();
+      const originalSource = await readFile(filepath, 'utf8');
       let transformedSource: string | undefined;
       try {
         transformedSource = transform(
@@ -87,7 +93,7 @@ export async function runTransform(runOptions: RunOptions) {
             message: 'Transformed source:\n\t' + transformedSource,
           });
         } else {
-          await Bun.write(filepath, transformedSource);
+          await writeFile(filepath, transformedSource, 'utf8');
         }
         result.ok++;
       }
@@ -99,17 +105,20 @@ export async function runTransform(runOptions: RunOptions) {
   }
 
   if (result.errors > 0) {
-    log.info(chalk.red(`${result.errors} error(s). See logs above.`));
+    log.info(styleText('red', `${result.errors} error(s). See logs above.`));
   } else if (result.matches > 0) {
     log.success('Zero errors! 🎉');
   }
   if (result.skipped > 0) {
-    log.info(chalk.yellow(`${result.skipped} skipped file(s).`, chalk.gray('Transform did not run. See logs above.')));
+    log.info(
+      styleText('yellow', `${result.skipped} skipped file(s).`),
+      styleText('gray', 'Transform did not run. See logs above.')
+    );
   }
   if (result.unmodified > 0) {
-    log.info(`${result.unmodified} unmodified file(s).`, chalk.gray('Transform ran but no changes were made.'));
+    log.info(`${result.unmodified} unmodified file(s).`, styleText('gray', 'Transform ran but no changes were made.'));
   }
   if (result.ok > 0) {
-    log.info(chalk.green(`${result.ok} transformed file(s).`));
+    log.info(styleText('green', `${result.ok} transformed file(s).`));
   }
 }

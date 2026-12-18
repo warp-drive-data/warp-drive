@@ -1,9 +1,12 @@
 import type { TransformName } from '@warp-drive/core/types/symbols';
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line no-unused-vars
 import type { attr } from '../../../model';
 
 export interface BooleanTransform {
+  /**
+   * see {@link TransformName}
+   */
   [TransformName]: 'boolean';
 }
 
@@ -39,9 +42,15 @@ export interface BooleanTransform {
   }
   ```
 
+  @summary Legacy transform for `attr('boolean')` that converts payload values to and from booleans, optionally
+  allowing `null`.
   @public
  */
 export class BooleanTransform {
+  /**
+   * Converts a serialized (raw payload) value into a `boolean` (or `null`
+   * when `allowNull` is set and the value is nullish).
+   */
   deserialize(serialized: boolean | null | number | string, options?: { allowNull?: boolean }): boolean | null {
     if ((serialized === null || serialized === undefined) && options?.allowNull === true) {
       return null;
@@ -58,6 +67,9 @@ export class BooleanTransform {
     }
   }
 
+  /**
+   * Converts a `boolean` attribute value into its serialized (raw payload) form.
+   */
   serialize(deserialized: boolean | null, options?: { allowNull?: boolean }): boolean | null {
     if ((deserialized === null || deserialized === undefined) && options?.allowNull === true) {
       return null;
@@ -66,6 +78,9 @@ export class BooleanTransform {
     return Boolean(deserialized);
   }
 
+  /**
+   * Creates a new instance of this transform.
+   */
   static create(): BooleanTransform {
     return new this();
   }

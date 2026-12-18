@@ -1,6 +1,15 @@
+/**
+ * @module
+ * @summary Flat ESLint config that registers the `warp-drive` plugin and turns on its recommended rules as errors.
+ */
+
 const warpdrive = require('./index');
 
-/** @type {import('eslint').Linter.Config[]} */
+/**
+ * @summary Flat ESLint config array that registers the `warp-drive` plugin and turns on its recommended set of rules as
+ * errors.
+ * @type {import('eslint').Linter.Config[]}
+ */
 module.exports = [
   {
     plugins: {

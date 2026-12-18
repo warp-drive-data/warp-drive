@@ -1,5 +1,7 @@
 import { assert } from '@warp-drive/build-config/macros';
 
+import { ensureStringId, type InstanceCache, recordIdentifierFor } from '../-private';
+import type { NotificationType } from '../-private/managers/notification-manager.ts';
 import { defineSignal } from '../../signals/-private.ts';
 import { getOrSetGlobal } from '../../types/-private.ts';
 import type { Cache } from '../../types/cache.ts';
@@ -15,10 +17,8 @@ import type {
   ExistingResourceIdentifierObject,
   ExistingResourceObject,
   InnerRelationshipDocument,
+  SingleResourceDocument,
 } from '../../types/spec/json-api-raw';
-import type { SingleResourceDocument } from '../../types/spec/json-api-raw.ts';
-import { ensureStringId, type InstanceCache, recordIdentifierFor } from '../-private';
-import type { NotificationType } from '../-private/managers/notification-manager.ts';
 import type { Store } from './store.ts';
 
 /*
@@ -135,20 +135,56 @@ export type KeyOrString<T> = keyof T & string extends never ? string : keyof T &
  * for @warp-drive/legacy/model or when wrapping schema for legacy
  * Adapters/Serializers.
  *
+ * @summary Legacy shape of a Model class's static schema API (fields, attributes, relationships, iterators) used
+ * by the legacy schema service and Adapters/Serializers.
  */
 export interface ModelSchema<T = unknown> {
+  /**
+   * The resource type (model name) that this schema describes.
+   */
   modelName: T extends TypedRecordInstance ? TypeFromInstance<T> : string;
+
+  /**
+   * A map of every field defined on this resource type to its kind
+   * (`'attribute'`, `'belongsTo'`, or `'hasMany'`).
+   */
   fields: Map<KeyOrString<T>, 'attribute' | 'belongsTo' | 'hasMany'>;
+
+  /**
+   * A map of every attribute field defined on this resource type, keyed by
+   * attribute name.
+   */
   attributes: Map<KeyOrString<T>, LegacyAttributeField>;
+
+  /**
+   * A map of every relationship (`belongsTo`/`hasMany`) field defined on this
+   * resource type, keyed by relationship name.
+   */
   relationshipsByName: Map<KeyOrString<T>, LegacyRelationshipField>;
+
+  /**
+   * Invokes `callback` once for each attribute field defined on this resource
+   * type, passing the attribute's key and schema.
+   */
   eachAttribute<K extends KeyOrString<T>>(
     callback: (this: ModelSchema<T>, key: K, attribute: LegacyAttributeField) => void,
     binding?: T
   ): void;
+
+  /**
+   * Invokes `callback` once for each relationship field defined on this
+   * resource type, passing the relationship's key and schema.
+   */
   eachRelationship<K extends KeyOrString<T>>(
     callback: (this: ModelSchema<T>, key: K, relationship: LegacyRelationshipField) => void,
     binding?: T
   ): void;
+
+  /**
+   * Invokes `callback` once for each attribute field defined on this resource
+   * type that has a transform (a `type`), passing the attribute's key and the
+   * name of the transform to apply.
+   */
   eachTransformedAttribute<K extends KeyOrString<T>>(
     callback: (this: ModelSchema<T>, key: K, type: string | null) => void,
     binding?: T
@@ -222,7 +258,7 @@ export class RecordReference {
     @return The id of the record.
   */
   id(): string | null {
-    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    // oxlint-disable-next-line no-unused-expressions
     this._ref; // consume the tracked prop
     return this.___identifier.id;
   }

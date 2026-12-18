@@ -1,5 +1,8 @@
 /**
  * {@include ./no-legacy-request-patterns.md}
+ *
+ * @summary Lint rule that disallows legacy store and model request methods such as `findRecord`, `query`, and `save` in
+ * favor of `store.request()`.
  * @module
  */
 'use strict';
@@ -30,7 +33,11 @@ function mergeConfig(userConfigs = []) {
   };
 }
 
-/** @type {import('eslint').Rule.RuleModule} */
+/**
+ * @summary ESLint rule object that reports legacy store and model request methods such as `findRecord`, `query`, and
+ * `save` in favor of `store.request()`.
+ * @type {import('eslint').Rule.RuleModule}
+ */
 module.exports = {
   meta: {
     type: 'problem',
@@ -44,7 +51,7 @@ module.exports = {
       description: 'require the use of `store.request()` instead of legacy request patterns',
       category: 'Best Practices',
       recommended: true,
-      url: 'https://github.com/warp-drive-data/warp-drive/tree/main/packages/eslint-plugin-warp-drive/docs/no-legacy-request-patterns.md',
+      url: 'https://warp-drive.io/api/eslint-plugin-warp-drive/rules/no-legacy-request-patterns/',
     },
   },
 

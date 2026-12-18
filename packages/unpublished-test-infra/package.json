@@ -1,6 +1,6 @@
 {
   "name": "@ember-data/unpublished-test-infra",
-  "version": "5.9.0-alpha.10",
+  "version": "5.10.0-alpha.28",
   "private": true,
   "description": "The default blueprint for ember-data private packages.",
   "keywords": [
@@ -14,21 +14,20 @@
   "license": "MIT",
   "author": "",
   "files": [
-    "unstable-preview-types",
     "addon-main.cjs",
     "testem",
     "dist"
   ],
   "exports": {
     ".": {
-      "types": "./unstable-preview-types/index.d.ts",
+      "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
     "./testem/*": {
       "default": "./testem/*.js"
     },
     "./*": {
-      "types": "./unstable-preview-types/*.d.ts",
+      "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
     }
   },
@@ -37,15 +36,16 @@
     "test": "tests"
   },
   "scripts": {
-    "build:pkg": "vite build",
+    "build:pkg": "node node_modules/tsdown/dist/run.mjs",
     "prepack": "pnpm run build:pkg",
-    "sync": "echo \"syncing\""
+    "sync": "echo \"syncing\"",
+    "check:types": "node ./node_modules/typescript-7/bin/tsc --noEmit"
   },
   "peerDependencies": {
-    "qunit": "^2.20.1",
-    "testem": "^3.12.0",
+    "@ember/test-helpers": "3.3.0 || ^4.0.4 || ^5.1.0",
     "@warp-drive/diagnostic": "workspace:*",
-    "@ember/test-helpers": "3.3.0 || ^4.0.4 || ^5.1.0"
+    "qunit": "catalog:",
+    "testem": "catalog:"
   },
   "peerDependenciesMeta": {
     "qunit": {
@@ -59,28 +59,27 @@
     }
   },
   "dependencies": {
-    "@embroider/macros": "^1.19.6",
-    "@warp-drive/utilities": "workspace:*",
+    "@embroider/macros": "catalog:",
     "@warp-drive/core": "workspace:*",
-    "chalk": "^4.1.2",
-    "semver": "^7.7.2"
+    "@warp-drive/utilities": "workspace:*",
+    "semver": "catalog:"
   },
   "devDependencies": {
-    "@babel/core": "^7.28.3",
-    "@babel/plugin-transform-typescript": "^7.28.0",
-    "@babel/preset-env": "^7.28.3",
-    "@babel/preset-typescript": "^7.27.1",
-    "@ember/test-helpers": "5.2.0",
-    "@glimmer/component": "^2.0.0",
-    "@types/semver": "^7.7.0",
-    "@types/qunit": "2.19.10",
+    "@babel/core": "catalog:",
+    "@babel/plugin-transform-typescript": "catalog:",
+    "@babel/preset-env": "catalog:",
+    "@babel/preset-typescript": "catalog:",
+    "@ember/test-helpers": "catalog:",
+    "@glimmer/component": "catalog:",
+    "@types/qunit": "catalog:",
+    "@types/semver": "catalog:",
     "@warp-drive/diagnostic": "workspace:*",
     "@warp-drive/internal-config": "workspace:*",
-    "ember-source": "~6.10.0",
-    "typescript": "^5.9.3",
-    "vite": "^7.3.1",
-    "qunit": "^2.20.1",
-    "testem": "^3.12.0"
+    "ember-source": "catalog:",
+    "qunit": "catalog:",
+    "testem": "catalog:",
+    "tsdown": "catalog:",
+    "typescript-7": "catalog:"
   },
   "ember": {
     "edition": "octane"
@@ -89,8 +88,5 @@
     "main": "addon-main.cjs",
     "type": "addon",
     "version": 2
-  },
-  "volta": {
-    "extends": "../../package.json"
   }
 }

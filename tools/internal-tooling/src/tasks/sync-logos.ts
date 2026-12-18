@@ -1,3 +1,6 @@
+import debug from 'debug';
+import fs from 'fs';
+import { styleText } from 'node:util';
 /**
  * Sync logos from the monorepo root to each public package
  * for use in README files etc. in published artifacts
@@ -5,10 +8,8 @@
  * As well as into docs for use by the docs.
  */
 import path from 'path';
-import fs from 'fs';
-import debug from 'debug';
-import chalk from 'chalk';
-import { getMonorepoRoot, walkPackages, type ProjectPackage } from './-utils';
+
+import { getMonorepoRoot, walkPackages, type ProjectPackage } from './-utils.ts';
 
 const log = debug('wd:sync-logos');
 
@@ -74,7 +75,7 @@ async function syncLogosForDocs(monorepoRoot: string) {
 
 export async function main() {
   log(
-    `\n\t${chalk.gray('=').repeat(60)}\n\t\t${chalk.magentaBright('@warp-drive/')}${chalk.greenBright('internal-tooling')} Sync Logos\n\t${chalk.gray('=').repeat(60)}\n\n\t\t${chalk.gray(`Syncing logo files from monorepo root to each public package`)}\n\n`
+    `\n\t${styleText('gray', '=').repeat(60)}\n\t\t${styleText('magentaBright', '@warp-drive/')}${styleText('greenBright', 'internal-tooling')} Sync Logos\n\t${styleText('gray', '=').repeat(60)}\n\n\t\t${styleText('gray', `Syncing logo files from monorepo root to each public package`)}\n\n`
   );
   const monorepoRoot = await getMonorepoRoot();
 
@@ -86,6 +87,11 @@ export async function main() {
   await walkPackages(async (project: ProjectPackage, projects: Map<string, ProjectPackage>) => {
     if (project.isPrivate && project.pkg.name !== '@warp-drive/diagnostic') {
       log(`\t\t🔒 Skipping private package ${project.pkg.name}`);
+      return;
+    }
+    // The tutorials package ships standalone apps for learners, not a library, so it has no logos.
+    if (project.pkg.name === '@warp-drive/tutorials') {
+      log(`\t\t🔒 Skipping ${project.pkg.name}`);
       return;
     }
 

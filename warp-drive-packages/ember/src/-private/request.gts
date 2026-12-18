@@ -13,7 +13,7 @@ import type { ContentFeatures, RecoveryFeatures, RequestArgs } from '@warp-drive
 import { DISPOSE, memoized } from '@warp-drive/core/signals/-leaked';
 import type { StructuredErrorDocument } from '@warp-drive/core/types/request';
 
-import { and, Throw } from './await.gts';
+import { and, Throw, ThrowAsync } from './await.gts';
 
 export type { ContentFeatures, RecoveryFeatures };
 
@@ -41,14 +41,98 @@ const DefaultChrome: TOC<{
   };
 }> = <template>{{yield}}</template>;
 
+/**
+ * The args accepted by the {@link Request | `<Request />`} component.
+ *
+ * Every arg is optional, but either `@request` or `@query` is needed for the
+ * component to leave the `idle` state, and a store must be available via
+ * `@store`, context, or the store service.
+ *
+ * | Arg | Type | Purpose |
+ * | --- | --- | --- |
+ * | `@request` | `Future` | A request already made via `store.request` to monitor |
+ * | `@query` | `StoreRequestInput` | A request for the component to make and monitor |
+ * | `@store` | `Store` or `RequestManager` | The store to make requests with |
+ * | `@subscription` | `RequestSubscription` | A subscription to render in place of creating one |
+ * | `@autorefresh` | `boolean` or `string` | When to automatically refresh the request |
+ * | `@autorefreshThreshold` | `number` | How long in ms before an autorefresh happens |
+ * | `@autorefreshBehavior` | `'refresh'`, `'reload'` or `'policy'` | How autorefresh fetches |
+ * | `@chrome` | `Component` | A component that wraps every state's block |
+ *
+ * All but `@chrome` are inherited from {@link RequestArgs} and documented on
+ * the members below.
+ *
+ * @example
+ * ```gts
+ * import { Request } from '@warp-drive/ember';
+ * import { findRecord } from '@warp-drive/utilities/json-api';
+ *
+ * <template>
+ *   <Request
+ *     @query={{findRecord "user" @userId}}
+ *     @autorefresh="online,interval"
+ *     @autorefreshThreshold={{60_000}}
+ *     @autorefreshBehavior="refresh"
+ *   >
+ *     <:content as |result|>{{result.data.name}}</:content>
+ *     <:error as |error|>{{error.message}}</:error>
+ *   </Request>
+ * </template>
+ * ```
+ *
+ * @summary The args of the Ember `<Request />` component: the request or query to run, store, subscription,
+ * autorefresh options, and chrome.
+ * @public
+ */
 export interface EmberRequestArgs<RT, E> extends RequestArgs<RT, E> {
+  /**
+   * A component that wraps whichever block is rendered, so shared UI such as
+   * a layout or a refresh indicator stays mounted as the request moves
+   * between states. It yields to its default block where the state's block
+   * renders.
+   *
+   * It receives `@state`, the {@link RequestState} (`null` while idle), and
+   * `@features`, the {@link ContentFeatures} used to refresh, reload, or
+   * abort the request.
+   *
+   * ```gts
+   * const Chrome = <template>
+   *   <div class={{if @features.isRefreshing "is-refreshing"}}>{{yield}}</div>
+   * </template>;
+   *
+   * <template>
+   *   <Request @request={{@request}} @chrome={{Chrome}}>
+   *     <:content as |result|>{{result.data.name}}</:content>
+   *   </Request>
+   * </template>
+   * ```
+   */
   chrome?: ComponentLike<{
     Blocks: { default: [] };
     Args: { state: RequestState | null; features: ContentFeatures<RT> };
   }>;
 }
 
-interface RequestSignature<RT, E> {
+/**
+ * The Glint signature of the {@link Request | `<Request />`} component: the
+ * {@link EmberRequestArgs | args} it accepts and the blocks it yields to.
+ *
+ * @example
+ * ```ts
+ * import type { RequestSignature } from '@warp-drive/ember';
+ * import type { User } from './schemas/user';
+ *
+ * type UserRequestArgs = RequestSignature<User, unknown>['Args'];
+ * ```
+ *
+ * @summary The Glint signature of the Ember `<Request />` component: its args and the blocks it yields to for each
+ * request state.
+ * @public
+ */
+export interface RequestSignature<RT, E> {
+  /**
+   * The args the component accepts, see {@link EmberRequestArgs}.
+   */
   Args: EmberRequestArgs<RT, E>;
   Blocks: {
     /**
@@ -101,6 +185,12 @@ interface RequestSignature<RT, E> {
      *
      */
     content: [value: RT, features: ContentFeatures<RT>];
+
+    /**
+     * The block to render in every state except idle, after whichever
+     * state-specific block is rendered, with the current {@link RequestState}.
+     *
+     */
     always: [state: RequestState<RT, StructuredErrorDocument<E>>];
   };
 }
@@ -112,6 +202,20 @@ interface RequestSignature<RT, E> {
  *
  * The `<Request />` component is ideal for handling "boundaries", outside which some
  * state is still allowed to be unresolved and within which it MUST be resolved.
+ *
+ * See [Reactive Control Flow](/guides/the-manual/reactivity/control-flow) for how it
+ * works together with the JS API.
+ *
+ * ## Arguments
+ *
+ * Pass either `@request`, a request already made with `store.request`, or
+ * `@query`, a request for the component to make. The store comes from
+ * `@store`, else from context, else from the store service. The component
+ * also accepts `@subscription`, `@autorefresh`, `@autorefreshThreshold`,
+ * `@autorefreshBehavior`, and `@chrome`.
+ *
+ * See {@link EmberRequestArgs} for the full list of args, and
+ * {@link RequestSignature} for the args and blocks together.
  *
  * ## Request States
  *
@@ -128,7 +232,11 @@ interface RequestSignature<RT, E> {
  * the `content` state.
  *
  * As with the `<Await />` component, if no error block is provided and the request
- * rejects, the error will be thrown. Cancellation errors are swallowed instead of
+ * rejects, the error will be rethrown asynchronously (a tick after the render that
+ * observed the rejection) instead of crashing the current render. It remains an
+ * uncaught error that crash-reporting instrumentation can observe. Prefer providing
+ * an `<:error>` block -- the `template-require-request-error-block` ESLint rule
+ * flags a missing one statically. Cancellation errors are swallowed instead of
  * rethrown if no error block or cancellation block is present.
  *
  * ```gts
@@ -318,6 +426,8 @@ interface RequestSignature<RT, E> {
  * from multiple `<Request />` components, even if the request is not referentially the
  * same, only one actual request will be made.
  *
+ * @summary Component that monitors a request and renders a block for its idle, loading, error, cancelled or content
+ * state, with controls to retry, refresh or reload it.
  * @category Components
  * @public
  */
@@ -330,6 +440,10 @@ export class Request<RT, E> extends Component<RequestSignature<RT, E>> {
    */
   @consume('store') declare _store: Store;
 
+  /**
+   * The store or request manager used to make the request, resolved from
+   * either the `@store` arg or the consumed context/service.
+   */
   get store(): Store | RequestManager {
     const store = this.args.store || this._store;
     assert(
@@ -341,7 +455,14 @@ export class Request<RT, E> extends Component<RequestSignature<RT, E>> {
     return store;
   }
 
+  /**
+   * @private
+   */
   _state: RequestSubscription<RT, E> | null = null;
+  /**
+   * The active {@link RequestSubscription} for this component's request,
+   * created lazily and recreated if the store changes or a `@subscription` is provided.
+   */
   get state(): RequestSubscription<RT, E> {
     let { _state } = this;
     const { store } = this;
@@ -403,7 +524,7 @@ export class Request<RT, E> extends Component<RequestSignature<RT, E>> {
         {{yield this.state.result this.state.contentFeatures to="content"}}
 
       {{else if (not this.state.reqState.isCancelled)}}
-        <Throw @error={{(notNull this.state.reqState.reason)}} />
+        <ThrowAsync @error={{(notNull this.state.reqState.reason)}} />
       {{/if}}
 
       {{yield this.state.reqState to="always"}}

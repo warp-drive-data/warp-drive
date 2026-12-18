@@ -1,7 +1,7 @@
 {
   "name": "@warp-drive/build-config",
-  "version": "5.9.0-alpha.10",
-  "description": "(Legacy) Build Configuration for projects using WarpDrive",
+  "version": "5.10.0-alpha.28",
+  "description": "(Legacy) Home of the `setConfig` build plugin that configures WarpDrive deprecations, optional features and debug logging; new apps should use `@warp-drive/core/build-config` instead.",
   "keywords": [
     "ember-data",
     "warp-drive"
@@ -14,16 +14,16 @@
   "license": "MIT",
   "author": "Chris Thoburn <runspired@users.noreply.github.com>",
   "scripts": {
-    "build:pkg": "vite build; vite build -c ./vite.config-cjs.mjs;",
+    "build:pkg": "node node_modules/tsdown/dist/run.mjs && node node_modules/tsdown/dist/run.mjs -c ./tsdown.config-cjs.mjs",
     "prepack": "pnpm run build:pkg",
     "sync": "echo \"syncing\"",
     "_temporarily_deactivated_lint": "eslint . --quiet --cache --cache-strategy=content",
-    "start": "vite"
+    "start": "node node_modules/tsdown/dist/run.mjs --watch",
+    "check:types": "node ./node_modules/typescript-7/bin/tsc --noEmit"
   },
   "type": "module",
   "files": [
     "dist",
-    "declarations",
     "CHANGELOG.md",
     "README.md",
     "LICENSE.md",
@@ -31,36 +31,33 @@
   ],
   "exports": {
     ".": {
-      "types": "./declarations/index.d.ts",
+      "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
     "./*.cjs": {
       "default": "./dist/*.cjs"
     },
     "./*": {
-      "types": "./declarations/*.d.ts",
+      "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
     }
   },
   "dependencies": {
-    "babel-plugin-debug-macros": "^2.0.0",
-    "@embroider/macros": "^1.19.6",
-    "@embroider/addon-shim": "^1.10.0",
-    "babel-import-util": "^2.1.1",
-    "semver": "^7.7.2"
+    "@embroider/addon-shim": "^1.11.0",
+    "@embroider/macros": "^1.21.4",
+    "babel-import-util": "^3.0.1",
+    "babel-plugin-debug-macros": "^2.0.1",
+    "semver": "^7.8.6"
   },
   "devDependencies": {
+    "@babel/core": "catalog:",
+    "@babel/plugin-transform-typescript": "catalog:",
+    "@babel/preset-typescript": "catalog:",
+    "@types/babel__core": "catalog:",
+    "@types/node": "catalog:",
+    "@types/semver": "catalog:",
     "@warp-drive/internal-config": "workspace:*",
-    "@types/babel__core": "^7.20.5",
-    "@types/node": "^20.19.11",
-    "@types/semver": "^7.7.1",
-    "@babel/plugin-transform-typescript": "^7.28.0",
-    "@babel/preset-typescript": "^7.27.1",
-    "@babel/core": "^7.28.3",
-    "typescript": "^5.9.3",
-    "vite": "^7.3.1"
-  },
-  "volta": {
-    "extends": "../../package.json"
+    "tsdown": "catalog:",
+    "typescript-7": "catalog:"
   }
 }

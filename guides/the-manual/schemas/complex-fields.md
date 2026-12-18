@@ -1,11 +1,11 @@
 ---
-order: 5
+description: Embed nested objects and lists inside a resource with `schema-object` and `schema-array` fields backed by an identity-less ObjectSchema, keeping every nested value reactive.
 ---
 
 # Complex Fields
 
 Complex Fields let you model nested or repeated structures inside a resource. They are useful when a resource contains structured data that is not itself a top-level resource.  
-They always appear inside a [ResourceSchema](./resources/index.md#ResourceSchemas).
+They always appear inside a [ResourceSchema](./resources/index.md).
 
 ## Schema Objects
 
@@ -92,4 +92,4 @@ Complex Fields come in two forms:
 * `schema-array` for a list of embedded objects.  
 
 They are ideal for representing nested data like addresses, translations, or metadata while keeping everything reactive and consistent.  
-For defining the top-level shape of your data, see [ResourceSchemas](./resources/index.md#ResourceSchemas).
+For defining the top-level shape of your data, see [ResourceSchemas](./resources/index.md).

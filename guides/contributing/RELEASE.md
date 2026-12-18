@@ -1,6 +1,6 @@
 ---
 title: Performing A Release
-order: 8
+description: 'Perform a WarpDrive release from the GitHub Actions workflow: order the lts, release, beta, and canary channels, then polish the GitHub release notes and announce it.'
 ---
 
 # Release
@@ -20,27 +20,44 @@ updated on `main` and `beta` so that it will be accurate when the new release br
 created. To do this you likely need to reach out to WarpDrive core team members to ensure
 all recent planning discussions and work is properly accounted for.
 
+## Draft the Release Blog Post
+
+Every stable release (`release`, `lts`, `lts-prev`, `release-prev`) can have a blog post under
+[`blog/`](/blog/), drafted from the summaries PRs leave in `.next-release-post/` (see
+[Blog Summaries](./submitting-prs.md#blog-summaries)). The
+[Draft a Release Blog Post](/skills/contributors/draft-a-release-blog-post.md) skill walks through
+writing it. Canary and beta releases don't get one.
+
+Draft and merge the post **before** triggering the release, so that it is part of the commit the
+release is built from and ships inside the release rather than after it:
+
+1. Work out which branch the workflow will build from: for a new major or minor, the
+   `stable_source-branch` the release branch is reset from (`beta` by default, or `main`); for a
+   patch, `release`; for an LTS release, its LTS branch.
+2. Open the post's PR against `main` with `:label: doc` and the `:dart:` label for that branch,
+   per [Submitting PRs](./submitting-prs.md). The same PR deletes the summary files that ship in
+   this release.
+3. After it merges, open the backport PR to that branch. Skip this when the release is built from
+   `main`.
+4. Trigger the release only once both are merged. If more PRs with summaries land on that branch
+   first, fold them into the post before releasing.
+
 ## Getting Setup To Do A Release
 
-In order to release WarpDrive you must have commit rights to `warp-drive-data/warp-drive` on GITHUB.
-Everything else is handled by automation.
+In order to release WarpDrive you must have commit rights to `warp-drive-data/warp-drive` on
+GitHub, along with permission to trigger the `0. Release` workflow. Everything else is handled
+by automation.
 
-In the event you do need to perform a manual release, you must also have permission
-to push to protected branches, and access tokens for npm and github with permissions
-to the related package scopes. For more information about manual releases run 
-`bun release about` in the repository.
+Publishing to npm requires npm's [Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
+(OIDC), which is only available from within that GitHub Actions workflow -- there is no manual
+or local publish path, and no npm account, access token, or 2FA setup is needed to perform a
+release. For more information run `pnpm release about` in the repository.
 
-For manual releases, you will need to ensure at least the following:
+If you want to run a release step locally for review (e.g. a `--dry-run`, or generating a
+release strategy) rather than actually publishing, you will additionally need:
 
-- You have `commit` rights to `ember-data` on GitHub
-- You have an account on `npm` and it belongs to the `ember-data` and `warp-drive` organizations on NPM
-- You have `publish` rights within the `ember-data` and `warp-drive` organizations on NPM
-- You have configured your NPM account to use `2fa` (two factor authentication)
-- You have logged into your NPM account on your machine (typically sessions preserve nearly forever once you have)
-- You have configured `GITHUB_AUTH` token for `lerna-changelog` to be able to gather info for the release notes.
-- You have installed `bun`, `pnpm` and `node` globally (or better, via `volta`)
-- the remote `origin` is `git@github.com:warp-drive-data/warp-drive.git`,
--`origin/main` `origin/beta` `origin/release` etc. need to be the upstreams of the local `main` `beta` `release` branches etc.
+- `pnpm` and `node` installed globally (or better, via `mise`)
+- A `GITHUB_AUTH` token configured for `lerna-changelog`, to gather info for the release notes
 
 ## Release Order
 

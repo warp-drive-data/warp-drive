@@ -5,6 +5,7 @@ import type {
   FindRecordRequestOptions,
   RemotelyAccessibleIdentifier,
 } from '@warp-drive/core/types/request';
+import type { Meta } from '@warp-drive/core/types/spec/json-api-raw';
 
 import { buildBaseURL, buildQueryParams, type FindRecordUrlOptions } from '../../index.ts';
 import { pluralize, underscore } from '../../string.ts';
@@ -13,6 +14,9 @@ import { copyForwardUrlOptions, extractCacheOptions } from '../builder-utils.ts'
 /**
  * Builds request options to fetch a single resource by a known id or identifier
  * configured for the url and header expectations of most ActiveRecord APIs.
+ *
+ * See the [Builders](/guides/the-manual/requests/builders) guide for what request builders do and
+ * when to use one.
  *
  * **Basic Usage**
  *
@@ -61,23 +65,25 @@ import { copyForwardUrlOptions, extractCacheOptions } from '../builder-utils.ts'
  * const data = await store.request(options);
  * ```
  *
+ * @summary Builds a `GET` request for one resource by type and id, using ActiveRecord-style pluralized, underscored
+ * URLs.
  * @public
  * @param identifier
  * @param options
  */
-export function findRecord<T>(
+export function findRecord<T, M extends Meta | undefined = Meta | undefined, E extends object = object>(
   identifier: RemotelyAccessibleIdentifier<TypeFromInstance<T>>,
   options?: FindRecordOptions
-): FindRecordRequestOptions<ReactiveDataDocument<T>, T>;
+): FindRecordRequestOptions<ReactiveDataDocument<T, M, E>, T>;
 export function findRecord(
   identifier: RemotelyAccessibleIdentifier,
   options?: FindRecordOptions
 ): FindRecordRequestOptions;
-export function findRecord<T>(
+export function findRecord<T, M extends Meta | undefined = Meta | undefined, E extends object = object>(
   type: TypeFromInstance<T>,
   id: string,
   options?: FindRecordOptions
-): FindRecordRequestOptions<ReactiveDataDocument<T>, T>;
+): FindRecordRequestOptions<ReactiveDataDocument<T, M, E>, T>;
 export function findRecord(type: string, id: string, options?: FindRecordOptions): FindRecordRequestOptions;
 export function findRecord(
   arg1: string | RemotelyAccessibleIdentifier,
@@ -112,4 +118,8 @@ export function findRecord(
 }
 
 /** @deprecated use {@link ReactiveDataDocument} instead */
-export type FindRecordResultDocument<T> = ReactiveDataDocument<T>;
+export type FindRecordResultDocument<
+  T,
+  M extends Meta | undefined = Meta | undefined,
+  E extends object = object,
+> = ReactiveDataDocument<T, M, E>;

@@ -1,25 +1,26 @@
 import { deprecate } from '@ember/debug';
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import type { CacheHandler, Fetch } from '@warp-drive/core';
 import { LOG_CACHE_POLICY } from '@warp-drive/core/build-config/debugging';
 import { TESTING } from '@warp-drive/core/build-config/env';
 import { assert } from '@warp-drive/core/build-config/macros';
-import type { Cache } from '@warp-drive/core/types/cache';
-import type { RequestKey, ResourceKey } from '@warp-drive/core/types/identifier';
+
+// oxlint-disable-next-line no-unused-vars
+import type { CacheHandler, CachePolicy } from '../-private';
+// oxlint-disable-next-line no-unused-vars
+import type { Fetch } from '../../request/-private/fetch';
+import type { Cache } from '../../types/cache';
+import type { RequestKey, ResourceKey } from '../../types/identifier';
 import type {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // oxlint-disable-next-line no-unused-vars
   CacheOptions,
   ImmutableRequestInfo,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // oxlint-disable-next-line no-unused-vars
   RequestInfo,
   ResponseInfo,
   StructuredDocument,
-} from '@warp-drive/core/types/request';
-import type { ResourceDocument } from '@warp-drive/core/types/spec/document';
-
+} from '../../types/request';
+import type { ResourceDocument } from '../../types/spec/document';
 import { LRUCache } from '../../utils/string';
-import type { CachePolicy } from '../-private';
 
 type UnsubscribeToken = object;
 type CacheOperation = 'added' | 'removed' | 'updated' | 'state';
@@ -61,21 +62,38 @@ type Store = {
  * Interface of a parsed Cache-Control header value.
  *
  * - [MDN Cache-Control Reference](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control)
+ *
+ * @summary The directives of a `Cache-Control` header as an object of flags and second counts, as
+ * returned by `parseCacheControl`.
  */
 export interface CacheControlValue {
+  /** Indicates the response will never change; parsed but not currently used by this cache policy's expiration logic. */
   immutable?: boolean;
+  /** Seconds since the response's `Date` that it is considered fresh; combined with the `Age` header to determine expiration. */
   'max-age'?: number;
+  /** Indicates a stale response must be revalidated before use; parsed but not currently used by this cache policy's expiration logic. */
   'must-revalidate'?: boolean;
+  /** Indicates the client must understand the response's status code semantics before caching; parsed but not currently used by this cache policy's expiration logic. */
   'must-understand'?: boolean;
+  /** Indicates the response must be revalidated before being reused from cache; parsed but not currently used by this cache policy's expiration logic. */
   'no-cache'?: boolean;
+  /** Indicates the response must not be stored in any cache; parsed but not currently used by this cache policy's expiration logic. */
   'no-store'?: boolean;
+  /** Indicates the response must not be transformed by intermediaries; parsed but not currently used by this cache policy's expiration logic. */
   'no-transform'?: boolean;
+  /** Indicates only an already-cached response should be used; parsed but not currently used by this cache policy's expiration logic. */
   'only-if-cached'?: boolean;
+  /** Indicates the response is intended for a single user and should not be stored by shared caches; parsed but not currently used by this cache policy's expiration logic. */
   private?: boolean;
+  /** Like `must-revalidate` but only for shared caches; parsed but not currently used by this cache policy's expiration logic. */
   'proxy-revalidate'?: boolean;
+  /** Indicates the response may be stored by any cache; parsed but not currently used by this cache policy's expiration logic. */
   public?: boolean;
+  /** Seconds since the response's `Date` that it is considered fresh for shared caches; used as a fallback for `max-age` when determining expiration. */
   's-maxage'?: number;
+  /** Seconds a stale response may be reused if an error occurs while revalidating; parsed but not currently used by this cache policy's expiration logic. */
   'stale-if-error'?: number;
+  /** Seconds a stale response may be reused while a revalidation happens in the background; parsed but not currently used by this cache policy's expiration logic. */
   'stale-while-revalidate'?: number;
 }
 
@@ -107,6 +125,8 @@ const NUMERIC_KEYS = new Set(['max-age', 's-maxage', 'stale-if-error', 'stale-wh
  *
  * See also {@link CacheControlValue} and [Response Directives](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control#response_directives)
  *
+ * @summary Parses a `Cache-Control` header string into a `CacheControlValue` object, caching results
+ * per header string.
  * @public
  */
 export function parseCacheControl(header: string): CacheControlValue {
@@ -171,7 +191,7 @@ function isExpired(cacheKey: RequestKey, request: StructuredDocument<ResourceDoc
     const result = constraints.isExpired(request);
     if (result !== null) {
       if (LOG_CACHE_POLICY) {
-        // eslint-disable-next-line no-console
+        // oxlint-disable-next-line no-console
         console.log(
           `CachePolicy: ${cacheKey.lid} is ${result ? 'EXPIRED' : 'NOT expired'} because constraints.isExpired returned ${result}`
         );
@@ -184,7 +204,7 @@ function isExpired(cacheKey: RequestKey, request: StructuredDocument<ResourceDoc
 
   if (!headers) {
     if (LOG_CACHE_POLICY) {
-      // eslint-disable-next-line no-console
+      // oxlint-disable-next-line no-console
       console.log(`CachePolicy: ${cacheKey.lid} is EXPIRED because no headers were provided`);
     }
 
@@ -204,7 +224,7 @@ function isExpired(cacheKey: RequestKey, request: StructuredDocument<ResourceDoc
         const expirationTime = new Date(xWarpDriveExpires).getTime();
         const result = now >= expirationTime;
         if (LOG_CACHE_POLICY) {
-          // eslint-disable-next-line no-console
+          // oxlint-disable-next-line no-console
           console.log(
             `CachePolicy: ${cacheKey.lid} is ${result ? 'EXPIRED' : 'NOT expired'} because the time set by X-WarpDrive-Expires header is ${result ? 'in the past' : 'in the future'}`
           );
@@ -236,7 +256,7 @@ function isExpired(cacheKey: RequestKey, request: StructuredDocument<ResourceDoc
             const result = now >= expirationTime;
 
             if (LOG_CACHE_POLICY) {
-              // eslint-disable-next-line no-console
+              // oxlint-disable-next-line no-console
               console.log(
                 `CachePolicy: ${cacheKey.lid} is ${result ? 'EXPIRED' : 'NOT expired'} because the time set by Cache-Control header is ${result ? 'in the past' : 'in the future'}`
               );
@@ -255,7 +275,7 @@ function isExpired(cacheKey: RequestKey, request: StructuredDocument<ResourceDoc
         const expirationTime = new Date(expires).getTime();
         const result = now >= expirationTime;
         if (LOG_CACHE_POLICY) {
-          // eslint-disable-next-line no-console
+          // oxlint-disable-next-line no-console
           console.log(
             `CachePolicy: ${cacheKey.lid} is ${result ? 'EXPIRED' : 'NOT expired'} because the time set by Expires header is ${result ? 'in the past' : 'in the future'}`
           );
@@ -268,7 +288,7 @@ function isExpired(cacheKey: RequestKey, request: StructuredDocument<ResourceDoc
   // check for Date
   if (!date) {
     if (LOG_CACHE_POLICY) {
-      // eslint-disable-next-line no-console
+      // oxlint-disable-next-line no-console
       console.log(`CachePolicy: ${cacheKey.lid} is EXPIRED because no Date header was provided`);
     }
     return true;
@@ -286,7 +306,7 @@ function isExpired(cacheKey: RequestKey, request: StructuredDocument<ResourceDoc
   const result = now >= deadline;
 
   if (LOG_CACHE_POLICY) {
-    // eslint-disable-next-line no-console
+    // oxlint-disable-next-line no-console
     console.log(
       `CachePolicy: ${cacheKey.lid} is ${result ? 'EXPIRED' : 'NOT expired'} because the apiCacheHardExpires time since the response's Date header is ${result ? 'in the past' : 'in the future'}`
     );
@@ -358,6 +378,9 @@ export interface PolicyConfigConstraints {
 /**
  * The configuration options for the {@link DefaultCachePolicy}
  *
+ * The [Advanced Store Configuration](/guides/configuration/advanced#decide-how-long-requests-are-valid-for-with-a-cachepolicy)
+ * guide shows a policy configured with them.
+ *
  * ```ts [app/services/store.ts]
  * import { Store } from '@warp-drive/core';
  * import { DefaultCachePolicy } from '@warp-drive/core/store'; // [!code focus]
@@ -369,6 +392,8 @@ export interface PolicyConfigConstraints {
  * }
  * ```
  *
+ * @summary Options for `DefaultCachePolicy`: soft and hard expiration times, header-based expiration
+ * constraints, and test-mode behavior.
  */
 export interface PolicyConfig {
   /**
@@ -451,6 +476,9 @@ export interface PolicyConfig {
 /**
  * A basic {@link CachePolicy} that can be added to the Store service.
  *
+ * The [Advanced Store Configuration](/guides/configuration/advanced#decide-how-long-requests-are-valid-for-with-a-cachepolicy)
+ * guide shows how to configure it.
+ *
  * ```ts [app/services/store.ts]
  * import { Store } from '@warp-drive/core';
  * import { DefaultCachePolicy } from '@warp-drive/core/store'; // [!code focus]
@@ -529,6 +557,8 @@ export interface PolicyConfig {
  * This behavior can be opted out of by setting `disableTestOptimization = true`
  * in the policy config.
  *
+ * @summary The built-in cache policy, which expires cached requests using expiration headers or time
+ * since the response `date`, and invalidates queries after matching creates.
  * @public
  */
 export class DefaultCachePolicy implements CachePolicy {
@@ -702,7 +732,7 @@ export class DefaultCachePolicy implements CachePolicy {
 
     if (!cached?.response) {
       if (LOG_CACHE_POLICY) {
-        // eslint-disable-next-line no-console
+        // oxlint-disable-next-line no-console
         console.log(`CachePolicy: ${cacheKey.lid} is EXPIRED because no cache entry was found`);
       }
       return true;
@@ -738,7 +768,7 @@ export class DefaultCachePolicy implements CachePolicy {
 
       if (!date) {
         if (LOG_CACHE_POLICY) {
-          // eslint-disable-next-line no-console
+          // oxlint-disable-next-line no-console
           console.log(`CachePolicy: ${cacheKey.lid} is STALE because no date header was found`);
         }
         return true;
@@ -749,7 +779,7 @@ export class DefaultCachePolicy implements CachePolicy {
         const result = now >= deadline;
 
         if (LOG_CACHE_POLICY) {
-          // eslint-disable-next-line no-console
+          // oxlint-disable-next-line no-console
           console.log(
             `CachePolicy: ${cacheKey.lid} is ${result ? 'STALE' : 'NOT stale'}. Expiration time: ${deadline}, now: ${now}`
           );
@@ -760,7 +790,7 @@ export class DefaultCachePolicy implements CachePolicy {
     }
 
     if (LOG_CACHE_POLICY) {
-      // eslint-disable-next-line no-console
+      // oxlint-disable-next-line no-console
       console.log(`CachePolicy: ${cacheKey.lid} is STALE because no cache entry was found`);
     }
 

@@ -18,6 +18,9 @@ hero:
       text: API Docs
       link: /api
     - theme: alt
+      text: Skills
+      link: /skills
+    - theme: alt
       text: LLM Docs
       link: /llm-docs
     # - theme: alt
@@ -40,7 +43,7 @@ features:
 ---
 
 <script setup lang="ts">
-import Home from '.vitepress/theme/homepage/home.vue';
+import Home from './.vitepress/theme/homepage/home.vue';
 </script>
 
 <Home />

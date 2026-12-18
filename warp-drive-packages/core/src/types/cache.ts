@@ -1,3 +1,9 @@
+/**
+ * @module
+ * @summary The `Cache` interface a cache implementation fulfills to store, patch, mutate and read documents and
+ * resources, plus the `ChangedAttributesHash` and `RelationshipDiff` types.
+ */
+
 import type { ResourceBlob } from './cache/aliases.ts';
 import type { Change } from './cache/change.ts';
 import type { Mutation } from './cache/mutations.ts';
@@ -9,26 +15,74 @@ import type { TypeFromInstanceOrString } from './record.ts';
 import type { RequestContext, StructuredDataDocument, StructuredDocument } from './request.ts';
 import type { CollectionResourceDataDocument, ResourceDocument, SingleResourceDataDocument } from './spec/document.ts';
 import type { ApiError } from './spec/error.ts';
+import type { ExistingResourceObject } from './spec/json-api-raw.ts';
 
 /**
  * A hash of changed attributes with the key being the attribute name and the value being an
  * array of `[oldValue, newValue]`.
  *
+ * @summary Map of attribute name to `[oldValue, newValue]` for a resource's uncommitted attribute changes, as
+ * returned by `cache.changedAttrs`.
  */
 export type ChangedAttributesHash = Record<string, [Value | undefined, Value]>;
 
+/**
+ * Describes the local (uncommitted) changes to a single relationship,
+ * as returned by {@link Cache.changedRelationships}.
+ *
+ * @summary Remote versus local state of one relationship, with additions, removals, and reordering for to-many,
+ * as returned by `cache.changedRelationships`.
+ * @example
+ * ```ts
+ * const diff: RelationshipDiff = {
+ *   kind: 'collection',
+ *   remoteState: [],
+ *   additions: new Set([resourceKey]),
+ *   removals: new Set(),
+ *   localState: [resourceKey],
+ *   reordered: false,
+ * };
+ * ```
+ */
 export type RelationshipDiff =
   | {
+      /**
+       * indicates this diff describes a `to-many` relationship
+       */
       kind: 'collection';
+      /**
+       * the relationship's members as last known from the API
+       */
       remoteState: ResourceKey[];
+      /**
+       * members present in {@link localState} but not in {@link remoteState}
+       */
       additions: Set<ResourceKey>;
+      /**
+       * members present in {@link remoteState} but not in {@link localState}
+       */
       removals: Set<ResourceKey>;
+      /**
+       * the relationship's members including any local (uncommitted) changes
+       */
       localState: ResourceKey[];
+      /**
+       * whether the order of members in {@link localState} differs from {@link remoteState}
+       */
       reordered: boolean;
     }
   | {
+      /**
+       * indicates this diff describes a `to-one` relationship
+       */
       kind: 'resource';
+      /**
+       * the relationship's member as last known from the API
+       */
       remoteState: ResourceKey | null;
+      /**
+       * the relationship's member including any local (uncommitted) change
+       */
       localState: ResourceKey | null;
     };
 
@@ -38,6 +92,11 @@ export type RelationshipDiff =
  * A Cache handles in-memory storage of Document and Resource
  * data.
  *
+ * The [Caching](/guides/the-manual/caching/#how-the-cache-works) guide explains how
+ * the cache stores that data.
+ *
+ * @summary Contract a Cache implementation fulfills to store, patch, mutate, and read document and resource data
+ * for the Store, including local changes, errors, and SSR hydration.
  * @public
  */
 export interface Cache {
@@ -119,6 +178,12 @@ export interface Cache {
    * @return the known resource data, if any
    */
   peek<T = unknown>(cacheKey: ResourceKey<TypeFromInstanceOrString<T>>): T | null;
+  /**
+   * Peek the Cache for the {@link ResourceDocument | document} associated with a request.
+   *
+   * @public
+   * @return the known document data, if any
+   */
   peek(cacheKey: RequestKey): ResourceDocument | null;
 
   /**
@@ -154,6 +219,14 @@ export interface Cache {
    * @return the known data, if any
    */
   peekRemoteState<T = unknown>(cacheKey: ResourceKey<TypeFromInstanceOrString<T>>): T | null;
+  /**
+   * Peek remote {@link ResourceDocument | document} data for a request from the Cache.
+   *
+   * This will give the data provided from the server without any local changes.
+   *
+   * @public
+   * @return the known document data, if any
+   */
   peekRemoteState(cacheKey: RequestKey): ResourceDocument | null;
 
   /**
@@ -172,7 +245,11 @@ export interface Cache {
    * Push resource data from a remote source into the cache for this ResourceKey
    *
    * @public
-   * @return if `hasRecord` is true then calculated key changes should be returned
+   * @return when `hasRecord` is true, the names of the attributes whose persisted value
+   *   this push changed, or `undefined` when none did. A key counts as changed when the
+   *   value the cache holds for it moved, whether or not a local edit already held the new
+   *   value; a value the schema considers equal (for instance, a schema-object with a
+   *   matching identity hash) does not count. Otherwise `void`.
    */
   upsert(cacheKey: ResourceKey, data: ResourceBlob, hasRecord: boolean): void | string[];
 
@@ -204,31 +281,9 @@ export interface Cache {
    * Generate the list of changes applied to all
    * record in the store.
    *
-   * Each individual resource or document that has
-   * been mutated should be described as an individual
-   * `Change` entry in the returned array.
-   *
-   * A `Change` is described by an object containing up to
-   * three properties: (1) the `CacheKey` of the entity that
-   * changed; (2) the `op` code of that change being one of
-   * `upsert` or `remove`, and if the op is `upsert` a `patch`
-   * containing the data to merge into the cache for the given
-   * entity.
-   *
-   * This `patch` is opaque to the Store but should be understood
-   * by the Cache and may expect to be utilized by an Adapter
-   * when generating data during a `save` operation.
-   *
-   * It is generally recommended that the `patch` contain only
-   * the updated state, ignoring fields that are unchanged
-   *
-   * ```ts
-   * interface Change {
-   *  key: ResourceKey | RequestKey;
-   *  op: 'upsert' | 'remove';
-   *  patch?: unknown;
-   * }
-   * ```
+   * Each individual resource or document that has been mutated
+   * should be described as an individual {@link Change} entry
+   * in the returned array.
    *
    * @public
    */
@@ -294,15 +349,33 @@ export interface Cache {
    */
   didCommit(
     cacheKey: ResourceKey,
-    result: StructuredDataDocument<SingleResourceDataDocument> | null
+    result: StructuredDataDocument<SingleResourceDataDocument<ExistingResourceObject, ExistingResourceObject>> | null
   ): SingleResourceDataDocument;
+  /**
+   * [LIFECYCLE] Signals to the cache that a set of resources
+   * was successfully updated as part of a save transaction that
+   * resulted in a single resource being returned.
+   *
+   * @public
+   * @param cacheKey - the primary ResourceKeys that were operated on
+   * @param result - a document in the cache format containing any updated data
+   */
   didCommit(
     cacheKey: ResourceKey[],
-    result: StructuredDataDocument<SingleResourceDataDocument> | null
+    result: StructuredDataDocument<SingleResourceDataDocument<ExistingResourceObject, ExistingResourceObject>> | null
   ): SingleResourceDataDocument;
+  /**
+   * [LIFECYCLE] Signals to the cache that a set of resources
+   * was successfully updated as part of a save transaction that
+   * resulted in a collection of resources being returned.
+   *
+   * @public
+   * @param cacheKey - the primary ResourceKeys that were operated on
+   * @param result - a document in the cache format containing any updated data
+   */
   didCommit(
     cacheKey: ResourceKey[],
-    result: StructuredDataDocument<CollectionResourceDataDocument> | null
+    result: StructuredDataDocument<CollectionResourceDataDocument<ExistingResourceObject>> | null
   ): CollectionResourceDataDocument;
 
   /**
@@ -382,24 +455,7 @@ export interface Cache {
   /**
    * Query the cache for the changes to relationships of a resource.
    *
-   * Returns a map of relationship names to RelationshipDiff objects.
-   *
-   * ```ts
-   * type RelationshipDiff =
-  | {
-      kind: 'collection';
-      remoteState: ResourceKey[];
-      additions: Set<ResourceKey>;
-      removals: Set<ResourceKey>;
-      localState: ResourceKey[];
-      reordered: boolean;
-    }
-  | {
-      kind: 'resource';
-      remoteState: ResourceKey | null;
-      localState: ResourceKey | null;
-    };
-    ```
+   * Returns a map of relationship names to {@link RelationshipDiff} objects.
    *
    * @public
    */

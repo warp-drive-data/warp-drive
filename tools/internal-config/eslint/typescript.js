@@ -1,10 +1,13 @@
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
+
+import emberEslintParser from 'ember-eslint-parser';
+import noop from 'ember-eslint-parser/noop';
+
 // @ts-check
 import * as js from './browser.js';
 import * as imports from './imports.js';
-import tseslint from 'typescript-eslint';
-import globals from 'globals';
-import noop from 'ember-eslint-parser/noop';
-import emberEslintParser from 'ember-eslint-parser';
+import * as oxlint from './oxlint.js';
 
 /** @return {import('eslint').Linter.FlatConfig} */
 function mergeTsConfigs(configArray) {
@@ -23,6 +26,11 @@ function mergeTsConfigs(configArray) {
 
 export function rules(config = {}) {
   const ourRules = {
+    // As of 8.67 this rule also flags Promise.all/allSettled/race/any calls whose argument's
+    // element type includes a non-thenable union member (e.g. `void | Promise<void>`), even when
+    // that's an intentional, documented API shape rather than a mistake. No options to scope
+    // this to just the original bare-await check, so it's off entirely rather than case-by-case.
+    '@typescript-eslint/await-thenable': 'off',
     '@typescript-eslint/no-base-to-string': 'off',
     '@typescript-eslint/no-invalid-void-type': 'off',
     '@typescript-eslint/no-non-null-assertion': 'off',
@@ -152,6 +160,13 @@ export function browser(config) {
     plugins: Object.assign({}, imports.plugins(), plugins()),
   };
 
+  if (!config.enableGlint) {
+    // oxlint already covers these rules for plain `.ts`/`.tsx`/`.js` (see ./oxlint.js).
+    // `.gts`/`.gjs` (config.enableGlint) aren't scanned by oxlint, so ESLint keeps enforcing
+    // the full rule set there.
+    Object.assign(lintconfig.rules, oxlint.disabledRules());
+  }
+
   if (config.enableGlint) {
     lintconfig.processor = 'ember/noop';
     lintconfig.plugins = Object.assign({}, lintconfig.plugins, {
@@ -176,7 +191,7 @@ export function node(config) {
   /** @type {String[]} */
   const files = Array.isArray(config.srcDirs) ? constructFileGlobs(config.srcDirs, config.files) : config.files;
 
-  return {
+  const lintconfig = {
     files,
     linterOptions: {
       reportUnusedDisableDirectives: 'error',
@@ -184,7 +199,9 @@ export function node(config) {
     languageOptions: {
       parser: parser(),
       parserOptions: {
-        project: './tsconfig.json',
+        project: config.tsconfig ?? './tsconfig.json',
+        projectService: false,
+        tsconfigRootDir: config.dirname,
         extraFileExtensions: ['.gts', '.gjs'],
       },
       /** @type {2022} */
@@ -197,4 +214,10 @@ export function node(config) {
     // @ts-expect-error
     plugins: Object.assign({}, imports.plugins(), plugins()),
   };
+
+  // oxlint already covers these rules for the plain `.ts` node-context sources this
+  // targets (see ./oxlint.js and tools/internal-config/oxlint/scoped-dirs.txt).
+  Object.assign(lintconfig.rules, oxlint.disabledRules());
+
+  return lintconfig;
 }

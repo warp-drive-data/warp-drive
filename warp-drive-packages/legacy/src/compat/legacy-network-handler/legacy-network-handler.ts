@@ -27,8 +27,8 @@ import { payloadIsNotBlank } from './legacy-data-utils.ts';
 import type { MinimumAdapterInterface } from './minimum-adapter-interface.ts';
 import type { MinimumSerializerInterface } from './minimum-serializer-interface.ts';
 import { normalizeResponseHelper } from './serializer-response.ts';
-import type { Snapshot } from './snapshot.ts';
 import { SnapshotRecordArray } from './snapshot-record-array.ts';
+import type { Snapshot } from './snapshot.ts';
 
 type AdapterErrors = Error & { errors?: unknown[]; isAdapterError?: true; code?: string };
 type SerializerWithParseErrors = MinimumSerializerInterface & {
@@ -47,6 +47,16 @@ const PotentialLegacyOperations = new Set([
   'deleteRecord',
 ]);
 
+/**
+ * A {@link Handler} that fulfills legacy `findRecord`/`findAll`/`query`/
+ * `queryRecord`/`findBelongsTo`/`findHasMany`/`createRecord`/`updateRecord`/
+ * `deleteRecord` requests using the store's configured {@link MinimumAdapterInterface | adapter}
+ * and {@link MinimumSerializerInterface | serializer}, passing any other
+ * request through to the next handler unchanged.
+ *
+ * @summary Legacy `RequestManager` handler that fulfills find, query, create, update, and delete operations through
+ * the store's adapters and serializers, passing other requests along.
+ */
 export const LegacyNetworkHandler: Handler = {
   request<T>(context: StoreRequestContext, next: NextFn<T>): Future<T> | Promise<StructuredDataDocument<T>> {
     // if we are not a legacy request, move on
@@ -334,7 +344,7 @@ function findRecord<T>(context: StoreRequestContext): Promise<T> {
           !adapter.shouldBackgroundReloadRecord ||
           adapter.shouldBackgroundReloadRecord(
             store,
-            (snapshot = snapshot || store._fetchManager.createSnapshot(identifier, options))
+            snapshot || store._fetchManager.createSnapshot(identifier, options)
           ))
       ) {
         assertIdentifierHasId(identifier);
@@ -352,7 +362,7 @@ function findRecord<T>(context: StoreRequestContext): Promise<T> {
       }
 
       // Return the cached record
-      promise = Promise.resolve(identifier) as Promise<ResourceKey>;
+      promise = Promise.resolve(identifier);
     }
   }
 
@@ -387,7 +397,7 @@ function findAll<T>(context: StoreRequestContext): Promise<T> {
 
   let fetch: Promise<T> | undefined;
   if (shouldReload) {
-    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    // oxlint-disable-next-line no-unused-expressions
     maybeRecordArray && (maybeRecordArray.isUpdating = true);
     fetch = _findAll(adapter, store, type, snapshotArray, context.request, true);
   } else {
@@ -398,7 +408,7 @@ function findAll<T>(context: StoreRequestContext): Promise<T> {
       (options.backgroundReload !== false &&
         (!adapter.shouldBackgroundReloadAll || adapter.shouldBackgroundReloadAll(store, snapshotArray)))
     ) {
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // oxlint-disable-next-line no-unused-expressions
       maybeRecordArray && (maybeRecordArray.isUpdating = true);
       void _findAll(adapter, store, type, snapshotArray, context.request, false);
     }
@@ -433,7 +443,7 @@ function _findAll<T>(
     snapshotArray._recordArray.isUpdating = false;
 
     if (LOG_REQUESTS) {
-      // eslint-disable-next-line no-console
+      // oxlint-disable-next-line no-console
       console.log(`request: findAll<${type}> background reload complete`);
     }
     return snapshotArray._recordArray;
@@ -455,7 +465,7 @@ function query<T>(context: StoreRequestContext): Promise<T> {
   let { options } = data as {
     options: { _recordArray?: LegacyQueryArray; adapterOptions?: Record<string, unknown> };
   };
-  // eslint-disable-next-line @typescript-eslint/no-shadow
+  // oxlint-disable-next-line no-shadow
   const { type, query } = data as {
     type: string;
     query: Record<string, unknown>;
@@ -484,14 +494,7 @@ function query<T>(context: StoreRequestContext): Promise<T> {
 
   return promise.then((adapterPayload) => {
     const serializer = store.serializerFor(type);
-    const payload = normalizeResponseHelper(
-      serializer,
-      store,
-      schema,
-      adapterPayload as Record<string, unknown>,
-      null,
-      'query'
-    );
+    const payload = normalizeResponseHelper(serializer, store, schema, adapterPayload, null, 'query');
     const identifiers = store._push(payload, true);
 
     assert(
@@ -514,7 +517,7 @@ function assertSingleResourceDocument(payload: JsonApiDocument): asserts payload
 
 function queryRecord<T>(context: StoreRequestContext): Promise<T> {
   const { store, data } = context.request;
-  // eslint-disable-next-line @typescript-eslint/no-shadow
+  // oxlint-disable-next-line no-shadow
   const { type, query, options } = data as { type: string; query: Record<string, unknown>; options: object };
   upgradeStore(store);
   const adapter = store.adapterFor(type);

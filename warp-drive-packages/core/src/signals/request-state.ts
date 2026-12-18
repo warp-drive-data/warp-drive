@@ -3,6 +3,7 @@ import { assert } from '@warp-drive/build-config/macros';
 import type { Awaitable, Future } from '../request.ts';
 import { getPromiseResult, setPromiseResult } from '../request.ts';
 import type { RequestManager } from '../request/-private/manager.ts';
+import { DOMError } from '../request/-private/utils.ts';
 import type { Store } from '../store/-private/store-service.ts';
 import type {
   ImmutableRequestInfo,
@@ -11,14 +12,14 @@ import type {
   StructuredDataDocument,
   StructuredErrorDocument,
 } from '../types/request.ts';
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line no-unused-vars
 import type { PendingPromise, PromiseState, RejectedPromise, ResolvedPromise } from './promise-state.ts';
 import { defineNonEnumerableSignal, defineSignal } from './reactivity/signal.ts';
 
 const RequestCache = new WeakMap<Future<unknown>, RequestState>();
 
 function isAbortError(error: unknown): boolean {
-  return error instanceof DOMException && error.name === 'AbortError';
+  return error instanceof DOMError && error.name === 'AbortError';
 }
 
 interface PrivateLoadingState {
@@ -104,6 +105,8 @@ async function watchStream(stream: ReadableStream<Uint8Array>, loadingState: Req
  * reactive properties that can be used to build UIs that respond
  * to the progress of a request.
  *
+ * @summary Reactive download progress for a request, such as bytes loaded and timing, built by lazily
+ * reading its response stream.
  * @hideconstructor
  */
 export class RequestLoadingState {
@@ -169,18 +172,33 @@ export class RequestLoadingState {
     );
   }
 
+  /**
+   * Resolves once the stream has finished being consumed, or rejects
+   * if the request errors. `null` until first accessed.
+   */
   promise: Promise<void> | null = null;
 
+  /**
+   * Whether the stream has not yet started being consumed.
+   */
   get isPending(): boolean {
     this._trigger();
     return this._isPending;
   }
 
+  /**
+   * The total size of the response in bytes, if known ahead of time
+   * (via a `Content-Length` header or similar).
+   */
   get sizeHint(): number {
     this._trigger();
     return this._sizeHint;
   }
 
+  /**
+   * A readable stream of the response content. Accessing this property
+   * begins consumption of the underlying request stream.
+   */
   get stream(): ReadableStream | null {
     this._trigger();
     if (!this._stream) {
@@ -192,67 +210,113 @@ export class RequestLoadingState {
     return this._stream.readable;
   }
 
+  /**
+   * Whether the stream has started being consumed but has not yet completed.
+   */
   get isStarted(): boolean {
     this._trigger();
     return this._isStarted;
   }
 
+  /**
+   * The number of bytes loaded so far.
+   */
   get bytesLoaded(): number {
     this._trigger();
     return this._bytesLoaded;
   }
 
+  /**
+   * The `performance.now()` timestamp at which the stream started being consumed.
+   */
   get startTime(): number {
     this._trigger();
     return this._startTime;
   }
 
+  /**
+   * The `performance.now()` timestamp at which the stream finished being consumed.
+   */
   get endTime(): number {
     this._trigger();
     return this._endTime;
   }
 
+  /**
+   * The `performance.now()` timestamp at which the last chunk of data was received.
+   */
   get lastPacketTime(): number {
     this._trigger();
     return this._lastPacketTime;
   }
 
+  /**
+   * Whether the stream has finished being consumed.
+   */
   get isComplete(): boolean {
     this._trigger();
     return this._isComplete;
   }
 
+  /**
+   * Whether the request was aborted before the stream finished being consumed.
+   */
   get isCancelled(): boolean {
     this._trigger();
     return this._isCancelled;
   }
 
+  /**
+   * Whether an error occurred while consuming the stream.
+   */
   get isErrored(): boolean {
     this._trigger();
     return this._isErrored;
   }
 
+  /**
+   * The error that occurred while consuming the stream, if any.
+   */
   get error(): Error | null {
     this._trigger();
     return this._error;
   }
 
+  /**
+   * The number of milliseconds elapsed since the stream started being
+   * consumed, using the last packet time (or end time, once complete)
+   * as the endpoint.
+   */
   get elapsedTime(): number {
     return (this.endTime || this.lastPacketTime) - this.startTime;
   }
 
+  /**
+   * The ratio (0 to 1) of {@link RequestLoadingState.bytesLoaded | bytesLoaded}
+   * to {@link RequestLoadingState.sizeHint | sizeHint}, or `0` if no size hint is available.
+   */
   get completedRatio(): number {
     return this.sizeHint ? this.bytesLoaded / this.sizeHint : 0;
   }
 
+  /**
+   * The inverse of {@link RequestLoadingState.completedRatio | completedRatio}.
+   */
   get remainingRatio(): number {
     return 1 - this.completedRatio;
   }
 
+  /**
+   * The total number of milliseconds elapsed between
+   * {@link RequestLoadingState.startTime | startTime} and {@link RequestLoadingState.endTime | endTime}.
+   */
   get duration(): number {
     return this.endTime - this.startTime;
   }
 
+  /**
+   * The average download speed in bytes per second.
+   */
   get speed(): number {
     // bytes per second
     return this.bytesLoaded / (this.elapsedTime / 1000);
@@ -262,6 +326,9 @@ export class RequestLoadingState {
     this._future = future;
   }
 
+  /**
+   * Aborts the underlying request.
+   */
   abort = (): void => {
     this._future.abort();
   };
@@ -417,9 +484,11 @@ export interface RejectedRequest<
   response: Response | ResponseInfo | null;
 }
 /**
- * The state of a request in the "cancelled" state.
- * This is the state of a promise that has been
- * cancelled.
+ * The state of a request that was aborted before it settled.
+ *
+ * A cancelled request has `status: 'cancelled'` and its `reason` is an
+ * `AbortError`. `isError` is also `true`, as for a {@link RejectedRequest},
+ * so check `status` or `isCancelled` to tell the two apart.
  *
  */
 export interface CancelledRequest<RT, E extends StructuredErrorDocument = StructuredErrorDocument> {
@@ -569,6 +638,8 @@ export interface PrivateRequestState {
  * - {@link RejectedRequest}
  * - {@link CancelledRequest}
  *
+ * @summary The reactive pending, fulfilled, rejected, or cancelled state of a request `Future`, as
+ * returned by `getRequestState`.
  */
 export type RequestState<RT = unknown, E extends StructuredErrorDocument = StructuredErrorDocument> =
   | PendingRequest
@@ -661,7 +732,7 @@ export function createRequestState<RT, E>(future: Future<RT>): Readonly<RequestS
     if (state.isError) {
       promiseState.error = state.result;
       promiseState.reason = state.result;
-      promiseState.status = 'rejected';
+      promiseState.status = isAbortError(state.result) ? 'cancelled' : 'rejected';
       promiseState.isError = true;
       promiseState.isPending = false;
       promiseState.isLoading = false;
@@ -694,7 +765,7 @@ export function createRequestState<RT, E>(future: Future<RT>): Readonly<RequestS
         setPromiseResult(future, { isError: true, result: error });
         promiseState.error = error;
         promiseState.reason = error;
-        promiseState.status = 'rejected';
+        promiseState.status = isAbortError(error) ? 'cancelled' : 'rejected';
         promiseState.isError = true;
         promiseState.isPending = false;
         promiseState.isLoading = false;
@@ -709,6 +780,26 @@ export function createRequestState<RT, E>(future: Future<RT>): Readonly<RequestS
 
 /**
  * `getRequestState` can be used in both JavaScript and Template contexts.
+ *
+ * It returns a {@link RequestState}: a reactive object that updates as the
+ * request advances. Calling it again with the same {@link Future} returns the
+ * same object. Check `status` to narrow it to one of four states:
+ *
+ * - {@link PendingRequest} (`'pending'`) is the initial state, before the
+ *   request settles.
+ * - {@link ResolvedRequest} (`'fulfilled'`) holds the response content on `value`.
+ * - {@link RejectedRequest} (`'rejected'`) holds the error on `reason`.
+ * - {@link CancelledRequest} (`'cancelled'`) is a request that was aborted.
+ *   `isError` is also `true` for a cancelled request, so check `status` or
+ *   `isCancelled` rather than `isError` if you handle it differently.
+ *
+ * Every state also exposes a {@link RequestLoadingState} on `loadingState`
+ * for tracking the progress of the response stream.
+ *
+ * The [Reactive Control Flow](/guides/the-manual/reactivity/control-flow) guide shows
+ * how to render request states with it, and
+ * [Using The Response](/guides/the-manual/requests/using-the-response) covers the
+ * `Future` it reads.
  *
  * ```ts
  * import { getRequestState } from '@warp-drive/ember';
@@ -756,6 +847,10 @@ export function createRequestState<RT, E>(future: Future<RT>): Readonly<RequestS
  * which offers a number of additional capabilities for requests *beyond* what
  * `RequestState` provides.
  *
+ * @param future - the request {@link Future} to track, as returned by `store.request` or `requestManager.request`
+ * @return the cached {@link RequestState} for `future`
+ * @summary Returns a cached, reactive state object tracking a request `Future` through pending, success,
+ * error, and cancellation.
  */
 export function getRequestState<RT, E>(future: Future<RT>): Readonly<RequestState<RT, StructuredErrorDocument<E>>> {
   let state = RequestCache.get(future);

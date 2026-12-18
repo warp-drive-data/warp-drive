@@ -1,8 +1,15 @@
 /**
  * {@include ./no-invalid-relationships.md}
+ *
+ * @summary Lint rule that requires `@belongsTo` and `@hasMany` decorators to specify a boolean `async` and an
+ * `inverse`.
  * @module
  */
-/** @type {import('eslint').Rule.RuleModule} */
+/**
+ * @summary ESLint rule object that reports `@belongsTo` and `@hasMany` decorators missing a boolean `async` or an
+ * `inverse` option.
+ * @type {import('eslint').Rule.RuleModule}
+ */
 module.exports = {
   meta: {
     type: 'suggestion',
@@ -10,7 +17,7 @@ module.exports = {
       description: 'require inverse to be specified in @belongsTo and @hasMany decorators',
       category: 'Best Practices',
       recommended: true,
-      url: 'https://github.com/warp-drive-data/warp-drive/tree/main/packages/eslint-plugin-warp-drive/docs/no-invalid-relationships.md',
+      url: 'https://warp-drive.io/api/eslint-plugin-warp-drive/rules/no-invalid-relationships/',
     },
     schema: [],
   },

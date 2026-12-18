@@ -130,4 +130,13 @@ export function fragmentsModelFor<T extends TypedRecordInstance>(
   return getShimClass(this, modelName);
 }
 
+/**
+ * The `modelFor` fallback used to construct a `ShimModelClass` schema for a
+ * type when ModelFragments support is enabled and no real `Model` subclass
+ * is registered for that type.
+ *
+ * @summary Legacy `store.modelFor` fallback that returns a schema-backed `ShimModelClass` for a type when
+ * ModelFragments support is on and no `Model` class exists.
+ * @public
+ */
 export const modelFor: typeof fragmentsModelFor = fragmentsModelFor;

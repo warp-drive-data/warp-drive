@@ -107,7 +107,7 @@ module('Reads | derivation', function (hooks) {
     }) as User;
 
     try {
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // oxlint-disable-next-line typescript/no-unused-expressions
       record.fullName;
       assert.ok(false, 'record.fullName should throw');
     } catch (e) {
@@ -115,7 +115,7 @@ module('Reads | derivation', function (hooks) {
         (e as Error).message,
         DEBUG
           ? "No 'concat' derivation registered for use by the 'derived' field 'fullName'"
-          : 't.derivation(...) is not a function',
+          : 'schema.derivation(...) is not a function',
         'record.fullName throws'
       );
     }

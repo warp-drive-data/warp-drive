@@ -1,6 +1,6 @@
 {
   "name": "performance-test-app",
-  "version": "5.9.0-alpha.10",
+  "version": "5.10.0-alpha.28",
   "private": true,
   "description": "Small description for performance-test-app goes here",
   "repository": {
@@ -15,62 +15,45 @@
     "test": "tests"
   },
   "scripts": {
+    "sync": "echo \"syncing\"",
     "build": "vite build",
-    "start": "bun ./server/index.ts",
-    "lint": "eslint . --quiet --cache --cache-strategy=content",
-    "fixtures": "bun run ./fixtures/index.js"
+    "start": "node ./server/index.mts",
+    "fixtures": "node ./fixtures/index.js",
+    "test": "node --test server/tests/*.spec.mts",
+    "check:types": "tsc --noEmit -p server/tsconfig.json"
   },
   "devDependencies": {
-    "@babel/core": "^7.28.3",
-    "@babel/runtime": "^7.28.3",
-    "@ember/optional-features": "^2.2.0",
-    "@babel/plugin-transform-runtime": "^7.28.3",
-    "@babel/plugin-transform-typescript": "^7.28.0",
-    "@ember/test-helpers": "5.2.0",
-    "@ember/test-waiters": "^4.1.1",
+    "@babel/core": "catalog:",
+    "@babel/runtime": "catalog:",
+    "@babel/plugin-transform-runtime": "catalog:",
+    "@babel/plugin-transform-typescript": "catalog:",
+    "@ember/test-helpers": "catalog:",
+    "@ember/test-waiters": "catalog:",
     "@warp-drive/internal-config": "workspace:*",
     "@warp-drive/ember": "workspace:*",
     "@warp-drive/core": "workspace:*",
     "@warp-drive/json-api": "workspace:*",
     "@warp-drive/utilities": "workspace:*",
     "@warp-drive/legacy": "workspace:*",
-    "@embroider/compat": "4.1.12",
-    "@embroider/config-meta-loader": "1.0.0",
-    "@embroider/core": "^4.4.2",
-    "@embroider/vite": "^1.5.0",
-    "@glimmer/component": "^2.0.0",
-    "@rollup/plugin-babel": "^6.0.4",
-    "babel-plugin-ember-template-compilation": "^2.4.1",
-    "bun-types": "^1.2.20",
-    "decorator-transforms": "^2.3.0",
-    "ember-auto-import": "^2.12.0",
-    "ember-cli": "~6.10.0",
-    "ember-cli-babel": "^8.2.0",
-    "ember-cli-htmlbars": "^6.3.0",
-    "ember-load-initializers": "^3.0.1",
-    "ember-resolver": "^13.1.1",
-    "ember-source": "~6.10.0",
-    "loader.js": "^4.7.0",
-    "terser": "^5.43.1",
-    "vite": "^7.3.1",
-    "vite-bundle-analyzer": "^1.2.1",
-    "vite-plugin-compression2": "^2.2.0",
-    "zlib": "1.0.5"
+    "@embroider/core": "catalog:",
+    "@embroider/macros": "catalog:",
+    "@embroider/vite": "catalog:",
+    "@glimmer/component": "catalog:",
+    "@types/node": "catalog:",
+    "babel-plugin-ember-template-compilation": "catalog:",
+    "decorator-transforms": "catalog:",
+    "ember-source": "catalog:",
+    "ember-strict-application-resolver": "catalog:",
+    "terser": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-bundle-analyzer": "catalog:",
+    "vite-plugin-compression2": "catalog:"
   },
   "sideEffects": [
     "@warp-drive/ember/install"
   ],
   "ember": {
     "edition": "octane"
-  },
-  "volta": {
-    "extends": "../../package.json"
-  },
-  "ember-addon": {
-    "type": "app",
-    "version": 2
-  },
-  "exports": {
-    "./*": "./app/*"
   }
 }

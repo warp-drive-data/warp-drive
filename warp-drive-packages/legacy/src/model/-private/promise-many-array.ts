@@ -12,14 +12,18 @@ export interface HasManyProxyCreateArgs<T = unknown> {
   content?: ManyArray<T>;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line no-unused-vars
 export interface PromiseManyArray<T> {
+  /**
+   * A property signifying that this object implements the classic Ember
+   * `PromiseProxyMixin`-like API. See {@link LegacyPromiseProxy}.
+   */
   [LegacyPromiseProxy]: true;
 }
 
 /**
   This class is returned as the result of accessing an async hasMany relationship
-  on an instance of a Model extending from `@ember-data/model`.
+  on an instance of a Model extending from `@warp-drive/legacy/model`.
 
   A PromiseManyArray is an iterable proxy that allows templates to consume related
   ManyArrays and update once their contents are no longer pending.
@@ -30,11 +34,24 @@ export interface PromiseManyArray<T> {
   const comments = await post.comments;
   ```
 
+  @summary Legacy promise-like, iterable proxy returned by an async `hasMany` on a `Model`, which templates can
+  consume while the related records load.
   @public
 */
 export class PromiseManyArray<T = unknown> {
+  /**
+   * The promise for the relationship's content, or `null` once
+   * {@link PromiseManyArray.destroy | destroy} has been called.
+   */
   declare promise: Promise<ManyArray<T>> | null;
+  /**
+   * Whether {@link PromiseManyArray.destroy | destroy} has been called.
+   */
   declare isDestroyed: boolean;
+  /**
+   * The resolved `ManyArray` for the relationship, if the promise has
+   * resolved, else `null`.
+   */
   declare content: ManyArray<T> | null;
 
   constructor(promise: Promise<ManyArray<T>>, content?: ManyArray<T>) {
@@ -52,12 +69,15 @@ export class PromiseManyArray<T = unknown> {
     // shouldn't be needed, but ends up being needed
     // for computed chains even in 4.x
     if (DEPRECATE_COMPUTED_CHAINS) {
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      // oxlint-disable-next-line no-unused-expressions
       this['[]'];
     }
     return this.content ? this.content.length : 0;
   }
 
+  /**
+   * @private
+   */
   // this will error if someone tries to call
   // A(identifierArray) since it is not configurable
   // which is preferrable to the `meta` override we used
@@ -154,6 +174,12 @@ export class PromiseManyArray<T = unknown> {
 
   //---- Methods on EmberObject that we should keep
 
+  /**
+   * Tears down this proxy, releasing its {@link PromiseManyArray.content | content} and
+   * {@link PromiseManyArray.promise | promise} and marking it as {@link PromiseManyArray.isDestroyed | destroyed}.
+   *
+   * @public
+   */
   destroy(): void {
     this.isDestroyed = true;
     this.content = null;

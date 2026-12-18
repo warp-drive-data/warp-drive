@@ -11,13 +11,33 @@ import { getRequestState } from './request-state.ts';
 
 // default to 30 seconds unavailable before we refresh
 const DEFAULT_DEADLINE = 30_000;
+/**
+ * A symbol used to dispose of a {@link RequestSubscription} when the
+ * component or context using it is torn down.
+ */
 export const DISPOSE = (Symbol.dispose || Symbol.for('dispose')) as unknown as '(symbol) dispose';
 
 function isNeverString(val: never): string {
   return val;
 }
 
+/**
+ * The individual autorefresh strategies a {@link RequestSubscription}
+ * may combine, see {@link AutorefreshBehaviorCombos}.
+ *
+ * @summary One autorefresh trigger for a request subscription: on reconnecting (`online`), on a timer
+ * (`interval`), or on store invalidation (`invalid`).
+ */
 export type AutorefreshBehaviorType = 'online' | 'interval' | 'invalid';
+
+/**
+ * The value accepted by {@link SubscriptionArgs.autorefresh}: either a
+ * boolean, a single {@link AutorefreshBehaviorType}, or a comma-separated
+ * combination of up to three of them.
+ *
+ * @summary The accepted values for a request subscription's `autorefresh` option: a boolean or a
+ * comma-separated mix of `online`, `interval`, and `invalid`.
+ */
 export type AutorefreshBehaviorCombos =
   | boolean
   | AutorefreshBehaviorType
@@ -26,10 +46,22 @@ export type AutorefreshBehaviorCombos =
 
 /**
  * Utilities to assist in recovering from the error.
+ *
+ * @summary The online and visibility state plus a `retry` function that a request subscription exposes
+ * for recovering from a failed request.
  */
 export interface RecoveryFeatures {
+  /**
+   * Whether the browser reports that the network is online.
+   */
   isOnline: boolean;
+  /**
+   * Whether the browser reports that the tab is hidden.
+   */
   isHidden: boolean;
+  /**
+   * Retries the request, reloading it from the server.
+   */
   retry: () => Promise<void>;
 }
 
@@ -38,18 +70,51 @@ export type ErrorFeatures = RecoveryFeatures;
 
 /**
  * Utilities for keeping the request fresh
+ *
+ * @summary The online, visibility, and refreshing state plus `refresh`, `reload`, and `abort` functions a
+ * request subscription exposes alongside successful content.
  */
 export interface ContentFeatures<RT> {
+  /**
+   * Whether the browser reports that the network is online.
+   */
   isOnline: boolean;
+  /**
+   * Whether the browser reports that the tab is hidden.
+   */
   isHidden: boolean;
+  /**
+   * Whether the subscription is currently refreshing the request.
+   */
   isRefreshing: boolean;
+  /**
+   * Refreshes the request, updating it in the background.
+   */
   refresh: () => Promise<void>;
+  /**
+   * Retries the request, reloading it from the server.
+   */
   reload: () => Promise<void>;
+  /**
+   * Aborts the in-flight refresh/reload request, if any.
+   */
   abort?: () => void;
+  /**
+   * The most recent refresh/reload request that was made, if any.
+   */
   latestRequest?: Future<RT>;
 }
 
+/**
+ * The args accepted by the `<Request />` component.
+ *
+ * @summary The arguments of the `<Request />` component: the request or query to run, autorefresh
+ * options, and an optional store or subscription.
+ */
 export interface RequestArgs<RT, E> extends SubscriptionArgs<RT, E> {
+  /**
+   * The {@link RequestSubscription} instance backing the component, if any.
+   */
   subscription?: RequestSubscription<RT, E>;
 
   /**
@@ -63,7 +128,12 @@ export interface RequestArgs<RT, E> extends SubscriptionArgs<RT, E> {
   store?: Store | RequestManager;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+/**
+ * The args accepted by a {@link RequestSubscription}.
+ *
+ * @summary Options for a request subscription: the request or query to monitor and its autorefresh settings.
+ */
+// oxlint-disable-next-line no-unused-vars
 export interface SubscriptionArgs<RT, E> {
   /**
    * The request to monitor. This should be a `Future` instance returned
@@ -134,7 +204,7 @@ export interface RequestComponentArgs<RT, E> extends SubscriptionArgs<RT, E> {
   store?: Store | RequestManager;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line no-unused-vars
 export interface RequestSubscription<RT, E> {
   /**
    * The method to call when the component this subscription is attached to
@@ -146,6 +216,8 @@ export interface RequestSubscription<RT, E> {
 /**
  * A reactive class
  *
+ * @summary Reactive subscription that monitors a request or query, tracking online, visibility and refresh state and
+ * handling autorefresh, reload and retry.
  * @hideconstructor
  */
 export class RequestSubscription<RT, E> {
@@ -276,10 +348,19 @@ export class RequestSubscription<RT, E> {
    * @internal
    */
   private async _beginPolling() {
+    // read the initial request separately from awaiting it, errors thrown while
+    // reading args (e.g. a throwing `@request` getter) must not be ignored
+    let initialRequest: Future<RT> | null;
+    try {
+      initialRequest = this.isIdle ? null : this.request;
+    } catch (e) {
+      throw new Error(`Unable to begin polling the request`, { cause: e });
+    }
+
     // await the initial request
     try {
-      if (!this.isIdle) {
-        await this.request;
+      if (initialRequest) {
+        await initialRequest;
       }
     } catch {
       // ignore errors here, we just want to wait for the request to finish
@@ -290,6 +371,10 @@ export class RequestSubscription<RT, E> {
     }
   }
 
+  /**
+   * Whether neither a `request` nor a `query` arg was provided, and so
+   * this subscription has nothing to fetch or monitor.
+   */
   @memoized
   get isIdle(): boolean {
     const { request, query } = this._args;
@@ -297,6 +382,10 @@ export class RequestSubscription<RT, E> {
     return Boolean(!request && !query);
   }
 
+  /**
+   * The set of {@link AutorefreshBehaviorType}s this subscription is
+   * configured to autorefresh for, derived from {@link SubscriptionArgs.autorefresh}.
+   */
   @memoized
   get autorefreshTypes(): Set<AutorefreshBehaviorType> {
     const { autorefresh } = this._args;
@@ -356,7 +445,7 @@ export class RequestSubscription<RT, E> {
     this._intervalStart = Date.now();
     this._nextInterval = setTimeout(() => {
       this._maybeUpdate();
-    }, autorefreshThreshold) as unknown as number;
+    }, autorefreshThreshold);
   }
 
   /** @internal */
@@ -472,40 +561,53 @@ export class RequestSubscription<RT, E> {
 
   /**
    * Install the event listeners for network and visibility changes.
-   * This is only done in browser environments with a global `window`.
+   *
+   * This is only done in environments that provide a fully-featured global
+   * `window` and/or `document`. Some non-DOM environments (e.g. React Native,
+   * SSR/Node, workers) may provide a `window` global without the APIs we
+   * rely on here (or no `window`/`document` at all), in which case we skip
+   * attaching the corresponding listeners rather than throwing.
    *
    * @internal
    */
   private _installListeners() {
-    if (typeof window === 'undefined') {
-      return;
+    const hasWindow = typeof window !== 'undefined';
+    const hasDocument = typeof document !== 'undefined';
+    const hasWindowEvents = hasWindow && typeof window.addEventListener === 'function';
+    const hasDocumentEvents = hasDocument && typeof document.addEventListener === 'function';
+
+    this.isOnline = hasWindow && typeof window.navigator?.onLine === 'boolean' ? window.navigator.onLine : true;
+    this._unavailableStart = this.isOnline ? null : Date.now();
+    this.isHidden =
+      hasDocument && typeof document.visibilityState === 'string' && document.visibilityState === 'hidden';
+
+    if (hasWindowEvents) {
+      this._onlineChanged = (event: Event) => {
+        this.isOnline = event.type === 'online';
+        if (event.type === 'offline' && this._unavailableStart === null) {
+          this._unavailableStart = Date.now();
+        }
+        this._maybeUpdate();
+      };
+
+      window.addEventListener('online', this._onlineChanged, { passive: true, capture: true });
+      window.addEventListener('offline', this._onlineChanged, { passive: true, capture: true });
     }
 
-    this.isOnline = window.navigator.onLine;
-    this._unavailableStart = this.isOnline ? null : Date.now();
-    this.isHidden = document.visibilityState === 'hidden';
+    if (hasDocumentEvents) {
+      this._backgroundChanged = () => {
+        const isHidden = document.visibilityState === 'hidden';
+        this.isHidden = isHidden;
 
-    this._onlineChanged = (event: Event) => {
-      this.isOnline = event.type === 'online';
-      if (event.type === 'offline' && this._unavailableStart === null) {
-        this._unavailableStart = Date.now();
-      }
-      this._maybeUpdate();
-    };
-    this._backgroundChanged = () => {
-      const isHidden = document.visibilityState === 'hidden';
-      this.isHidden = isHidden;
+        if (isHidden && this._unavailableStart === null) {
+          this._unavailableStart = Date.now();
+        }
 
-      if (isHidden && this._unavailableStart === null) {
-        this._unavailableStart = Date.now();
-      }
+        this._maybeUpdate();
+      };
 
-      this._maybeUpdate();
-    };
-
-    window.addEventListener('online', this._onlineChanged, { passive: true, capture: true });
-    window.addEventListener('offline', this._onlineChanged, { passive: true, capture: true });
-    document.addEventListener('visibilitychange', this._backgroundChanged, { passive: true, capture: true });
+      document.addEventListener('visibilitychange', this._backgroundChanged, { passive: true, capture: true });
+    }
   }
 
   /**
@@ -697,6 +799,10 @@ export class RequestSubscription<RT, E> {
     return (this.store as Store).request(query);
   }
 
+  /**
+   * The {@link Future} this subscription is currently monitoring, and
+   * (re-)subscribes to notifications for as a side effect of access.
+   */
   @memoized
   get request(): Future<RT> {
     if (DEBUG) {
@@ -705,7 +811,7 @@ export class RequestSubscription<RT, E> {
         this._updateSubscriptions();
         return request;
       } catch (e) {
-        // eslint-disable-next-line no-console
+        // oxlint-disable-next-line no-console
         console.log(e);
         throw new Error(`Unable to initialize the request`, { cause: e });
       }
@@ -716,10 +822,16 @@ export class RequestSubscription<RT, E> {
     }
   }
 
+  /**
+   * The {@link RequestState} for {@link RequestSubscription.request | request}.
+   */
   get reqState(): RequestState<RT, StructuredErrorDocument<E>> {
     return getRequestState<RT, E>(this.request);
   }
 
+  /**
+   * The resolved content of the request, once it has succeeded.
+   */
   get result() {
     return this.reqState.result as RT;
   }
@@ -735,6 +847,13 @@ function isStore(store: Store | RequestManager): store is Store {
   return 'requestManager' in store;
 }
 
+/**
+ * Creates a {@link RequestSubscription}, the reactive class powering the
+ * `<Request />` component's autorefresh, retry, and refresh behaviors.
+ *
+ * @summary Creates a reactive subscription to a request or query that tracks its state and handles
+ * autorefresh, retry, and refresh.
+ */
 export function createRequestSubscription<RT, E>(
   store: Store | RequestManager,
   args: SubscriptionArgs<RT, E>
@@ -758,17 +877,24 @@ function _DISPOSE<RT, E>(this: RequestSubscription<RT, E>) {
   const self = upgradeSubscription(this);
   self.isDestroyed = true;
   self._removeSubscriptions();
-
-  if (typeof window === 'undefined') {
-    return;
-  }
-
   self._clearInterval();
 
-  window.removeEventListener('online', self._onlineChanged, { passive: true, capture: true } as unknown as boolean);
-  window.removeEventListener('offline', self._onlineChanged, { passive: true, capture: true } as unknown as boolean);
-  document.removeEventListener('visibilitychange', self._backgroundChanged, {
-    passive: true,
-    capture: true,
-  } as unknown as boolean);
+  if (self._onlineChanged && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+    window.removeEventListener('online', self._onlineChanged, { passive: true, capture: true } as unknown as boolean);
+    window.removeEventListener('offline', self._onlineChanged, {
+      passive: true,
+      capture: true,
+    } as unknown as boolean);
+  }
+
+  if (
+    self._backgroundChanged &&
+    typeof document !== 'undefined' &&
+    typeof document.removeEventListener === 'function'
+  ) {
+    document.removeEventListener('visibilitychange', self._backgroundChanged, {
+      passive: true,
+      capture: true,
+    } as unknown as boolean);
+  }
 }

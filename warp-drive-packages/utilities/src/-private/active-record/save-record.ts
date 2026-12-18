@@ -9,6 +9,7 @@ import type {
   DeleteRequestOptions,
   UpdateRequestOptions,
 } from '@warp-drive/core/types/request';
+import type { Meta } from '@warp-drive/core/types/spec/json-api-raw';
 
 import {
   buildBaseURL,
@@ -26,6 +27,9 @@ function isExisting(identifier: ResourceKey): identifier is PersistedResourceKey
 /**
  * Builds request options to delete record for resources,
  * configured for the url, method and header expectations of ActiveRecord APIs.
+ *
+ * See the [Builders](/guides/the-manual/requests/builders) guide for what request builders do and
+ * when to use one.
  *
  * **Basic Usage**
  *
@@ -68,6 +72,7 @@ function isExisting(identifier: ResourceKey): identifier is PersistedResourceKey
  * const data = await store.request(options);
  * ```
  *
+ * @summary Builds a `DELETE` request that persists deletion of an existing record, using ActiveRecord-style URLs.
  * @public
  * @param record
  * @param options
@@ -107,6 +112,9 @@ export function deleteRecord(record: unknown, options: ConstrainedRequestOptions
  * Builds request options to create new record for resources,
  * configured for the url, method and header expectations of most ActiveRecord APIs.
  *
+ * See the [Builders](/guides/the-manual/requests/builders) guide for what request builders do and
+ * when to use one.
+ *
  * **Basic Usage**
  *
  * ```ts
@@ -138,6 +146,7 @@ export function deleteRecord(record: unknown, options: ConstrainedRequestOptions
  * const data = await store.request(options);
  * ```
  *
+ * @summary Builds a `POST` request that saves a newly created record, using ActiveRecord-style URLs.
  * @public
  * @param record
  * @param options
@@ -176,6 +185,9 @@ export function createRecord(record: unknown, options: ConstrainedRequestOptions
  * Builds request options to update existing record for resources,
  * configured for the url, method and header expectations of most ActiveRecord APIs.
  *
+ * See the [Builders](/guides/the-manual/requests/builders) guide for what request builders do and
+ * when to use one.
+ *
  * **Basic Usage**
  *
  * ```ts
@@ -210,14 +222,20 @@ export function createRecord(record: unknown, options: ConstrainedRequestOptions
  * const data = await store.request(options);
  * ```
  *
+ * @summary Builds a `PUT` (or `PATCH`) request that saves changes to an existing record, using ActiveRecord-style URLs.
  * @public
  * @param record
  * @param options
  */
-export function updateRecord<T extends TypedRecordInstance, RT extends TypedRecordInstance = T>(
+export function updateRecord<
+  T extends TypedRecordInstance,
+  RT extends TypedRecordInstance = T,
+  M extends Meta | undefined = Meta | undefined,
+  E extends object = object,
+>(
   record: T,
   options?: ConstrainedRequestOptions & { patch?: boolean }
-): UpdateRequestOptions<ReactiveDataDocument<RT>, T>;
+): UpdateRequestOptions<ReactiveDataDocument<RT, M, E>, T>;
 export function updateRecord(
   record: unknown,
   options?: ConstrainedRequestOptions & { patch?: boolean }

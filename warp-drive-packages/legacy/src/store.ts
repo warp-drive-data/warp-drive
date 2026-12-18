@@ -1,3 +1,9 @@
+/**
+ * @module
+ * @summary Legacy `restoreDeprecatedStoreBehaviors`, which restores the adapter-based `findRecord`, `findAll`, `query`,
+ * `saveRecord` and related methods onto a `Store` class.
+ */
+
 import type { Store } from '@warp-drive/core';
 import { assert } from '@warp-drive/core/build-config/macros';
 import type { LegacyLiveArray, LegacyQueryArray, PrivateStore } from '@warp-drive/core/store/-private';
@@ -24,6 +30,16 @@ import type {
 } from './store/-private.ts';
 import { getShimClass, preloadData, RecordReference, resourceIsFullyDeleted } from './store/-private.ts';
 
+/**
+ * Restores the deprecated `findRecord`/`findAll`/`query`/`queryRecord`/
+ * `findBelongsTo`/`findHasMany`/`createRecord`/`deleteRecord`/`saveRecord`
+ * legacy-network-layer implementations of these methods onto the given
+ * `Store` subclass, for apps that have not yet migrated to the
+ * `RequestManager`-based equivalents.
+ *
+ * @summary Legacy opt-in that restores the adapter-based `findRecord`, `findAll`, `query`, `saveRecord`, and related
+ * methods onto a `Store` class.
+ */
 export function restoreDeprecatedStoreBehaviors(StoreKlass: typeof Store): void {
   StoreKlass.prototype.findRecord = function (
     resource: string | ResourceIdentifierObject,
@@ -166,11 +182,15 @@ export function restoreDeprecatedStoreBehaviors(StoreKlass: typeof Store): void 
   };
 
   // do not put a ts-expect-error here, because typedoc will fail to
-  // build due to this error only occurring when references are in use in the editor
-  StoreKlass.prototype.getReference = function (
-    resource: string | ResourceIdentifierObject,
-    id: string | number
-  ): RecordReference {
+  // build due to this error only occurring when references are in use in the editor.
+  // The return statement below casts to `PrivateStore['getReference']`'s return
+  // type rather than annotating this function `: RecordReference` directly,
+  // since this package's `RecordReference` and core's `deprecated/-private.ts`
+  // copy are structurally identical but nominally distinct classes (TS treats
+  // their private fields as separate brands); casting only the return value
+  // (instead of the whole function) keeps `this` contextually typed from the
+  // assignment target below.
+  StoreKlass.prototype.getReference = function (resource: string | ResourceIdentifierObject, id: string | number) {
     assert(
       `Attempted to call store.getReference(), but the store instance has already been destroyed.`,
       !(this.isDestroying || this.isDestroyed)
@@ -261,7 +281,7 @@ export function restoreDeprecatedStoreBehaviors(StoreKlass: typeof Store): void 
   };
 }
 
-export { Store };
+export type { Store };
 
 type Caches = PrivateStore['_instanceCache']['__instances'];
 function upgradeInstanceCaches(cache: Caches): Caches & { reference: WeakMap<ResourceKey, RecordReference> } {

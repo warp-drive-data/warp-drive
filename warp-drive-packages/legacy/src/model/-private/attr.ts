@@ -6,7 +6,7 @@ import { assert } from '@warp-drive/core/build-config/macros';
 import type { ArrayValue, ObjectValue, PrimitiveValue, Value } from '@warp-drive/core/types/json/raw';
 import { RecordStore, type TransformName } from '@warp-drive/core/types/symbols';
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line no-unused-vars
 import type { Transform } from '../../serializer/transform.ts';
 import type { Model } from './model.ts';
 import type { DecoratorPropertyDescriptor } from './util.ts';
@@ -46,6 +46,28 @@ export type AttrOptions<DV = PrimitiveValue | object | unknown[]> = {
    *
    */
   defaultValue?: DV extends PrimitiveValue ? DV : () => DV;
+
+  /**
+   * The name of the field as returned by the API and inserted into the
+   * cache if it differs from the name of the decorated property.
+   *
+   * For instance, if the API returns:
+   *
+   * ```ts
+   * {
+   *   attributes: {
+   *     'first-name': 'Chris'
+   *   }
+   * }
+   * ```
+   *
+   * But the app desires to use `record.firstName; // 'Chris'`, then the
+   * property should be named `firstName` and `sourceKey` should be set
+   * to `'first-name'`.
+   *
+   * This option is only needed when the value differs from the property name.
+   */
+  sourceKey?: string;
 };
 
 function _attr(type?: string | AttrOptions, options?: AttrOptions) {
@@ -61,6 +83,7 @@ function _attr(type?: string | AttrOptions, options?: AttrOptions) {
     kind: 'attribute',
     isAttribute: true,
     options: options,
+    sourceKey: options.sourceKey,
     key: null,
   };
 
@@ -77,7 +100,7 @@ function _attr(type?: string | AttrOptions, options?: AttrOptions) {
         return;
       }
       const cache = this[RecordStore].cache;
-      return cache.getAttr(recordIdentifierFor(this), key);
+      return cache.getAttr(recordIdentifierFor(this), meta.sourceKey ?? key);
     },
     set(this: Model, key: string, value: Value) {
       if (DEBUG) {
@@ -93,10 +116,11 @@ function _attr(type?: string | AttrOptions, options?: AttrOptions) {
         !this.currentState.isDeleted
       );
       const cache = this[RecordStore].cache;
+      const cacheKey = meta.sourceKey ?? key;
 
-      const currentValue = cache.getAttr(identifier, key);
+      const currentValue = cache.getAttr(identifier, cacheKey);
       if (currentValue !== value) {
-        cache.setAttr(identifier, key, value);
+        cache.setAttr(identifier, cacheKey, value);
 
         if (!this.isValid) {
           const { errors } = this;
@@ -127,14 +151,14 @@ type LooseTransformInstance<V, Raw, Name extends string> = {
    *
    */
   // see note on Explicit ANY above
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line typescript/no-explicit-any
   serialize: (value: V, options: any) => Raw;
   /**
    * defaultValue type must match the return type of the deserialize method
    *
    */
   // see note on Explicit ANY above
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line typescript/no-explicit-any
   deserialize: (value: Raw, options: any) => V;
 
   [TransformName]: Name;
@@ -155,7 +179,7 @@ export type TypedTransformInstance<V, T extends string> =
   | LooseTransformInstance<V, ArrayValue | null, T>;
 
 // see note on Explicit ANY above
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// oxlint-disable-next-line typescript/no-explicit-any
 export type GetMaybeDeserializeValue<T> = T extends { deserialize: (...args: any[]) => unknown }
   ? ReturnType<T['deserialize']>
   : never;
@@ -262,6 +286,8 @@ export type DataDecorator = (target: object, key: string, desc?: DecoratorProper
   }
   ```
 
+  @summary Legacy `Model` decorator that declares an attribute field, optionally converted by a named transform and
+  given a `defaultValue`.
   @public
   @param type the attribute type
   @param options a hash of options

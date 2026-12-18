@@ -1,11 +1,12 @@
-import { Package, STRATEGY } from '../../../utils/package.ts';
-import { AppliedStrategy } from '../../publish/steps/generate-strategy.ts';
-import { Committers, Entry, LernaChangeset } from './get-changes.ts';
+import { existsSync } from 'node:fs';
+import { readFile, writeFile } from 'node:fs/promises';
+import { styleText } from 'node:util';
 import path from 'path';
-import chalk from 'chalk';
-import { BunFile } from 'bun';
 
-function findInsertionPoint(lines: string[], version: string) {
+import { Package, type RawStrategyConfig } from '../../../utils/package.ts';
+import { Committers, type Entry, type LernaChangeset } from './get-changes.ts';
+
+export function findInsertionPoint(lines: string[], version: string) {
   for (let i = 0; i < lines.length; i++) {
     if (lines[i].startsWith(`## ${version}`)) {
       return i;
@@ -14,18 +15,18 @@ function findInsertionPoint(lines: string[], version: string) {
   return 2;
 }
 
-function buildText(
+export function buildText(
   newTag: string,
-  strategy: STRATEGY,
+  date: string,
+  strategy: RawStrategyConfig,
   changes: Record<string, Map<string, Entry>>,
   committerStrings: Map<string, string>
 ): string[] {
-  // YYYY-MM-DD
-  const formattedDate = new Date().toISOString().split('T')[0];
+  const formattedDate = date;
   const committers = new Set<string>();
 
   const lines = [`## ${newTag} (${formattedDate})`, ''];
-  const order = strategy.config.changelog?.labelOrder || [];
+  const order = strategy.changelog?.labelOrder || [];
   const seen = new Set<string>();
 
   for (const section of order) {
@@ -68,21 +69,20 @@ function buildText(
 
 export async function updateChangelogs(
   fromTag: string,
+  toTag: string,
+  date: string,
   newChanges: LernaChangeset,
   config: Map<string, string | number | boolean | null>,
-  strategy: STRATEGY,
-  packages: Map<string, Package>,
-  applied: AppliedStrategy
-): Promise<BunFile[]> {
-  const file = Bun.file('./CHANGELOG.md');
-  const mainChangelog = await file.text();
+  strategy: RawStrategyConfig,
+  packages: Map<string, Package>
+): Promise<string[]> {
+  const file = './CHANGELOG.md';
+  const mainChangelog = await readFile(file, 'utf8');
   const lines = mainChangelog.split('\n');
-  const toVersion = applied.all.get('root')!.toVersion;
-  const toTag = `v${toVersion}`;
-  const newLines = buildText(toTag, strategy, newChanges.data, newChanges.data[Committers]);
+  const newLines = buildText(toTag, date, strategy, newChanges.data, newChanges.data[Committers]);
   const insertionPoint = findInsertionPoint(lines, fromTag);
   lines.splice(insertionPoint, 0, ...newLines);
-  await Bun.write(file, lines.join('\n'));
+  await writeFile(file, lines.join('\n'));
   console.log(`\t✅ Updated Primary Changelog`);
   const changedFiles = [file];
 
@@ -95,13 +95,9 @@ export async function updateChangelogs(
     if (!pkg) {
       throw new Error(`Could not find package for name: ${pkgName}`);
     }
-    const changelogFile = Bun.file(path.join(path.dirname(pkg.filePath), 'CHANGELOG.md'));
-    const exists = await changelogFile.exists();
-    const toVersion = applied.all.get(pkgName)!.toVersion;
-    const toTag = `v${toVersion}`;
-    const fromVersion = applied.all.get(pkgName)!.fromVersion;
-    const fromTag = `v${fromVersion}`;
-    const newLines = buildText(toTag, strategy, changes, newChanges.data[Committers]);
+    const changelogFile = path.join(path.dirname(pkg.filePath), 'CHANGELOG.md');
+    const exists = existsSync(changelogFile);
+    const newLines = buildText(toTag, date, strategy, changes, newChanges.data[Committers]);
     changedFiles.push(changelogFile);
 
     let changelogLines: string[] = [];
@@ -115,16 +111,16 @@ export async function updateChangelogs(
         '',
       ];
     } else {
-      changelogLines = (await changelogFile.text()).split('\n');
+      changelogLines = (await readFile(changelogFile, 'utf8')).split('\n');
       const insertionPoint = findInsertionPoint(changelogLines, fromTag);
       changelogLines.splice(insertionPoint, 0, ...newLines);
     }
 
-    await Bun.write(changelogFile, changelogLines.join('\n'));
+    await writeFile(changelogFile, changelogLines.join('\n'));
     console.log(
       exists
-        ? `\t✅ Updated ${chalk.cyan(pkg.pkgData.name)} Changelog`
-        : `\t✅ Created ${chalk.cyan(pkg.pkgData.name)} Changelog`
+        ? `\t✅ Updated ${styleText('cyan', pkg.pkgData.name)} Changelog`
+        : `\t✅ Created ${styleText('cyan', pkg.pkgData.name)} Changelog`
     );
   }
 

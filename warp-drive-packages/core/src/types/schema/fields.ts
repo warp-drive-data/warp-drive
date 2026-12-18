@@ -1,11 +1,23 @@
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+/**
+ * The [Schemas](/guides/the-manual/schemas/) guide teaches how these schemas and
+ * fields fit together.
+ *
+ * @module
+ * @summary Types for every field schema kind and for PolarisMode and LegacyMode resource, object and trait schemas,
+ * plus the `resourceSchema` and `objectSchema` helpers and type guards.
+ */
+
+// oxlint-disable-next-line no-unused-vars
 import type { SchemaService } from '../../types.ts';
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line no-unused-vars
 import type { Cache } from '../cache.ts';
 import type { ObjectValue, PrimitiveValue, Value } from '../json/raw.ts';
 
 /**
  * Options signature for Legacy Attributes.
+ *
+ * @summary Options object on a legacy `attribute` field schema, holding a `defaultValue` (a primitive or a function
+ * producing one) plus any transform-specific options.
  */
 export interface AttrOptions {
   /**
@@ -19,6 +31,9 @@ export interface AttrOptions {
  * A generic "field" that can be used to define
  * primitive value fields.
  *
+ * The [SimpleFields](/guides/the-manual/schemas/simple-fields) guide shows how to
+ * define them.
+ *
  * Replaces "attribute" for primitive value fields.
  * Can also be used to eject from deep-tracking of
  * objects or arrays.
@@ -29,6 +44,8 @@ export interface AttrOptions {
  * "type" points to a new-style transform on "field"
  * that a record implmentation *must* use.
  *
+ * @summary Field schema of kind `field` for a primitive value, optionally converted by a registered `Transformation`;
+ * objects and arrays in it are not deep-tracked.
  * @public
  */
 export interface GenericField {
@@ -114,6 +131,8 @@ export interface GenericField {
  * an AliasField could be used to expose both a string and a Date version of the
  * same field, with both being capable of being written to.
  *
+ * @summary Field schema of kind `alias` for LegacyMode resources that exposes another field's cache value, including
+ * legacy attributes and relationships, under a new name.
  * @public
  */
 export interface LegacyAliasField {
@@ -182,6 +201,8 @@ export interface LegacyAliasField {
  * an AliasField could be used to expose both a string and a Date version of the
  * same field, with both being capable of being written to.
  *
+ * @summary Field schema of kind `alias` for PolarisMode resources that exposes another field's cache value, including
+ * LinksMode relationships, under a new name.
  * @public
  */
 export interface PolarisAliasField {
@@ -249,6 +270,8 @@ export interface PolarisAliasField {
  * an AliasField could be used to expose both a string and a Date version of the
  * same field, with both being capable of being written to.
  *
+ * @summary Field schema of kind `alias` for object schemas that exposes another non-relationship field's cache value
+ * under a new name.
  * @public
  */
 export interface ObjectAliasField {
@@ -285,6 +308,9 @@ export interface ObjectAliasField {
  * Represents a field whose value is the primary
  * key of the resource.
  *
+ * The [ResourceSchemas](/guides/the-manual/schemas/resources/) guide shows where it
+ * sits in a schema.
+ *
  * This allows any field to serve as the primary
  * key while still being able to drive identity
  * needs within the system.
@@ -293,6 +319,8 @@ export interface ObjectAliasField {
  * 'uuid', 'urn' or 'entityUrn' or 'primaryKey' as their
  * primary key field instead of 'id'.
  *
+ * @summary Field schema of kind `@id` naming which field holds a resource's primary key, with an optional `sourceKey`
+ * when the API uses another name like `uuid`.
  * @public
  */
 export interface IdentityField {
@@ -355,6 +383,8 @@ export interface IdentityField {
  * it should be placed in the `ResourceSchema`'s `@id` field
  * in place of an `IdentityField`.
  *
+ * @summary Field schema of kind `@hash` that computes a schema-object's identity from its cache data using a registered
+ * hash function.
  * @public
  */
 export interface HashField {
@@ -421,6 +451,8 @@ export interface HashField {
  *
  * Don't make us regret this decision.
  *
+ * @summary Field schema of kind `@local` for memoized, writable per-record state that is never cached or sent to the
+ * server; currently private to built-in fields.
  * @public
  */
 export interface LocalField {
@@ -450,7 +482,13 @@ export interface LocalField {
    *
    * @public
    */
-  options?: { defaultValue?: PrimitiveValue };
+  options?: {
+    /**
+     * The default value to use for the field when no value
+     * has yet been set.
+     */
+    defaultValue?: PrimitiveValue;
+  };
 }
 
 /**
@@ -462,6 +500,8 @@ export interface LocalField {
  * if the key/value pairs have well-defined shape,
  * use 'schema-object' instead.
  *
+ * @summary Field schema of kind `object` for a plain object of primitive values, optionally passed as a whole through a
+ * registered transformation.
  * @public
  */
 export interface ObjectField {
@@ -544,11 +584,16 @@ export interface ObjectField {
  * with a well-defined structure described by
  * a schema-object (a non-resource schema).
  *
+ * The [Complex Fields](/guides/the-manual/schemas/complex-fields#schema-objects) guide
+ * shows how to use it.
+ *
  * If the object's structure is not well-defined,
  * use 'object' instead.
  *
  * By default, a SchemaObject within
  *
+ * @summary Field schema of kind `schema-object` for a nested object whose shape is described by an `ObjectSchema`, with
+ * optional polymorphism.
  * @public
  */
 export interface SchemaObjectField {
@@ -676,6 +721,8 @@ export interface SchemaObjectField {
  * If the array's elements are not primitive
  * values, use 'schema-array' instead.
  *
+ * @summary Field schema of kind `array` for an array of primitive values, each optionally passed through a registered
+ * transformation.
  * @public
  */
 export interface ArrayField {
@@ -758,9 +805,14 @@ export interface ArrayField {
  * of objects with a well-defined structure
  * described by a non-resource schema.
  *
+ * The [Complex Fields](/guides/the-manual/schemas/complex-fields#schema-arrays) guide
+ * shows how to use it.
+ *
  * If the array's elements are not well-defined,
  * use 'array' instead.
  *
+ * @summary Field schema of kind `schema-array` for an array of objects described by an `ObjectSchema`, with options for
+ * member identity keys and polymorphism.
  * @public
  */
 export interface SchemaArrayField {
@@ -937,6 +989,9 @@ export interface SchemaArrayField {
  * Represents a field whose value is derived
  * from other fields in the schema.
  *
+ * The [Derivations](/guides/the-manual/schemas/derivations) guide explains when to
+ * use one and how to register its derivation.
+ *
  * The value is read-only, and is not stored
  * in the cache, nor is it sent to the server.
  *
@@ -947,6 +1002,8 @@ export interface SchemaArrayField {
  * or that require access to related resources
  * that may not be loaded should be avoided.
  *
+ * @summary Field schema of kind `derived` for a read-only, memoized value computed by a registered derivation and never
+ * cached or sent to the server.
  * @public
  */
 export interface DerivedField {
@@ -1000,9 +1057,29 @@ export interface DerivedField {
  * Represents a field that is a reference to
  * another resource.
  *
- * SUPPORT FOR THIS FEATURE IS NOT YET IMPLEMENTED
- * BY ReactiveResource
+ * The value of a `resource` field on a ReactiveResource is a
+ * `ReactiveRelationshipDocument` whose `data` is the related
+ * resource (or `null`), and whose `links` and `meta` mirror the
+ * relationship payload received from the API.
  *
+ * ```ts
+ * const user = store.peekRecord<User>('user', '1');
+ * user.bestFriend.data; // User | null | undefined
+ * user.bestFriend.links; // { related: '/users/1/best-friend' }
+ * ```
+ *
+ * The relationship payload for this field is expected to have the
+ * shape `{ data?: { type, id } | null, links?: Links, meta?: Meta }`.
+ * When `data` is omitted from the payload `doc.data` is `undefined`
+ * and `doc.fetch()` may be used to load the related resource via
+ * the `related` link.
+ *
+ * In LegacyMode the relationship is mutable via `doc.data = record`.
+ * In PolarisMode it is immutable unless the parent resource has been
+ * checked out for editing.
+ *
+ * @summary Field schema of kind `resource` for a reference to another resource, whose value is a
+ * `ReactiveRelationshipDocument`.
  * @public
  */
 export interface ResourceField {
@@ -1063,12 +1140,22 @@ export interface ResourceField {
    */
   options?: {
     /**
-     * Whether the relationship is async
+     * Whether the relationship is async.
      *
-     * If true, it is expected that the cache
-     * data for this field will contain a link
-     * that can be used to fetch the related
-     * resource when needed.
+     * For `resource` fields `async` describes what the API
+     * sends for the relationship (see the Relationship
+     * Specification in the manual):
+     *
+     * - `true`: every payload for the relationship MUST carry a
+     *   `links` object with a `related` link. `data` may be
+     *   omitted; when present, the referenced resource MUST be
+     *   included in the payload.
+     * - `false` (default): whenever the relationship is present
+     *   in a payload its `data` member MUST be present and the
+     *   referenced resource MUST be included in the payload.
+     *   The relationship SHOULD NOT carry `links`.
+     *
+     * Related resources are never fetched automatically.
      *
      * @public
      */
@@ -1110,12 +1197,37 @@ export interface ResourceField {
 
 /**
  * Represents a field that is a reference to
- * a collection of other resources, potentially
- * paginate.
+ * a collection of other resources.
  *
- * SUPPORT FOR THIS FEATURE IS NOT YET IMPLEMENTED
- * BY ReactiveResource
+ * The value of a `collection` field on a ReactiveResource is a
+ * `ReactiveRelationshipDocument` whose `data` is a reactive array
+ * of the related resources, and whose `links` and `meta` mirror the
+ * relationship payload received from the API.
  *
+ * ```ts
+ * const user = store.peekRecord<User>('user', '1');
+ * user.friends.data; // User[] | undefined
+ * user.friends.links; // { related: '/users/1/friends' }
+ * ```
+ *
+ * The relationship payload for this field is expected to have the
+ * shape `{ data?: { type, id }[], links?: Links, meta?: Meta }`.
+ * When `data` is omitted from the payload `doc.data` is `undefined`
+ * and `doc.fetch()` may be used to load the related resources via
+ * the `related` link.
+ *
+ * Collection relationships are not paginated: pagination links present
+ * on the relationship are surfaced on `doc.links` but are never merged
+ * into the relationship's membership. Large, sortable, filterable or
+ * paginated lists should be loaded with a top-level request instead.
+ *
+ * In LegacyMode the relationship is mutable via `doc.data.push(record)`
+ * (and the other array mutation methods) or `doc.data = [records]`.
+ * In PolarisMode it is immutable unless the parent resource has been
+ * checked out for editing.
+ *
+ * @summary Field schema of kind `collection` for a reference to other resources, whose value is a
+ * `ReactiveRelationshipDocument`.
  * @public
  */
 export interface CollectionField {
@@ -1176,23 +1288,24 @@ export interface CollectionField {
    */
   options?: {
     /**
-     * Whether the relationship is async
+     * Whether the relationship is async.
      *
-     * If true, it is expected that the cache
-     * data for this field will contain links
-     * that can be used to fetch the related
-     * resources when needed.
+     * For `collection` fields `async` describes what the API
+     * sends for the relationship (see the Relationship
+     * Specification in the manual):
      *
-     * When false, it is expected that all related
-     * resources are loaded together with this resource,
-     * and that the cache data for this field will
-     * contain the full list of pointers.
+     * - `true`: every payload for the relationship MUST carry a
+     *   `links` object with a `related` link. `data` may be
+     *   omitted; when present, every referenced resource MUST be
+     *   included in the payload.
+     * - `false` (default): whenever the relationship is present
+     *   in a payload its `data` member MUST be present (an array,
+     *   possibly empty) and every referenced resource MUST be
+     *   included in the payload. The relationship SHOULD NOT
+     *   carry `links`.
      *
-     * When true, it is expected that the relationship
-     * is paginated. If the relationship is not paginated,
-     * then the cache data for "page 1" would contain the
-     * full list of pointers, and loading "page 1" would
-     * load all related resources.
+     * Related resources are never fetched automatically. Use
+     * `doc.fetch()` or a top-level request to load them.
      *
      * @public
      */
@@ -1243,10 +1356,15 @@ export interface CollectionField {
  * If the field points to an object or array,
  * it will not be deep-tracked.
  *
+ * The [LegacyMode](/guides/the-manual/schemas/resources/legacy-mode#defining-legacy-schemas)
+ * guide shows how to use it.
+ *
  * Transforms when defined are legacy transforms
  * that a serializer *might* use, but their usage
  * is not guaranteed.
  *
+ * @summary Legacy field schema of kind `attribute` for a primitive value whose `type` names a legacy transform a
+ * serializer may apply; LegacyMode only.
  * @public
  */
 export interface LegacyAttributeField {
@@ -1314,6 +1432,11 @@ export interface LegacyAttributeField {
  *
  * This is the legacy version of the `ResourceField`.
  *
+ * The [LegacyMode](/guides/the-manual/schemas/resources/legacy-mode#defining-legacy-schemas)
+ * guide shows how to use it.
+ *
+ * @summary Legacy field schema of kind `belongsTo` for a reference to one related resource, with required `async` and
+ * `inverse` options and optional `linksMode`.
  * @public
  */
 export interface LegacyBelongsToField {
@@ -1426,9 +1549,16 @@ export interface LegacyBelongsToField {
      * adapters and serializers.
      *
      * When true, none of the legacy support will be utilized. Sync relationships
-     * will be expected to already have all their data. When reloading a sync relationship
-     * you would be expected to have a `related link` available from a prior relationship
-     * payload e.g.
+     * (`async: false`, currently the only supported combination) must satisfy
+     * one of the following whenever pushed to the cache:
+     *
+     * - a `links.related` link is present, **or**
+     * - the relationship is fully linked: `data` is `null`, or `data` points
+     *   to a resource present in the document's `included` array
+     *
+     * A related link lets you omit the related resource from `included`; a
+     * `data` key that is missing entirely, or explicitly `undefined`, is never
+     * valid unless a `links.related` link is present.
      *
      * ```ts
      * {
@@ -1481,6 +1611,8 @@ export interface LegacyBelongsToField {
  *
  * This is the legacy version of the `ResourceField`.
  *
+ * @summary Legacy field schema of kind `belongsTo` in LinksMode: a sync reference to one related resource, loaded via
+ * links without adapters, usable in PolarisMode.
  * @public
  */
 export interface LinksModeBelongsToField {
@@ -1589,9 +1721,16 @@ export interface LinksModeBelongsToField {
      * MUST be true for PolarisMode + LinksMode
      *
      * When true, none of the legacy support will be utilized. Sync relationships
-     * will be expected to already have all their data. When reloading a sync relationship
-     * you would be expected to have a `related link` available from a prior relationship
-     * payload e.g.
+     * (`async: false`, currently the only supported combination) must satisfy
+     * one of the following whenever pushed to the cache:
+     *
+     * - a `links.related` link is present, **or**
+     * - the relationship is fully linked: `data` is `null`, or `data` points
+     *   to a resource present in the document's `included` array
+     *
+     * A related link lets you omit the related resource from `included`; a
+     * `data` key that is missing entirely, or explicitly `undefined`, is never
+     * valid unless a `links.related` link is present.
      *
      * ```ts
      * {
@@ -1641,6 +1780,11 @@ export interface LinksModeBelongsToField {
  *
  * This is the legacy version of the `CollectionField`.
  *
+ * The [LegacyMode](/guides/the-manual/schemas/resources/legacy-mode#defining-legacy-schemas)
+ * guide shows how to use it.
+ *
+ * @summary Legacy field schema of kind `hasMany` for a reference to many related resources, with required `async` and
+ * `inverse` options and optional `linksMode`.
  * @public
  */
 export interface LegacyHasManyField {
@@ -1725,7 +1869,10 @@ export interface LegacyHasManyField {
      * and that the cache data for this field will
      * contain the full list of pointers.
      *
-     * hasMany relationships do not support pagination.
+     * hasMany relationships do not support pagination. To page through a
+     * large collection, request it as its own document and use the
+     * experimental pagination primitives; see the
+     * [Pagination guide](/guides/the-manual/experiments/pagination).
      *
      * @public
      */
@@ -1771,9 +1918,16 @@ export interface LegacyHasManyField {
      * from @warp-drive/legacy/model and the LegacyNetworkMiddleware for adapters and serializers.
      *
      * When true, none of the legacy support will be utilized. Sync relationships
-     * will be expected to already have all their data. When reloading a sync relationship
-     * you would be expected to have a `related link` available from a prior relationship
-     * payload e.g.
+     * (`async: false`, currently the only supported combination) must satisfy
+     * one of the following whenever pushed to the cache:
+     *
+     * - a `links.related` link is present, **or**
+     * - the relationship is fully linked: `data` is `[]`, or every resource
+     *   identifier in `data` is present in the document's `included` array
+     *
+     * A related link lets you omit the related resources from `included`; a
+     * `data` key that is missing entirely, or explicitly `undefined`, is never
+     * valid unless a `links.related` link is present.
      *
      * ```ts
      * {
@@ -1826,6 +1980,8 @@ export interface LegacyHasManyField {
  *
  * This is the legacy version of the `CollectionField`.
  *
+ * @summary Legacy field schema of kind `hasMany` in LinksMode: a sync reference to many related resources, loaded via
+ * links without adapters, usable in PolarisMode.
  * @public
  */
 export interface LinksModeHasManyField {
@@ -1911,7 +2067,10 @@ export interface LinksModeHasManyField {
      * and that the cache data for this field will
      * contain the full list of pointers.
      *
-     * hasMany relationships do not support pagination.
+     * hasMany relationships do not support pagination. To page through a
+     * large collection, request it as its own document and use the
+     * experimental pagination primitives; see the
+     * [Pagination guide](/guides/the-manual/experiments/pagination).
      *
      * @public
      */
@@ -1959,9 +2118,16 @@ export interface LinksModeHasManyField {
      * MUST be true for PolarisMode + LinksMode
      *
      * When true, none of the legacy support will be utilized. Sync relationships
-     * will be expected to already have all their data. When reloading a sync relationship
-     * you would be expected to have a `related link` available from a prior relationship
-     * payload e.g.
+     * (`async: false`, currently the only supported combination) must satisfy
+     * one of the following whenever pushed to the cache:
+     *
+     * - a `links.related` link is present, **or**
+     * - the relationship is fully linked: `data` is `[]`, or every resource
+     *   identifier in `data` is present in the document's `included` array
+     *
+     * A related link lets you omit the related resources from `included`; a
+     * `data` key that is missing entirely, or explicitly `undefined`, is never
+     * valid unless a `links.related` link is present.
      *
      * ```ts
      * {
@@ -2015,12 +2181,14 @@ export interface LinksModeHasManyField {
  * - {@link ArrayField}
  * - {@link SchemaArrayField}
  * - {@link DerivedField}
- * - {@link ResourceField | ResourceField (not yet implemented)}
- * - {@link CollectionField | CollectionField (not yet implemented)}
+ * - {@link ResourceField}
+ * - {@link CollectionField}
  * - {@link LegacyAttributeField}
  * - {@link LegacyBelongsToField}
  * - {@link LegacyHasManyField}
  *
+ * @summary Union of every field schema allowed on a LegacyMode resource schema, including legacy attribute, belongsTo,
+ * and hasMany fields.
  * @public
  */
 export type LegacyModeFieldSchema =
@@ -2032,8 +2200,8 @@ export type LegacyModeFieldSchema =
   | ArrayField
   | SchemaArrayField
   | DerivedField
-  //  | ResourceField // not yet implemented
-  //  | CollectionField // not yet implemented
+  | ResourceField
+  | CollectionField
   | LegacyAttributeField
   | LegacyBelongsToField
   | LegacyHasManyField;
@@ -2051,11 +2219,13 @@ export type LegacyModeFieldSchema =
  * - {@link ArrayField}
  * - {@link SchemaArrayField}
  * - {@link DerivedField}
- * - {@link ResourceField | ResourceField (not yet implemented)}
- * - {@link CollectionField | CollectionField (not yet implemented)}
+ * - {@link ResourceField}
+ * - {@link CollectionField}
  * - {@link LinksModeBelongsToField}
  * - {@link LinksModeHasManyField}
  *
+ * @summary Union of every field schema allowed on a PolarisMode resource schema, with relationships limited to their
+ * LinksMode forms.
  * @public
  */
 export type PolarisModeFieldSchema =
@@ -2067,8 +2237,8 @@ export type PolarisModeFieldSchema =
   | ArrayField
   | SchemaArrayField
   | DerivedField
-  //  | ResourceField
-  //  | CollectionField
+  | ResourceField
+  | CollectionField
   | LinksModeBelongsToField
   | LinksModeHasManyField;
 
@@ -2081,6 +2251,8 @@ export type PolarisModeFieldSchema =
  * as appropriate as they are more specific and will
  * provide better guidance around what is valid.
  *
+ * @summary Union of every LegacyMode and PolarisMode field schema; prefer the mode-specific unions for more precise
+ * type-checking.
  * @public
  */
 export type FieldSchema =
@@ -2109,6 +2281,7 @@ export type FieldSchema =
  * In other words this will not include types like alias
  * fields, local fields, or derived fields.
  *
+ * @summary Union of the field schemas whose values live in the cache, excluding alias, local, and derived fields.
  * @public
  */
 export type CacheableFieldSchema =
@@ -2130,6 +2303,7 @@ export type CacheableFieldSchema =
  * A union of all possible field schemas that can be
  * used in an ObjectSchema.
  *
+ * @summary Union of the field schemas allowed in an `ObjectSchema`, which excludes identity and relationship fields.
  * @public
  */
 export type ObjectFieldSchema =
@@ -2150,9 +2324,16 @@ export type ObjectFieldSchema =
  * own which may allow them to appear in relationships, or in multiple
  * response documents.
  *
+ * @summary Schema describing a PolarisMode resource type: its `@id` identity field, its fields, and the traits it
+ * implements.
  * @public
  */
 export interface PolarisResourceSchema {
+  /**
+   * A flag indicating that this is not a legacy resource schema.
+   *
+   * @public
+   */
   legacy?: false;
 
   /**
@@ -2210,10 +2391,15 @@ export interface PolarisResourceSchema {
 /**
  * Represents a schema for a primary resource in LegacyMode
  *
+ * The [LegacyMode](/guides/the-manual/schemas/resources/legacy-mode#defining-legacy-schemas)
+ * guide shows how to define one.
+ *
  * Primary resources are objects with a unique identity of their
  * own which may allow them to appear in relationships, or in multiple
  * response documents.
  *
+ * @summary Schema describing a LegacyMode resource type, marked `legacy: true`, with its identity field, fields,
+ * traits, and optional extensions.
  * @public
  */
 export interface LegacyResourceSchema {
@@ -2295,10 +2481,15 @@ export interface LegacyResourceSchema {
  * definition for either a PolarisMode or a
  * LegacyMode resource.
  *
+ * The [ResourceSchemas](/guides/the-manual/schemas/resources/) guide shows how to
+ * create and register one.
+ *
  * Note, this is separate from the type returned
  * by the SchemaService which provides fields as a Map
  * instead of as an Array.
  *
+ * @summary Union of the PolarisMode and LegacyMode schema definitions for a primary resource type, as registered with
+ * the schema service.
  * @public
  */
 export type ResourceSchema = PolarisResourceSchema | LegacyResourceSchema;
@@ -2307,8 +2498,13 @@ export type ResourceSchema = PolarisResourceSchema | LegacyResourceSchema;
  * Represents a schema for an object that is not
  * a primary resource (has no unique identity of its own).
  *
+ * The [ObjectSchemas](/guides/the-manual/schemas/object-schemas) guide shows how to
+ * define and register one.
+ *
  * ObjectSchemas may not currently contain relationships.
  *
+ * @summary Schema describing an embedded object that has no identity of its own, used by `schema-object` and
+ * `schema-array` fields.
  * @public
  */
 export interface ObjectSchema {
@@ -2363,25 +2559,97 @@ export interface ObjectSchema {
   objectExtensions?: string[];
 }
 
+/**
+ * A union of {@link ResourceSchema} and {@link ObjectSchema} representing
+ * any schema that can be registered with or returned by the SchemaService.
+ *
+ * @summary Union of resource and object schemas, covering any schema that can be registered with or returned by the
+ * schema service.
+ * @public
+ */
 export type Schema = ResourceSchema | ObjectSchema;
 
 /**
- * A trait for use on a PolarisMode record
+ * A trait for use on a PolarisMode record.
+ *
+ * Traits are reusable collections of fields that can be composed onto a
+ * resource schema, often to describe a polymorphic capability shared by
+ * multiple resource types.
+ *
+ * @summary A named, reusable set of PolarisMode fields that resource schemas compose in via their `traits`, often to
+ * model polymorphic capabilities.
  */
 export interface PolarisTrait {
+  /**
+   * The name of the trait.
+   *
+   * This is the string referenced by a resource schema's `traits` array,
+   * or by another trait's `traits` array, in order to make use of this
+   * trait.
+   */
   name: string;
+
+  /**
+   * The mode this trait is valid for use with.
+   *
+   * A PolarisTrait may only be applied to PolarisMode resource schemas.
+   */
   mode: 'polaris';
+
+  /**
+   * The fields that this trait contributes to any resource schema
+   * that implements it.
+   */
   fields: PolarisModeFieldSchema[];
+
+  /**
+   * A list of other traits that this trait itself implements.
+   *
+   * As with a resource schema's `traits`, each entry should be a string
+   * matching the `name` of another trait.
+   */
   traits?: string[];
 }
 
 /**
- * A trait for use on a LegacyMode record
+ * A trait for use on a LegacyMode record.
+ *
+ * Traits are reusable collections of fields that can be composed onto a
+ * resource schema, often to describe a polymorphic capability shared by
+ * multiple resource types.
+ *
+ * @summary A named, reusable set of LegacyMode fields that resource schemas compose in via their `traits`, often to
+ * model polymorphic capabilities.
  */
 export interface LegacyTrait {
+  /**
+   * The name of the trait.
+   *
+   * This is the string referenced by a resource schema's `traits` array,
+   * or by another trait's `traits` array, in order to make use of this
+   * trait.
+   */
   name: string;
+
+  /**
+   * The mode this trait is valid for use with.
+   *
+   * A LegacyTrait may only be applied to LegacyMode resource schemas.
+   */
   mode: 'legacy';
+
+  /**
+   * The fields that this trait contributes to any resource schema
+   * that implements it.
+   */
   fields: LegacyModeFieldSchema[];
+
+  /**
+   * A list of other traits that this trait itself implements.
+   *
+   * As with a resource schema's `traits`, each entry should be a string
+   * matching the `name` of another trait.
+   */
   traits?: string[];
 }
 
@@ -2389,6 +2657,11 @@ export interface LegacyTrait {
  * A union of
  * - {@link LegacyTrait}
  * - {@link PolarisTrait}
+ *
+ * The [Traits](/guides/the-manual/schemas/traits) guide shows how to create, register
+ * and use one.
+ *
+ * @summary Union of the LegacyMode and PolarisMode trait definitions that can be registered with the schema service.
  */
 export type Trait = LegacyTrait | PolarisTrait;
 
@@ -2402,6 +2675,8 @@ export type Trait = LegacyTrait | PolarisTrait;
  * as doing so would require a full schema graph to be passed in
  * and no cycles in the graph to be present.
  *
+ * @summary Returns the given resource schema unchanged, typed so its definition is type-checked; relationship inverses
+ * and related types are not validated.
  * @public
  */
 export function resourceSchema<T extends LegacyResourceSchema | PolarisResourceSchema>(
@@ -2416,6 +2691,7 @@ export function resourceSchema<T extends LegacyResourceSchema | PolarisResourceS
  *
  * Will return the passed in schema.
  *
+ * @summary Returns the given object schema unchanged, typed so its definition is type-checked.
  * @public
  */
 export function objectSchema<T extends ObjectSchema>(schema: T): T {
@@ -2425,8 +2701,39 @@ export function objectSchema<T extends ObjectSchema>(schema: T): T {
 /**
  * A type utility to narrow a schema to a ResourceSchema
  *
+ * @summary Type guard that returns true when a schema is a resource schema, meaning its identity field is of kind
+ * `@id`.
  * @public
  */
+/**
+ * Whether a field kind is a to-many relationship: the legacy `hasMany` or the
+ * `collection` kind.
+ *
+ * @public
+ */
+export function isManyKind(kind: string): kind is 'hasMany' | 'collection' {
+  return kind === 'hasMany' || kind === 'collection';
+}
+
+/**
+ * Whether a field kind is a to-one relationship: the legacy `belongsTo` or the
+ * `resource` kind.
+ *
+ * @public
+ */
+export function isSingleKind(kind: string): kind is 'belongsTo' | 'resource' {
+  return kind === 'belongsTo' || kind === 'resource';
+}
+
+/**
+ * Whether a field kind is any relationship kind, legacy or not.
+ *
+ * @public
+ */
+export function isRelationshipKind(kind: string): kind is 'belongsTo' | 'hasMany' | 'resource' | 'collection' {
+  return isManyKind(kind) || isSingleKind(kind);
+}
+
 export function isResourceSchema(schema: ResourceSchema | ObjectSchema): schema is ResourceSchema {
   return schema?.identity?.kind === '@id';
 }
@@ -2434,18 +2741,52 @@ export function isResourceSchema(schema: ResourceSchema | ObjectSchema): schema 
 /**
  * A type utility to narrow a schema to LegacyResourceSchema
  *
+ * @summary Type guard that returns true when a schema is a LegacyMode resource schema, meaning it is a resource schema
+ * with `legacy: true`.
  * @public
  */
 export function isLegacyResourceSchema(schema: ResourceSchema | ObjectSchema): schema is LegacyResourceSchema {
   return isResourceSchema(schema) && schema.legacy === true;
 }
 
+/**
+ * A union of all field schemas considered "legacy", i.e. those historically
+ * associated with `@warp-drive/legacy/model`'s Attribute, BelongsTo and
+ * HasMany fields, including their LinksMode variants.
+ *
+ * Available field schemas are:
+ *
+ * - {@link LegacyAttributeField}
+ * - {@link LegacyBelongsToField}
+ * - {@link LegacyHasManyField}
+ * - {@link LinksModeBelongsToField}
+ * - {@link LinksModeHasManyField}
+ *
+ * @summary Union of the legacy attribute, belongsTo, and hasMany field schemas, including the LinksMode relationship
+ * variants.
+ * @public
+ */
 export type LegacyField =
   | LegacyAttributeField
   | LegacyBelongsToField
   | LegacyHasManyField
   | LinksModeBelongsToField
   | LinksModeHasManyField;
+
+/**
+ * A union of all legacy relationship field schemas, i.e. {@link LegacyField}
+ * excluding {@link LegacyAttributeField}.
+ *
+ * Available field schemas are:
+ *
+ * - {@link LegacyBelongsToField}
+ * - {@link LegacyHasManyField}
+ * - {@link LinksModeBelongsToField}
+ * - {@link LinksModeHasManyField}
+ *
+ * @summary Union of the legacy belongsTo and hasMany field schemas, including their LinksMode variants.
+ * @public
+ */
 export type LegacyRelationshipField =
   | LegacyBelongsToField
   | LegacyHasManyField

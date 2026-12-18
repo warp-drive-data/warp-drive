@@ -14,7 +14,7 @@ import { RecordStore } from '@warp-drive/core/types/symbols';
 
 import type { Snapshot } from '../../compat/-private.ts';
 import { Errors } from './errors.ts';
-import { LEGACY_SUPPORT } from './legacy-relationships-support.ts';
+import { releaseLegacySupport } from './legacy-relationships-support.ts';
 import type { MinimalLegacyRecord } from './model-methods.ts';
 import {
   _destroyRecord,
@@ -68,7 +68,7 @@ export type ModelStore = Store & { _modelFactoryCache: FactoryCache };
  */
 function computeOnce(target: object, propertyName: string, desc: PropertyDescriptor) {
   const cache = new WeakMap<object, { hasComputed: boolean; value: unknown }>();
-  // eslint-disable-next-line @typescript-eslint/unbound-method
+  // oxlint-disable-next-line typescript/unbound-method
   const getter = desc.get;
   desc.get = function () {
     let meta = cache.get(this);
@@ -363,9 +363,9 @@ interface Model {
     for a given relationship will always return the same HasManyReference.
 
     @public
-    @param {String} name of the relationship
+    @param prop - the name of the relationship
     @since 2.5.0
-    @return {BelongsToReference} reference for this relationship
+    @return reference for this relationship
   */
   belongsTo<T extends Model, K extends keyof T & string>(
     this: T,
@@ -417,9 +417,9 @@ interface Model {
     for a given relationship will always return the same HasManyReference.
 
     @public
-    @param {String} name of the relationship
+    @param prop - the name of the relationship
     @since 2.5.0
-    @return {HasManyReference} reference for this relationship
+    @return reference for this relationship
   */
   hasMany<T extends MinimalLegacyRecord, K extends MaybeHasManyFields<T>>(this: T, prop: K): HasManyReference<T, K>;
 
@@ -496,6 +496,8 @@ interface Model {
  * the class to use as the reactive object for data of resource
  * of that type.
  *
+ * @summary Legacy base class whose subclasses both define a resource type's schema with `attr`, `belongsTo` and
+ * `hasMany` and serve as its reactive record.
  * @public
  * @noInheritDoc
  * @hideconstructor
@@ -524,9 +526,7 @@ class Model extends EmberObject implements MinimalLegacyRecord {
     const identity = _secretInit.identifier;
     _secretInit.cb(this, identity, _secretInit.store);
 
-    this.___recordState = DEBUG
-      ? new RecordState(this as unknown as MinimalLegacyRecord)
-      : (null as unknown as RecordState);
+    this.___recordState = DEBUG ? new RecordState(this) : (null as unknown as RecordState);
 
     this.setProperties(createProps);
 
@@ -547,11 +547,7 @@ class Model extends EmberObject implements MinimalLegacyRecord {
     const store = storeFor(this, false)!;
     store.notifications.unsubscribe(this.___private_notifications);
 
-    const support = LEGACY_SUPPORT.get(identifier);
-    if (support) {
-      support.destroy();
-      LEGACY_SUPPORT.delete(identifier);
-    }
+    releaseLegacySupport(identifier);
 
     super.destroy();
   }
@@ -781,6 +777,9 @@ class Model extends EmberObject implements MinimalLegacyRecord {
   get isError(): boolean {
     return this.currentState.isError;
   }
+  /**
+   * `isError` is read-only and cannot be set directly.
+   */
   set isError(v) {
     if (DEBUG) {
       throw new Error(`isError is not directly settable`);
@@ -833,6 +832,10 @@ class Model extends EmberObject implements MinimalLegacyRecord {
     }
     return recordIdentifierFor(this).id;
   }
+  /**
+   * Assigns the resource's primary key. Typically only used internally
+   * when a client-created record is assigned an id upon being saved.
+   */
   set id(id) {
     const normalizedId = coerceId(id);
     const identifier = recordIdentifierFor(this);
@@ -866,11 +869,14 @@ class Model extends EmberObject implements MinimalLegacyRecord {
     // error.
     if (!DEBUG) {
       if (!this.___recordState) {
-        this.___recordState = new RecordState(this as unknown as MinimalLegacyRecord);
+        this.___recordState = new RecordState(this);
       }
     }
     return this.___recordState;
   }
+  /**
+   * `currentState` is read-only and cannot be set directly.
+   */
   set currentState(_v) {
     throw new Error('cannot set currentState');
   }
@@ -949,6 +955,9 @@ class Model extends EmberObject implements MinimalLegacyRecord {
   get adapterError(): unknown {
     return this.currentState.adapterError;
   }
+  /**
+   * `adapterError` is read-only and cannot be set directly.
+   */
   set adapterError(v) {
     throw new Error(`adapterError is not directly settable`);
   }
@@ -1035,14 +1044,28 @@ class Model extends EmberObject implements MinimalLegacyRecord {
     (this.constructor as typeof Model).eachRelationship<T, this>(callback, binding);
   }
 
+  /**
+   * Returns the relationship schema for the given relationship name, if any.
+   */
   relationshipFor(name: string): LegacyRelationshipField | undefined {
     return (this.constructor as typeof Model).relationshipsByName.get(name);
   }
 
+  /**
+   * Returns the inverse relationship schema for the given relationship
+   * name, if one exists. See {@link Model.inverseFor | the static inverseFor}.
+   */
   inverseFor(name: string): LegacyRelationshipField | null {
     return (this.constructor as typeof Model).inverseFor(name, storeFor(this, false)!);
   }
 
+  /**
+   * Iterates over the attributes defined on this record's class, calling
+   * `callback` for each one. See {@link Model.eachAttribute | the static eachAttribute}.
+   *
+   * @param callback the callback to invoke
+   * @param binding the value to which the callback's `this` should be bound
+   */
   eachAttribute<T>(
     callback: (
       this: NoInfer<T> | undefined,
@@ -1136,6 +1159,10 @@ class Model extends EmberObject implements MinimalLegacyRecord {
     return relationship && store.modelFor(relationship.type);
   }
 
+  /**
+   * A cache of resolved inverse relationships by name, populated lazily by
+   * {@link Model.inverseFor | inverseFor}.
+   */
   @computeOnce
   static get inverseMap(): Record<string, LegacyRelationshipField | null> {
     assert(
@@ -1191,6 +1218,9 @@ class Model extends EmberObject implements MinimalLegacyRecord {
     }
   }
 
+  /**
+   * @private
+   */
   //Calculate the inverse, ignoring the cache
   static _findInverseFor(name: string, store: Store): LegacyRelationshipField | null {
     assert(
@@ -1327,7 +1357,13 @@ class Model extends EmberObject implements MinimalLegacyRecord {
    */
   @computeOnce
   static get relationshipNames(): {
+    /**
+     * the names of the model's `hasMany` relationships
+     */
     hasMany: string[];
+    /**
+     * the names of the model's `belongsTo` relationships
+     */
     belongsTo: string[];
   } {
     assert(
@@ -1456,6 +1492,11 @@ class Model extends EmberObject implements MinimalLegacyRecord {
     return map;
   }
 
+  /**
+   * A hash of the model's relationship schemas keyed by relationship name.
+   * See also {@link Model.relationshipsByName | relationshipsByName}, which
+   * provides the same information as a `Map`.
+   */
   @computeOnce
   static get relationshipsObject(): Record<string, LegacyRelationshipField> {
     assert(
@@ -1887,7 +1928,7 @@ defineGate(Model.prototype, 'isReloading', {
         id: 'warp-drive:deprecate-legacy-request-methods',
         until: '6.0',
         for: '@warp-drive/core',
-        url: 'https://docs.warp-drive.io/api/@warp-drive/core/build-config/deprecations/variables/ENABLE_LEGACY_REQUEST_METHODS',
+        url: 'https://warp-drive.io/api/@warp-drive/core/build-config/deprecations/variables/ENABLE_LEGACY_REQUEST_METHODS',
         since: {
           enabled: '5.7',
           available: '5.7',
@@ -1904,6 +1945,15 @@ defineGate(Model.prototype, 'isReloading', {
   isLocal: true,
 });
 
+/**
+ * Restores the pre-`RequestManager` implementations of `save`,
+ * `destroyRecord`, and `reload` onto the given `Model` subclass, for
+ * apps that have not yet migrated off of the deprecated
+ * `ENABLE_LEGACY_REQUEST_METHODS` behaviors.
+ *
+ * @summary Legacy opt-in that restores the pre-`RequestManager` `save`, `destroyRecord`, `reload`, and `isReloading`
+ * onto a `Model` class without deprecation warnings.
+ */
 export function restoreDeprecatedModelRequestBehaviors(ModelKlass: typeof Model): void {
   // @ts-expect-error TS doesn't know how to do `this` function overloads
   ModelKlass.prototype.save = _save;
@@ -1941,7 +1991,7 @@ if (DEBUG) {
     return null;
   };
 
-  // eslint-disable-next-line @typescript-eslint/unbound-method
+  // oxlint-disable-next-line typescript/unbound-method
   const init = Model.prototype.init;
   Model.prototype.init = function (createArgs: ModelCreateArgs) {
     init.call(this, createArgs);

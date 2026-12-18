@@ -32,11 +32,11 @@ export interface ManagedObject {
   [OBJECT_SIGNAL]: WarpDriveSignal;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+// oxlint-disable-next-line typescript/no-extraneous-class
 export class ManagedObject {
   constructor(context: KindContext<ObjectField>) {
     const { field, path } = context;
-    // eslint-disable-next-line @typescript-eslint/no-this-alias
+    // oxlint-disable-next-line typescript/no-this-alias
     const self = this;
     this[SOURCE] = Object.assign({}, context.value);
     const signals = withSignalStore(this);
@@ -98,7 +98,7 @@ export class ManagedObject {
             if (field.type) {
               const transform = schema.transformation(field);
               newData = transform.hydrate(
-                newData as ObjectValue,
+                newData,
                 (field.options as ObjectValue) ?? null,
                 context.record
               ) as ObjectValue;
@@ -130,6 +130,11 @@ export class ManagedObject {
 
       set(target: object, prop: KeyType, value: unknown, receiver: object) {
         assert(`Cannot set read-only property '${String(prop)}' on ManagedObject`, context.editable);
+        // `assert` is stripped in production, so without this the write below would silently
+        // succeed against the underlying writable `target` instead of being rejected.
+        if (!context.editable) {
+          return false;
+        }
 
         // since objects function as dictionaries, we can't defer to schema/data before extensions
         // unless the prop is in the existing data.

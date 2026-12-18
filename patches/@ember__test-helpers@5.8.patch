@@ -1,0 +1,91 @@
+diff --git a/declarations/index.d.ts b/declarations/index.d.ts
+index dabebc2..ec107fd 100644
+--- a/declarations/index.d.ts
++++ b/declarations/index.d.ts
+@@ -6,7 +6,7 @@ export type { BaseContext, DeprecationFailure, TestContext, Warning, SetupContex
+ export { default as setupContext, getContext, setContext, unsetContext, pauseTest, resumeTest, getDeprecations, getDeprecationsDuringCallback, getWarnings, getWarningsDuringCallback, } from './setup-context.ts';
+ export { default as teardownContext } from './teardown-context.ts';
+ export type { TeardownContextOptions } from './teardown-context.ts';
+-export { default as setupRenderingContext, render, clearRender, } from './setup-rendering-context.ts';
++export { default as setupRenderingContext, render, clearRender, hasCalledSetupRenderingContext } from './setup-rendering-context.ts';
+ export type { RenderingTestContext } from './setup-rendering-context.ts';
+ export { default as rerender } from './rerender.ts';
+ export { default as setupApplicationContext, visit, currentRouteName, currentURL, } from './setup-application-context.ts';
+diff --git a/declarations/setup-rendering-context.d.ts b/declarations/setup-rendering-context.d.ts
+index 09ba4c3..a667027 100644
+--- a/declarations/setup-rendering-context.d.ts
++++ b/declarations/setup-rendering-context.d.ts
+@@ -1,6 +1,6 @@
+ import { type BaseContext, type TestContext } from './setup-context.ts';
+ import type EmberOwner from '@ember/owner';
+-declare const hasCalledSetupRenderingContext: unique symbol;
++export declare const hasCalledSetupRenderingContext: unique symbol;
+ export interface RenderingTestContext extends TestContext {
+     element: Element | Document;
+     [hasCalledSetupRenderingContext]?: true;
+diff --git a/dist/index.js b/dist/index.js
+index 086ebd9..77e23c9 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -122,7 +122,7 @@ const EMPTY_TEMPLATE = precompileTemplate("", {
+ const INVOKE_PROVIDED_COMPONENT = precompileTemplate("<this.ProvidedComponent />", {
+   strictMode: false
+ });
+-const hasCalledSetupRenderingContext = Symbol();
++const hasCalledSetupRenderingContext = Symbol('hasCalledSetupRenderingContext');
+ //  Isolates the notion of transforming a TextContext into a RenderingTestContext.
+ // eslint-disable-next-line require-jsdoc
+ function prepare(context) {
+@@ -2224,5 +2224,5 @@ function waitForFocus(target, options = {}) {
+   });
+ }
+ 
+-export { blur, clearRender, click, doubleClick, fillIn, find, findAll, focus, getContext, getRootElement, getTestMetadata, registerHook, render, rerender, runHooks, scrollTo, select, settled, setupRenderingContext, triggerTab as tab, tap, teardownContext, triggerEvent, triggerKeyEvent, typeIn, unsetContext, validateErrorHandler, waitFor, waitForFocus, waitUntil };
++export { blur, clearRender, click, doubleClick, fillIn, find, findAll, focus, getContext, getRootElement, getTestMetadata, hasCalledSetupRenderingContext, registerHook, render, rerender, runHooks, scrollTo, select, settled, setupRenderingContext, triggerTab as tab, tap, teardownContext, triggerEvent, triggerKeyEvent, typeIn, unsetContext, validateErrorHandler, waitFor, waitForFocus, waitUntil };
+ //# sourceMappingURL=index.js.map
+diff --git a/dist/setup-context-bsjQwCD9.js b/dist/setup-context-bsjQwCD9.js
+index 62bcf8b..3fac898 100644
+--- a/dist/setup-context-bsjQwCD9.js
++++ b/dist/setup-context-bsjQwCD9.js
+@@ -97,13 +97,17 @@ function getApplication() {
+   @param {Ember.Resolver} [resolver] the resolver to build an application from
+   @returns {Promise<Ember.ApplicationInstance>} a promise resolving to the generated "owner"
+ */
+-function buildOwner(application, resolver) {
++function buildOwner(application, resolver, options) {
+   if (application) {
+     // @ts-ignore: this type is correct and will check against Ember 4.12 or 5.1
+     // or later. However, the first round of preview types in Ember 4.8 does not
+     // include the `visit` API (it was missing for many years!) and therefore
+     // there is no way to make this assignable accross all supported versions.
+-    return application.boot().then(app => app.buildInstance().boot());
++    const appBoot = application.boot();
++    return appBoot.then(app => {
++      const instance = app.buildInstance(options);
++      return instance.boot(options);
++    });
+   }
+   if (!resolver) {
+     throw new Error('You must set up the ember-test-helpers environment with either `setResolver` or `setApplication` before running any tests.');
+@@ -1117,7 +1121,8 @@ function setupContext(base, options = {}) {
+     return;
+   }).then(() => {
+     const {
+-      resolver
++      resolver,
++      rootElement
+     } = options;
+ 
+     // This handles precedence, specifying a specific option of
+@@ -1127,9 +1132,9 @@ function setupContext(base, options = {}) {
+     // At some later time this can be extended to support specifying a custom
+     // engine or application...
+     if (resolver) {
+-      return buildOwner(null, resolver);
++      return buildOwner(null, resolver, { rootElement });
+     }
+-    return buildOwner(getApplication(), getResolver());
++    return buildOwner(getApplication(), getResolver(), { rootElement });
+   }).then(owner => {
+     Object.defineProperty(context, 'owner', {
+       configurable: true,

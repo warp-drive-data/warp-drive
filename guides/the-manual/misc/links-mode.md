@@ -1,3 +1,8 @@
+---
+description: Set linksMode on a belongsTo or hasMany so it fetches through the request pipeline instead of the legacy adapter, on Model, LegacyMode, or PolarisMode schemas.
+draft: true
+---
+
 # LinksMode
 
 ---
@@ -17,7 +22,7 @@ you are using Model (including via [LegacyMode](../schemas/resources/legacy-mode
 
 ## How Does It Work?
 
-### Related Link Becomes Required
+### Related Link Becomes Required (Unless Fully Linked)
 
 Relationships in WarpDrive are stored using the same top-level structure as resource documents, a structure
 adopted from the [JSON:API](https://jsonapi.org) specification.
@@ -43,14 +48,22 @@ interface CollectionRelationship extends Relationship {
 }
 ```
 
-When `linksMode` is activated for a relationship, it is required that a related link is present.
+For a `belongsTo` or `hasMany` in `linksMode` (today this means `async: false`, the only combination currently supported), every push to the cache must satisfy one of the following:
+
+- the relationship has a `links.related` link, **or**
+- the relationship is "fully linked": for `belongsTo`, `data` is `null`, or `data` points to a resource that is present in the document's `included` array; for `hasMany`, `data` is `[]`, or every resource identifier in `data` is present in `included`
+
+In other words, a related link lets you omit the related resource(s) from `included`; without a link, the relationship must either be empty (`data: null` for `belongsTo`, `data: []` for `hasMany`) or the related resource(s) must be sideloaded.
+
+A relationship whose `data` key is missing entirely, or explicitly `undefined`, is never valid on its own — WarpDrive cannot distinguish "no data was returned" from "the relationship is genuinely empty" without either a `links.related` link or an explicit empty value (`null` / `[]`).
 
 ```ts
 interface LinksModeRelationship {
   meta?: Record<string, Value>;
 
-  // no longer optional
-  links: {
+  // required unless `data` is empty (`null` / `[]`), or every resource in
+  // `data` is included in the document
+  links?: {
     related: string | { href: string };
 
     // other links as desired
@@ -64,7 +77,7 @@ interface LinksModeRelationship {
 
 This means that, in order to use links mode, a relationship payload given to the cache MUST contain this related link. 
 
-If your API does not provide this link, a [request handler](/api/@warp-drive/core/request/interfaces/Handler) could be utilized to decorate an API response to add them provided that your handlers (or your API) are able to understand that link.
+If your API does not provide this link, a [request handler](/api/@warp-drive/core/request/types/Handler) could be utilized to decorate an API response to add them provided that your handlers (or your API) are able to understand that link.
 
 Note that this approach can even work if your API requires you to send a POST request to fetch the relationship. [This blog post](https://runspired.com/2025/02/26/exploring-advanced-handlers.html) contains an overview of advanced request handling to achieve a similar aim for pagination.
 
@@ -122,7 +135,7 @@ Read on below for examples and nuances specific to Model vs ReactiveResource
 ### For a Relationship on a Model
 
 ```ts
-import Model, { belongsTo, hasMany } from '@ember-data/model';
+import Model, { belongsTo, hasMany } from '@warp-drive/legacy/model';
 
 export default class User extends Model {
   @belongsTo('address', {
@@ -141,7 +154,7 @@ This works for both `async` and `non-async` relationships and only changes the f
 ### For a ReactiveResource in LegacyMode
 
 ```ts
-import type { ResourceSchema } from '@warp-drive/core-types/schema/fields';
+import type { ResourceSchema } from '@warp-drive/core/types/schema/fields';
 
 const UserSchema = {
   type: 'user',
@@ -169,7 +182,7 @@ relationship defined on a Model.
 ### For a ReactiveResource in PolarisMode
 
 ```ts
-import type { ResourceSchema } from '@warp-drive/core-types/schema/fields';
+import type { ResourceSchema } from '@warp-drive/core/types/schema/fields';
 
 const UserSchema = {
   type: 'user',
@@ -224,7 +237,8 @@ variations of the field but this flag will take on a better meaning.
 
 An `async` relationship represents a POTENTIALLY asynchronous boundary in your API, meaning that even if
 sometimes the data for that relationship is included as a sideload, it may not always be and may require
-its own request. Async collection relationships can be paginated.
+its own request. Async collection relationships can be paginated; the experimental
+[Pagination](../experiments/pagination.md) primitives provide the reactive state for doing so.
 
 A `sync` relationship represents an ALWAYS synchronous boundary, meaning that the full state of the relationship
 is ALWAYS included as a sideload and cannot ever be loaded as its own request. Sync relationships can never be
@@ -234,7 +248,7 @@ In LegacyMode, sync relationships gave direct access to the record or array whil
 to a promisified proxy to the record/array.
 
 In PolarisMode using `resource` and `collection`, sync relationships will also give direct access while async
-relationships will instead provide access to a [ReactiveDocument](/api/@warp-drive/core/reactive/type-aliases/ReactiveDocument).
+relationships will instead provide access to a [ReactiveDocument](/api/@warp-drive/core/reactive/types/ReactiveDocument).
 
 So for instance, if `user.homeAddress` were `async: false`, then its value would be an instance of an `Address` record.
 But if `user.homeAddress` were `async: true`, it would instead be a reactive class with `links`, `meta` and (only-if-loaded) `data`.

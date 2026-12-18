@@ -1,21 +1,22 @@
-import { publish_flags_config } from '../../utils/flags-config.ts';
-import { parseRawFlags, printConfig } from '../../utils/parse-args.ts';
-import { GIT_TAG, getAllPackagesForGitTag, getGitState } from '../../utils/git.ts';
-import { printHelpDocs } from '../../help/docs.ts';
-import { bumpAllPackages, restorePackagesForDryRun } from './steps/bump-versions.ts';
-import { generatePackageTarballs, verifyTarballs } from './steps/generate-tarballs.ts';
-import { generateMirrorTarballs } from './steps/generate-mirror-tarballs.ts';
-import { printStrategy } from './steps/print-strategy.ts';
-import { AppliedStrategy, applyStrategy } from './steps/generate-strategy.ts';
-import { confirmStrategy } from './steps/confirm-strategy.ts';
-import { publishPackages } from './steps/publish-packages.ts';
-import { gatherPackages, loadStrategy } from '../../utils/package.ts';
-import { CHANNEL, SEMVER_VERSION } from '../../utils/channel.ts';
-import { confirmCommitChangelogs } from '../release-notes/steps/confirm-changelogs.ts';
-import { updateChangelogs } from '../release-notes/steps/update-changelogs.ts';
-import { getChanges } from '../release-notes/steps/get-changes.ts';
-import { generateTypesTarballs } from './steps/generate-types-tarballs.ts';
 import { readFileSync } from 'node:fs';
+
+import { printHelpDocs } from '../../help/docs.ts';
+import type { CHANNEL, SEMVER_VERSION } from '../../utils/channel.ts';
+import { publish_flags_config } from '../../utils/flags-config.ts';
+import { type GIT_TAG, getAllPackagesForGitTag, getGitState } from '../../utils/git.ts';
+import { gatherPackages, loadStrategy } from '../../utils/package.ts';
+import { parseRawFlags, printConfig } from '../../utils/parse-args.ts';
+import { confirmCommitChangelogs } from '../release-notes/steps/confirm-changelogs.ts';
+import { getChanges, reportNoChangelogEntries } from '../release-notes/steps/get-changes.ts';
+import { updateChangelogs } from '../release-notes/steps/update-changelogs.ts';
+import { bumpAllPackages, restorePackagesForDryRun } from './steps/bump-versions.ts';
+import { confirmStrategy } from './steps/confirm-strategy.ts';
+import { generateMirrorTarballs } from './steps/generate-mirror-tarballs.ts';
+import { type AppliedStrategy, applyStrategy } from './steps/generate-strategy.ts';
+import { generatePackageTarballs, verifyTarballs } from './steps/generate-tarballs.ts';
+import { generateTypesTarballs } from './steps/generate-types-tarballs.ts';
+import { printStrategy } from './steps/print-strategy.ts';
+import { publishPackages } from './steps/publish-packages.ts';
 
 export async function executePublish(args: string[]) {
   // get user supplied config
@@ -52,17 +53,41 @@ export async function executePublish(args: string[]) {
 
   await confirmStrategy();
 
+  const versions = new Map<string, string>();
+  for (const [pkgName, pkg] of applied.all.entries()) {
+    versions.set(pkgName, pkg.toVersion);
+  }
+
   const channel = config.full.get('channel') as CHANNEL;
-  if (channel !== 'canary' && channel !== 'beta') {
-    // generate the list of changes
-    const newChanges = await getChanges(strategy, packages, fromTag);
+  if (channel !== 'canary' && channel !== 'beta' && fromVersion) {
+    // generate the list of changes (first entry is the unreleased block)
+    const changesets = await getChanges(strategy.config, packages, fromTag);
+    const newChanges = changesets[0];
 
-    // update all changelogs, including the primary changelog
-    // and the changelogs for each package in changelogRoots
-    // this will not commit the changes
-    const changedFiles = await updateChangelogs(fromTag, newChanges, config.full, strategy, packages, applied);
+    // a release with nothing changelog-worthy in it is a real release, not a failure:
+    // publish it, just without a changelog commit. getChanges() throws if lerna-changelog
+    // actually broke, so reaching here means it ran and had nothing to report.
+    if (!newChanges) {
+      await reportNoChangelogEntries(fromTag);
+    } else {
+      const toTag = `v${versions.get('root')!}` as GIT_TAG;
+      const date = new Date().toISOString().split('T')[0];
 
-    await confirmCommitChangelogs(changedFiles, config.full, applied);
+      // update all changelogs, including the primary changelog
+      // and the changelogs for each package in changelogRoots
+      // this will not commit the changes
+      const changedFiles = await updateChangelogs(
+        fromTag,
+        toTag,
+        date,
+        newChanges,
+        config.full,
+        strategy.config,
+        packages
+      );
+
+      await confirmCommitChangelogs(changedFiles, config.full, versions);
+    }
   }
 
   // Bump package.json versions & commit/tag

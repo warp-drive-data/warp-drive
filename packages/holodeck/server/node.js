@@ -1,14 +1,17 @@
-import chalk from 'chalk';
-import { Hono } from 'hono';
 import { serve } from '@hono/node-server';
-import { createSecureServer } from 'node:http2';
-import { logger } from 'hono/logger';
-import { HTTPException } from 'hono/http-exception';
+import { Hono } from 'hono';
 import { cors } from 'hono/cors';
+import { HTTPException } from 'hono/http-exception';
 import fs from 'node:fs';
-import path from 'path';
+import { createSecureServer } from 'node:http2';
+import { Readable } from 'node:stream';
+import { pathToFileURL } from 'node:url';
+import { styleText } from 'node:util';
 import { Worker, threadId, parentPort } from 'node:worker_threads';
+import path from 'path';
+
 import {
+  bindWithRetry,
   compress,
   createCloseHandler,
   DEFAULT_PORT,
@@ -22,7 +25,7 @@ async function replayRequest(context, cacheKey) {
   let metaJson;
   try {
     metaJson = JSON.parse(fs.readFileSync(`${cacheKey}.meta.json`, 'utf8'));
-  } catch (e) {
+  } catch {
     context.header('Content-Type', 'application/vnd.api+json');
     context.status(400);
     return context.body(
@@ -41,11 +44,19 @@ async function replayRequest(context, cacheKey) {
 
   try {
     const bodyPath = `${cacheKey}.body.br`;
-    const bodyInit = metaJson.status !== 204 && metaJson.status < 500 ? fs.createReadStream(bodyPath) : '';
+    // Hand `new Response()` a web stream explicitly. Undici treats a Node
+    // `Readable` as an async iterable and adapts it into a byte stream whose
+    // controller it closes from a queued microtask, so a client that aborts
+    // mid-response closes that controller first and the queued `close()` then
+    // throws `ERR_INVALID_STATE`. It throws synchronously inside a microtask,
+    // so it is an `uncaughtException` -- unreachable by `.catch()` or an
+    // `unhandledRejection` handler, and fatal to this process. Do not "fix" a
+    // recurrence by installing one; keep the body a real `ReadableStream`.
+    const bodyInit =
+      metaJson.status !== 204 && metaJson.status < 500 ? Readable.toWeb(fs.createReadStream(bodyPath)) : '';
 
     const headers = new Headers(metaJson.headers || {});
-    // @ts-expect-error - createReadStream is supported in node
-    const response = new Response(bodyInit, {
+    const response = new Response(/** @type {BodyInit} */ (bodyInit), {
       status: metaJson.status,
       statusText: metaJson.statusText,
       headers,
@@ -95,10 +106,10 @@ function createTestHandler(projectRoot) {
               {
                 status: '400',
                 code: 'MISSING_X_TEST_ID_HEADER',
-                title: 'Request to the http mock server is missing the `X-Test-Id` header',
+                title: 'Request to the http mock server is missing the `__xTestId` query parameter',
                 detail:
-                  "The `X-Test-Id` header is used to identify the test that is making the request to the mock server. This is used to ensure that the mock server is only used for the test that is currently running. If using @ember-data/request add import { MockServerHandler } from '@warp-drive/holodeck'; to your request handlers.",
-                source: { header: 'X-Test-Id' },
+                  'The `__xTestId` query parameter identifies the test making the request, so that the mock server only replays fixtures belonging to the test that is currently running. MockServerHandler adds it. Add `new MockServerHandler(this)` to your RequestManager chain ahead of Fetch, and check that the code under test issues its request through that chain rather than calling fetch directly.',
+                source: { parameter: '__xTestId' },
               },
             ],
           })
@@ -114,10 +125,10 @@ function createTestHandler(projectRoot) {
               {
                 status: '400',
                 code: 'MISSING_X_TEST_REQUEST_NUMBER_HEADER',
-                title: 'Request to the http mock server is missing the `X-Test-Request-Number` header',
+                title: 'Request to the http mock server is missing the `__xTestRequestNumber` query parameter',
                 detail:
-                  "The `X-Test-Request-Number` header is used to identify the request number for the current test. This is used to ensure that the mock server response is deterministic for the test that is currently running. If using @ember-data/request add import { MockServerHandler } from '@warp-drive/holodeck'; to your request handlers.",
-                source: { header: 'X-Test-Request-Number' },
+                  'The `__xTestRequestNumber` query parameter counts requests to the same method and url within a test, so that repeated requests replay their own fixtures in order. MockServerHandler adds it. Add `new MockServerHandler(this)` to your RequestManager chain ahead of Fetch, and check that the code under test issues its request through that chain rather than calling fetch directly.',
+                source: { parameter: '__xTestRequestNumber' },
               },
             ],
           })
@@ -284,7 +295,6 @@ async function createServer(options) {
 async function _createServer(options) {
   const { CERT, KEY } = await getCertInfo();
   const app = new Hono();
-  // app.use(logger());
 
   app.use(
     cors({
@@ -308,26 +318,28 @@ async function _createServer(options) {
     hostname: options.hostname ?? 'localhost',
   };
 
-  const server = serve({
-    overrideGlobalObjects: true,
-    fetch: app.fetch,
-    serverOptions: {
-      key: KEY,
-      cert: CERT,
-      // rejectUnauthorized: false,
-      // enableTrace: true,
-      // Allow HTTP/1.1 fallback for ALPN negotiation
-      // allowHTTP1: true,
-      // ALPNProtocols: ['h2', 'http/1.1', 'http/1.0'],
-      // origins: ['*'],
-    },
-    createServer: createSecureServer,
-    port: location.port,
-    hostname: location.hostname,
-  });
+  const server = await bindWithRetry(() =>
+    serve({
+      overrideGlobalObjects: true,
+      fetch: app.fetch,
+      serverOptions: {
+        key: KEY,
+        cert: CERT,
+        // rejectUnauthorized: false,
+        // enableTrace: true,
+        // Allow HTTP/1.1 fallback for ALPN negotiation
+        // allowHTTP1: true,
+        // ALPNProtocols: ['h2', 'http/1.1', 'http/1.0'],
+        // origins: ['*'],
+      },
+      createServer: createSecureServer,
+      port: location.port,
+      hostname: location.hostname,
+    })
+  );
 
   console.log(
-    `\tServing Holodeck HTTP Mocks from ${chalk.yellow('https://') + chalk.magenta(location.hostname + ':') + chalk.yellow(location.port)}\n`
+    `\tServing Holodeck HTTP Mocks from ${styleText('yellow', 'https://') + styleText('magenta', location.hostname + ':') + styleText('yellow', String(location.port))}\n`
   );
 
   if (typeof threadId === 'number' && threadId !== 0) {
@@ -356,34 +368,39 @@ async function _createServer(options) {
 
 export async function launchProgram(config = {}) {
   const projectRoot = process.cwd();
-  const pkg = await import(path.join(projectRoot, 'package.json'), { with: { type: 'json' } });
+  const pkg = await import(pathToFileURL(path.join(projectRoot, 'package.json')).href, { with: { type: 'json' } });
   const { name } = pkg.default ?? pkg;
   if (!name) {
     throw new Error(`Package name not found in package.json`);
   }
   const options = { name, projectRoot, ...config };
   console.log(
-    chalk.grey(
-      `\n\t@${chalk.greenBright('warp-drive')}/${chalk.magentaBright(
+    styleText(
+      'gray',
+      `\n\t@${styleText('greenBright', 'warp-drive')}/${styleText(
+        'magentaBright',
         'holodeck'
       )} 🌅\n\t=================================\n`
     ) +
-      chalk.grey(
-        `\n\tHolodeck Access Granted\n\t\tprogram: ${chalk.magenta(name)}\n\t\tsettings: ${chalk.green(
+      styleText(
+        'gray',
+        `\n\tHolodeck Access Granted\n\t\tprogram: ${styleText('magenta', name)}\n\t\tsettings: ${styleText(
+          'green',
           JSON.stringify(config).split('\n').join(' ')
-        )}\n\t\tdirectory: ${chalk.cyan(projectRoot)}\n\t\tengine: ${chalk.cyan(
+        )}\n\t\tdirectory: ${styleText('cyan', projectRoot)}\n\t\tengine: ${styleText(
+          'cyan',
           'node'
-        )}@${chalk.yellow(process.version)}\n`
+        )}@${styleText('yellow', process.version)}\n`
       )
   );
-  console.log(chalk.grey(`\n\tStarting Holodeck Subroutines`));
+  console.log(styleText('gray', `\n\tStarting Holodeck Subroutines`));
 
   const project = await createServer(options);
 
   async function shutdown() {
-    console.log(chalk.grey(`\n\tEnding Holodeck Subroutines`));
+    console.log(styleText('gray', `\n\tEnding Holodeck Subroutines`));
     project.server.close();
-    console.log(chalk.grey(`\n\tHolodeck program ended`));
+    console.log(styleText('gray', `\n\tHolodeck program ended`));
   }
 
   const endProgram = createCloseHandler(shutdown);

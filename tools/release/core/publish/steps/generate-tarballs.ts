@@ -1,17 +1,43 @@
-import chalk from 'chalk';
-import { exec } from '../../../utils/cmd.ts';
-import { APPLIED_STRATEGY, Package } from '../../../utils/package.ts';
-import path from 'path';
 import fs from 'fs';
-import { Glob } from 'bun';
-import { amendFilesForUnpkg } from './amend-for-unpkg.ts';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { styleText } from 'node:util';
+import path from 'path';
+
+import { exec } from '../../../utils/cmd.ts';
+import { scanFiles } from '../../../utils/glob.ts';
+import { type APPLIED_STRATEGY, Package } from '../../../utils/package.ts';
+import { amendFilesForUnpkg } from './amend-for-unpkg.ts';
 
 export const PROJECT_ROOT = process.cwd();
 export const TARBALL_DIR = path.join(PROJECT_ROOT, 'tmp/tarballs');
 
 export function toTarballName(name: string) {
   return name.replace('@', '').replace('/', '-');
+}
+
+/**
+ * Returns the bin entries of the packed manifest whose target file is absent
+ * from the tarball. npm creates no bin link for a missing target and emits no
+ * warning at install time (bin-links skips it), so the only place this can
+ * fail loudly is here. (@ember-data/codemods shipped that way for months —
+ * see issue #10539.)
+ */
+function findMissingBinFiles(tarballPath: string): string[] {
+  const listing = new Set(execFileSync('tar', ['-tzf', tarballPath], { encoding: 'utf8' }).split('\n').filter(Boolean));
+  const manifest = JSON.parse(
+    execFileSync('tar', ['-xzOf', tarballPath, 'package/package.json'], { encoding: 'utf8' })
+  );
+  const bin: Record<string, string> =
+    typeof manifest.bin === 'string' ? { [manifest.name.split('/').pop()]: manifest.bin } : (manifest.bin ?? {});
+
+  const missing: string[] = [];
+  for (const [name, target] of Object.entries(bin)) {
+    if (!listing.has(path.posix.join('package', target))) {
+      missing.push(`"${name}" -> ${target}`);
+    }
+  }
+  return missing;
 }
 
 export async function verifyTarballs(
@@ -37,30 +63,55 @@ export async function verifyTarballs(
     const mirrorTarballExists = mirrorTarballPath ? fs.existsSync(mirrorTarballPath) : false;
 
     if (tarballExists) {
-      results.push(chalk.grey(`\t✅ Tarball exists for package ${chalk.green(pkg.pkgData.name)}`));
+      results.push(styleText('gray', `\t✅ Tarball exists for package ${styleText('green', pkg.pkgData.name)}`));
+      const missingBinFiles = findMissingBinFiles(tarballPath);
+      if (missingBinFiles.length > 0) {
+        results.push(
+          styleText(
+            'gray',
+            `\t❌ Bin entries of ${styleText('red', pkg.pkgData.name)} point at files missing from its tarball: ${missingBinFiles.join(', ')}`
+          )
+        );
+        hasErrors = true;
+      }
     } else {
-      results.push(chalk.grey(`\t❌ Tarball ${tarballPath} does not exist for package ${chalk.red(pkg.pkgData.name)}`));
+      results.push(
+        styleText(
+          'gray',
+          `\t❌ Tarball ${tarballPath} does not exist for package ${styleText('red', pkg.pkgData.name)}`
+        )
+      );
       hasErrors = true;
     }
 
     if (!typesTarballPath) {
-      results.push(chalk.grey(`\t✖️ Types tarball path is missing for package ${chalk.yellow(pkg.pkgData.name)}`));
+      results.push(
+        styleText('gray', `\t✖️ Types tarball path is missing for package ${styleText('yellow', pkg.pkgData.name)}`)
+      );
     } else if (typesTarballExists) {
-      results.push(chalk.grey(`\t✅ Types tarball exists for package ${chalk.green(pkg.pkgData.name)}`));
+      results.push(styleText('gray', `\t✅ Types tarball exists for package ${styleText('green', pkg.pkgData.name)}`));
     } else {
       results.push(
-        chalk.grey(`\t❌ Types tarball ${typesTarballPath} does not exist for package ${chalk.red(pkg.pkgData.name)}`)
+        styleText(
+          'gray',
+          `\t❌ Types tarball ${typesTarballPath} does not exist for package ${styleText('red', pkg.pkgData.name)}`
+        )
       );
       hasErrors = true;
     }
 
     if (!mirrorTarballPath) {
-      results.push(chalk.grey(`\t✖️ Mirror tarball path is missing for package ${chalk.yellow(pkg.pkgData.name)}`));
+      results.push(
+        styleText('gray', `\t✖️ Mirror tarball path is missing for package ${styleText('yellow', pkg.pkgData.name)}`)
+      );
     } else if (mirrorTarballExists) {
-      results.push(chalk.grey(`\t✅ Mirror tarball exists for package ${chalk.green(pkg.pkgData.name)}`));
+      results.push(styleText('gray', `\t✅ Mirror tarball exists for package ${styleText('green', pkg.pkgData.name)}`));
     } else {
       results.push(
-        chalk.grey(`\t❌ Mirror tarball ${mirrorTarballPath} does not exist for package ${chalk.red(pkg.pkgData.name)}`)
+        styleText(
+          'gray',
+          `\t❌ Mirror tarball ${mirrorTarballPath} does not exist for package ${styleText('red', pkg.pkgData.name)}`
+        )
       );
       hasErrors = true;
     }
@@ -143,11 +194,13 @@ export async function generatePackageTarballs(
 
     try {
       if (pkg.pkgData.scripts?.['prepack']) {
-        await exec({ cwd: path.join(PROJECT_ROOT, path.dirname(pkg.filePath)), cmd: `bun run prepack` });
+        await exec({ cwd: path.join(PROJECT_ROOT, path.dirname(pkg.filePath)), cmd: `pnpm run prepack` });
         await printDirtyFiles(`After Prepack: ${pkg.pkgData.name}`, pkg.pkgData.name);
       }
     } catch (e) {
-      console.log(`🔴 ${chalk.redBright('failed to execute prepack script for')} ${chalk.yellow(pkg.pkgData.name)}`);
+      console.log(
+        `🔴 ${styleText('redBright', 'failed to execute prepack script for')} ${styleText('yellow', pkg.pkgData.name)}`
+      );
       throw e;
     }
   }
@@ -162,7 +215,9 @@ export async function generatePackageTarballs(
       await amendFilesForTypesStrategy(pkg, pkgStrategy);
       await printDirtyFiles(`After Types Strategy Amend: ${pkg.pkgData.name}`, pkg.pkgData.name);
     } catch (e) {
-      console.log(`🔴 ${chalk.redBright('failed to amend files to pack for')} ${chalk.yellow(pkg.pkgData.name)}`);
+      console.log(
+        `🔴 ${styleText('redBright', 'failed to amend files to pack for')} ${styleText('yellow', pkg.pkgData.name)}`
+      );
       throw e;
     }
 
@@ -172,7 +227,7 @@ export async function generatePackageTarballs(
         await printDirtyFiles(`After Unpkg Amend: ${pkg.pkgData.name}`, pkg.pkgData.name);
       } catch (e) {
         console.log(
-          `🔴 ${chalk.redBright('failed to modify package for unpkgPublish for')} ${chalk.yellow(pkg.pkgData.name)}`
+          `🔴 ${styleText('redBright', 'failed to modify package for unpkgPublish for')} ${styleText('yellow', pkg.pkgData.name)}`
         );
         throw e;
       }
@@ -191,7 +246,9 @@ export async function generatePackageTarballs(
       });
       console.log(result);
     } catch (e) {
-      console.log(`🔴 ${chalk.redBright('failed to generate tarball for')} ${chalk.yellow(pkg.pkgData.name)}`);
+      console.log(
+        `🔴 ${styleText('redBright', 'failed to generate tarball for')} ${styleText('yellow', pkg.pkgData.name)}`
+      );
       throw e;
     } finally {
       // restore state from before amending for types strategy
@@ -201,8 +258,9 @@ export async function generatePackageTarballs(
 
   console.log(
     `✅ ` +
-      chalk.cyan(
-        `created ${chalk.greenBright(strategy.size)} 📦 tarballs in ${path.relative(PROJECT_ROOT, tarballDir)}`
+      styleText(
+        'cyan',
+        `created ${styleText('greenBright', String(strategy.size))} 📦 tarballs in ${path.relative(PROJECT_ROOT, tarballDir)}`
       )
   );
 }
@@ -400,9 +458,46 @@ async function convertFileToModule(fileData: string, relativePath: string, pkgNa
   return updatedFileData;
 }
 
-async function convertTypesToModules(pkg: Package, subdir: 'unstable-preview-types' | 'preview-types' | 'types') {
+/**
+ * alpha/beta types strategies publish a directory of ambient-module-wrapped
+ * `.d.ts` files (see `convertTypesToModules`) as an explicit opt-in subpath,
+ * kept separate from the package's normal `exports.types` (which
+ * `scrubTypesFromExports` removes for these strategies). Declarations now
+ * emit directly into `dist/` alongside the JS, co-located with no separate
+ * build-time output directory, so that directory has to be synthesized here
+ * at pack time instead of relying on one already existing on disk.
+ *
+ * @internal
+ */
+async function synthesizeTypesDirectoryFromDist(pkg: Package, subdir: 'unstable-preview-types' | 'preview-types') {
+  const pkgDir = path.join(PROJECT_ROOT, path.dirname(pkg.filePath));
+  const distDir = path.join(pkgDir, 'dist');
+  const targetDir = path.join(pkgDir, subdir);
+
+  // clear out anything stale from a previous run
+  fs.rmSync(targetDir, { recursive: true, force: true });
+
+  let count = 0;
+  for await (const filePath of scanFiles('**/*.d.ts', distDir)) {
+    const src = path.join(distDir, filePath);
+    const dest = path.join(targetDir, filePath);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.copyFileSync(src, dest);
+    count++;
+  }
+
+  if (count === 0) {
+    throw new Error(
+      `No .d.ts files found in dist/ for ${pkg.pkgData.name} while synthesizing ${subdir} for its types strategy.`
+    );
+  }
+}
+
+export async function convertTypesToModules(
+  pkg: Package,
+  subdir: 'unstable-preview-types' | 'preview-types' | 'types'
+) {
   const typesDir = path.join(path.dirname(pkg.filePath), subdir);
-  const glob = new Glob('**/*.d.ts');
 
   // we will insert a reference to each file in the index.d.ts
   // so that all modules are available to consumers
@@ -410,28 +505,27 @@ async function convertTypesToModules(pkg: Package, subdir: 'unstable-preview-typ
   const references = new Set<string>();
 
   // convert each file to a module
-  for await (const filePath of glob.scan(typesDir)) {
+  for await (const filePath of scanFiles('**/*.d.ts', typesDir)) {
     const fullPath = path.join(typesDir, filePath);
-    const file = Bun.file(fullPath);
-    const fileData = await file.text();
+    const fileData = await fs.promises.readFile(fullPath, 'utf8');
     const updatedFileData = await convertFileToModule(fileData, filePath, pkg.pkgData.name);
 
     if (filePath !== 'index.d.ts') {
       references.add(`/// <reference path="./${filePath}" />`);
     }
 
-    await Bun.write(file, updatedFileData);
+    await fs.promises.writeFile(fullPath, updatedFileData);
   }
 
   // write the references into the index.d.ts
-  const indexFile = Bun.file(path.join(typesDir, 'index.d.ts'));
-  const exists = await indexFile.exists();
+  const indexFile = path.join(typesDir, 'index.d.ts');
+  const exists = fs.existsSync(indexFile);
   if (!exists) {
-    await Bun.write(indexFile, Array.from(references).join('\n'));
+    await fs.promises.writeFile(indexFile, Array.from(references).join('\n'));
   } else {
-    const fileData = await indexFile.text();
+    const fileData = await fs.promises.readFile(indexFile, 'utf8');
     const updatedFileData = Array.from(references).join('\n') + '\n' + fileData;
-    await Bun.write(indexFile, updatedFileData);
+    await fs.promises.writeFile(indexFile, updatedFileData);
   }
 }
 
@@ -463,13 +557,13 @@ function exposeTypes(pkg: Package, subdir: 'unstable-preview-types' | 'preview-t
 async function makeTypesAlpha(pkg: Package) {
   scrubTypesFromExports(pkg);
   exposeTypes(pkg, 'unstable-preview-types');
+  await synthesizeTypesDirectoryFromDist(pkg, 'unstable-preview-types');
 
-  // enforce that the correct types directory is present
+  // the directory is synthesized above rather than developer-declared, so
+  // just ensure it's listed for packing rather than requiring it upfront
   const present = new Set(pkg.pkgData.files);
   if (!present.has('unstable-preview-types')) {
-    throw new Error(
-      `Missing unstable-preview-types directory from published files for ${pkg.pkgData.name}. This package is using an alpha types strategy, and should thus publish an unstable-preview-types directory.`
-    );
+    pkg.pkgData.files!.push('unstable-preview-types');
   }
   if (present.has('preview-types')) {
     throw new Error(
@@ -490,13 +584,13 @@ async function makeTypesAlpha(pkg: Package) {
 async function makeTypesBeta(pkg: Package) {
   scrubTypesFromExports(pkg);
   exposeTypes(pkg, 'preview-types');
+  await synthesizeTypesDirectoryFromDist(pkg, 'preview-types');
 
-  // enforce that the correct types directory is present
+  // the directory is synthesized above rather than developer-declared, so
+  // just ensure it's listed for packing rather than requiring it upfront
   const present = new Set(pkg.pkgData.files);
   if (!present.has('preview-types')) {
-    throw new Error(
-      `Missing preview-types directory from published files for ${pkg.pkgData.name}. This package is using a beta types strategy, and should thus publish a preview-types directory.`
-    );
+    pkg.pkgData.files!.push('preview-types');
   }
   if (present.has('unstable-preview-types')) {
     throw new Error(
@@ -526,7 +620,9 @@ async function makeTypesStable(pkg: Package) {
     );
   }
 
-  const hasInlineTypes = value.includes('./dist/index.d.ts');
+  // co-located types live under dist/ now -- any "types" condition pointing
+  // into dist/ (literal ".", named subpath, or wildcard subpath) counts
+  const hasInlineTypes = /"types":"\.\/dist\//.test(value);
 
   // enforce that the correct types directory is present
   const present = new Set(pkg.pkgData.files);
@@ -580,8 +676,9 @@ async function restoreTypesStrategyChanges(pkg: Package, _strategy: APPLIED_STRA
   }
   process.stdout.write(
     `\t\t♻️ ` +
-      chalk.grey(
-        `Successfully Restored Assets Modified for Types Strategy During Publish in ${chalk.cyan(pkg.pkgData.name)}\n`
+      styleText(
+        'gray',
+        `Successfully Restored Assets Modified for Types Strategy During Publish in ${styleText('cyan', pkg.pkgData.name)}\n`
       )
   );
 }

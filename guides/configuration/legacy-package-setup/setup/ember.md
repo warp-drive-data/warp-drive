@@ -1,3 +1,9 @@
+---
+legacy: true
+legacyAdvice: "New apps should follow [Installation](/guides/installation/index.md) and [Setup](/guides/configuration/index.md), which use `@warp-drive/core` instead of these packages."
+description: Configure a legacy Ember app to import @warp-drive/ember/install, drop @ember-data/tracking, and add LegacyNetworkHandler plus adapterFor and serializerFor hooks to the store.
+---
+
 # Ember.js
 
 ## Configure Reactivity
@@ -58,7 +64,7 @@ that apply to all applications](./universal.md)
 "Legacy" is a term that applies to a fairly broad set of patterns that
 ***Warp*Drive**/***Ember*Data** is migrating away from. The previous
 guide showed how to configure schemas and reactivity to work with the
-legacy `Model` approach. You may also wish to configure legacy support
+legacy [`Model`](/api/@warp-drive/legacy/model/classes/Model) approach. You may also wish to configure legacy support
 for `Adapters` and `Serializers`.
 
 Reasons to configure this legacy support include:

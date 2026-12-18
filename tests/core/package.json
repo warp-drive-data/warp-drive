@@ -1,6 +1,6 @@
 {
   "name": "core-tests",
-  "version": "5.9.0-alpha.10",
+  "version": "5.10.0-alpha.28",
   "description": "Provides tests for @warp-drive/core",
   "private": true,
   "repository": {
@@ -13,55 +13,53 @@
     "test": "tests"
   },
   "scripts": {
+    "sync": "echo \"syncing\"",
     "build:tests": "export IS_TESTING=true; export NODE_ENV=development; vite build -m development --outDir dist-test",
     "build:production": "export IS_TESTING=true; export NODE_ENV=production; vite build --outDir dist-test",
     "lint": "eslint . --quiet --cache --cache-strategy=content",
-    "check:types": "ember-tsc --noEmit",
+    "check:types": "node ./node_modules/typescript-7/bin/tsc --noEmit --runExternalCode",
     "start": "export IS_TESTING=true; export NODE_ENV=development; vite build -m development --watch --outDir dist-test",
-    "test": "export IS_TESTING=true; export NODE_ENV=development; bun ./diagnostic.js",
-    "test:production": "export IS_TESTING=true; export NODE_ENV=production; bun ./diagnostic.js",
-    "test:start": "bun ./diagnostic.js --serve --no-launch"
+    "test": "export IS_TESTING=true; export NODE_ENV=development; node ./diagnostic.js",
+    "test:production": "export IS_TESTING=true; export NODE_ENV=production; node ./diagnostic.js",
+    "test:start": "node ./diagnostic.js --serve --no-launch"
   },
   "author": "",
   "license": "MIT",
   "devDependencies": {
-    "@babel/core": "^7.28.0",
-    "@babel/plugin-transform-typescript": "^7.28.0",
-    "@babel/runtime": "^7.28.2",
-    "@ember/test-helpers": "5.2.0",
-    "@ember/test-waiters": "^4.1.0",
+    "@babel/core": "catalog:",
+    "@babel/plugin-transform-typescript": "catalog:",
+    "@babel/runtime": "catalog:",
     "@ember-data/unpublished-test-infra": "workspace:*",
-    "@embroider/core": "^4.4.2",
-    "@embroider/macros": "^1.19.6",
-    "@embroider/vite": "^1.5.0",
-    "@glimmer/component": "^2.0.0",
-    "@glint/ember-tsc": "^1.0.9",
-    "@glint/template": "^1.7.3",
-    "@glint/tsserver-plugin": "^2.0.3",
-    "@rollup/plugin-babel": "^6.0.4",
+    "@ember/test-helpers": "catalog:",
+    "@ember/test-waiters": "catalog:",
+    "@embroider/core": "catalog:",
+    "@embroider/macros": "catalog:",
+    "@embroider/vite": "catalog:",
+    "@glimmer/component": "catalog:",
+    "@glint/ember-tsc": "catalog:",
+    "@glint/template": "catalog:",
     "@warp-drive-internal/specs": "workspace:*",
     "@warp-drive/core": "workspace:*",
     "@warp-drive/diagnostic": "workspace:*",
     "@warp-drive/ember": "workspace:*",
-    "@warp-drive/utilities": "workspace:*",
     "@warp-drive/holodeck": "workspace:*",
     "@warp-drive/internal-config": "workspace:*",
     "@warp-drive/json-api": "workspace:*",
+    "@warp-drive/schema-dsl": "workspace:*",
+    "@warp-drive/utilities": "workspace:*",
+    "babel-plugin-ember-template-compilation": "catalog:",
+    "decorator-transforms": "catalog:",
+    "ember-content-mapper": "catalog:",
+    "ember-source": "catalog:",
+    "ember-strict-application-resolver": "catalog:",
     "eslint-plugin-warp-drive": "workspace:*",
-    "babel-plugin-ember-template-compilation": "^2.2.5",
-    "decorator-transforms": "^2.2.2",
-    "ember-source": "^6.6.0",
-    "ember-strict-application-resolver": "^0.1.0",
-    "rollup": "^4.46.2",
-    "terser": "^5.39.0",
-    "typescript": "^5.9.3",
-    "vite": "^7.3.1"
+    "terser": "catalog:",
+    "typescript": "catalog:",
+    "typescript-7": "catalog:",
+    "vite": "catalog:"
   },
   "ember": {
     "edition": "octane"
   },
-  "volta": {
-    "extends": "../../package.json"
-  },
-  "packageManager": "pnpm@10.12.4"
+  "packageManager": "pnpm@12.4.1"
 }

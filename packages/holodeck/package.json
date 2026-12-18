@@ -1,7 +1,7 @@
 {
   "name": "@warp-drive/holodeck",
-  "description": "⚡️ Simple, Fast HTTP Mocking for Tests",
-  "version": "0.1.0-alpha.53",
+  "description": "⚡️ Simple, Fast HTTP Mocking for Tests: experimental mocking that makes real network requests and replays git-managed recordings, via `MockServerHandler` and the `GET`/`POST` helpers in `@warp-drive/holodeck/mock`.",
+  "version": "0.1.0-alpha.104",
   "license": "MIT",
   "author": "Chris Thoburn <runspired@users.noreply.github.com>",
   "repository": {
@@ -12,39 +12,32 @@
   "homepage": "https://github.com/warp-drive-data/warp-drive",
   "bugs": "https://github.com/warp-drive-data/warp-drive/issues",
   "engines": {
-    "node": ">= 18.20.8"
+    "node": ">= 26.15.0"
   },
   "keywords": [
     "http-mock"
   ],
-  "volta": {
-    "extends": "../../package.json"
-  },
   "dependencies": {
-    "chalk": "^5.5.0",
-    "hono": "^4.9.4",
-    "@hono/node-server": "^1.19.0"
+    "hono": "^5.0.2",
+    "@hono/node-server": "^2.1.11"
   },
   "type": "module",
   "files": [
-    "bin",
     "dist",
     "README.md",
     "LICENSE.md",
     "server",
-    "declarations",
     "logos"
   ],
   "bin": {
     "ensure-cert": "./server/ensure-cert.js"
   },
   "scripts": {
-    "check:pkg-types": "tsc --noEmit",
-    "build:pkg": "vite build",
+    "check:types": "node ./node_modules/typescript-7/bin/tsc --noEmit && node ./node_modules/typescript-7/bin/tsc --noEmit -p server",
+    "build:pkg": "node node_modules/tsdown/dist/run.mjs",
     "prepack": "pnpm run build:pkg",
     "sync": "echo \"syncing\"",
-    "_temporarily_deactivated_lint": "eslint . --quiet --cache --cache-strategy=content",
-    "start": "vite"
+    "start": "node node_modules/tsdown/dist/run.mjs --watch"
   },
   "peerDependencies": {
     "@warp-drive/utilities": "workspace:*",
@@ -60,16 +53,18 @@
     }
   },
   "devDependencies": {
-    "@babel/core": "^7.28.3",
-    "@babel/plugin-transform-typescript": "^7.28.0",
-    "@babel/preset-env": "^7.28.3",
-    "@babel/preset-typescript": "^7.27.1",
-    "@babel/runtime": "^7.28.3",
+    "@babel/core": "catalog:",
+    "@babel/plugin-transform-typescript": "catalog:",
+    "@babel/preset-env": "catalog:",
+    "@babel/preset-typescript": "catalog:",
+    "@babel/runtime": "catalog:",
     "@warp-drive/utilities": "workspace:*",
     "@warp-drive/legacy": "workspace:*",
     "@warp-drive/core": "workspace:*",
     "@warp-drive/internal-config": "workspace:*",
-    "vite": "^7.3.1"
+    "@types/node": "catalog:",
+    "tsdown": "catalog:",
+    "typescript-7": "catalog:"
   },
   "exports": {
     ".": {
@@ -77,17 +72,17 @@
       "bun": "./server/index.js",
       "deno": "./server/index.js",
       "browser": {
-        "types": "./declarations/index.d.ts",
+        "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
       },
       "import": {
-        "types": "./declarations/index.d.ts",
+        "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
       },
       "default": "./server/index.js"
     },
     "./mock": {
-      "types": "./declarations/mock.d.ts",
+      "types": "./dist/mock.d.ts",
       "default": "./dist/mock.js"
     }
   }

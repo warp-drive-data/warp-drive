@@ -9,7 +9,6 @@
     "strict": true,
     "pretty": true,
     "alwaysStrict": true,
-    "downlevelIteration": false,
     "skipLibCheck": true,
     "disableSourceOfProjectReferenceRedirect": false,
     "allowSyntheticDefaultImports": true,
@@ -31,10 +30,8 @@
     "composite": true,
     "incremental": true,
     "rootDir": "src",
-    "baseUrl": ".",
     "declaration": true,
     "declarationMap": true,
-    "declarationDir": "declarations",
     "inlineSourceMap": true,
     "inlineSources": true,
     "paths": {},
@@ -42,7 +39,8 @@
     "allowJs": false,
     "erasableSyntaxOnly": true,
     "isolatedDeclarations": true,
-    "isolatedModules": true
+    "isolatedModules": true,
+    "types": ["node"]
   },
   "references": []
 }

@@ -25,15 +25,10 @@ describe('combineSchemasAndTypes: false (default) - trait type files', function 
     },
     output: {
       [F.resource('user')]: ts`
-        import type { LegacyResourceSchema } from '@warp-drive/core-types/schema/fields';
+        import { withDefaults } from '@ember-data/model/migration-support';
 
-        const UserSchema = {
+        const UserSchema = withDefaults({
           type: 'user',
-          legacy: true,
-          identity: {
-            kind: '@id',
-            name: 'id',
-          },
           fields: [
             {
               kind: 'attribute',
@@ -42,7 +37,7 @@ describe('combineSchemasAndTypes: false (default) - trait type files', function 
             },
           ],
           traits: ['timestamped'],
-        } satisfies LegacyResourceSchema;
+        });
 
         export default UserSchema;
       `,
@@ -65,7 +60,7 @@ describe('combineSchemasAndTypes: false (default) - trait type files', function 
          * >
          * > For those cases, you can create a more specific type that derives
          * > from this type to ensure that your type definitions stay consistent
-         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/type-aliases/Mask | Masking}
+         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/types/Mask | Masking}
          *
          * See also {@link User} for fields + legacy mode features
          */
@@ -121,7 +116,7 @@ describe('combineSchemasAndTypes: false (default) - trait type files', function 
          * >
          * > For those cases, you can create a more specific type that derives
          * > from this type to ensure that your type definitions stay consistent
-         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/type-aliases/Mask | Masking}
+         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/types/Mask | Masking}
          */
         export interface TimestampedTrait {
           createdAt?: Date | null;
@@ -153,15 +148,10 @@ describe('combineSchemasAndTypes: false (default) - trait type files', function 
     },
     output: {
       [F.resource('user')]: ts`
-        import type { LegacyResourceSchema } from '@warp-drive/core-types/schema/fields';
+        import { withDefaults } from '@ember-data/model/migration-support';
 
-        const UserSchema = {
+        const UserSchema = withDefaults({
           type: 'user',
-          legacy: true,
-          identity: {
-            kind: '@id',
-            name: 'id',
-          },
           fields: [
             {
               kind: 'attribute',
@@ -170,7 +160,7 @@ describe('combineSchemasAndTypes: false (default) - trait type files', function 
             },
           ],
           traits: ['timestamped'],
-        } satisfies LegacyResourceSchema;
+        });
 
         export default UserSchema;
       `,
@@ -193,7 +183,7 @@ describe('combineSchemasAndTypes: false (default) - trait type files', function 
          * >
          * > For those cases, you can create a more specific type that derives
          * > from this type to ensure that your type definitions stay consistent
-         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/type-aliases/Mask | Masking}
+         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/types/Mask | Masking}
          *
          * See also {@link User} for fields + legacy mode features
          */
@@ -249,7 +239,7 @@ describe('combineSchemasAndTypes: false (default) - trait type files', function 
          * >
          * > For those cases, you can create a more specific type that derives
          * > from this type to ensure that your type definitions stay consistent
-         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/type-aliases/Mask | Masking}
+         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/types/Mask | Masking}
          */
         export interface TimestampedTrait {
           createdAt?: Date | null;
@@ -286,15 +276,10 @@ describe('combineSchemasAndTypes: false (default) - trait type files', function 
     },
     output: {
       [F.resource('project')]: ts`
-        import type { LegacyResourceSchema } from '@warp-drive/core-types/schema/fields';
+        import { withDefaults } from '@ember-data/model/migration-support';
 
-        const ProjectSchema = {
+        const ProjectSchema = withDefaults({
           type: 'project',
-          legacy: true,
-          identity: {
-            kind: '@id',
-            name: 'id',
-          },
           fields: [
             {
               kind: 'attribute',
@@ -304,7 +289,7 @@ describe('combineSchemasAndTypes: false (default) - trait type files', function 
           ],
           traits: ['teamable'],
           objectExtensions: ['TeamableTraitExtension'],
-        } satisfies LegacyResourceSchema;
+        });
 
         export default ProjectSchema;
       `,
@@ -327,7 +312,7 @@ describe('combineSchemasAndTypes: false (default) - trait type files', function 
          * >
          * > For those cases, you can create a more specific type that derives
          * > from this type to ensure that your type definitions stay consistent
-         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/type-aliases/Mask | Masking}
+         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/types/Mask | Masking}
          *
          * See also {@link Project} for fields + legacy mode features
          */
@@ -386,7 +371,7 @@ describe('combineSchemasAndTypes: false (default) - trait type files', function 
          * >
          * > For those cases, you can create a more specific type that derives
          * > from this type to ensure that your type definitions stay consistent
-         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/type-aliases/Mask | Masking}
+         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/types/Mask | Masking}
          */
         export interface TeamableTrait {
           allowedTeams?: HasMany<AllowedTeam>;
@@ -450,15 +435,10 @@ describe('combineSchemasAndTypes: false (default) - trait type files', function 
     },
     output: {
       [F.resource('user')]: ts`
-        import type { LegacyResourceSchema } from '@warp-drive/core-types/schema/fields';
+        import { withDefaults } from '@ember-data/model/migration-support';
 
-        const UserSchema = {
+        const UserSchema = withDefaults({
           type: 'user',
-          legacy: true,
-          identity: {
-            kind: '@id',
-            name: 'id',
-          },
           fields: [
             {
               kind: 'attribute',
@@ -467,7 +447,7 @@ describe('combineSchemasAndTypes: false (default) - trait type files', function 
             },
           ],
           traits: ['timestamped'],
-        } satisfies LegacyResourceSchema;
+        });
 
         export default UserSchema;
       `,
@@ -490,7 +470,7 @@ describe('combineSchemasAndTypes: false (default) - trait type files', function 
          * >
          * > For those cases, you can create a more specific type that derives
          * > from this type to ensure that your type definitions stay consistent
-         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/type-aliases/Mask | Masking}
+         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/types/Mask | Masking}
          *
          * See also {@link User} for fields + legacy mode features
          */
@@ -510,15 +490,10 @@ describe('combineSchemasAndTypes: false (default) - trait type files', function 
         export interface User extends WithLegacy<UserResource> {}
       `,
       [F.resource('post')]: ts`
-        import type { LegacyResourceSchema } from '@warp-drive/core-types/schema/fields';
+        import { withDefaults } from '@ember-data/model/migration-support';
 
-        const PostSchema = {
+        const PostSchema = withDefaults({
           type: 'post',
-          legacy: true,
-          identity: {
-            kind: '@id',
-            name: 'id',
-          },
           fields: [
             {
               kind: 'attribute',
@@ -527,7 +502,7 @@ describe('combineSchemasAndTypes: false (default) - trait type files', function 
             },
           ],
           traits: ['publishable'],
-        } satisfies LegacyResourceSchema;
+        });
 
         export default PostSchema;
       `,
@@ -550,7 +525,7 @@ describe('combineSchemasAndTypes: false (default) - trait type files', function 
          * >
          * > For those cases, you can create a more specific type that derives
          * > from this type to ensure that your type definitions stay consistent
-         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/type-aliases/Mask | Masking}
+         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/types/Mask | Masking}
          *
          * See also {@link Post} for fields + legacy mode features
          */
@@ -606,7 +581,7 @@ describe('combineSchemasAndTypes: false (default) - trait type files', function 
          * >
          * > For those cases, you can create a more specific type that derives
          * > from this type to ensure that your type definitions stay consistent
-         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/type-aliases/Mask | Masking}
+         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/types/Mask | Masking}
          */
         export interface TimestampedTrait {
           createdAt?: Date | null;
@@ -648,7 +623,7 @@ describe('combineSchemasAndTypes: false (default) - trait type files', function 
          * >
          * > For those cases, you can create a more specific type that derives
          * > from this type to ensure that your type definitions stay consistent
-         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/type-aliases/Mask | Masking}
+         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/types/Mask | Masking}
          */
         export interface PublishableTrait extends TimestampedTrait {
           publishedAt?: Date | null;

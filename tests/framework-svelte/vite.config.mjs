@@ -1,5 +1,6 @@
-import { babel } from '@rollup/plugin-babel';
 import { defineConfig } from 'vite';
+
+import { maybeBabel } from '@warp-drive/internal-config/vite/babel.js';
 
 export default defineConfig({
   // esbuild attempts to transform tsx/ts files to js files in a non-spec
@@ -9,7 +10,7 @@ export default defineConfig({
   logLevel: 'error',
   reportCompressedSize: false,
   plugins: [
-    babel({
+    maybeBabel({
       configFile: './babel.config.mjs',
       babelHelpers: 'bundled',
       extensions: ['.js', '.ts', '.jsx', '.tsx'],

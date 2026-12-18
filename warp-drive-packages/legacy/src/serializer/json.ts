@@ -1,15 +1,21 @@
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* oxlint-disable typescript/no-unsafe-argument */
+/* oxlint-disable typescript/no-unsafe-call */
+/* oxlint-disable typescript/no-unsafe-return */
+/* oxlint-disable typescript/no-unsafe-member-access */
+/* oxlint-disable typescript/no-unsafe-assignment */
+/**
+ * @module
+ * @summary Legacy `JSONSerializer`, which normalizes and serializes plain JSON payloads that don't follow the JSON:API
+ * spec.
+ */
+
 import { getOwner } from '@ember/application';
 import { warn } from '@ember/debug';
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line no-unused-vars
 import type { RequestManager, Store } from '@warp-drive/core';
 import { assert } from '@warp-drive/core/build-config/macros';
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line no-unused-vars
 import type { Handler } from '@warp-drive/core/request';
 import type { ModelSchema } from '@warp-drive/core/types';
 import type {
@@ -21,7 +27,7 @@ import { dasherize, singularize } from '@warp-drive/utilities/string';
 
 import type { Snapshot } from '../compat/-private.ts';
 import { Serializer } from '../serializer.ts';
-import { coerceId } from './-private/utils.ts';
+import { coerceId, determineRelationshipType } from './-private/utils.ts';
 import type { Transform } from './transform.ts';
 
 const SOURCE_POINTER_REGEXP = /^\/?data\/(attributes|relationships)\/(.*)/;
@@ -98,10 +104,12 @@ const PRIMARY_ATTRIBUTE_KEY = 'base';
         - `normalize` delegates to these methods to
           turn the record payload into the JSON API format.
 
+  @summary Legacy serializer for plain JSON payloads that don't follow the JSON:API spec, normalizing them into
+  JSON:API documents for the store.
   @class JSONSerializer
   @public
 */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// oxlint-disable-next-line typescript/no-explicit-any
 const JSONSerializer: any = Serializer.extend({
   /**
     The `primaryKey` is used when serializing and deserializing
@@ -962,9 +970,7 @@ const JSONSerializer: any = Serializer.extend({
     relationship: LegacyBelongsToField | LegacyHasManyField
   ): boolean {
     // @ts-expect-error store is dynamically injected
-    const schema = this.store.modelFor(snapshot.modelName);
-    // @ts-expect-error store is dynamically injected
-    const relationshipType = schema.determineRelationshipType(relationship, this.store);
+    const relationshipType = determineRelationshipType(this.store, snapshot.modelName, relationship);
     if (this._mustSerialize(key)) {
       return true;
     }
@@ -1016,8 +1022,15 @@ const JSONSerializer: any = Serializer.extend({
     `includeId`. If this option is `true`, `serialize` will,
     by default include the ID in the JSON object it builds.
 
-    The adapter passes in `includeId: true` when serializing
-    a record for `createRecord`, but not for `updateRecord`.
+    Whether `includeId` is `true` or `false` depends on the
+    adapter and the operation being performed, since it is the
+    adapter that invokes `serialize` and decides which options
+    to pass. For instance, `RESTAdapter` passes `includeId: true`
+    when serializing a record for `createRecord`, but not for
+    `updateRecord`, while `JSONAPIAdapter` passes `includeId: true`
+    for both `createRecord` and `updateRecord`. Refer to the
+    documentation for the adapter and serializer pairing you are
+    using for specifics.
 
     ## Customization
 

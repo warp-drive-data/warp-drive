@@ -1,3 +1,9 @@
+/**
+ * @module
+ * @summary The `SchemaService` interface a store's schema service implements to describe resource types, traits, fields
+ * and derivations, plus the legacy `AttributesSchema` and `RelationshipsSchema` types.
+ */
+
 import type { CAUTION_MEGA_DANGER_ZONE_Extension, ProcessedExtension } from '../../reactive.ts';
 import type { ExtensibleField } from '../../reactive/-private/schema.ts';
 import type { ResourceKey } from '../identifier.ts';
@@ -18,7 +24,26 @@ import type {
   Trait,
 } from './fields.ts';
 
+/**
+ * A dictionary of {@link LegacyAttributeField} definitions keyed by
+ * attribute name, as returned by the deprecated
+ * {@link SchemaService.attributesDefinitionFor | attributesDefinitionFor} hook.
+ *
+ * @summary Legacy attribute field definitions keyed by attribute name, returned by the deprecated
+ * `attributesDefinitionFor` schema hook.
+ * @public
+ */
 export type AttributesSchema = Record<string, LegacyAttributeField>;
+
+/**
+ * A dictionary of {@link LegacyRelationshipField} definitions keyed by
+ * relationship name, as returned by the deprecated
+ * {@link SchemaService.relationshipsDefinitionFor | relationshipsDefinitionFor} hook.
+ *
+ * @summary Legacy relationship field definitions keyed by relationship name, returned by the deprecated
+ * `relationshipsDefinitionFor` schema hook.
+ * @public
+ */
 export type RelationshipsSchema = Record<string, LegacyRelationshipField>;
 
 interface ObjectWithStringTypeProperty {
@@ -27,6 +52,10 @@ interface ObjectWithStringTypeProperty {
 /**
  * The SchemaService provides the ability to query for information about the structure
  * of any resource type.
+ *
+ * The [Schemas](/guides/the-manual/schemas/) guide shows how to register schemas
+ * with it, and [Advanced Store Configuration](/guides/configuration/advanced#add-a-source-for-schema-for-your-data)
+ * shows how to give a store one.
  *
  * Applications can provide any implementation of the SchemaService they please so long
  * as it conforms to this interface.
@@ -72,6 +101,8 @@ interface ObjectWithStringTypeProperty {
  * }
  * ```
  *
+ * @summary The contract a store's schema service implements to answer which resource types, traits, fields,
+ * transformations, and derivations exist.
  * @public
  */
 export interface SchemaService {

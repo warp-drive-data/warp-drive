@@ -36,15 +36,10 @@ describe('custom emberDataImportSource', function () {
     },
     output: {
       [F.resource('project')]: ts`
-        import type { LegacyResourceSchema } from '@warp-drive/core-types/schema/fields';
+        import { withDefaults } from '@ember-data/model/migration-support';
 
-        const ProjectSchema = {
+        const ProjectSchema = withDefaults({
           type: 'project',
-          legacy: true,
-          identity: {
-            kind: '@id',
-            name: 'id',
-          },
           fields: [
             {
               kind: 'attribute',
@@ -54,7 +49,7 @@ describe('custom emberDataImportSource', function () {
           ],
           traits: ['teamable'],
           objectExtensions: ['TeamableTraitExtension'],
-        } satisfies LegacyResourceSchema;
+        });
 
         export default ProjectSchema;
       `,
@@ -77,7 +72,7 @@ describe('custom emberDataImportSource', function () {
          * >
          * > For those cases, you can create a more specific type that derives
          * > from this type to ensure that your type definitions stay consistent
-         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/type-aliases/Mask | Masking}
+         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/types/Mask | Masking}
          *
          * See also {@link Project} for fields + legacy mode features
          */
@@ -136,7 +131,7 @@ describe('custom emberDataImportSource', function () {
          * >
          * > For those cases, you can create a more specific type that derives
          * > from this type to ensure that your type definitions stay consistent
-         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/type-aliases/Mask | Masking}
+         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/types/Mask | Masking}
          */
         export interface TeamableTrait {
           allowedTeams?: HasMany<AllowedTeam>;

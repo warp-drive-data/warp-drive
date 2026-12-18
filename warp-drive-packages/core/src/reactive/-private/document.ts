@@ -9,7 +9,6 @@ import type { RequestKey } from '../../types/identifier.ts';
 import type { ImmutableRequestInfo, RequestInfo } from '../../types/request.ts';
 import type { ResourceDocument } from '../../types/spec/document.ts';
 import type { Link, Meta, PaginationLinks } from '../../types/spec/json-api-raw.ts';
-import type { Mutable } from '../../types/utils.ts';
 import { Destroy } from './symbols.ts';
 
 function urlFromLink(link: Link): string {
@@ -17,7 +16,12 @@ function urlFromLink(link: Link): string {
   return link.href;
 }
 
-export interface ReactiveDocumentBase<T> {
+export interface ReactiveDocumentBase<
+  T,
+  M extends Meta | undefined = Meta | undefined,
+  E extends object = object,
+  EM extends Meta | undefined = M,
+> {
   /**
    * The links object for this document, if any
    *
@@ -34,13 +38,6 @@ export interface ReactiveDocumentBase<T> {
   readonly links?: PaginationLinks;
 
   /**
-   * The meta object for this document, if any
-   *
-   * @public
-   */
-  readonly meta?: Meta;
-
-  /**
    * The RequestKey associated with this document, if any
    *
    * @public
@@ -54,7 +51,7 @@ export interface ReactiveDocumentBase<T> {
    *
    * @public
    */
-  fetch(options?: RequestInfo<ReactiveDocument<T>>): Promise<ReactiveDocument<T>>;
+  fetch(options?: RequestInfo<ReactiveDocument<T, M, E, EM>>): Promise<ReactiveDocument<T, M, E, EM>>;
 
   /**
    * Fetches the next link for this document, returning a promise that resolves
@@ -63,7 +60,7 @@ export interface ReactiveDocumentBase<T> {
    *
    * @public
    */
-  next(options?: RequestInfo<ReactiveDocument<T>>): Promise<ReactiveDocument<T> | null>;
+  next(options?: RequestInfo<ReactiveDocument<T, M, E, EM>>): Promise<ReactiveDocument<T, M, E, EM> | null>;
 
   /**
    * Fetches the prev link for this document, returning a promise that resolves
@@ -72,7 +69,7 @@ export interface ReactiveDocumentBase<T> {
    *
    * @public
    */
-  prev(options: RequestInfo<ReactiveDocument<T>>): Promise<ReactiveDocument<T> | null>;
+  prev(options: RequestInfo<ReactiveDocument<T, M, E, EM>>): Promise<ReactiveDocument<T, M, E, EM> | null>;
 
   /**
    * Fetches the first link for this document, returning a promise that resolves
@@ -81,7 +78,7 @@ export interface ReactiveDocumentBase<T> {
    *
    * @public
    */
-  first(options: RequestInfo<ReactiveDocument<T>>): Promise<ReactiveDocument<T> | null>;
+  first(options: RequestInfo<ReactiveDocument<T, M, E, EM>>): Promise<ReactiveDocument<T, M, E, EM> | null>;
 
   /**
    * Fetches the last link for this document, returning a promise that resolves
@@ -90,7 +87,7 @@ export interface ReactiveDocumentBase<T> {
    *
    * @public
    */
-  last(options: RequestInfo<ReactiveDocument<T>>): Promise<ReactiveDocument<T> | null>;
+  last(options: RequestInfo<ReactiveDocument<T, M, E, EM>>): Promise<ReactiveDocument<T, M, E, EM> | null>;
 
   /**
    * Implemented for `JSON.stringify` support.
@@ -107,49 +104,126 @@ export interface ReactiveDocumentBase<T> {
   toJSON(): object;
 }
 
-export interface ReactiveErrorDocument<T> extends ReactiveDocumentBase<T> {
-  /**
-   * The primary data for this document, if any.
-   *
-   * If this document has no primary data (e.g. because it is an error document)
-   * this property will be `undefined`.
-   *
-   * For collections this will be an array of record instances,
-   * for single resource requests it will be a single record instance or null.
-   *
-   * @public
-   */
-  readonly data?: undefined;
+/**
+ * The `meta` member of a reactive document.
+ *
+ * Optional when the meta type has not been narrowed — the default,
+ * `Meta | undefined`, is "any JSON object, or nothing" — and required once a
+ * request declares what its endpoint returns, so a declared key needs no `?.`.
+ *
+ * Keeping it optional at the default is what lets consumers keep deriving from
+ * these types: an interface that re-declares `meta?:`, a mirrored copy checked
+ * by mutual assignability, a `class ... implements`, an intersection with
+ * `{ meta?: X }`, and `satisfies` all continue to work.
+ *
+ * The check is `undefined extends M` and not `M extends undefined`: a naked
+ * type param on the left of a conditional distributes over the union default
+ * and yields `{ meta: Meta } | { meta?: undefined }` rather than one object
+ * type.
+ */
+type DocumentMeta<M extends Meta | undefined> = undefined extends M
+  ? {
+      /**
+       * The meta object for this document, if any.
+       *
+       * @public
+       */
+      readonly meta?: M;
+    }
+  : {
+      /**
+       * The meta object for this document.
+       *
+       * Required because the request named the shape it returns — read a
+       * documented key directly, no cast, coercion, or `?.`.
+       *
+       * ```ts
+       * type PageMeta = { page: { limit: number; offset: number }; total?: number };
+       *
+       * const { content } = await store.request(query<User, PageMeta>('user'));
+       * content.meta.total; // number | undefined, not unknown
+       * ```
+       *
+       * @public
+       */
+      readonly meta: M;
+    };
 
-  /**
-   * The errors returned by the API for this request, if any
-   *
-   * @public
-   */
-  readonly errors: object[];
-}
+/**
+ * The variant of {@link ReactiveDocument} returned for a request whose
+ * response contained no primary data, e.g. an error response.
+ *
+ * @summary The shape of a reactive response document that carries `errors` and no primary `data`,
+ * such as the result of a failed request.
+ * @public
+ */
+export type ReactiveErrorDocument<
+  T,
+  EM extends Meta | undefined = Meta | undefined,
+  E extends object = object,
+  M extends Meta | undefined = EM,
+> = ReactiveDocumentBase<T, M, E, EM> &
+  DocumentMeta<EM> & {
+    /**
+     * The primary data for this document, if any.
+     *
+     * If this document has no primary data (e.g. because it is an error document)
+     * this property will be `undefined`.
+     *
+     * For collections this will be an array of record instances,
+     * for single resource requests it will be a single record instance or null.
+     *
+     * @public
+     */
+    readonly data?: undefined;
 
-export interface ReactiveDataDocument<T> extends ReactiveDocumentBase<T> {
-  /**
-   * The primary data for this document, if any.
-   *
-   * If this document has no primary data (e.g. because it is an error document)
-   * this property will be `undefined`.
-   *
-   * For collections this will be an array of record instances,
-   * for single resource requests it will be a single record instance or null.
-   *
-   * @public
-   */
-  readonly data: T;
+    /**
+     * The errors returned by the API for this request, if any
+     *
+     * The cache stores whatever the API sent without validating it, so by
+     * default this is `object` — no shape is promised. Requests that know what
+     * their endpoint returns may narrow it by supplying the `E` type param.
+     *
+     * @public
+     */
+    readonly errors: E[];
+  };
 
-  /**
-   * The errors returned by the API for this request, if any
-   *
-   * @public
-   */
-  readonly errors?: undefined;
-}
+/**
+ * The variant of {@link ReactiveDocument} returned for a request whose
+ * response contained primary data.
+ *
+ * @summary The shape of a reactive response document whose `data` holds the request's primary
+ * records, with no `errors`.
+ * @public
+ */
+export type ReactiveDataDocument<
+  T,
+  M extends Meta | undefined = Meta | undefined,
+  E extends object = object,
+  EM extends Meta | undefined = M,
+> = ReactiveDocumentBase<T, M, E, EM> &
+  DocumentMeta<M> & {
+    /**
+     * The primary data for this document, if any.
+     *
+     * If this document has no primary data (e.g. because it is an error document)
+     * this property will be `undefined`.
+     *
+     * For collections this will be an array of record instances,
+     * for single resource requests it will be a single record instance or null.
+     *
+     * @public
+     */
+    readonly data: T;
+
+    /**
+     * The errors returned by the API for this request, if any
+     *
+     * @public
+     */
+    readonly errors?: undefined;
+  };
 
 interface PrivateReactiveDocument {
   /** @internal */
@@ -161,11 +235,16 @@ interface PrivateReactiveDocument {
   /** @internal */
   _subscription: UnsubscribeToken;
 
-  _request<T>(
-    this: ReactiveDocumentBase<T>,
+  _request<
+    T,
+    M extends Meta | undefined = Meta | undefined,
+    E extends object = object,
+    EM extends Meta | undefined = M,
+  >(
+    this: ReactiveDocumentBase<T, M, E, EM>,
     link: keyof PaginationLinks,
-    options?: RequestInfo<ReactiveDataDocument<T>>
-  ): Promise<ReactiveDataDocument<T> | null>;
+    options?: RequestInfo<ReactiveDataDocument<T, M, E, EM>>
+  ): Promise<ReactiveDataDocument<T, M, E, EM> | null>;
 }
 function upgradeThis(doc: unknown): asserts doc is PrivateReactiveDocument {}
 
@@ -174,20 +253,38 @@ function upgradeThis(doc: unknown): asserts doc is PrivateReactiveDocument {}
  * returned by `Cache.put` or `Cache.peek`, converting ResourceKeys into
  * ReactiveResource instances.
  *
+ * The [Using The Response](/guides/the-manual/requests/using-the-response) guide
+ * shows when a request's content is a ReactiveDocument.
+ *
  * It is not directly instantiated by the user, and its properties should not
  * be directly modified. Whether individual properties are mutable or not is
  * determined by the record instance itself.
  *
+ * @summary The reactive wrapper around a request's response document that exposes its data or errors
+ * as live records, plus meta, links, and pagination helpers.
  * @public
  */
-export type ReactiveDocument<T> = ReactiveDataDocument<T> | ReactiveErrorDocument<T>;
+export type ReactiveDocument<
+  T,
+  M extends Meta | undefined = Meta | undefined,
+  E extends object = object,
+  EM extends Meta | undefined = M,
+> = ReactiveDataDocument<T, M, E, EM> | ReactiveErrorDocument<T, EM, E, M>;
 
 const ReactiveDocumentProto = {
-  async _request<T>(
-    this: ReactiveDocumentBase<T>,
+  async _request<
+    T,
+    M extends Meta | undefined = Meta | undefined,
+    E extends object = object,
+    EM extends Meta | undefined = M,
+  >(
+    this: ReactiveDocumentBase<T, M, E, EM>,
     link: keyof PaginationLinks,
-    options: RequestInfo<ReactiveDocument<T>> = withBrand<ReactiveDocument<T>>({ url: '', method: 'GET' })
-  ): Promise<ReactiveDataDocument<T> | null> {
+    options: RequestInfo<ReactiveDocument<T, M, E, EM>> = withBrand<ReactiveDocument<T, M, E, EM>>({
+      url: '',
+      method: 'GET',
+    })
+  ): Promise<ReactiveDataDocument<T, M, E, EM> | null> {
     upgradeThis(this);
     const href = this.links?.[link];
     if (!href) {
@@ -196,60 +293,74 @@ const ReactiveDocumentProto = {
 
     options.method = options.method || 'GET';
     Object.assign(options, { url: urlFromLink(href) });
-    const response = await this._store.request<ReactiveDataDocument<T>>(options);
+    const response = await this._store.request<ReactiveDataDocument<T, M, E, EM>>(options);
 
     return response.content;
   },
 
-  fetch<T>(
-    this: ReactiveDocument<T>,
-    options: RequestInfo<ReactiveDocument<T>> = withBrand<ReactiveDataDocument<T>>({ url: '', method: 'GET' })
-  ): Promise<ReactiveDataDocument<T>> {
+  fetch<T, M extends Meta | undefined = Meta | undefined, E extends object = object, EM extends Meta | undefined = M>(
+    this: ReactiveDocument<T, M, E, EM>,
+    options: RequestInfo<ReactiveDocument<T, M, E, EM>> = withBrand<ReactiveDataDocument<T, M, E, EM>>({
+      url: '',
+      method: 'GET',
+    })
+  ): Promise<ReactiveDataDocument<T, M, E, EM>> {
     upgradeThis(this);
     assert(`No self or related link`, this.links?.related || this.links?.self);
     options.cacheOptions = options.cacheOptions || {};
     options.cacheOptions.key = this.identifier?.lid;
-    return this._request(
+    return this._request<T, M, E, EM>(
       this.links.related ? 'related' : 'self',
-      options as RequestInfo<ReactiveDataDocument<T>>
-    ) as Promise<ReactiveDataDocument<T>>;
+      options as RequestInfo<ReactiveDataDocument<T, M, E, EM>>
+    ) as Promise<ReactiveDataDocument<T, M, E, EM>>;
   },
 
-  next<T>(
-    this: ReactiveDocument<T>,
-    options?: RequestInfo<ReactiveDataDocument<T>>
-  ): Promise<ReactiveDataDocument<T> | null> {
+  next<T, M extends Meta | undefined = Meta | undefined, E extends object = object, EM extends Meta | undefined = M>(
+    this: ReactiveDocument<T, M, E, EM>,
+    options?: RequestInfo<ReactiveDataDocument<T, M, E, EM>>
+  ): Promise<ReactiveDataDocument<T, M, E, EM> | null> {
     upgradeThis(this);
-    return this._request('next', options);
+    return this._request<T, M, E, EM>('next', options);
   },
 
-  prev<T>(
-    this: ReactiveDocument<T>,
-    options: RequestInfo<ReactiveDataDocument<T>>
-  ): Promise<ReactiveDataDocument<T> | null> {
+  prev<T, M extends Meta | undefined = Meta | undefined, E extends object = object, EM extends Meta | undefined = M>(
+    this: ReactiveDocument<T, M, E, EM>,
+    options: RequestInfo<ReactiveDataDocument<T, M, E, EM>>
+  ): Promise<ReactiveDataDocument<T, M, E, EM> | null> {
     upgradeThis(this);
-    return this._request('prev', options);
+    return this._request<T, M, E, EM>('prev', options);
   },
 
-  first<T>(
-    this: ReactiveDocument<T>,
-    options: RequestInfo<ReactiveDataDocument<T>>
-  ): Promise<ReactiveDataDocument<T> | null> {
+  first<T, M extends Meta | undefined = Meta | undefined, E extends object = object, EM extends Meta | undefined = M>(
+    this: ReactiveDocument<T, M, E, EM>,
+    options: RequestInfo<ReactiveDataDocument<T, M, E, EM>>
+  ): Promise<ReactiveDataDocument<T, M, E, EM> | null> {
     upgradeThis(this);
-    return this._request('first', options);
+    return this._request<T, M, E, EM>('first', options);
   },
 
-  last<T>(
-    this: ReactiveDocument<T>,
-    options: RequestInfo<ReactiveDataDocument<T>>
-  ): Promise<ReactiveDataDocument<T> | null> {
+  last<T, M extends Meta | undefined = Meta | undefined, E extends object = object, EM extends Meta | undefined = M>(
+    this: ReactiveDocument<T, M, E, EM>,
+    options: RequestInfo<ReactiveDataDocument<T, M, E, EM>>
+  ): Promise<ReactiveDataDocument<T, M, E, EM> | null> {
     upgradeThis(this);
-    return this._request('last', options);
+    return this._request<T, M, E, EM>('last', options);
   },
 
-  toJSON<T>(this: ReactiveDocument<T>): object {
+  toJSON<T, M extends Meta | undefined = Meta | undefined, E extends object = object, EM extends Meta | undefined = M>(
+    this: ReactiveDocument<T, M, E, EM>
+  ): object {
     upgradeThis(this);
-    const data: Mutable<Partial<ReactiveDocument<T>>> = {};
+    // Spelled out rather than `Partial<ReactiveDocument<…>>`: the document is a
+    // union of intersections, and `Partial` over that distributes into per-arm
+    // indexed accesses that no single accumulator satisfies.
+    const data: {
+      identifier?: RequestKey | null;
+      data?: T;
+      links?: PaginationLinks;
+      errors?: E[];
+      meta?: M | EM;
+    } = {};
     data.identifier = this.identifier;
     if (this.data !== undefined) {
       data.data = this.data;
@@ -266,7 +377,12 @@ const ReactiveDocumentProto = {
     return data;
   },
 
-  [Destroy]<T>(this: ReactiveDocument<T>): void {
+  [Destroy]<
+    T,
+    M extends Meta | undefined = Meta | undefined,
+    E extends object = object,
+    EM extends Meta | undefined = M,
+  >(this: ReactiveDocument<T, M, E, EM>): void {
     upgradeThis(this);
     assert(`Cannot destroy a ReactiveDocument which has already been destroyed`, this._store);
     if (this._subscription) {
@@ -349,12 +465,17 @@ defineGate(ReactiveDocumentProto, 'meta', {
   },
 });
 
-export function createReactiveDocument<T>(
+export function createReactiveDocument<
+  T,
+  M extends Meta | undefined = Meta | undefined,
+  E extends object = object,
+  EM extends Meta | undefined = M,
+>(
   store: Store,
   cacheKey: RequestKey | null,
   localCache: { document: ResourceDocument; request: ImmutableRequestInfo } | null
-): ReactiveDocument<T> {
-  const doc = Object.create(ReactiveDocumentProto) as ReactiveDocument<T> & PrivateReactiveDocument;
+): ReactiveDocument<T, M, E, EM> {
+  const doc = Object.create(ReactiveDocumentProto) as ReactiveDocument<T, M, E, EM> & PrivateReactiveDocument;
   doc._store = store;
   doc._localCache = localCache;
   // @ts-expect-error we are initializing it here

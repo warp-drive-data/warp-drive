@@ -1,7 +1,7 @@
 {
   "name": "@ember-data/legacy-compat",
-  "description": "Compatibility Shims for Older (Legacy) EmberData",
-  "version": "5.9.0-alpha.10",
+  "description": "(Legacy) Shims such as `LegacyNetworkHandler`, `adapterFor` and `serializerFor` that keep Adapters and Serializers working with the `RequestManager`; now published as `@warp-drive/legacy/compat`.",
+  "version": "5.10.0-alpha.28",
   "license": "MIT",
   "author": "Chris Thoburn <runspired@users.noreply.github.com>",
   "repository": {
@@ -14,11 +14,7 @@
   "keywords": [
     "ember-addon"
   ],
-  "volta": {
-    "extends": "../../package.json"
-  },
   "files": [
-    "unstable-preview-types",
     "addon-main.cjs",
     "dist",
     "README.md",
@@ -27,20 +23,20 @@
   ],
   "exports": {
     ".": {
-      "types": "./unstable-preview-types/index.d.ts",
+      "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
     "./*": {
-      "types": "./unstable-preview-types/*.d.ts",
+      "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
     }
   },
   "scripts": {
-    "lint": "eslint . --quiet --cache --cache-strategy=content",
-    "build:pkg": "vite build",
+    "check:types": "node ./node_modules/typescript-7/bin/tsc --noEmit",
+    "build:pkg": "node node_modules/tsdown/dist/run.mjs",
     "prepack": "pnpm run build:pkg",
     "sync": "echo \"syncing\"",
-    "start": "vite"
+    "start": "node node_modules/tsdown/dist/run.mjs --watch"
   },
   "ember-addon": {
     "main": "addon-main.cjs",
@@ -48,20 +44,19 @@
     "version": 2
   },
   "dependencies": {
-    "@embroider/macros": "^1.19.6",
+    "@embroider/macros": "^1.21.4",
     "@warp-drive/core": "workspace:*",
     "@warp-drive/legacy": "workspace:*",
     "@warp-drive/utilities": "workspace:*"
   },
-  "peerDependencies": {},
   "devDependencies": {
-    "@babel/core": "^7.28.3",
-    "@babel/plugin-transform-typescript": "^7.28.0",
-    "@babel/preset-env": "^7.28.3",
-    "@babel/preset-typescript": "^7.27.1",
+    "@babel/core": "catalog:",
+    "@babel/plugin-transform-typescript": "catalog:",
+    "@babel/preset-env": "catalog:",
+    "@babel/preset-typescript": "catalog:",
     "@warp-drive/internal-config": "workspace:*",
-    "typescript": "^5.9.3",
-    "vite": "^7.3.1"
+    "tsdown": "catalog:",
+    "typescript-7": "catalog:"
   },
   "ember": {
     "edition": "octane"

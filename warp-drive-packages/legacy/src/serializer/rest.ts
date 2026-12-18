@@ -1,16 +1,22 @@
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
+/* oxlint-disable typescript/no-unsafe-argument */
+/* oxlint-disable typescript/no-unsafe-member-access */
+/* oxlint-disable typescript/no-unsafe-assignment */
+/* oxlint-disable typescript/no-unsafe-call */
+/* oxlint-disable typescript/no-unsafe-return */
+/**
+ * @module
+ * @summary Legacy `RESTSerializer` for payloads that key records by model name at the root, plus the
+ * `EmbeddedRecordsMixin` for embedded relationships.
+ */
+
 import { warn } from '@ember/debug';
 import type EmberObject from '@ember/object';
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line no-unused-vars
 import type { RequestManager, Store } from '@warp-drive/core';
 import { DEBUG } from '@warp-drive/core/build-config/env';
 import { assert } from '@warp-drive/core/build-config/macros';
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line no-unused-vars
 import type { Handler } from '@warp-drive/core/request';
 import type { ModelSchema } from '@warp-drive/core/types';
 import type { LegacyBelongsToField, LegacyHasManyField } from '@warp-drive/core/types/schema/fields';
@@ -70,10 +76,12 @@ function makeArray(value: unknown): unknown[] {
   relationship (`hasMany` or `belongsTo`) as the second parameter, and
   the method (`serialize` or `deserialize`) as the third parameter.
 
+  @summary Legacy serializer for REST payloads that key records by model type name at the root, with hooks for
+  normalizing keys and payloads.
   @class RESTSerializer
   @public
 */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// oxlint-disable-next-line typescript/no-explicit-any
 const RESTSerializer: any = (JSONSerializer as typeof EmberObject).extend({
   /**
    `keyForPolymorphicType` can be used to define a custom key when
@@ -294,7 +302,7 @@ const RESTSerializer: any = (JSONSerializer as typeof EmberObject).extend({
         continue;
       }
 
-      // eslint-disable-next-line no-var
+      // oxlint-disable-next-line no-var
       var isPrimary = !forcedSecondary && this.isPrimaryType(store, type, primaryModelClass);
       const value = payload[prop];
 
@@ -335,7 +343,7 @@ const RESTSerializer: any = (JSONSerializer as typeof EmberObject).extend({
       }
 
       if (isSingle) {
-        // eslint-disable-next-line @typescript-eslint/no-loop-func
+        // oxlint-disable-next-line no-loop-func
         data.forEach((resource) => {
           /*
             Figures out if this is the primary record or not.
@@ -542,7 +550,7 @@ const RESTSerializer: any = (JSONSerializer as typeof EmberObject).extend({
     `includeId`. If this option is `true`, `serialize` will,
     by default include the ID in the JSON object it builds.
 
-    The adapter passes in `includeId: true` when serializing
+    The RESTAdapter passes in `includeId: true` when serializing
     a record for `createRecord`, but not for `updateRecord`.
 
     ## Customization

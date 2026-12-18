@@ -8,7 +8,7 @@ import Model, { attr, belongsTo, type HasMany, hasMany } from '@ember-data/model
 import type Store from '@ember-data/store';
 import { recordIdentifierFor } from '@ember-data/store';
 import type { ResourceKey } from '@warp-drive/core-types';
-import { Type } from '@warp-drive/core-types/symbols';
+import type { Type } from '@warp-drive/core-types/symbols';
 
 class App extends Model {
   declare [Type]: 'app';
@@ -192,6 +192,7 @@ module('Integration | Relationships | Rollback', function (hooks) {
       assert.propEqual(app?.pages, [], '(accessing `pages`) app.pages is empty');
       assert.strictEqual(hasManyPages.localState, null, 'localState of `pages` is null');
       assert.propEqual(hasManyPages.remoteState, [], 'remoteState of `pages` is []');
+      // oxlint-disable-next-line no-unsafe-optional-chaining
       assert.true((graph?.get(appIdentifier, 'pages') as CollectionEdge).accessed, 'The `pages` property was accessed');
       assert.false(store.cache.hasChangedRelationships(appIdentifier), 'no changes have occurred');
     });
@@ -255,7 +256,7 @@ module('Integration | Relationships | Rollback', function (hooks) {
     test('it returns true when a belongsTo has state replaced', function (assert) {
       const store = this.owner.lookup('service:store') as Store;
       const config = store.peekRecord('config', '1') as Config;
-      config.app = store.peekRecord('app', '2') as App;
+      config.app = store.peekRecord('app', '2');
       const configIdentifier = store.cacheKeyManager.getOrCreateRecordIdentifier({ type: 'config', id: '1' });
       assert.true(store.cache.hasChangedRelationships(configIdentifier), 'a belongsTo has state replaced');
     });
@@ -265,7 +266,7 @@ module('Integration | Relationships | Rollback', function (hooks) {
       config.app = null;
       const configIdentifier = store.cacheKeyManager.getOrCreateRecordIdentifier({ type: 'config', id: '1' });
       assert.true(store.cache.hasChangedRelationships(configIdentifier), 'a belongsTo has state replaced');
-      config.app = store.peekRecord('app', '1') as App;
+      config.app = store.peekRecord('app', '1');
       assert.false(store.cache.hasChangedRelationships(configIdentifier), 'a belongsTo has state replaced');
     });
   });
@@ -297,6 +298,7 @@ module('Integration | Relationships | Rollback', function (hooks) {
       assert.propEqual(app?.pages, [], '(accessing `pages`) app.pages is empty');
       assert.strictEqual(hasManyPages.localState, null, 'localState of `pages` is null');
       assert.propEqual(hasManyPages.remoteState, [], 'remoteState of `pages` is []');
+      // oxlint-disable-next-line no-unsafe-optional-chaining
       assert.true((graph?.get(appIdentifier, 'pages') as CollectionEdge).accessed, 'The `pages` property was accessed');
       assert.false(store.cache.hasChangedRelationships(appIdentifier), 'no changes have occurred');
       changed = store.cache.rollbackRelationships(appIdentifier);
@@ -459,7 +461,7 @@ module('Integration | Relationships | Rollback', function (hooks) {
 
       // we update the config1.app to point at a different app,
       // which will remove config1 from app:1's list of configs
-      config1.app = store.peekRecord('app', '2') as App;
+      config1.app = store.peekRecord('app', '2');
       const configIdentifier = store.cacheKeyManager.getOrCreateRecordIdentifier({ type: 'config', id: '1' });
 
       // confirm the mutation
@@ -484,12 +486,12 @@ module('Integration | Relationships | Rollback', function (hooks) {
       config.app = null;
       const configIdentifier = store.cacheKeyManager.getOrCreateRecordIdentifier({ type: 'config', id: '1' });
       assert.true(store.cache.hasChangedRelationships(configIdentifier), 'a belongsTo has state replaced');
-      config.app = store.peekRecord('app', '1') as App;
+      config.app = store.peekRecord('app', '1');
       assert.false(store.cache.hasChangedRelationships(configIdentifier), 'a belongsTo has state replaced');
 
       const changed = store.cache.rollbackRelationships(configIdentifier);
       assert.arrayStrictEquals(changed, [], 'belongsTo has rolled back');
-      assert.strictEqual(config.app, store.peekRecord('app', '1') as App, 'belongsTo has rolled back');
+      assert.strictEqual(config.app, store.peekRecord('app', '1'), 'belongsTo has rolled back');
     });
 
     test('relationship rollback can be repeated', function (assert) {
@@ -571,6 +573,7 @@ module('Integration | Relationships | Rollback', function (hooks) {
       assert.propEqual(app?.pages, [], '(accessing `pages`) app.pages is empty');
       assert.strictEqual(hasManyPages.localState, null, 'localState of `pages` is null');
       assert.propEqual(hasManyPages.remoteState, [], 'remoteState of `pages` is []');
+      // oxlint-disable-next-line no-unsafe-optional-chaining
       assert.true((graph?.get(appIdentifier, 'pages') as CollectionEdge).accessed, 'The `pages` property was accessed');
       assert.false(store.cache.hasChangedRelationships(appIdentifier), 'no changes have occurred');
       changed = store.cache.changedRelationships(appIdentifier);
@@ -781,7 +784,7 @@ module('Integration | Relationships | Rollback', function (hooks) {
     test('it returns the correct diff when a belongsTo has state replaced', function (assert) {
       const store = this.owner.lookup('service:store') as Store;
       const config = store.peekRecord('config', '1') as Config;
-      config.app = store.peekRecord('app', '2') as App;
+      config.app = store.peekRecord('app', '2');
       const configIdentifier = store.cacheKeyManager.getOrCreateRecordIdentifier({ type: 'config', id: '1' });
       assert.true(store.cache.hasChangedRelationships(configIdentifier), 'a belongsTo has state replaced');
 
@@ -815,7 +818,7 @@ module('Integration | Relationships | Rollback', function (hooks) {
       config.app = null;
       const configIdentifier = store.cacheKeyManager.getOrCreateRecordIdentifier({ type: 'config', id: '1' });
       assert.true(store.cache.hasChangedRelationships(configIdentifier), 'a belongsTo has state replaced');
-      config.app = store.peekRecord('app', '1') as App;
+      config.app = store.peekRecord('app', '1');
       assert.false(store.cache.hasChangedRelationships(configIdentifier), 'a belongsTo has state replaced');
       const changed = store.cache.changedRelationships(configIdentifier);
       assert.strictEqual(changed.size, 0, 'we have no diff');

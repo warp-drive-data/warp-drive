@@ -1,6 +1,7 @@
-import chalk from 'chalk';
+import { styleText } from 'node:util';
+
 import { exec } from '../../../utils/cmd.ts';
-import { APPLIED_STRATEGY, Package } from '../../../utils/package.ts';
+import { type APPLIED_STRATEGY, Package } from '../../../utils/package.ts';
 
 /**
  * This function will consume the strategy, bump the versions of all packages,
@@ -37,7 +38,11 @@ export async function bumpAllPackages(
   const nextVersion = strategy.get('root')?.toVersion;
   let commitCommand = `git commit -am "Release v${nextVersion}"`;
 
-  if (willPublish) commitCommand = `pnpm install --no-frozen-lockfile && ` + commitCommand;
+  // TURBO_FORCE=true is intentional here (and only here): package builds are
+  // otherwise allowed to use turbo's cache, but a real publish must never
+  // ship a package built from a stale/cached artifact, so we force a fresh
+  // `build:pkg` for every package as part of the release install.
+  if (willPublish) commitCommand = `TURBO_FORCE=true pnpm install --no-frozen-lockfile && ` + commitCommand;
   else commitCommand = `pnpm install && ` + commitCommand;
   commitCommand += ` && git tag v${nextVersion}`;
 
@@ -51,7 +56,7 @@ export async function bumpAllPackages(
     : ['zsh', '-c', `${cleanCommand}${commitCommand}`];
 
   await exec(finalCommand);
-  console.log(`✅ ` + chalk.cyan(`Successfully Versioned ${nextVersion}`));
+  console.log(`✅ ` + styleText('cyan', `Successfully Versioned ${nextVersion}`));
 
   await updateWorkspaceVersionsForPublish(config, packages, strategy);
 }
@@ -76,15 +81,18 @@ export async function updateWorkspaceVersionsForPublish(
     if (changed) {
       await pkg.file.write();
     } else {
-      console.log(chalk.grey(`\tNo workspace:* dependencies to update for ${chalk.cyan(pkg.pkgData.name)}`));
+      console.log(
+        styleText('gray', `\tNo workspace:* dependencies to update for ${styleText('cyan', pkg.pkgData.name)}`)
+      );
     }
   }
 
   const nextVersion = strategy.get('root')?.toVersion;
   console.log(
     `✅ ` +
-      chalk.cyan(
-        `Successfully Updated "workspace:*" versions for tarball publish of ${nextVersion}\n\t${chalk.yellow('[NOTE]: THIS WILL NOT BE COMMITTED')}`
+      styleText(
+        'cyan',
+        `Successfully Updated "workspace:*" versions for tarball publish of ${nextVersion}\n\t${styleText('yellow', '[NOTE]: THIS WILL NOT BE COMMITTED')}`
       )
   );
 }
@@ -127,5 +135,5 @@ export async function restorePackagesForDryRun(
   //   await pkg.file.write();
   // }
 
-  console.log(`\t♻️ ` + chalk.grey(`Successfully Restored Versions for DryRun`));
+  console.log(`\t♻️ ` + styleText('gray', `Successfully Restored Versions for DryRun`));
 }

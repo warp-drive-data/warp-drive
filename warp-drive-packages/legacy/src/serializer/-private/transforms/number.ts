@@ -1,6 +1,6 @@
 import type { TransformName } from '@warp-drive/core/types/symbols';
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line no-unused-vars
 import type { attr } from '../../../model';
 
 function isNumber(value: number) {
@@ -8,6 +8,9 @@ function isNumber(value: number) {
 }
 
 export interface NumberTransform {
+  /**
+   * see {@link TransformName}
+   */
   [TransformName]: 'number';
 }
 
@@ -20,7 +23,7 @@ export interface NumberTransform {
   Usage
 
   ```js [app/models/score.js]
-  import Model, { attr, belongsTo } from '@ember-data/model';
+  import Model, { attr, belongsTo } from '@warp-drive/legacy/model';
 
   export default class ScoreModel extends Model {
     @attr('number') value;
@@ -29,9 +32,15 @@ export interface NumberTransform {
   }
   ```
 
+  @summary Legacy transform for `attr('number')` that converts payload values to numbers, or `null` when empty or not
+  a valid number.
   @public
  */
 export class NumberTransform {
+  /**
+   * Converts a serialized (raw payload) value into a `number`, or `null`
+   * if the value is empty, nullish, or not a valid number.
+   */
   deserialize(serialized: string | number | null | undefined, _options?: Record<string, unknown>): number | null {
     if (serialized === '' || serialized === null || serialized === undefined) {
       return null;
@@ -42,6 +51,9 @@ export class NumberTransform {
     }
   }
 
+  /**
+   * Converts a `number` attribute value into its serialized (raw payload) form.
+   */
   serialize(deserialized: string | number | null | undefined, _options?: Record<string, unknown>): number | null {
     if (deserialized === '' || deserialized === null || deserialized === undefined) {
       return null;
@@ -52,6 +64,9 @@ export class NumberTransform {
     }
   }
 
+  /**
+   * Creates a new instance of this transform.
+   */
   static create(): NumberTransform {
     return new this();
   }

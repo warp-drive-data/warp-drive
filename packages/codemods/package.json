@@ -1,6 +1,6 @@
 {
   "name": "@ember-data/codemods",
-  "version": "5.9.0-alpha.10",
+  "version": "5.10.0-alpha.28",
   "description": "Codemods for WarpDrive/EmberData paradigms",
   "keywords": [],
   "repository": {
@@ -9,55 +9,48 @@
     "directory": "packages/codemods"
   },
   "type": "module",
-  "bin": "dist/index.js",
+  "bin": {
+    "codemods": "./dist/index.js"
+  },
+  "engines": {
+    "node": ">=26.15.0"
+  },
   "scripts": {
-    "build:cli": "bun build src/cli/index.ts --target node --outdir dist --sourcemap --external @ast-grep/napi",
-    "build:pkg": "tsc",
-    "prepack": "pnpm run build:cli",
-    "lint": "eslint . --quiet --cache --cache-strategy=content"
+    "sync": "echo \"syncing\"",
+    "build:pkg": "node node_modules/tsdown/dist/run.mjs",
+    "prepack": "pnpm run build:pkg",
+    "check:types": "node ./node_modules/typescript-7/bin/tsc --noEmit"
   },
   "exports": {
     ".": {
       "default": "./src/index.ts"
     },
     "./schema-migration/*": {
-      "types": "./unstable-preview-types/src/schema-migration/*",
       "default": "./src/schema-migration/*"
     }
   },
   "files": [
-    "bin",
+    "dist/index.js",
     "src",
     "utils",
-    "codemods",
-    "logos",
     "LICENSE.md",
-    "unstable-preview-types"
+    "logos"
   ],
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@ast-grep/napi": "^0.28.0",
-    "chalk": "^5.3.0",
-    "commander": "^14.0.0",
-    "glob": "^11.0.0",
-    "ignore": "^7.0.5",
-    "inquirer": "^10.0.0",
-    "jscodeshift": "^17.3.0",
-    "prettier": "3.6.2",
-    "strip-ansi": "^7.1.0",
-    "typescript": "^5.9.3",
-    "winston": "^3.17.0"
+    "@ast-grep/napi": "^0.51.4"
   },
   "devDependencies": {
-    "@types/bun": "^1.2.20",
-    "@types/inquirer": "^9.0.0",
-    "@types/jscodeshift": "^17.3.0",
-    "@types/node": "22.15.3",
+    "@types/jscodeshift": "catalog:",
+    "@types/node": "catalog:",
     "@warp-drive/internal-config": "workspace:*",
-    "eslint": "^9.34.0"
-  },
-  "volta": {
-    "extends": "../../package.json"
+    "commander": "catalog:",
+    "eslint": "catalog:",
+    "ignore": "catalog:",
+    "jscodeshift": "catalog:",
+    "tsdown": "catalog:",
+    "typescript-7": "catalog:",
+    "winston": "catalog:"
   }
 }

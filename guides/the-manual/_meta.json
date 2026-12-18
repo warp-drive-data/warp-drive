@@ -1,0 +1,16 @@
+{
+  "items": [
+    "requests",
+    "schemas",
+    "relational-data",
+    "caching",
+    "reactivity",
+    "debugging",
+    "testing",
+    "mutations",
+    "realtime",
+    "experiments",
+    "cookbook",
+    "community-resources"
+  ]
+}

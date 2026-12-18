@@ -8,9 +8,9 @@ import type { TypeFromInstance } from '@warp-drive/core/types/record';
 import { RecordStore } from '@warp-drive/core/types/symbols';
 
 import { lookupLegacySupport } from './legacy-relationships-support.ts';
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import type { Model } from './model.ts';
 import type { MinimalLegacyRecord } from './model-methods.ts';
+// oxlint-disable-next-line no-unused-vars
+import type { Model } from './model.ts';
 import { isElementDescriptor, normalizeModelName } from './util.ts';
 
 export type IsUnknown<T> = unknown extends T ? true : false;
@@ -22,6 +22,28 @@ export type RelationshipOptions<T, Async extends boolean> = {
   as?: string;
   linksMode?: true;
   resetOnRemoteUpdate?: boolean;
+
+  /**
+   * The name of the field as returned by the API and inserted into the
+   * cache if it differs from the name of the decorated property.
+   *
+   * For instance, if the API returns:
+   *
+   * ```ts
+   * {
+   *   relationships: {
+   *     'best-friend': { data: { type: 'user', id: '1' } }
+   *   }
+   * }
+   * ```
+   *
+   * But the app desires to use `record.bestFriend`, then the property
+   * should be named `bestFriend` and `sourceKey` should be set to
+   * `'best-friend'`.
+   *
+   * This option is only needed when the value differs from the property name.
+   */
+  sourceKey?: string;
 };
 
 export type NoNull<T> = Exclude<T, null>;
@@ -31,7 +53,7 @@ export type NoNull<T> = Exclude<T, null>;
 //   set: (value: getT) => void;
 //   // init: () => getT;
 // };
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line no-unused-vars
 export type RelationshipDecorator<T> = <This>(target: This, key: string, desc?: PropertyDescriptor) => void; // BelongsToDecoratorObject<getT>;
 
 function _belongsTo<T, Async extends boolean>(
@@ -52,6 +74,7 @@ function _belongsTo<T, Async extends boolean>(
     options: options,
     kind: 'belongsTo',
     name: '<Unknown BelongsTo>',
+    sourceKey: options.sourceKey,
   };
 
   return computed({
@@ -113,7 +136,7 @@ function _belongsTo<T, Async extends boolean>(
 
       return support.getBelongsTo(key);
     },
-  }).meta(meta) as RelationshipDecorator<T>;
+  }).meta(meta);
 }
 
 /**
@@ -267,6 +290,8 @@ function _belongsTo<T, Async extends boolean>(
   must be declared as polymorphic, and the `as` option must be used to declare the abstract
   type each record satisfies on both sides.
 
+  @summary Legacy `Model` decorator that declares a to-one relationship to another resource type, configured with
+  required `async` and `inverse` options.
   @public
   @param type the name of the related resource
   @param options a hash of options

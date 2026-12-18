@@ -1,7 +1,7 @@
 {
   "name": "@warp-drive/legacy",
-  "version": "5.9.0-alpha.10",
-  "description": "Decommissioned Packages for WarpDrive | Things your app might still want to maintain use of for a little longer.",
+  "version": "5.10.0-alpha.28",
+  "description": "Opt-in support for features deprecated out of `@warp-drive/core`, such as Models, Adapters, Serializers and legacy store APIs, for apps that still need to migrate away from them.",
   "keywords": [
     "ember-addon"
   ],
@@ -13,15 +13,15 @@
     "directory": "warp-drive-packages/legacy"
   },
   "scripts": {
-    "build:pkg": "vite build",
+    "build:pkg": "node node_modules/tsdown/dist/run.mjs",
     "prepack": "pnpm run build:pkg",
-    "lint": "eslint . --quiet --cache --cache-strategy=content",
+    "check:types": "node ./node_modules/typescript-7/bin/tsc --noEmit",
     "sync": "echo \"syncing\"",
-    "start": "vite"
+    "start": "node node_modules/tsdown/dist/run.mjs --watch"
   },
   "files": [
+    "blueprints",
     "dist",
-    "declarations",
     "addon-main.cjs",
     "CHANGELOG.md",
     "README.md",
@@ -30,11 +30,14 @@
   ],
   "exports": {
     ".": {
-      "types": "./declarations/index.d.ts",
+      "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./blueprints/*": {
+      "default": "./blueprints/*.js"
+    },
     "./*": {
-      "types": "./declarations/*.d.ts",
+      "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
     }
   },
@@ -43,24 +46,22 @@
     "@warp-drive/utilities": "workspace:*"
   },
   "dependencies": {
-    "@embroider/macros": "^1.19.6"
+    "@embroider/macros": "^1.21.4",
+    "warp-drive": "workspace:*"
   },
   "devDependencies": {
-    "@babel/core": "^7.28.3",
-    "@babel/plugin-transform-typescript": "^7.28.0",
-    "@babel/preset-typescript": "^7.27.1",
-    "@types/jquery": "^3.5.33",
-    "@warp-drive/internal-config": "workspace:*",
+    "@babel/core": "catalog:",
+    "@babel/plugin-transform-typescript": "catalog:",
+    "@babel/preset-typescript": "catalog:",
+    "@types/jquery": "catalog:",
     "@warp-drive/core": "workspace:*",
+    "@warp-drive/internal-config": "workspace:*",
     "@warp-drive/utilities": "workspace:*",
-    "ember-source": "~6.10.0",
-    "decorator-transforms": "^2.3.0",
-    "expect-type": "^1.2.2",
-    "typescript": "^5.9.3",
-    "vite": "^7.3.1"
-  },
-  "volta": {
-    "extends": "../../package.json"
+    "decorator-transforms": "catalog:",
+    "ember-source": "catalog:",
+    "expect-type": "catalog:",
+    "tsdown": "catalog:",
+    "typescript-7": "catalog:"
   },
   "ember-addon": {
     "main": "addon-main.cjs",

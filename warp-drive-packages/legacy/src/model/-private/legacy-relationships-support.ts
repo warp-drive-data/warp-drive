@@ -45,6 +45,14 @@ export const LEGACY_SUPPORT: Map<ResourceKey | MinimalLegacyRecord, LegacySuppor
   new Map<ResourceKey | MinimalLegacyRecord, LegacySupport>()
 );
 
+export function releaseLegacySupport(identifier: ResourceKey): void {
+  const support = LEGACY_SUPPORT.get(identifier);
+  if (support) {
+    support.destroy();
+    LEGACY_SUPPORT.delete(identifier);
+  }
+}
+
 export function lookupLegacySupport(record: MinimalLegacyRecord): LegacySupport {
   const identifier = recordIdentifierFor(record);
   assert(`Expected a record`, identifier);
@@ -200,7 +208,7 @@ export class LegacySupport {
 
     if (isAsync) {
       if (relationship.state.hasFailedLoadAttempt) {
-        return this._relationshipProxyCache[name] as PromiseBelongsTo;
+        return this._relationshipProxyCache[name];
       }
 
       const promise = this._findBelongsTo(name, resource as SingleResourceRelationship, relationship, options);
@@ -476,22 +484,24 @@ export class LegacySupport {
         return;
       }
       const { definition, state } = relationship;
+      const field = this.store.schema.fields({ type: definition.inverseType }).get(definition.key);
+      assert(
+        `Expected a hasMany field definition for ${definition.inverseType}.${definition.key}`,
+        field && field.kind === 'hasMany'
+      );
+
       upgradeStore(this.store);
-      const adapter = this.store.adapterFor?.(definition.type);
+      // linksMode fetches through the request pipeline, never through an adapter
+      const isLinksMode = Boolean(field.options.linksMode);
+      const adapter = isLinksMode ? undefined : this.store.adapterFor?.(definition.type);
       const { isStale, hasDematerializedInverse, hasReceivedData, isEmpty, shouldForceReload } = state;
       const allInverseRecordsAreLoaded = areAllInverseRecordsLoaded(this.store, resource);
       const identifiers = resource.data;
       const shouldFindViaLink =
         resource.links &&
         resource.links.related &&
-        (typeof adapter?.findHasMany === 'function' || typeof identifiers === 'undefined') &&
+        (isLinksMode || typeof adapter?.findHasMany === 'function' || typeof identifiers === 'undefined') &&
         (shouldForceReload || hasDematerializedInverse || isStale || (!allInverseRecordsAreLoaded && !isEmpty));
-
-      const field = this.store.schema.fields({ type: definition.inverseType }).get(definition.key);
-      assert(
-        `Expected a hasMany field definition for ${definition.inverseType}.${definition.key}`,
-        field && field.kind === 'hasMany'
-      );
 
       const request = {
         useLink: shouldFindViaLink,
@@ -514,6 +524,14 @@ export class LegacySupport {
               method: 'GET' as const,
               records: identifiers || [],
               data: request,
+              // the cache reads the parent record and field from `options`
+              // to update the relationship from the response
+              options: {
+                field,
+                identifier: parentIdentifier,
+                links: resource.links,
+                meta: resource.meta,
+              },
               [EnableHydration]: false,
             }
           : {
@@ -607,6 +625,14 @@ export class LegacySupport {
             method: 'GET' as const,
             records: identifier ? [identifier] : [],
             data: request,
+            // the cache reads the parent record and field from `options`
+            // to update the relationship from the response
+            options: {
+              field,
+              identifier: parentIdentifier,
+              links: resource.links,
+              meta: resource.meta,
+            },
             [EnableHydration]: false,
           }
         : {

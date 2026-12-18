@@ -1,11 +1,13 @@
 ---
+title: Contributors
+description: See the WarpDrive core team and the full list of GitHub contributors whose work has shaped the project.
 layout: page
 ---
 
 <script setup>
 import { VPTeamPage, VPTeamPageTitle, VPTeamMembers } from 'vitepress/theme'
-import { data as members } from '.vitepress/data/contributors.data.ts'
-import { data as coreTeam } from '.vitepress/data/core.data.ts'
+import { data as members } from './.vitepress/data/contributors.data.ts'
+import { data as coreTeam } from './.vitepress/data/core.data.ts'
 </script>
 
 <VPTeamPage>

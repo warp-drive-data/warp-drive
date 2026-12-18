@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unused-expressions */
+/* oxlint-disable no-unused-expressions */
 import { expectTypeOf } from 'expect-type';
 
 import type { TransformName } from '@warp-drive/core/types/symbols';
@@ -82,17 +82,14 @@ expectTypeOf(attr<ExampleDateTransform>('date')).toEqualTypeOf<DataDecorator>();
 expectTypeOf(attr<ExampleDateTransform>('date', {
   dateOnly: true,
   // @ts-expect-error - defaultValue needs to be a Date so it can be serialized, so must be a function that produces one
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+  // oxlint-disable-next-line typescript/no-unsafe-assignment
   defaultValue: string
 })).toBeNever;
 
 /* prettier-ignore */
 expectTypeOf(
   // @ts-expect-error
-  attr(
-    'string',
-    { defaultValue: ({}) }
-  )
+  attr('string', { defaultValue: ({}) })
 ).toEqualTypeOf<DataDecorator>();
 
 /* prettier-ignore */

@@ -8,12 +8,12 @@ import { waitFor } from '@warp-drive/core/signals/-leaked';
 import type {
   FindRecordQuery,
   InstanceCache,
+  PrivateRequestStateService,
   PrivateStore,
   Request,
   SaveRecordMutation,
 } from '@warp-drive/core/store/-private';
 import { assertPrivateStore, coerceId } from '@warp-drive/core/store/-private';
-import type { PrivateRequestStateService } from '@warp-drive/core/store/-private/network/request-cache.js';
 import type { FindRecordOptions, ModelSchema } from '@warp-drive/core/types';
 import { getOrSetGlobal } from '@warp-drive/core/types/-private';
 import type { PersistedResourceKey, ResourceKey } from '@warp-drive/core/types/identifier';
@@ -42,7 +42,7 @@ export type FetchMutationOptions = FindRecordOptions & { [SaveOp]: 'createRecord
 interface PendingFetchItem {
   identifier: PersistedResourceKey;
   queryRequest: Request;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line typescript/no-explicit-any
   resolver: Deferred<any>;
   options: FindRecordOptions;
   trace?: unknown;
@@ -50,7 +50,7 @@ interface PendingFetchItem {
 }
 
 interface PendingSaveItem {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line typescript/no-explicit-any
   resolver: Deferred<any>;
   snapshot: Snapshot;
   identifier: ResourceKey;
@@ -340,8 +340,10 @@ function includesSatisfies(current: undefined | string | string[], existing: und
     return false;
   }
 
-  const arrCurrent = (Array.isArray(current) ? current : current.split(',')).sort();
-  const arrExisting = (Array.isArray(existing) ? existing : existing.split(',')).sort();
+  // toSorted for the array branch: these arrays belong to the request options
+  // the caller passed us, sorting them in place would reorder their state.
+  const arrCurrent = Array.isArray(current) ? current.toSorted() : current.split(',').sort();
+  const arrExisting = Array.isArray(existing) ? existing.toSorted() : existing.split(',').sort();
 
   // includes are identical
   if (arrCurrent.join(',') === arrExisting.join(',')) {
@@ -384,7 +386,7 @@ function _findMany(
       `Cannot fetch a record without an id`,
       ids.every((v) => v !== null)
     );
-    // eslint-disable-next-line @typescript-eslint/unbound-method
+    // oxlint-disable-next-line typescript/unbound-method
     assert(`Expected this adapter to implement findMany for coalescing`, adapter.findMany);
     const ret = adapter.findMany(store, modelClass, ids, snapshots);
     assert('adapter.findMany returned undefined, this was very likely a mistake', ret !== undefined);
@@ -541,7 +543,7 @@ function _fetchRecord(store: Store, adapter: MinimumAdapterInterface, fetchItem:
     );
 
     return payload;
-  }) as Promise<AdapterPayload>;
+  });
 
   fetchItem.resolver.resolve(promise);
 }

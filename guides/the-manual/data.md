@@ -1,8 +1,9 @@
 ---
+description: Learn the four data representations (API, wire, cache, presentation) WarpDrive asks you to align and why JSON:API is the recommended wire and cache format.
 draft: true
 ---
 
-## Data
+# Data
 
 In every application data can take on many different representations:
 

@@ -1,10 +1,11 @@
-import { HELP } from '../help/sections/manual.ts';
-import { ABOUT } from '../help/sections/about.ts';
-import { normalizeFlag, type CommandConfig, type FlagConfig } from './parse-args.ts';
-import { CHANNEL, SEMVER_VERSION, VALID_TRAINS, npmDistTagForChannelAndVersion } from './channel.ts';
-import { getGitState, getPublishedChannelInfo } from './git.ts';
-import chalk from 'chalk';
+import { styleText } from 'node:util';
 import semver from 'semver';
+
+import { ABOUT } from '../help/sections/about.ts';
+import { HELP } from '../help/sections/manual.ts';
+import { type CHANNEL, type SEMVER_VERSION, type VALID_TRAINS, npmDistTagForChannelAndVersion } from './channel.ts';
+import { getGitState, getPublishedChannelInfo } from './git.ts';
+import { normalizeFlag, type CommandConfig, type FlagConfig } from './parse-args.ts';
 
 /**
  * Like Pick but returns an object type instead of a union type.
@@ -136,10 +137,12 @@ export const publish_flags_config: FlagConfig = {
           );
         } else {
           console.log(
-            chalk.red(
+            styleText(
+              'red',
               `\t🚨 Expected npm dist-tag ${expectedTag} for channel ${channel} on branch ${
                 gitInfo.branch
-              } with version ${gitInfo.rootVersion} but got ${value}\n\t\t${chalk.yellow(
+              } with version ${gitInfo.rootVersion} but got ${value}\n\t\t${styleText(
+                'yellow',
                 '⚠️ Continuing Due to use of --dangerously-force'
               )}`
             )
@@ -196,11 +199,7 @@ export const publish_flags_config: FlagConfig = {
       const channel = options.get('channel') as CHANNEL;
       if (channel === 'lts' || channel === 'release' || channel === 'beta') {
         const version = (await getPublishedChannelInfo())[channel === 'release' ? 'latest' : channel];
-        const currentVersion = (await getGitState(options)).rootVersion;
-        if (version !== currentVersion) {
-          return version;
-        }
-        return '';
+        return version || '';
       }
       return '';
     },
@@ -300,6 +299,50 @@ export const release_notes_flags_config: FlagConfig = merge(
   }
 );
 
+export const backfill_flags_config: FlagConfig = merge(
+  pick(publish_flags_config, ['help', 'dry_run', 'dangerously_force']),
+  {
+    commit: {
+      name: 'Commit',
+      flag: 'commit',
+      flag_aliases: ['c'],
+      flag_mispellings: ['cm', 'comit'],
+      description: 'Whether to commit the changes to the changelogs',
+      type: Boolean,
+      examples: [],
+      default_value: false,
+    },
+    from: {
+      name: 'From Version',
+      flag: 'from',
+      flag_aliases: ['v'],
+      flag_mispellings: ['ver', 'release', 'rel'],
+      description:
+        'The version from which to backfill release notes. Release notes will be backfilled "from" this version, not including it.',
+      type: String,
+      examples: [],
+      default_value: async (options: Map<string, string | number | boolean | null>) => {
+        return (await getPublishedChannelInfo()).latest;
+      },
+      validate: async (value: unknown) => {
+        if (typeof value !== 'string') {
+          throw new Error(`Expected a string but got ${value}`);
+        }
+        if (value.startsWith('v')) {
+          throw new Error(`Version passed to backfill should not start with 'v'`);
+        }
+        if (semver.valid(value) === null) {
+          throw new Error(`Version passed to backfill is not a valid semver version`);
+        }
+        const versionInfo = semver.parse(value);
+        if (versionInfo?.prerelease?.length) {
+          throw new Error(`Version passed to backfill cannot be prerelease version`);
+        }
+      },
+    },
+  }
+);
+
 export const promote_flags_config: FlagConfig = merge(
   pick(publish_flags_config, ['help', 'dry_run', 'dangerously_force', 'upstream']),
   {
@@ -382,13 +425,27 @@ export const promote_flags_config: FlagConfig = merge(
   }
 );
 
+export const bootstrap_flags_config: FlagConfig = merge(pick(publish_flags_config, ['help', 'dry_run']), {
+  otp: {
+    name: 'One-Time Password',
+    flag: 'otp',
+    flag_aliases: ['o'],
+    flag_mispellings: ['otp_code', '2fa', 'two_factor'],
+    description:
+      'A 2FA one-time password to use when publishing placeholders, from the authenticator tied to NPM_BOOTSTRAP_TOKEN. Only needed if that token is not an Automation-type token (which is exempt from 2FA).',
+    type: String,
+    examples: [],
+    default_value: '',
+  },
+});
+
 export const command_config: CommandConfig = {
   help: {
     name: 'Help',
     cmd: 'help',
     description: 'Output This Manual',
     alt: Array.from(HELP),
-    example: '$ bun release help',
+    example: '$ pnpm release help',
   },
   exec: {
     name: 'Execute Command',
@@ -396,14 +453,14 @@ export const command_config: CommandConfig = {
     description:
       'Executes another release command with the provided arguments, filtering out any args with undefined values.',
     alt: [],
-    example: '$ bun release exec promote --version=5.3.0 --tag=lts',
+    example: '$ pnpm release exec promote --version=5.3.0 --tag=lts',
   },
   about: {
     name: 'About',
     cmd: 'about',
     description: 'Print Information About This Script',
     alt: Array.from(ABOUT),
-    example: '$ bun release about',
+    example: '$ pnpm release about',
   },
   release_notes: {
     name: 'Release Notes',
@@ -411,14 +468,31 @@ export const command_config: CommandConfig = {
     alt: ['cl', 'changes', 'history', 'notes', 'releasenotes', 'changelog', 'log'],
     description: `Generate release notes for the next release.`,
     options: release_notes_flags_config,
-    example: '$ bun release cl',
+    example: '$ pnpm release cl',
+  },
+  backfill_release_notes: {
+    name: 'Backfill Release Notes',
+    cmd: 'backfill-release-notes',
+    alt: [
+      'backfill',
+      'backfill_cl',
+      'backfill_changes',
+      'backfill_history',
+      'backfill_notes',
+      'backfill_releasenotes',
+      'backfill_changelog',
+      'backfill_log',
+    ],
+    description: `Backfill release notes for a prior release.`,
+    options: backfill_flags_config,
+    example: '$ pnpm release backfill --from=5.2.0',
   },
   latest_for: {
     name: 'Latest For',
     cmd: 'latest-for',
     description: 'Print the latest version for a given channel',
     alt: ['latest'],
-    example: '$ bun release latest-for beta',
+    example: '$ pnpm release latest-for beta',
   },
   promote: {
     name: 'Promote to LTS',
@@ -428,19 +502,28 @@ export const command_config: CommandConfig = {
     alt: ['retag', 'lts', 'lts-promote'],
     options: promote_flags_config,
     example: [
-      '$ bun release promote',
-      '$ bun release promote --version=5.3.0 --tag=lts',
-      '$ bun release promote 4.12.5 --tag=lts-4-12',
+      '$ pnpm release promote',
+      '$ pnpm release promote --version=5.3.0 --tag=lts',
+      '$ pnpm release promote 4.12.5 --tag=lts-4-12',
     ],
+  },
+  bootstrap: {
+    name: 'Bootstrap New Packages',
+    cmd: 'bootstrap-packages',
+    description:
+      'Reserve npm names for any public package in the monorepo that has never been published, by publishing a 0.0.0 placeholder with a classic npm token.\nOnly needed because npm Trusted Publishing cannot be configured for a package that does not exist yet -- this exists so that step does not require a manual local publish.',
+    alt: ['bootstrap', 'reserve', 'reserve-packages', 'bootstrap-new-packages'],
+    options: bootstrap_flags_config,
+    example: ['$ pnpm release bootstrap-packages', '$ pnpm release bootstrap-packages --dry_run'],
   },
   default: {
     name: 'Publish',
     cmd: 'publish',
     default: true,
     description:
-      'Publish a new version of WarpDrive to the specified channel.\nRequires a configured ye<<NODE_AUTH_TOKEN>> with npm access to all associated scopes and packages,\nor the ability to generate an OTP token for the same.',
+      'Publish a new version of WarpDrive to the specified channel.\nRequires npm Trusted Publishing (OIDC) -- only runnable from the configured GitHub Actions release workflow.',
     options: publish_flags_config,
-    example: ['$ bun release', '$ bun release publish'],
+    example: ['$ pnpm release', '$ pnpm release publish'],
   },
 };
 

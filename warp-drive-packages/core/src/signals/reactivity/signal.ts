@@ -159,7 +159,7 @@ export function memoized<T extends object, K extends keyof T & string>(
     typeof descriptor.get === 'function'
   );
 
-  // eslint-disable-next-line @typescript-eslint/unbound-method
+  // oxlint-disable-next-line typescript/unbound-method
   const getter = descriptor.get;
   descriptor.get = function () {
     const signals = withSignalStore(this);
@@ -184,9 +184,9 @@ export function gate<T extends object, K extends keyof T & string>(
   key: K,
   desc: PropertyDescriptor
 ): PropertyDescriptor {
-  // eslint-disable-next-line @typescript-eslint/unbound-method
+  // oxlint-disable-next-line typescript/unbound-method
   const getter = desc.get as (this: T) => unknown;
-  // eslint-disable-next-line @typescript-eslint/unbound-method
+  // oxlint-disable-next-line typescript/unbound-method
   const setter = desc.set as (this: T, v: unknown) => void;
   const isLocal = (desc as unknown as { isLocal?: boolean }).isLocal;
 
@@ -228,6 +228,20 @@ export function gate<T extends object, K extends keyof T & string>(
   return desc;
 }
 
+/**
+ * Defines a reactive "gated" property on `obj` using `desc` as its
+ * getter/setter descriptor.
+ *
+ * Unlike a signal defined with {@link defineSignal}, a gated property's
+ * consumers are not notified when the property is set, since its update
+ * is expected to be controlled externally (for instance, by a signal it
+ * derives its value from) unless the descriptor opts into being locally
+ * managed.
+ *
+ * Akin to `Object.defineProperty`.
+ *
+ * @private
+ */
 export function defineGate<T extends object>(obj: T, key: string, desc: PropertyDescriptor): void {
   const options = Object.assign({ enumerable: true, configurable: false }, gate(obj, key as keyof T & string, desc));
   Object.defineProperty(obj, key, options);

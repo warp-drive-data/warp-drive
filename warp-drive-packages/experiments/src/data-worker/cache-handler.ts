@@ -25,6 +25,8 @@ import type { DataWorker } from './worker';
  * A simplified CacheHandler that hydrates ResourceDataDocuments from the cache
  * with their referenced resources.
  *
+ * @summary Experimental cache handler for a DataWorker that serves requests from the in-memory or persisted cache and
+ * returns documents hydrated with their resources.
  */
 export const CacheHandler: CacheHandlerType = {
   request<T>(context: StoreRequestContext, next: NextFn<T>): Promise<T | StructuredDataDocument<T>> | Future<T> | T {
@@ -51,7 +53,7 @@ export const CacheHandler: CacheHandlerType = {
           })
           .catch((e) => {
             if (DEBUG) {
-              // eslint-disable-next-line no-console
+              // oxlint-disable-next-line no-console
               console.log('Unable to retrieve document from persisted storage', e);
             }
             return completeRequest(identifier, store, context, next);
@@ -137,7 +139,7 @@ function updateCacheForSuccess<T>(
     const record = request.data?.record || request.records?.[0];
     if (record) {
       // @ts-expect-error while this is valid, we should update the CacheHandler for transactional saves
-      response = store.cache.didCommit(record, document) as ResourceDataDocument;
+      response = store.cache.didCommit(record, document);
 
       // a mutation combined with a 204 has no cache impact when no known records were involved
       // a createRecord with a 201 with an empty response and no known records should similarly

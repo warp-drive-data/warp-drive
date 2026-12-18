@@ -1,8 +1,8 @@
-import type { InstanciatedLogger } from '../../../utils/logger.js';
-import type { Filename } from '../codemod.js';
+import type { InstanciatedLogger } from '../../../utils/logger.ts';
+import type { Filename } from '../codemod.ts';
 import type { TransformOptions } from '../config';
 import type { ModelAnalysisResult } from '../processors/model';
-import type { ParsedFile } from './file-parser.js';
+import type { ParsedFile } from './file-parser.ts';
 import { toPascalCase } from './path-utils';
 
 interface ResourceArtifactIdentifiers {
@@ -102,6 +102,11 @@ interface BaseArtifactConfig {
    * or 'timestamped' for `mixins/timestamped.js`
    */
   name: string;
+  /**
+   * Whether this artifact represents a fragment (not a full model).
+   * Fragments skip `withDefaults` wrapping and explicitly set `legacy` and `identity` fields.
+   */
+  isFragment: boolean;
   /**
    * Whether we should generate types for the artifact
    */
@@ -206,6 +211,7 @@ export function createTraitArtifactConfig(
   return {
     type: 'trait',
     name,
+    isFragment: false,
     hasTypes,
     schemaIsTyped,
     extensionIsTyped,
@@ -260,6 +266,7 @@ export function createResourceArtifactConfig(
   return {
     type: 'resource',
     name,
+    isFragment: analysis.isFragment ?? false,
     hasTypes,
     schemaIsTyped,
     extensionIsTyped,

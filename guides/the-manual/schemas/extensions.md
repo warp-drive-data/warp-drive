@@ -1,5 +1,5 @@
 ---
-order: 9
+description: Placeholder for the guide to schema extensions, which add custom methods and properties to reactive arrays, objects, and resources during migration; no content yet.
 ---
 
 # Extensions

@@ -1,26 +1,33 @@
-# Sample workflow for building and deploying a VitePress site to GitHub Pages
+# Builds the docs from `main` and publishes them to https://canary.warp-drive.io as the
+# production deployment of the `docs` Cloudflare Worker (static assets only; see
+# docs-viewer/wrangler.jsonc).
 #
+# Per-PR previews are the other half of this setup: see docs-preview-build.yml and
+# docs-preview-deploy.yml, which publish named Previews of the same Worker.
+#
+# Building and deploying are separate jobs on purpose. The docs build runs the whole monorepo's
+# dependency tree (install and build scripts included), so it gets no Cloudflare credentials;
+# only the `deploy` job holds them, and it installs nothing but the pinned `wrangler` (from the
+# lockfile, with install scripts off) before uploading the finished build as static files. That
+# is the same split the PR previews use.
+#
+# Each Worker version carries its own set of assets, so unlike the gh-pages branch this
+# replaced, nothing accumulates in a single artifact and there is no whole-site size limit to
+# hit; the limits that remain are per version (see scripts/docs-deploy/check-dist.sh).
 name: canary.warp-drive.io deployment
 
 on:
-  # Runs on pushes targeting the `main` branch. Change this to `master` if you're
-  # using the `master` branch as the default branch.
   push:
     branches: [main]
 
-  # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
-# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-# However, do ~~NOT~~ cancel in-progress runs as we want to allow these production deployments to complete.
+# Only the latest commit on main matters; a newer push supersedes an in-flight deploy.
 concurrency:
-  group: pages
+  group: docs-production
   cancel-in-progress: true
 
 env:
@@ -29,42 +36,83 @@ env:
   TURBO_TEAM: myself
 
 jobs:
-  # Build job
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 1 # 0 is needed if lastUpdated is enabled
+          persist-credentials: false
       - uses: ./.github/actions/setup
         with:
           install: true
           repo-token: ${{ secrets.GITHUB_TOKEN }}
           ACTIONS_RUNNER_DEBUG: ${{ secrets.ACTIONS_RUNNER_DEBUG == 'true' }}
           DISABLE_TURBO_CACHE: ${{ secrets.ACTIONS_RUNNER_DEBUG == 'true' }}
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-      - name: Generate Artifact
+      - name: Look up the latest release
+        # names it in the version switcher's built-in list until versions.json loads; see
+        # DOCS_LATEST_TAG in docs-viewer/src/docs-versions.ts. Empty (and harmless) if it can't.
+        run: |
+          tag="$(curl -fsS --max-time 20 https://versions.warp-drive.io/versions.json \
+            | jq -r '.versions[] | select(.kind == "latest") | .tag // empty' \
+            | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)"
+          echo "DOCS_LATEST_TAG=$tag" >> "$GITHUB_ENV"
+      - name: Build docs
         run: pnpm run build
         working-directory: docs-viewer
         env:
           BASE: ''
           HOSTNAME: 'https://canary.warp-drive.io'
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v4
+          # labels the version switcher "canary · <sha>"; see docs-viewer/src/docs-versions.ts
+          DOCS_CHANNEL: canary
+          DOCS_SHA: ${{ github.sha }}
+          # authenticates the docs build's calls to api.github.com (contributor list +
+          # profile lookups) so they get the 5,000/hour per-token limit instead of the
+          # 60/hour per-IP anonymous limit, which is shared with unrelated jobs across
+          # the whole GitHub Actions runner pool and fails intermittently under load
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Upload build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          name: docs-production
           path: docs-viewer/docs.warp-drive.io/.vitepress/dist
+          retention-days: 1
+          if-no-files-found: error
 
-  # Deployment job
   deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     needs: build
     runs-on: ubuntu-latest
-    name: Deploy
+    # holds the Cloudflare credentials; restricted to `main` in repo Settings > Environments
+    environment: docs-deploy
+    permissions:
+      actions: read # download the build artifact
+      contents: read
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      # Only docs-viewer's own dependencies (which include the pinned `wrangler`), straight from the
+      # lockfile, and without running any install scripts.
+      - name: Install wrangler
+        run: pnpm install --frozen-lockfile --ignore-scripts --filter @warp-drive/internal-docs-viewer
+      # not `gh run download`: that goes through the REST API on the repo's shared GITHUB_TOKEN
+      # quota, which a burst of CI runs (e.g. a Renovate rebase wave) can exhaust. With no
+      # `github-token` this action fetches the artifact from this run through the artifact
+      # service instead.
+      - name: Download build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: docs-production
+          path: docs-viewer/docs.warp-drive.io/.vitepress/dist
+      - name: Check build output
+        run: scripts/docs-deploy/check-dist.sh docs-viewer/docs.warp-drive.io/.vitepress/dist
+      - name: Deploy to Cloudflare Workers
+        working-directory: docs-viewer
+        run: pnpm exec wrangler deploy --message "$GITHUB_SHA"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

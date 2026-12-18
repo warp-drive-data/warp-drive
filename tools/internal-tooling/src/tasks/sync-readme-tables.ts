@@ -1,3 +1,5 @@
+import debug from 'debug';
+import { readFile, writeFile } from 'node:fs/promises';
 /**
  * Performs various README-related maintenance tasks.
  *
@@ -7,13 +9,12 @@
  * - Updates the "Compatibility" table with the latest compatibility information.
  *
  */
-import chalk from 'chalk';
-import { getMonorepoRoot, walkPackages } from './-utils';
-import debug from 'debug';
+import { styleText } from 'node:util';
 import path from 'path';
-import { Compatibility } from './-data/compatibility';
-import type { BunFile } from 'bun';
-import { Versions, type Version } from './-data/versions';
+
+import { Compatibility } from './-data/compatibility.ts';
+import { Versions, type Version } from './-data/versions.ts';
+import { getMonorepoRoot, walkPackages } from './-utils.ts';
 
 const log = debug('wd:sync-readme-infos');
 const COMPATIBILITY_START_PLACEHOLDER = '<!-- START-COMPATIBILITY-TABLE-PLACEHOLDER -->';
@@ -21,8 +22,8 @@ const COMPATIBILITY_END_PLACEHOLDER = '<!-- END-COMPATIBILITY-TABLE-PLACEHOLDER 
 const VERSIONS_TABLE_START_PLACEHOLDER = '<!-- START-VERSIONS-TABLE-PLACEHOLDER -->';
 const VERSIONS_TABLE_END_PLACEHOLDER = '<!-- END-VERSIONS-TABLE-PLACEHOLDER -->';
 
-async function updateCompatibilityTable(file: BunFile) {
-  const text = await file.text();
+async function updateCompatibilityTable(file: string) {
+  const text = await readFile(file, 'utf8');
 
   let tableStr = '\n|  | Status | WarpDrive | Lockstep | Supported | Tested | Range |';
   tableStr += '\n| --- | --- | --- | --- | --- | --- | --- |';
@@ -54,7 +55,7 @@ async function updateCompatibilityTable(file: BunFile) {
   if (newReadme !== text) {
     log(`\t\t🔧 Updating Compatibility Table`);
 
-    await Bun.write(file, newReadme);
+    await writeFile(file, newReadme);
   } else {
     log(`\t\t✅ Compatibility Table is already up to date`);
   }
@@ -64,8 +65,8 @@ interface VersionWithPath extends Version {
   directory: string;
 }
 
-async function updateVersionsTable(file: BunFile) {
-  const text = await file.text();
+async function updateVersionsTable(file: string) {
+  const text = await readFile(file, 'utf8');
   const publicPackages = new Map<string, VersionWithPath>();
   const privatePackages = new Set<string>();
   Versions.sort((a, b) => (a.name > b.name ? -1 : 1));
@@ -133,7 +134,7 @@ async function updateVersionsTable(file: BunFile) {
   if (newReadme !== text) {
     log(`\t\t🔧 Updating Versions Table`);
 
-    await Bun.write(file, newReadme);
+    await writeFile(file, newReadme);
   } else {
     log(`\t\t✅ Versions Table is already up to date`);
   }
@@ -141,12 +142,11 @@ async function updateVersionsTable(file: BunFile) {
 
 export async function main() {
   log(
-    `\n\t${chalk.gray('=').repeat(60)}\n\t\t${chalk.magentaBright('@warp-drive/')}${chalk.greenBright('internal-tooling')} Sync Logos\n\t${chalk.gray('=').repeat(60)}\n\n\t\t${chalk.gray(`Syncing logo files from monorepo root to each public package`)}\n\n`
+    `\n\t${styleText('gray', '=').repeat(60)}\n\t\t${styleText('magentaBright', '@warp-drive/')}${styleText('greenBright', 'internal-tooling')} Sync Logos\n\t${styleText('gray', '=').repeat(60)}\n\n\t\t${styleText('gray', `Syncing logo files from monorepo root to each public package`)}\n\n`
   );
   const monorepoRoot = await getMonorepoRoot();
   const READMEPath = path.join(monorepoRoot, 'README.md');
-  const file = Bun.file(READMEPath);
 
-  await updateCompatibilityTable(file);
-  await updateVersionsTable(file);
+  await updateCompatibilityTable(READMEPath);
+  await updateVersionsTable(READMEPath);
 }

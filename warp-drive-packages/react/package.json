@@ -1,7 +1,7 @@
 {
   "name": "@warp-drive/react",
-  "description": "Data bindings and utilities for React applications using WarpDrive",
-  "version": "5.9.0-alpha.10",
+  "description": "React bindings for WarpDrive, providing `StoreProvider`, `useStore` and the `<Request />` component for rendering request states with React reactivity.",
+  "version": "5.10.0-alpha.28",
   "license": "MIT",
   "author": "Chris Thoburn <runspired@users.noreply.github.com>",
   "repository": {
@@ -18,14 +18,13 @@
     "warp-drive"
   ],
   "scripts": {
-    "build:pkg": "vite build",
+    "build:pkg": "NODE_ENV=production node node_modules/tsdown/dist/run.mjs",
     "prepack": "pnpm run build:pkg",
     "sync": "echo \"syncing\"",
-    "lint": "eslint . --quiet --cache --cache-strategy=content",
-    "start": "vite"
+    "check:types": "node ./node_modules/typescript-7/bin/tsc --noEmit",
+    "start": "node node_modules/tsdown/dist/run.mjs --watch"
   },
   "files": [
-    "declarations",
     "addon-main.cjs",
     "dist",
     "README.md",
@@ -34,48 +33,40 @@
   ],
   "exports": {
     ".": {
-      "types": "./declarations/index.d.ts",
+      "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
     "./*": {
-      "types": "./declarations/*.d.ts",
+      "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
     }
   },
-  "peerDependencies": {},
   "dependencies": {
-    "@embroider/macros": "^1.19.6",
+    "@embroider/macros": "^1.21.4",
+    "@warp-drive/alien-signals": "workspace:*",
     "@warp-drive/core": "workspace:*",
-    "@warp-drive/tc39-proposal-signals": "workspace:*",
-    "signal-polyfill": "^0.2.2",
-    "react": "^19.1.1"
+    "react": "^19.3.1"
   },
   "peerDependenciesMeta": {},
   "devDependencies": {
-    "@babel/core": "^7.28.3",
-    "@babel/plugin-transform-typescript": "^7.28.0",
-    "@babel/preset-env": "^7.28.3",
-    "@babel/preset-typescript": "^7.27.1",
-    "@babel/preset-react": "^7.27.1",
-    "@babel/runtime": "^7.28.3",
-    "decorator-transforms": "^2.3.0",
-    "@embroider/addon-dev": "^8.1.0",
-    "@warp-drive/internal-config": "workspace:*",
+    "@babel/core": "catalog:",
+    "@babel/plugin-transform-typescript": "catalog:",
+    "@babel/preset-env": "catalog:",
+    "@babel/preset-react": "catalog:",
+    "@babel/preset-typescript": "catalog:",
+    "@babel/runtime": "catalog:",
+    "@types/react": "catalog:",
     "@warp-drive/core": "workspace:*",
-    "@types/react": "^19.1.11",
-    "react": "^19.1.1",
-    "rollup": "^4.48.0",
-    "typescript": "^5.9.3",
-    "vite": "^7.3.1"
-  },
-  "volta": {
-    "extends": "../../package.json"
+    "@warp-drive/internal-config": "workspace:*",
+    "decorator-transforms": "catalog:",
+    "react": "catalog:",
+    "tsdown": "catalog:",
+    "typescript-7": "catalog:"
   },
   "ember-addon": {
     "main": "addon-main.cjs",
     "type": "addon",
-    "version": 2,
-    "externals": []
+    "version": 2
   },
   "ember": {
     "edition": "octane"

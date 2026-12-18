@@ -1,7 +1,7 @@
 {
   "name": "@warp-drive/core-types",
-  "version": "5.9.0-alpha.10",
-  "description": "(Legacy) Core logic, utils and types for WarpDrive and EmberData",
+  "version": "5.10.0-alpha.28",
+  "description": "(Legacy) Type-only re-exports of the `@warp-drive/core/types` modules, kept so existing `@warp-drive/core-types` imports compile; new code should import from `@warp-drive/core/types`.",
   "keywords": [
     "ember-addon"
   ],
@@ -13,44 +13,40 @@
   "license": "MIT",
   "author": "Chris Thoburn <runspired@users.noreply.github.com>",
   "scripts": {
-    "lint": "eslint . --quiet --cache --cache-strategy=content",
-    "build:pkg": "vite build",
+    "check:types": "node ./node_modules/typescript-7/bin/tsc --noEmit",
+    "build:pkg": "node node_modules/tsdown/dist/run.mjs",
     "prepack": "pnpm run build:pkg",
     "sync": "echo \"syncing\"",
-    "start": "vite"
+    "start": "node node_modules/tsdown/dist/run.mjs --watch"
   },
   "files": [
     "dist",
     "addon-main.cjs",
-    "unstable-preview-types",
     "README.md",
     "LICENSE.md",
     "logos"
   ],
   "exports": {
     ".": {
-      "types": "./unstable-preview-types/index.d.ts",
+      "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
     "./*": {
-      "types": "./unstable-preview-types/*.d.ts",
+      "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
     }
   },
   "dependencies": {
-    "@embroider/macros": "^1.19.6",
+    "@embroider/macros": "^1.21.4",
     "@warp-drive/core": "workspace:*"
   },
   "devDependencies": {
-    "@babel/core": "^7.28.3",
-    "@babel/plugin-transform-typescript": "^7.28.0",
-    "@babel/preset-typescript": "^7.27.1",
+    "@babel/core": "catalog:",
+    "@babel/plugin-transform-typescript": "catalog:",
+    "@babel/preset-typescript": "catalog:",
     "@warp-drive/internal-config": "workspace:*",
-    "typescript": "^5.9.3",
-    "vite": "^7.3.1"
-  },
-  "volta": {
-    "extends": "../../package.json"
+    "tsdown": "catalog:",
+    "typescript-7": "catalog:"
   },
   "ember-addon": {
     "main": "addon-main.cjs",

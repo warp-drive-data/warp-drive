@@ -7,8 +7,8 @@ import {
   SchemaService,
   teardownRecord,
   withDefaults,
+  getRequestState,
 } from '@warp-drive/core/reactive';
-import { getRequestState } from '@warp-drive/core/reactive';
 import type { CacheHandler, Future, NextFn } from '@warp-drive/core/request';
 import type { RecoveryFeatures } from '@warp-drive/core/signals/-leaked';
 import { signal } from '@warp-drive/core/signals/-leaked';
@@ -548,7 +548,7 @@ export const RequestSpec: SuiteBuilder<LocalTestContext, RequestSpecSignature> =
     assert.equal(counter, 2, 'counter is 2');
     assert.dom().hasText(`[404 Not Found] GET (cors) - ${url}Count:2Retry`);
 
-    await this.h.click('[test-id="retry-button"]');
+    await this.h.click('[data-test-id="retry-button"]');
 
     if (PRODUCTION) {
       // we don't have test waiters in production
@@ -620,7 +620,7 @@ export const RequestSpec: SuiteBuilder<LocalTestContext, RequestSpecSignature> =
     assert.dom().hasText('Chris ThoburnCount: 3');
 
     // ensure background request has completed
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+    // oxlint-disable-next-line typescript/no-unsafe-call
     await store._getAllPending();
     await this.h.rerender();
 
@@ -802,14 +802,11 @@ export const RequestSpec: SuiteBuilder<LocalTestContext, RequestSpecSignature> =
       const cleanup = setupOnError((error) => {
         assert.step('render-error');
         const message = error instanceof Error ? error.message : error;
-        const matches =
-          typeof message === 'string' &&
-          // ember
-          ((PRODUCTION
-            ? message.startsWith('[404 Not Found] GET (cors) - ')
-            : message.startsWith('\n\nError occurred:\n\n- While rendering:')) ||
-            // react
-            message.startsWith('[404 Not Found] GET (cors) - '));
+        // Ember rethrows this one asynchronously (outside the render pass) so that a
+        // missing <:error> block doesn't crash the current render, so unlike a normal
+        // render-time error it is never wrapped in Ember's own "While rendering:"
+        // messaging -- the raw error surfaces here the same as it does for React.
+        const matches = typeof message === 'string' && message.startsWith('[404 Not Found] GET (cors) - ');
         assert.true(matches, 'error message is correct');
         if (!matches) {
           throw new Error(`Unmatched Error Encountered`, { cause: message });
@@ -942,7 +939,7 @@ export const RequestSpec: SuiteBuilder<LocalTestContext, RequestSpecSignature> =
     assert.equal(counter, 2, 'counter is 2');
     assert.dom().hasText('Cancelled:The user aborted a request.Count:2Retry');
 
-    await this.h.click('[test-id="retry-button"]');
+    await this.h.click('[data-test-id="retry-button"]');
 
     await retryPromise!;
     await this.h.rerender();
@@ -1157,7 +1154,7 @@ export const RequestSpec: SuiteBuilder<LocalTestContext, RequestSpecSignature> =
     await new Promise((resolve) => setTimeout(resolve, DEBUG ? 1 : 100));
 
     if (PRODUCTION) {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+      // oxlint-disable-next-line typescript/no-unsafe-call
       await store._getAllPending();
       await this.h.rerender();
     } else {
@@ -1320,7 +1317,7 @@ export const RequestSpec: SuiteBuilder<LocalTestContext, RequestSpecSignature> =
     assert.equal(record!.name, 'Chris Thoburn');
     assert.verifySteps(['set-request', 'Chris Thoburn']);
 
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+    // oxlint-disable-next-line typescript/no-unsafe-call
     await store._getAllPending();
     await this.h.rerender();
 
@@ -1398,7 +1395,7 @@ export const RequestSpec: SuiteBuilder<LocalTestContext, RequestSpecSignature> =
     assert.equal(record!.name, 'Chris Thoburn');
     assert.verifySteps(['set-request', 'loading']);
 
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+    // oxlint-disable-next-line typescript/no-unsafe-call
     await store._getAllPending();
     await this.h.rerender();
 

@@ -1,3 +1,6 @@
+// every `target[prop]` extraction below is immediately invoked via `Reflect.apply(fn, receiver, args)`,
+// which is the correct way to call an unbound method with an explicit `this` — the rule can't see that
+/* oxlint-disable typescript/unbound-method */
 import { deprecate } from '@ember/debug';
 
 import { DEPRECATE_MANY_ARRAY_DUPLICATES } from '@warp-drive/core/build-config/deprecations';
@@ -59,10 +62,25 @@ import { createReactiveResourceArray, destroy, type ReactiveResourceArray } from
   We call the record to which a relationship belongs-to the
   relationship's _owner_.
 
+  @summary Legacy mutable reactive array holding the related records of a legacy or linksMode has-many relationship.
   @public
 */
 export interface LegacyManyArray<T = unknown> extends ReactiveResourceArray<T> {
+  /**
+    The meta data for the has-many relationship, as returned in the
+    relationship's payload from the server.
+
+    @public
+  */
   meta: Meta | null;
+
+  /**
+    The links for the has-many relationship, as returned in the
+    relationship's payload from the server. Used to refetch the
+    relationship when reloading.
+
+    @public
+  */
   links: Links | PaginationLinks | null;
 
   /** @internal */
@@ -181,7 +199,8 @@ export function createLegacyManyArray<T>(options: LegacyManyArrayCreateOptions):
       isAsync: options.isAsync,
       isPolymorphic: options.isPolymorphic,
       identifier: options.identifier,
-      key: options.field.name,
+      // the cache addresses relationships by `sourceKey ?? name`
+      key: options.field.sourceKey ?? options.field.name,
       reload,
       createRecord,
       notify,
@@ -531,7 +550,6 @@ function mutateAddToRelatedRecords<T>(
 ) {
   const identifier = collection[Context].features!.identifier as ResourceKey;
 
-  // FIXME field needs to use sourceKey
   mutate(
     collection,
     {
@@ -551,7 +569,6 @@ function mutateRemoveFromRelatedRecords<T>(
 ) {
   const identifier = collection[Context].features!.identifier as ResourceKey;
 
-  // FIXME field needs to use sourceKey
   mutate(
     collection,
     {
@@ -575,7 +592,6 @@ function mutateReplaceRelatedRecord<T>(
 ) {
   const identifier = collection[Context].features!.identifier as ResourceKey;
 
-  // FIXME field needs to use sourceKey
   mutate(
     collection,
     {
@@ -595,7 +611,6 @@ function mutateReplaceRelatedRecords<T>(
 ) {
   const identifier = collection[Context].features!.identifier as ResourceKey;
 
-  // FIXME field needs to use sourceKey
   mutate(
     collection,
     {
@@ -611,7 +626,6 @@ function mutateReplaceRelatedRecords<T>(
 function mutateSortRelatedRecords<T>(collection: LegacyManyArray<T>, value: ResourceKey[], _SIGNAL: WarpDriveSignal) {
   const identifier = collection[Context].features!.identifier as ResourceKey;
 
-  // FIXME field needs to use sourceKey
   mutate(
     collection,
     {

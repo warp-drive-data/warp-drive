@@ -1,6 +1,11 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
+/* oxlint-disable typescript/no-unsafe-member-access */
+/* oxlint-disable typescript/no-unsafe-assignment */
+/* oxlint-disable typescript/no-unsafe-return */
+/**
+ * @module
+ * @summary Legacy `RESTAdapter`, which exchanges conventional REST-style JSON with an HTTP server, plus the request
+ * types it builds.
+ */
 
 import { getOwner } from '@ember/application';
 import { warn } from '@ember/debug';
@@ -8,11 +13,11 @@ import { computed } from '@ember/object';
 import type Mixin from '@ember/object/mixin';
 import type Owner from '@ember/owner';
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line no-unused-vars
 import type { RequestManager, Store } from '@warp-drive/core';
 import { DEBUG } from '@warp-drive/core/build-config/env';
 import { assert } from '@warp-drive/core/build-config/macros';
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line no-unused-vars
 import type { Handler } from '@warp-drive/core/request';
 import type { ModelSchema } from '@warp-drive/core/types';
 import type { HTTPMethod } from '@warp-drive/core/types/request';
@@ -43,25 +48,81 @@ import {
 
 type Payload = Error | Record<string, unknown> | unknown[] | string | undefined;
 
+/**
+ * The query params built by {@link RESTAdapter.buildQuery | buildQuery} for a
+ * `findAll`/`findRecord` request.
+ *
+ * @summary Query params the legacy `RESTAdapter.buildQuery` adds to `findRecord` and `findAll` URLs, such as the
+ * `include` paths to sideload.
+ */
 export type QueryState = {
+  /**
+   * the relationship paths to sideload
+   */
   include?: unknown;
+  /**
+   * a value used to request only records updated since the given value
+   */
   since?: unknown;
 };
 
+/**
+ * The options passed to the native `fetch` API by {@link RESTAdapter._fetchRequest | _fetchRequest}.
+ *
+ * @summary `fetch` options plus `url`, `method`, and `type` that the legacy `RESTAdapter` builds for a request sent
+ * with the native `fetch` API.
+ */
 export interface FetchRequestInit extends RequestInit {
+  /**
+   * the url to request
+   */
   url: string;
+  /**
+   * the HTTP method to use
+   */
   method: HTTPMethod;
+  /**
+   * the HTTP method to use, duplicated for jQuery/fetch option compatibility
+   */
   type: HTTPMethod;
 }
 
+/**
+ * The options passed to jQuery's `$.ajax` by {@link RESTAdapter._ajaxRequest | _ajaxRequest}.
+ *
+ * @summary jQuery `$.ajax` settings plus `url`, `method`, and `type` that the legacy `RESTAdapter` builds when it
+ * sends a request through jQuery.
+ */
 export interface JQueryRequestInit extends JQueryAjaxSettings {
+  /**
+   * the url to request
+   */
   url: string;
+  /**
+   * the HTTP method to use
+   */
   method: HTTPMethod;
+  /**
+   * the HTTP method to use, duplicated for jQuery/fetch option compatibility
+   */
   type: HTTPMethod;
 }
 
+/**
+ * A minimal description of an in-flight request, used for building
+ * error messages when a request fails.
+ *
+ * @summary The url and HTTP method of a legacy `RESTAdapter` request, used to build error messages when that request
+ * fails.
+ */
 export type RequestData = {
+  /**
+   * the url that was requested
+   */
   url: string;
+  /**
+   * the HTTP method that was used
+   */
   method: HTTPMethod;
   [key: string]: unknown;
 };
@@ -298,12 +359,26 @@ const AdapterWithBuildURLMixin: Readonly<typeof Adapter> & (new (owner?: Owner) 
   }
   ```
 
+  @summary Legacy adapter that exchanges conventional REST-style JSON with an HTTP server, building URLs from model
+  names and ids.
   @public
 */
 class RESTAdapter extends AdapterWithBuildURLMixin {
+  /**
+   * @private
+   */
   declare _fastboot: FastBoot;
+  /**
+   * @private
+   */
   declare _coalesceFindRequests: boolean;
+  /**
+   * See "Host customization" above.
+   */
   declare host: string | null;
+  /**
+   * See "Namespace customization" above.
+   */
   declare namespace: string | null;
 
   /**
@@ -314,8 +389,16 @@ class RESTAdapter extends AdapterWithBuildURLMixin {
   */
   useFetch = true;
 
+  /**
+   * The `Content-Type` header used when serializing request bodies
+   * that don't otherwise specify one.
+   */
   _defaultContentType = 'application/json; charset=utf-8';
 
+  /**
+   * The FastBoot service instance, if running in a FastBoot environment.
+   * Lazily looked up on first access.
+   */
   @computed()
   get fastboot() {
     // Avoid computed property override deprecation in fastboot as suggested by:
@@ -327,6 +410,9 @@ class RESTAdapter extends AdapterWithBuildURLMixin {
     return (this._fastboot = getOwner(this)!.lookup('service:fastboot') as FastBoot);
   }
 
+  /**
+   * Sets the FastBoot service instance to use.
+   */
   set fastboot(value: FastBoot) {
     this._fastboot = value;
   }
@@ -804,7 +890,13 @@ class RESTAdapter extends AdapterWithBuildURLMixin {
     return expandedURL.join('/');
   }
 
-  // http://stackoverflow.com/questions/417142/what-is-the-maximum-length-of-a-url-in-different-browsers
+  /**
+   * The maximum URL length to allow when coalescing `findRecord` requests
+   * into a single `findMany` request via {@link RESTAdapter.groupRecordsForFindMany | groupRecordsForFindMany}.
+   * Requests that would exceed this length are split into multiple groups.
+   *
+   * See http://stackoverflow.com/questions/417142/what-is-the-maximum-length-of-a-url-in-different-browsers
+   */
   maxURLLength = 2048;
 
   /**
@@ -884,8 +976,10 @@ class RESTAdapter extends AdapterWithBuildURLMixin {
     if (this.isSuccess(status, headers, payload)) {
       return payload;
     } else if (this.isInvalid(status, headers, payload)) {
-      // @ts-expect-error needs cast to ApiError
-      return new InvalidError(typeof payload === 'object' && 'errors' in payload ? payload.errors : undefined);
+      const errorPayload = payload ?? {};
+      return new InvalidError(
+        typeof errorPayload === 'object' && 'errors' in errorPayload ? (errorPayload.errors as unknown[]) : undefined
+      );
     }
 
     const errors = this.normalizeErrorResponse(status, headers, payload);
@@ -906,7 +1000,7 @@ class RESTAdapter extends AdapterWithBuildURLMixin {
         }
     }
 
-    return new AdapterError(errors, detailedMessage) as unknown as typeof AdapterError;
+    return new AdapterError(errors, detailedMessage);
   }
 
   /**
@@ -965,7 +1059,7 @@ class RESTAdapter extends AdapterWithBuildURLMixin {
       if (response.ok && !(payload instanceof Error)) {
         return fetchSuccessHandler(this, payload, response, requestData);
       } else {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
+        // oxlint-disable-next-line typescript/only-throw-error
         throw fetchErrorHandler(this, payload, response, null, requestData);
       }
     } else {
@@ -1070,7 +1164,8 @@ class RESTAdapter extends AdapterWithBuildURLMixin {
         } catch (fbError) {
           throw new Error(
             'You are using WarpDrive with no host defined in your adapter. This will attempt to use the host of the FastBoot request, which is not configured for the current host of this request. Please set the hostWhitelist property for in your environment.js. FastBoot Error: ' +
-              (fbError as Error).message
+              (fbError as Error).message,
+            { cause: fbError }
           );
         }
       }
@@ -1179,7 +1274,7 @@ class RESTAdapter extends AdapterWithBuildURLMixin {
   }
 }
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+// oxlint-disable-next-line typescript/no-empty-object-type
 interface RESTAdapter extends MixtBuildURLMixin {}
 
 function ajaxSuccess(
@@ -1192,12 +1287,12 @@ function ajaxSuccess(
   try {
     response = adapter.handleResponse(responseData.status, responseData.headers, payload, requestData);
   } catch (error) {
-    // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+    // oxlint-disable-next-line typescript/prefer-promise-reject-errors
     return Promise.reject(error);
   }
 
   if (response && response.isAdapterError) {
-    // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+    // oxlint-disable-next-line typescript/prefer-promise-reject-errors
     return Promise.reject(response);
   } else {
     return response;
@@ -1422,7 +1517,7 @@ function execjQAjax(
 
     hash.error = function (jqXHR, textStatus, errorThrown: Error | string) {
       const error = ajaxErrorHandler(adapter, jqXHR, errorThrown, requestData);
-      // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+      // oxlint-disable-next-line typescript/prefer-promise-reject-errors
       reject(error);
     };
 

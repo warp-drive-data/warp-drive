@@ -292,7 +292,7 @@ export class RecordArrayManager {
       return this._keyedArrays.get(config.requestKey.lid)!;
     }
 
-    let array: ReactiveResourceArray | null = null;
+    let array: ReactiveResourceArray;
     if ('requestKey' in config) {
       const options: ReactiveRequestCollectionCreateArgs = {
         store: this.store,
@@ -509,6 +509,7 @@ export class RecordArrayManager {
     this._managed.clear();
     this._identifiers.clear();
     this._pending.clear();
+    this._staged.clear();
     for (const set of this._set.values()) {
       set.clear();
     }

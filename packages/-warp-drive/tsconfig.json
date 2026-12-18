@@ -9,7 +9,6 @@
     "strict": true,
     "pretty": true,
     "exactOptionalPropertyTypes": false,
-    "downlevelIteration": true,
     "skipLibCheck": true,
     "disableSourceOfProjectReferenceRedirect": false,
     "allowSyntheticDefaultImports": true,
@@ -18,8 +17,6 @@
     "emitDeclarationOnly": true,
     "declaration": true,
     "composite": true,
-    "baseUrl": ".",
-    "declarationDir": "unstable-preview-types",
     "declarationMap": true,
     "erasableSyntaxOnly": true,
     "isolatedDeclarations": true,
@@ -29,11 +26,8 @@
     "inlineSourceMap": true,
     "inlineSources": true,
     "rootDir": "src",
-    "paths": {
-      "@warp-drive/core": ["../../warp-drive-packages/core/declarations"],
-      "@warp-drive/core/*": ["../../warp-drive-packages/core/declarations/*"]
-    },
-    "checkJs": false
+    "checkJs": false,
+    "types": ["node"]
   },
   "references": [
     {

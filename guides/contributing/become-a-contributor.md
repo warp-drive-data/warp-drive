@@ -1,5 +1,5 @@
 ---
-order: 0
+description: 'Start contributing to WarpDrive itself: find the issue tracker, RFC label, and Discord, then follow links to project setup, architecture, docs, and the RFC process.'
 ---
 
 # Become A Contributor

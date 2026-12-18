@@ -1,6 +1,19 @@
-import { type default as EmberObject, get, set } from '@ember/object';
+/**
+ * @module
+ * @summary Legacy schema extensions that give reactive objects and arrays the classic `EmberObject` and Ember array
+ * APIs, such as `get`, `set` and `mapBy`, plus matching types.
+ */
+
+import {
+  type default as EmberObject,
+  get,
+  getProperties,
+  notifyPropertyChange,
+  set,
+  setProperties,
+} from '@ember/object';
+import { addObserver, removeObserver } from '@ember/object/observers';
 import { compare } from '@ember/utils';
-import Ember from 'ember';
 
 import { assert } from '@warp-drive/core/build-config/macros';
 import type { CAUTION_MEGA_DANGER_ZONE_Extension } from '@warp-drive/core/reactive';
@@ -21,14 +34,74 @@ const EmberObjectMethods = [
 ] as const;
 EmberObjectMethods.forEach((method) => {
   EmberObjectFeatures[method] = function delegatedMethod(...args: unknown[]): unknown {
-    return (Ember[method] as (...args: unknown[]) => unknown)(this, ...args);
+    switch (method) {
+      case 'addObserver':
+        return (addObserver as (...args: unknown[]) => unknown)(this, ...args);
+      case 'cacheFor':
+        throw new Error('cacheFor has been removed and will not be replaced');
+      case 'decrementProperty': {
+        const keyName = args[0] as string;
+        const decrement = (args[1] as number) ?? 1;
+        assert(
+          'Must pass a numeric value to decrementProperty',
+          (typeof decrement === 'number' || !isNaN(parseFloat(decrement))) && isFinite(decrement)
+        );
+        return set(this, keyName, ((get(this, keyName) as number) || 0) - decrement);
+      }
+      case 'get':
+        // the cast is required: without it, TS resolves `get` to an overload whose
+        // parameter list isn't a rest/tuple, and the spread below fails to typecheck
+        // oxlint-disable-next-line typescript/no-unnecessary-type-assertion
+        return (get as (...args: unknown[]) => unknown)(this, ...args);
+      case 'getProperties':
+        return (getProperties as (...args: unknown[]) => unknown)(this, ...args);
+      case 'incrementProperty': {
+        const keyName = args[0] as string;
+        const increment = (args[1] as number) ?? 1;
+        assert(
+          'Must pass a numeric value to incrementProperty',
+          !isNaN(parseFloat(String(increment))) && isFinite(increment)
+        );
+        return set(this, keyName, (parseFloat(get(this, keyName) as string) || 0) + increment);
+      }
+      case 'notifyPropertyChange':
+        return (notifyPropertyChange as (...args: unknown[]) => unknown)(this, ...args);
+      case 'removeObserver':
+        return (removeObserver as (...args: unknown[]) => unknown)(this, ...args);
+      case 'set':
+        return (set as (...args: unknown[]) => unknown)(this, ...args);
+      case 'setProperties':
+        return (setProperties as (...args: unknown[]) => unknown)(this, ...args);
+      case 'toggleProperty': {
+        const key = args[0] as string;
+        return set(this, key, !get(this, key));
+      }
+    }
   };
 });
+/**
+ * A schema extension that adds the classic `EmberObject` API (`get`, `set`,
+ * `getProperties`, `setProperties`, `incrementProperty`, `decrementProperty`,
+ * `toggleProperty`, `notifyPropertyChange`, `addObserver`, `removeObserver`)
+ * to reactive array resources.
+ *
+ * @summary Legacy schema extension that gives reactive arrays the classic `EmberObject` API such as `get`, `set`,
+ * and observers, to ease migration from Ember objects.
+ */
 export const EmberObjectArrayExtension: CAUTION_MEGA_DANGER_ZONE_Extension = {
   kind: 'array',
   name: 'ember-object' as const,
   features: EmberObjectFeatures,
 };
+/**
+ * A schema extension that adds the classic `EmberObject` API (`get`, `set`,
+ * `getProperties`, `setProperties`, `incrementProperty`, `decrementProperty`,
+ * `toggleProperty`, `notifyPropertyChange`, `addObserver`, `removeObserver`)
+ * to reactive object resources.
+ *
+ * @summary Legacy schema extension that gives reactive objects the classic `EmberObject` API such as `get`, `set`,
+ * and observers, to ease migration from Ember objects.
+ */
 export const EmberObjectExtension: CAUTION_MEGA_DANGER_ZONE_Extension = {
   kind: 'object',
   name: 'ember-object' as const,
@@ -91,7 +164,7 @@ const EmberArrayLikeFeatures = {
 
   objectsAt<T>(this: T[], indices: number[]): T[] {
     // @ts-expect-error adding MutableArray method
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-call
+    // oxlint-disable-next-line typescript/no-unsafe-return, typescript/no-unsafe-call
     return indices.map((index) => this.objectAt(index)!);
   },
 
@@ -298,24 +371,63 @@ const EmberArrayLikeFeatures = {
   },
 };
 
+/**
+ * A schema extension that adds Ember's classic `MutableArray`/`Enumerable`
+ * style methods (`pushObject`, `removeObject`, `mapBy`, `filterBy`,
+ * `sortBy`, `firstObject`, `lastObject`, etc.) to reactive array resources.
+ *
+ * @summary Legacy schema extension that gives reactive arrays Ember array methods such as `pushObject`, `mapBy`,
+ * `filterBy`, and `firstObject`.
+ */
 export const EmberArrayLikeExtension: CAUTION_MEGA_DANGER_ZONE_Extension = {
   kind: 'array',
   name: 'ember-array-like' as const,
   features: EmberArrayLikeFeatures,
 };
 
+/**
+ * Extracts the element type of an array type, or `never` if `T` is not an array.
+ *
+ * @summary Type utility resolving to the element type of an array type, or `never` for non-arrays.
+ */
 export type ArrayType<T> = T extends ReadonlyArray<infer U> ? U : never;
+/**
+ * Adds the classic `EmberObject` API (as registered by {@link EmberObjectExtension}/
+ * {@link EmberObjectArrayExtension}) to the type of a reactive resource.
+ *
+ * @summary Legacy type that adds the classic `EmberObject` methods to a reactive resource type using
+ * `EmberObjectExtension` or `EmberObjectArrayExtension`.
+ */
 export type WithEmberObject<T> = T & Pick<T & EmberObject, ArrayType<typeof EmberObjectMethods>>;
 
+/**
+ * Adds Ember's classic array-like API (as registered by {@link EmberArrayLikeExtension})
+ * to the type of a reactive array resource.
+ *
+ * @summary Legacy type that adds Ember array methods such as `mapBy` and `firstObject` to a reactive array type
+ * using `EmberArrayLikeExtension`.
+ */
 export type WithArrayLike<T> =
   T extends Array<infer U>
     ? U &
         Omit<typeof EmberArrayLikeFeatures, 'firstObject' | 'lastObject'> & {
+          /**
+           * the first member of the array, or `undefined` if the array is empty
+           */
           firstObject: T | undefined;
+          /**
+           * the last member of the array, or `undefined` if the array is empty
+           */
           lastObject: T | undefined;
         }
     : T[] &
         Omit<typeof EmberArrayLikeFeatures, 'firstObject' | 'lastObject'> & {
+          /**
+           * the first member of the array, or `undefined` if the array is empty
+           */
           firstObject: T | undefined;
+          /**
+           * the last member of the array, or `undefined` if the array is empty
+           */
           lastObject: T | undefined;
         };

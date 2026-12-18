@@ -67,7 +67,7 @@ class TestCache implements Cache {
         doc.content.data as ExistingResourceObject
       );
       this.upsert(identifier, doc.content.data as ExistingResourceObject, this.wrapper.hasRecord(identifier));
-      return { data: identifier } as SingleResourceDataDocument;
+      return { data: identifier };
     } else if ('error' in doc) {
       throw typeof doc.error === 'string' ? new Error(doc.error) : (doc.error as Error);
     }
@@ -283,7 +283,7 @@ module('integration/record-data Custom Cache (v2) Errors', function (hooks) {
     }
     class TestAdapter extends EmberObject {
       updateRecord() {
-        // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+        // oxlint-disable-next-line typescript/prefer-promise-reject-errors
         return Promise.reject();
       }
 

@@ -144,7 +144,7 @@ jobs:
           else
             echo "DESIRED_BRANCH=main" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 1
           fetch-tags: true
@@ -160,17 +160,17 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           install: true
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          DISABLE_TURBO_CACHE: true
       - name: Make sure git user is setup
         run: |
           git config --local user.email ${{ secrets.GH_DEPLOY_EMAIL }}
           git config --local user.name ${{ secrets.GH_DEPLOY_NAME }}
       - name: Publish with script
-        run: bun release exec canary --publish=${{ github.event.inputs.skipPublish != 'true' }} --train=${{ github.event.inputs.train }} --increment=${{ github.event.inputs.increment || 'patch' }} --dry-run=${{ github.event.inputs.dryRun }}
+        run: pnpm release exec canary --publish=${{ github.event.inputs.skipPublish != 'true' }} --train=${{ github.event.inputs.train }} --increment=${{ github.event.inputs.increment || 'patch' }} --dry-run=${{ github.event.inputs.dryRun }}
         env:
           FORCE_COLOR: 2
           CI: true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tarballs
           path: tmp/tarballs/**/*.tgz
@@ -198,7 +198,7 @@ jobs:
           else
             echo "DESIRED_BRANCH=beta" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-tags: true
           show-progress: false
@@ -206,7 +206,9 @@ jobs:
           fetch-depth: 3
           ref: ${{ steps.desired-branch.outputs.DESIRED_BRANCH }}
       - run: git fetch origin main --depth=1
-      - run: git fetch origin --tags --depth=1
+      # scoped to `refs/tags/*` on purpose: `--tags --depth=1` would also match the
+      # remote's default refspec and re-shallow every branch to a single commit
+      - run: git fetch origin --depth=1 "+refs/tags/*:refs/tags/*"
       - name: Make sure git user is setup
         run: |
           git config --local user.email ${{ secrets.GH_DEPLOY_EMAIL }}
@@ -217,26 +219,26 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           install: true
-          repo-token: ${{ secrets.GH_DEPLOY_TOKEN }}
+          DISABLE_TURBO_CACHE: true
       - name: Get most recent beta version
         id: version
         if: github.event.inputs.beta_kind == 'mirror'
-        run: echo "value=$(bun --silent release latest beta)" >> $GITHUB_OUTPUT
+        run: echo "value=$(pnpm --silent release latest beta)" >> $GITHUB_OUTPUT
       - name: Publish New Release
         # For beta-cycle we always increment from the branch state
         # For mirror we increment from the last beta version, unless it's start of a new cycle.
         if: github.event.inputs.beta_kind == 'beta-cycle' || github.event.inputs.is-cycle-start == 'true'
-        run: bun release exec publish beta --publish=${{ github.event.inputs.skipPublish != 'true' }} --train=${{ github.event.inputs.train }} --dry-run=${{ github.event.inputs.dryRun }}
+        run: pnpm release exec publish beta --publish=${{ github.event.inputs.skipPublish != 'true' }} --train=${{ github.event.inputs.train }} --dry-run=${{ github.event.inputs.dryRun }}
         env:
           FORCE_COLOR: 2
           CI: true
       - name: Publish New Mirror Release
         if: github.event.inputs.beta_kind == 'mirror'
-        run: bun release exec publish beta --publish=${{ github.event.inputs.skipPublish != 'true' }} --train=${{ github.event.inputs.train }} --from=${{ steps.version.outputs.value }} --dry-run=${{ github.event.inputs.dryRun }}
+        run: pnpm release exec publish beta --publish=${{ github.event.inputs.skipPublish != 'true' }} --train=${{ github.event.inputs.train }} --from=${{ steps.version.outputs.value }} --dry-run=${{ github.event.inputs.dryRun }}
         env:
           FORCE_COLOR: 2
           CI: true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tarballs
           path: tmp/tarballs/**/*.tgz
@@ -261,19 +263,27 @@ jobs:
         run: |
           if [[ $TRAIN != "" ]]; then
             echo "DESIRED_BRANCH=${{github.event.inputs.train}}-release" >> "$GITHUB_OUTPUT"
+            echo "MAIN_BRANCH=${{github.event.inputs.train}}-main" >> "$GITHUB_OUTPUT"
+            echo "BETA_BRANCH=${{github.event.inputs.train}}-beta" >> "$GITHUB_OUTPUT"
           else
             echo "DESIRED_BRANCH=release" >> "$GITHUB_OUTPUT"
+            echo "MAIN_BRANCH=main" >> "$GITHUB_OUTPUT"
+            echo "BETA_BRANCH=beta" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-tags: true
           show-progress: false
           token: ${{ secrets.GH_DEPLOY_TOKEN }}
-          fetch-depth: 3
+          # release notes are generated from `git log <last-stable-tag>..HEAD`, so we need
+          # the full history *and* the full history behind every tag. `--depth` is not an
+          # option here: it applies to every ref in the fetch, so any shallow fetch after
+          # this point re-truncates the branch we just checked out (see the tag fetches in
+          # the other jobs below).
+          fetch-depth: 0
           ref: ${{ steps.desired-branch.outputs.DESIRED_BRANCH }}
       ## Ensure we have a full copy of the source branch
       - run: git fetch origin ${{ github.event.inputs.stable_source-branch }}
-      - run: git fetch origin --tags --depth=1
       - name: Make sure git user is setup
         run: |
           git config --local user.email ${{ secrets.GH_DEPLOY_EMAIL }}
@@ -284,13 +294,18 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           install: true
-          repo-token: ${{ secrets.GH_DEPLOY_TOKEN }}
+          DISABLE_TURBO_CACHE: true
+      # Recorded before the release script commits anything, so the changelog lookup below
+      # can be limited to the commits this run actually created.
+      - name: Record pre-release HEAD
+        id: pre-release
+        run: echo "sha=$(git rev-parse HEAD)" >> $GITHUB_OUTPUT
       - name: Publish New Release
         # If we are not reversioning
         # Then we do the default patch increment from the current branch state.
         # This handles both start-of-cycle and bugfix releases.
         if: github.event.inputs.from-version == null
-        run: bun release publish release --publish=${{ github.event.inputs.skipPublish != 'true' }} --train=${{ github.event.inputs.train }} --dry-run=${{ github.event.inputs.dryRun }}
+        run: pnpm release publish release --publish=${{ github.event.inputs.skipPublish != 'true' }} --train=${{ github.event.inputs.train }} --dry-run=${{ github.event.inputs.dryRun }}
         env:
           FORCE_COLOR: 2
           CI: true
@@ -300,11 +315,69 @@ jobs:
         # Then we increment from the branch with the supplied increment
         # This handles both upversioning and downversioning
         if: github.event.inputs.from-version != null
-        run: bun release publish release --publish=${{ github.event.inputs.skipPublish != 'true' }} --train=${{ github.event.inputs.train }} --from=${{ github.event.inputs.from-version }} --increment=${{ github.event.inputs.increment }} --dry-run=${{ github.event.inputs.dryRun }}
+        run: pnpm release publish release --publish=${{ github.event.inputs.skipPublish != 'true' }} --train=${{ github.event.inputs.train }} --from=${{ github.event.inputs.from-version }} --increment=${{ github.event.inputs.increment }} --dry-run=${{ github.event.inputs.dryRun }}
         env:
           FORCE_COLOR: 2
           CI: true
           GITHUB_AUTH: ${{ secrets.GITHUB_TOKEN }}
+      - name: Get changelog commit SHA
+        id: changelog-commit
+        if: github.event.inputs.dryRun != 'true'
+        run: |
+          # Scoped to the commits this run created. A release with no changelog-worthy
+          # changes makes no changelog commit, and an unscoped search would then find the
+          # *previous* release's commit and cherry-pick it a second time. No match leaves
+          # SHA empty, which already skips the cherry-pick steps below.
+          SHA=$(git log --format='%H' -n 1 --grep="chore: update changelogs" ${{ steps.pre-release.outputs.sha }}..HEAD)
+          echo "sha=${SHA}" >> $GITHUB_OUTPUT
+      - name: Cherry-pick changelog to main
+        if: github.event.inputs.dryRun != 'true' && steps.changelog-commit.outputs.sha != ''
+        env:
+          GH_TOKEN: ${{ secrets.GH_DEPLOY_TOKEN }}
+          SHA: ${{ steps.changelog-commit.outputs.sha }}
+          TARGET: ${{ steps.desired-branch.outputs.MAIN_BRANCH }}
+        run: |
+          git checkout -- .
+          git fetch origin $TARGET
+          git checkout -B $TARGET origin/$TARGET
+          if git cherry-pick $SHA; then
+            git push origin $TARGET
+          else
+            git cherry-pick --abort
+            PR_BRANCH="changelog/cherry-pick-to-${TARGET}-$(git rev-parse --short $SHA)"
+            git checkout -b $PR_BRANCH
+            git cherry-pick -X theirs $SHA
+            git push origin $PR_BRANCH
+            gh pr create \
+              --title "chore: cherry-pick changelog to ${TARGET}" \
+              --body "Changelog commit ${SHA} could not be cleanly cherry-picked to \`${TARGET}\`. Resolved with \`-X theirs\` — please verify no entries from \`${TARGET}\` were lost." \
+              --base $TARGET \
+              --head $PR_BRANCH
+          fi
+      - name: Cherry-pick changelog to beta
+        if: github.event.inputs.dryRun != 'true' && steps.changelog-commit.outputs.sha != ''
+        env:
+          GH_TOKEN: ${{ secrets.GH_DEPLOY_TOKEN }}
+          SHA: ${{ steps.changelog-commit.outputs.sha }}
+          TARGET: ${{ steps.desired-branch.outputs.BETA_BRANCH }}
+        run: |
+          git checkout -- .
+          git fetch origin $TARGET
+          git checkout -B $TARGET origin/$TARGET
+          if git cherry-pick $SHA; then
+            git push origin $TARGET
+          else
+            git cherry-pick --abort
+            PR_BRANCH="changelog/cherry-pick-to-${TARGET}-$(git rev-parse --short $SHA)"
+            git checkout -b $PR_BRANCH
+            git cherry-pick -X theirs $SHA
+            git push origin $PR_BRANCH
+            gh pr create \
+              --title "chore: cherry-pick changelog to ${TARGET}" \
+              --body "Changelog commit ${SHA} could not be cleanly cherry-picked to \`${TARGET}\`. Resolved with \`-X theirs\` — please verify no entries from \`${TARGET}\` were lost." \
+              --base $TARGET \
+              --head $PR_BRANCH
+          fi
 
   lts:
     if: github.event.inputs.channel == 'lts' || github.event.inputs.channel == 'lts-prev'
@@ -319,14 +392,15 @@ jobs:
         run: |
           echo "Releases may only be performed from the main branch."
           exit 1
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-tags: true
           show-progress: false
           token: ${{ secrets.GH_DEPLOY_TOKEN }}
-          fetch-depth: 25
+          # as with the stable job, release notes need full history behind the branch and
+          # behind the tag we diff against
+          fetch-depth: 0
           ref: ${{ github.event.inputs.lts_branch_or_promote_channel }}
-      - run: git fetch origin --tags --depth=1
       - name: Make sure git user is setup
         run: |
           git config --local user.email ${{ secrets.GH_DEPLOY_EMAIL }}
@@ -334,15 +408,15 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           install: true
-          repo-token: ${{ secrets.GH_DEPLOY_TOKEN }}
+          DISABLE_TURBO_CACHE: true
       - name: Publish New LTS Release
         # We always increment from the branch state
-        run: bun release publish ${{ github.event.inputs.channel }} --publish=${{ github.event.inputs.skipPublish != 'true' }} --dry-run=${{ github.event.inputs.dryRun }}
+        run: pnpm release publish ${{ github.event.inputs.channel }} --publish=${{ github.event.inputs.skipPublish != 'true' }} --dry-run=${{ github.event.inputs.dryRun }}
         env:
           FORCE_COLOR: 2
           CI: true
           GITHUB_AUTH: ${{ secrets.GH_DEPLOY_TOKEN }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tarballs
           path: tmp/tarballs/**/*.tgz
@@ -360,23 +434,25 @@ jobs:
         run: |
           echo "Releases may only be performed from the main branch."
           exit 1
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 1
           fetch-tags: true
           show-progress: false
           token: ${{ secrets.GH_DEPLOY_TOKEN }}
-      - run: git fetch origin --tags --depth=1
+      # scoped to `refs/tags/*` on purpose: `--tags --depth=1` would also match the
+      # remote's default refspec and re-shallow every branch to a single commit
+      - run: git fetch origin --depth=1 "+refs/tags/*:refs/tags/*"
       - uses: ./.github/actions/setup
         with:
           install: true
-          repo-token: ${{ secrets.GH_DEPLOY_TOKEN }}
+          DISABLE_TURBO_CACHE: true
       - name: Make sure git user is setup
         run: |
           git config --local user.email ${{ secrets.GH_DEPLOY_EMAIL }}
           git config --local user.name ${{ secrets.GH_DEPLOY_NAME }}
       - name: Publish with script
-        run: bun release exec promote --v=${{ github.event.inputs.from-version }} --t=${{ github.event.inputs.lts_branch_or_promote_channel }} --u=${{ github.event.inputs.promote_update-branch }} --dry-run=${{ github.event.inputs.dryRun }}
+        run: pnpm release exec promote --v=${{ github.event.inputs.from-version }} --t=${{ github.event.inputs.lts_branch_or_promote_channel }} --u=${{ github.event.inputs.promote_update-branch }} --dry-run=${{ github.event.inputs.dryRun }}
         env:
           FORCE_COLOR: 2
           CI: true

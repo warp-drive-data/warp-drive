@@ -1,5 +1,5 @@
 # @ember-data/store
 
-:::warning ⚠️ This is a legacy package not recommended for new applications
-Use {@link @warp-drive/core! | @warp-drive/core} instead.
-:::
+This package re-exports the `Store` from [`@warp-drive/core`](/api/@warp-drive/core/), whose documentation
+covers it. To configure a Store with these packages, see
+[Configure the Store](/guides/configuration/legacy-package-setup/setup/universal.md#configure-the-store).

@@ -1,6 +1,46 @@
+/**
+ * Helps an app migrate incrementally from legacy EmberData patterns to modern ***Warp*Drive**.
+ *
+ * ## Why it exists
+ *
+ * While migrating, you may need to:
+ *
+ * - keep Adapters and Serializers working on a Store whose requests go through the
+ *   {@link RequestManager}
+ * - keep the deprecated request methods such as `store.findRecord` and `store.query`, which
+ *   Adapters fulfill, working while you move calls to `store.request`
+ * - adopt modern patterns one piece at a time rather than all at once
+ *
+ * ## What it provides
+ *
+ * - {@link LegacyNetworkHandler}, a request handler that fulfills those legacy requests through
+ *   the store's Adapters and Serializers and passes every other request along
+ * - {@link adapterFor}, {@link serializerFor}, {@link normalize}, {@link pushPayload} and
+ *   {@link serializeRecord}, the store methods for working with Adapters and Serializers, and
+ *   {@link LegacyStoreCompat}, the Store type that includes them
+ *
+ * The Store that [useLegacyStore](/api/@warp-drive/legacy/functions/useLegacyStore) produces
+ * adds `LegacyNetworkHandler` to its RequestManager unless `linksMode` is `true`. The hooks
+ * that present `Model` instances live in [@warp-drive/legacy/model](/api/@warp-drive/legacy/model/),
+ * not here.
+ *
+ * ## When to use it
+ *
+ * Only during a migration from legacy EmberData to modern ***Warp*Drive**. It lets you adopt
+ * modern patterns incrementally while your existing Adapters and Serializers keep working. For
+ * incremental migration strategies, see the [Migration Guide](/upgrading/v5/) and the
+ * [Two Store Migration Strategy](/upgrading/v5/two-store-migration).
+ *
+ * @module
+ * @summary Legacy store support for adapters and serializers: the `LegacyNetworkHandler` plus store methods such as
+ * `adapterFor`, `serializerFor`, `normalize` and `pushPayload`.
+ */
+
 import { getOwner } from '@ember/application';
 
-import { recordIdentifierFor, type Store } from '@warp-drive/core';
+// RequestManager is imported only so the @module comment can {@link} it.
+// oxlint-disable-next-line no-unused-vars
+import { recordIdentifierFor, type RequestManager, type Store } from '@warp-drive/core';
 import { assert } from '@warp-drive/core/build-config/macros';
 import { _deprecatingNormalize } from '@warp-drive/core/store/-private';
 import type { ObjectValue } from '@warp-drive/core/types/json/raw';
@@ -24,6 +64,8 @@ export type { MinimumAdapterInterface, MinimumSerializerInterface, SerializerOpt
  * Extends the signature of {@link Store} with additional
  * methods available when using the legacy network layer.
  *
+ * @summary Legacy `Store` type extended with `adapterFor`, `serializerFor`, `normalize`, `pushPayload`, and
+ * `serializeRecord` from the adapter and serializer network layer.
  * @public
  * @noInheritDoc
  * @legacy
@@ -34,15 +76,39 @@ export interface LegacyStoreCompat extends Store {
    */
   _fetchManager: FetchManager;
 
+  /**
+   * Returns the adapter instance for the given model type, instantiating
+   * it (and caching the instance) if necessary. See {@link adapterFor}.
+   */
   adapterFor(this: Store, modelName: string): MinimumAdapterInterface;
+  /**
+   * Same as the single-argument overload, but returns `undefined` instead
+   * of throwing/asserting when `_allowMissing` is `true` and no adapter
+   * is found.
+   */
   adapterFor(this: Store, modelName: string, _allowMissing: true): MinimumAdapterInterface | undefined;
 
+  /**
+   * Returns the serializer instance for the given model type, instantiating
+   * it (and caching the instance) if necessary. See {@link serializerFor}.
+   */
   serializerFor<K extends string>(modelName: K, _allowMissing?: boolean): MinimumSerializerInterface | null;
 
+  /**
+   * Normalizes a payload for the given model type using its serializer.
+   * See {@link normalize}.
+   */
   normalize(modelName: string, payload: ObjectValue): ObjectValue;
 
+  /**
+   * Pushes a payload into the store using the appropriate serializer to
+   * normalize it first. See {@link pushPayload}.
+   */
   pushPayload(modelName: string, payload: ObjectValue): void;
 
+  /**
+   * Serializes a record using its serializer. See {@link serializeRecord}.
+   */
   serializeRecord(record: unknown, options?: SerializerOptions): unknown;
 
   /**
@@ -56,6 +122,8 @@ export interface LegacyStoreCompat extends Store {
 }
 
 /**
+ * @summary Deprecated alias of `LegacyStoreCompat`, the `Store` type extended with legacy adapter and serializer
+ * methods.
  * @deprecated - use {@link LegacyStoreCompat} instead
  */
 export type CompatStore = LegacyStoreCompat;
@@ -69,6 +137,8 @@ export type CompatStore = LegacyStoreCompat;
   for an `application` adapter (the default adapter for
   your entire application).
 
+  @summary Legacy store method that returns the cached adapter for a model type, falling back to the `application`
+  adapter.
   @public
   @param modelName
 */
@@ -131,6 +201,8 @@ export function adapterFor(this: Store, modelName: string, _allowMissing?: true)
   If a serializer cannot be found on the adapter, it will fall back
   to an instance of `JSONSerializer`.
 
+  @summary Legacy store method that returns the cached serializer for a model type, falling back to the
+  `application` serializer, or `null` if neither exists.
   @public
   @param modelName the record to serialize
   */
@@ -195,6 +267,8 @@ export function serializerFor(this: Store, modelName: string): MinimumSerializer
   });
   ```
 
+  @summary Legacy store method that converts a raw payload into the normalized document `store.push` expects, using
+  the serializer for the given model type.
   @legacy
   @public
   @param modelName The name of the model type for this payload
@@ -273,6 +347,8 @@ export function normalize(this: Store, modelName: string, payload: ObjectValue):
     store.pushPayload('post', pushData); // Will use the post serializer
     ```
 
+    @summary Legacy store method that pushes a raw payload into the store after the application serializer, or the
+    given model type's serializer, normalizes it.
     @public
     @param modelName Optionally, a model type used to determine which serializer will be used
     @param inputPayload
@@ -296,6 +372,12 @@ export function pushPayload(this: Store, modelName: string, inputPayload: Object
   serializer.pushPayload(this, payload);
 }
 
+/**
+ * Serializes a record using the store's legacy network layer, as with
+ * {@link LegacyStoreCompat.serializeRecord | store.serializeRecord}.
+ *
+ * @summary Legacy store method that serializes a record into a payload using its model type's serializer.
+ */
 // TODO @runspired @deprecate records should implement their own serialization if desired
 export function serializeRecord(this: Store, record: unknown, options?: SerializerOptions): unknown {
   upgradeStore(this);
@@ -307,6 +389,12 @@ export function serializeRecord(this: Store, record: unknown, options?: Serializ
   return this._fetchManager.createSnapshot(recordIdentifierFor(record)).serialize(options);
 }
 
+/**
+ * Destroys any adapters/serializers the legacy network layer has created
+ * for this store, invoked when the store itself is destroyed.
+ *
+ * @summary Legacy store teardown hook that destroys every adapter and serializer instance the store has cached.
+ */
 export function cleanup(this: Store): void {
   upgradeStore(this);
   // enqueue destruction of any adapters/serializers we have created

@@ -1,9 +1,11 @@
 /**
+ * @summary Legacy entry re-exporting `RequestManager` as its default, plus the request pipeline utilities and
+ * request/response types from `@warp-drive/core/request`.
  * @module
  * @mergeModuleWith <project>
  */
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line no-unused-vars
 import type { RequestManager, Store } from '@warp-drive/core';
 
 export * from '@warp-drive/core/request';

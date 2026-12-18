@@ -1,20 +1,27 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
+  "extends": ["config:best-practices"],
   "labels": [":dependabot:", ":label: dependencies"],
+  "dependencyDashboard": {
+    "labels": [":label: dependencies"],
+    "osvVulnerabilitySummary": "unresolved",
+    "header": "### A note on \"Pending Status Checks\"\n\nAnything listed below under **Pending Status Checks** is not stuck or broken -- it's being intentionally held back by our `minimumReleaseAge` policy (currently `3 days`; see the top of this file), which delays proposing a version until it's been out long enough for the ecosystem to catch and pull a compromised release. Renovate will automatically open the branch/PR as soon as that window passes -- no action is needed here.\n\nSecurity-fix updates (`vulnerabilityAlerts` / OSV) bypass `minimumReleaseAge` entirely and are raised immediately, so anything held in Pending Status Checks is a routine version bump, never a security fix stuck waiting."
+  },
+  "osvVulnerabilityAlerts": true,
   "packageRules": [
     {
       "matchPackageNames": [
         "ember-source",
         "ember-resolver",
+        "ember-strict-application-resolver",
+        "ember-inflector",
         "loader.js",
         "ember-classic-decorator",
         "ember-cached-decorator",
         "ember-modifier",
         "ember-page-title",
         "tracked-built-ins",
-        "/glimmer/",
-        "/polyfill/"
+        "/glimmer/"
       ],
       "groupName": "ember-core"
     },
@@ -23,28 +30,112 @@
       "groupName": "legacy-ember-types"
     },
     {
-      "matchPackageNames": ["bun-types", "@types/bun"],
-      "groupName": "bun"
+      "matchPackageNames": ["globals", "/^@glint\\//", "ember-content-mapper"],
+      "groupName": "typescript"
     },
     {
-      "matchPackageNames": ["/qunit/"],
-      "groupName": "qunit"
+      "description": "typescript-7 is an alias of the typescript package. Semver sorts 7.1.0-dev.* above 7.1.0-beta, and neither followTag nor a typescript-7 only match applied to the npm: alias, so match the underlying typescript package too (scoped to the beta pin) and exclude nightlies.",
+      "matchPackageNames": ["typescript-7", "typescript"],
+      "matchCurrentValue": "/-beta/",
+      "allowedVersions": "!/-dev\\./"
+    },
+    {
+      "description": "Everything that runs or serves our tests: qunit and its plugins, the testem runner, @ember/test-helpers, and the hono server stack behind holodeck and diagnostic",
+      "matchPackageNames": ["/qunit/", "testem", "@ember/test-helpers", "hono", "/^@hono\\//"],
+      "groupName": "test-tooling"
+    },
+    {
+      "matchPackageNames": ["/eslint/", "prettier"],
+      "groupName": "eslint"
+    },
+    {
+      "matchPackageNames": [
+        "oxlint",
+        "oxfmt",
+        "typescript",
+        "/^oxlint-/",
+        "/^oxc-/",
+        "/^@oxlint\\//",
+        "/^@oxfmt\\//",
+        "/^@oxc-project\\//"
+      ],
+      "groupName": "oxc"
+    },
+    {
+      "matchPackageNames": [
+        "/vite/",
+        "/rollup/",
+        "/rolldown/",
+        "/tsdown/",
+        "/unplugin/",
+        "/^@embroider\\//",
+        "execa",
+        "caniuse-lite",
+        "ignore",
+        "semver",
+        "@types/semver",
+        "pnpm",
+        "turbo",
+        "terser",
+        "@ast-grep/napi"
+      ],
+      "groupName": "build-tools"
+    },
+    {
+      "description": "Keep svelte and @sveltejs/* (kit, package, vite-plugin-svelte) in one group; listed after build-tools so @sveltejs/vite-plugin-svelte lands here rather than matching /vite/",
+      "matchPackageNames": ["svelte", "/^svelte-/", "/^@sveltejs\\//"],
+      "groupName": "svelte"
+    },
+    {
+      "description": "Keep vue, @vue/*, vue-tsc and @vitejs/plugin-vue in one group; listed after build-tools so @vitejs/plugin-vue lands here rather than matching /vite/",
+      "matchPackageNames": ["vue", "/^@vue\\//", "vue-tsc", "@vitejs/plugin-vue"],
+      "groupName": "vue"
+    },
+    {
+      "description": "Babel plugins that move with @babel/core join the preset babel monorepo group; the groupName matches the preset exactly so the existing renovate/babel-monorepo and renovate/major-babel-monorepo branches keep their names",
+      "matchPackageNames": ["babel-plugin-debug-macros", "babel-plugin-ember-template-compilation"],
+      "groupName": "babel monorepo"
+    },
+    {
+      "matchPackageNames": [
+        "/typedoc/",
+        "/vitepress/",
+        "vite-plugin-pwa",
+        "mermaid",
+        "/^@mdit\\//",
+        "/^@shikijs\\//",
+        "vite-plugin-image-optimizer",
+        "svgo",
+        "sharp",
+        "front-matter"
+      ],
+      "groupName": "docs"
     },
     {
       "matchManagers": ["github-actions"],
       "groupName": "github-actions"
+    },
+    {
+      "description": "Listed after the github-actions rule so node bumps in workflow files land here too, rather than in a separate github-actions PR",
+      "matchPackageNames": ["node", "@types/node"],
+      "groupName": "dev-engines"
+    },
+    {
+      "matchFileNames": ["pnpm-lock.yaml"],
+      "rebaseWhen": "behind-base-branch"
     }
   ],
-  "npm": {
-    "minimumReleaseAge": "3 days"
+  "lockFileMaintenance": {
+    "rebaseWhen": "behind-base-branch"
   },
+  "minimumReleaseAge": "3 days",
   "rangeStrategy": "bump",
   "prHourlyLimit": 10,
+  "branchConcurrentLimit": 12,
   "vulnerabilityAlerts": {
     "labels": [":label: security"],
     "automerge": false,
     "assignees": ["@runspired"],
     "enabled": true
-  },
-  "ignorePaths": ["node_modules/**", "**/node_modules/**"]
+  }
 }

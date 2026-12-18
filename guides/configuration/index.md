@@ -1,6 +1,6 @@
 ---
 title: 'Setup'
-categoryOrder: 1
+description: Set up WarpDrive's babel build plugin with compatWith and create a store with useRecommendedStore or useLegacyStore, the two steps required before making any request.
 outline:
   level: 2,3
 ---
@@ -11,14 +11,14 @@ outline:
 # Setup
 
 Before we start working with our data we need to configure ***Warp*Drive**'s [build plugin](#configure-the-build-plugin) and
-a [Store](#quick-store-setup) to manage our data.
+a [Store](#configure-the-store) to manage our data.
 
-<img class="dark-only" src="../images/configuration-dark.png" alt="interchangable components talk with each other" width="100%">
-<img class="light-only" src="../images/configuration-light.png" alt="interchangable components talk with each other" width="100%">
+<img class="dark-only" src="../images/configuration-dark.png" alt="interchangeable components talk with each other" width="100%">
+<img class="light-only" src="../images/configuration-light.png" alt="interchangeable components talk with each other" width="100%">
 
 ## Configure the Build Plugin
 
-***Warp*Drive** uses a [babel plugin](https://www.npmjs.com/package/@embroider/macros) to inject app-specific [configuration](/api/@warp-drive/core/build-config/interfaces/WarpDriveConfig) allowing us to provide advanced dev-mode debugging features, deprecation management, and canary feature toggles.
+***Warp*Drive** uses a [babel plugin](https://www.npmjs.com/package/@embroider/macros) to inject app-specific [configuration](/api/@warp-drive/core/build-config/types/WarpDriveConfig) allowing us to provide advanced dev-mode debugging features, deprecation management, and canary feature toggles.
 
 For most projects, the configuration is done inside of the project's babel configuration file.
 For ember apps that still have an `ember-cli-build` file, this plugin comes built-in to the
@@ -110,7 +110,7 @@ module.exports = async function (defaults) {
 
 ## Configure The Store
 
-The `Store` is the central piece of the ***Warp*Drive** experience, linking
+The [`Store`](/api/@warp-drive/core/classes/Store) is the central piece of the ***Warp*Drive** experience, linking
 together how we handle requests, the schemas for what our data looks like,
 how to cache it, and what sort of reactive objects to create for that data.
 

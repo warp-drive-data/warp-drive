@@ -1,3 +1,7 @@
+---
+description: Build a `RequestManager` with the `Fetch` handler, configure `setBuildURLConfig`, issue a JSON:API `query` request, page through results, and handle errors.
+---
+
 # Requests
 
 ## Basic Usage Example
@@ -6,7 +10,7 @@
 > This example uses [Ember](https://emberjs.com/)
 > for convenience.
 >
-> `@ember-data/request` works with raw javascript
+> `@warp-drive/core` works with raw javascript
 > or any framework of your choosing.
 
 Say you want to show a list of companies and their CEO. Your API returns a list of companies with the related employee records with a payload similar to the one shown below.
@@ -62,8 +66,7 @@ Lets see how we'd approach this request.
 *app/fetch.ts*
 
 ```ts
-import RequestManager from '@ember-data/request';
-import Fetch from '@ember-data/request/fetch';
+import { RequestManager, Fetch } from '@warp-drive/core';
 
 const fetch = new RequestManager().use([Fetch]);
 
@@ -73,14 +76,14 @@ export default fetch;
 Our API is a simple HTTP api and all we really need is the
 ability to interact with it via `fetch`. While you might be
 tempted to just make a fetch request and move on, there's a
-few advantages to using a RequestManager here instead.
+few advantages to using a [RequestManager](/api/@warp-drive/core/classes/RequestManager) here instead.
 
 First, the manager takes care of a few things for us right away
 even in this simple form.
 
 - [AbortController](https://developer.mozilla.org/en-US/docs/Web/API/AbortController) is wired in
 - The double await goes away (ie no `response = await fetch(); data = await response.json()` )
-- Its simpler to mock for our tests and can even help us provide [advanced parallel and concurrent test mocking](https://github.com/warp-drive-data/warp-drive/tree/main/packages/holodeck#readme)
+- Its simpler to mock for our tests and can even help us provide [advanced parallel and concurrent test mocking](/guides/the-manual/testing/index.md)
 - It automatically adds test waiters we can use to guard against leaky tests!
 - It gives us a unified interface for managing requests everywhere in our app, not just for this request!
 
@@ -97,13 +100,13 @@ Apps may have multiple request managers, but typically just one will do even for
 ## Step 2: Configure some request defaults
 
 Since we're interacting with a JSON:API API we can use the request utilities provided by
- [@ember-data/json-api/request](https://github.com/warp-drive-data/warp-drive/tree/main/packages/json-api#readme)
+ [@warp-drive/utilities/json-api](https://github.com/warp-drive-data/warp-drive/tree/main/warp-drive-packages/utilities#readme)
 to help us construct requests.
 
 Let's configure the utils to interface with this API and use the [Cursor Pagination Profile](https://jsonapi.org/profiles/ethanresnick/cursor-pagination/):
 
 ```ts
-import { setBuildURLConfig } from '@ember-data/json-api/request';
+import { setBuildURLConfig } from '@warp-drive/utilities/json-api';
 
 setBuildURLConfig({
   host: 'https://cloud.example.com',
@@ -123,13 +126,13 @@ GET /api/companies?fields[company]=name&fields[employee]=name,profileImage&inclu
 Accept: application/vnd.api+json; profile="https://jsonapi.org/profiles/ethanresnick/cursor-pagination"
 ```
 
-The `query` builder from `@ember-data/json-api/request` will do most of the heavy lifting for us,
+The [`query`](/api/@warp-drive/utilities/json-api/functions/query) builder from `@warp-drive/utilities/json-api` will do most of the heavy lifting for us,
 constructing the url, and making sure headers are attached appropriately.
 
 *app/page.ts*
 
 ```ts
-import { query } from '@ember-data/json-api/request';
+import { query } from '@warp-drive/utilities/json-api';
 import fetch from './fetch';
 
 // ... execute a request
@@ -169,12 +172,12 @@ so for instance if your API stores valuable information as `headers` then `resul
 
 Requests issued against the store differ in three ways from raw requests.
 
-1. The store's `CacheHandler` will resolve from cache if the request is not stale
+1. The store's [`CacheHandler`](/api/@warp-drive/core/variables/CacheHandler) will resolve from cache if the request is not stale
 2. The store's `CacheHandler` will update the cache if a new request is made
-3. The result's `content` will be a `StructuredDocument` whose data property is a list of records instead of raw data.
+3. The result's `content` will be a [`ReactiveDocument`](/api/@warp-drive/core/reactive/types/ReactiveDocument) whose data property is a list of records instead of raw data.
 
 ```ts
-import { query } from '@ember-data/json-api/request';
+import { query } from '@warp-drive/utilities/json-api';
 
 // ... execute a request
 const { content: collection } = await store.request(query('company', {
@@ -239,7 +242,7 @@ const nextPage = await collection.next();
 Errors are handled via try/catch
 
 ```ts
-import { query } from '@ember-data/json-api/request';
+import { query } from '@warp-drive/utilities/json-api';
 import fetch from './fetch';
 
 // ... execute a request

@@ -1,4 +1,6 @@
 /**
+ * @summary Legacy `Model`, adapter, and serializer support for WarpDrive, including `useLegacyStore` to configure a
+ * store that uses them.
  * @module
  * @mergeModuleWith <project>
  */
@@ -18,6 +20,8 @@ import { DefaultCachePolicy } from '@warp-drive/core/store';
 import type { CacheCapabilitiesManager, ModelSchema, ResourceKey } from '@warp-drive/core/types';
 import type { Cache } from '@warp-drive/core/types/cache';
 import type { TypeFromInstance } from '@warp-drive/core/types/record';
+// oxlint-disable-next-line no-unused-vars
+import type { RequestInfo } from '@warp-drive/core/types/request';
 import type { ObjectSchema, ResourceSchema } from '@warp-drive/core/types/schema/fields';
 
 import type { MinimumAdapterInterface } from './compat';
@@ -33,9 +37,10 @@ import {
 import { EmberArrayLikeExtension, EmberObjectArrayExtension, EmberObjectExtension } from './compat/extensions';
 import type Model from './model';
 import { instantiateRecord as instantiateModel, modelFor, teardownRecord as teardownModel } from './model';
-import { DelegatingSchemaService, registerDerivations as registerLegacyDerivations } from './model/migration-support';
 import { FragmentArrayExtension, FragmentExtension } from './model-fragments';
 import { fragmentsModelFor } from './model-fragments/hooks/model-for';
+import { releaseLegacySupport } from './model/-private/legacy-relationships-support';
+import { DelegatingSchemaService, registerDerivations as registerLegacyDerivations } from './model/migration-support';
 import { restoreDeprecatedStoreBehaviors } from './store';
 
 interface _LegacyStoreSetupOptions<T extends Cache> extends Omit<StoreSetupOptions<T>, 'schemas'> {
@@ -59,6 +64,14 @@ interface _LegacyStoreSetupOptions<T extends Cache> extends Omit<StoreSetupOptio
   modelFragments?: boolean;
 }
 
+/**
+ * Setup options for a legacy store configured to use `Model` with `linksMode`
+ * enabled, meaning no legacy adapter/serializer request infrastructure is required.
+ *
+ * @summary `useLegacyStore` options for a store that uses `Model` in `linksMode`, without the legacy adapter and
+ * serializer network layer.
+ * @public
+ */
 export interface LegacyModelStoreSetupOptions<T extends Cache> extends _LegacyStoreSetupOptions<T> {
   /**
    * If true, it is presumed that no requests require use of the LegacyNetworkHandler
@@ -80,6 +93,15 @@ export interface LegacyModelStoreSetupOptions<T extends Cache> extends _LegacySt
   legacyRequests?: false;
 }
 
+/**
+ * Setup options for a legacy store configured to use `Model` along with the
+ * legacy adapter/serializer network layer, but without the deprecated
+ * `store.findRecord`/`findAll`/`query`/etc. request methods.
+ *
+ * @summary `useLegacyStore` options for a store that uses `Model` and the legacy adapter and serializer network
+ * layer, without deprecated request methods like `store.findRecord`.
+ * @public
+ */
 export interface LegacyModelAndNetworkStoreSetupOptions<T extends Cache> extends _LegacyStoreSetupOptions<T> {
   /**
    * If true, it is presumed that no requests require use of the LegacyNetworkHandler
@@ -99,6 +121,15 @@ export interface LegacyModelAndNetworkStoreSetupOptions<T extends Cache> extends
   legacyRequests?: false;
 }
 
+/**
+ * Setup options for a legacy store configured to use `Model` along with the
+ * legacy adapter/serializer network layer and the deprecated
+ * `store.findRecord`/`findAll`/`query`/etc. request methods.
+ *
+ * @summary `useLegacyStore` options for a store that uses `Model`, the legacy adapter and serializer network layer,
+ * and deprecated request methods like `store.findRecord`.
+ * @public
+ */
 export interface LegacyModelAndNetworkAndRequestStoreSetupOptions<T extends Cache> extends _LegacyStoreSetupOptions<T> {
   /**
    * If true, it is presumed that no requests require use of the LegacyNetworkHandler
@@ -120,18 +151,154 @@ export interface LegacyModelAndNetworkAndRequestStoreSetupOptions<T extends Cach
 
 //export type ConfiguredStore<T = unknown> = typeof Store;
 
+/**
+ * The available options when setting up the legacy store,
+ * one of:
+ *
+ * - {@link LegacyModelStoreSetupOptions}
+ * - {@link LegacyModelAndNetworkStoreSetupOptions}
+ * - {@link LegacyModelAndNetworkAndRequestStoreSetupOptions}
+ *
+ * @summary Options accepted by `useLegacyStore`, choosing via `linksMode` and `legacyRequests` how much of the
+ * legacy `Model`, adapter, and request support to enable.
+ */
 export type LegacyStoreSetupOptions<T extends Cache = Cache> =
   | LegacyModelStoreSetupOptions<T>
   | LegacyModelAndNetworkStoreSetupOptions<T>
   | LegacyModelAndNetworkAndRequestStoreSetupOptions<T>;
 
-export declare class ConfiguredStore<T extends { cache: Cache }> extends Store {
+export declare class ConfiguredStore<
+  T extends {
+    /**
+     * The {@link Cache} implementation this store was configured with.
+     */
+    cache: Cache;
+  },
+> extends Store {
   // get cache(): T extends OptionsWithCache<infer R> ? R : never;
   createCache(capabilities: CacheCapabilitiesManager): T['cache'];
 }
 
 /**
  * Use the legacy store with the given options.
+ *
+ * See [Configure The Store](/guides/configuration/#configure-the-store) for where it fits in an
+ * app's setup, and [LegacyMode](/guides/the-manual/schemas/resources/legacy-mode) for the schemas
+ * it supports.
+ *
+ * See {@link LegacyStoreSetupOptions} for details on the available options.
+ *
+ * ```ts
+ * import { useLegacyStore } from '@warp-drive/legacy';
+ * import { JSONAPICache } from '@warp-drive/json-api';
+ *
+ * export default useLegacyStore({
+ *   linksMode: false,
+ *   legacyRequests: true,
+ *   cache: JSONAPICache,
+ *   schemas: [],
+ * });
+ * ```
+ *
+ * ### Adding Stateful Handlers
+ *
+ * A request {@link Handler} is sometimes more than a plain object or class
+ * with a `request` method — it may need access to a stateful dependency such
+ * as an Ember service (an auth token, a feature-flags service, an i18n
+ * helper, etc.).
+ *
+ * A plain class handler that only relies on Ember's `@service` decorator will
+ * not work here on its own: the handler is never instantiated *through*
+ * Ember's container (it's just `new`'d up), so it has no owner and its
+ * `@service` injections would fail to resolve.
+ *
+ * Instead, give `handlers` a function. It receives the {@link Store} instance
+ * being configured, which by the time the function runs already has an owner
+ * assigned. Use `getOwner`/`setOwner` from `@ember/owner` to transfer that
+ * owner onto your handler instance before returning it, exactly as you would
+ * when constructing any other DI-aware object outside of the container:
+ *
+ * ```ts
+ * import { getOwner, setOwner } from '@ember/owner';
+ * import { service } from '@ember/service';
+ * import { useLegacyStore } from '@warp-drive/legacy';
+ * import type { NextFn } from '@warp-drive/core/request';
+ * import type { RequestContext } from '@warp-drive/core/types/request';
+ * import { JSONAPICache } from '@warp-drive/json-api';
+ *
+ * class AuthHandler {
+ *   @service session;
+ *
+ *   request<T>(context: RequestContext, next: NextFn<T>) {
+ *     const headers = new Headers(context.request.headers);
+ *     headers.append('Authorization', `Bearer ${this.session.accessToken}`);
+ *     return next(Object.assign({}, context.request, { headers }));
+ *   }
+ * }
+ *
+ * export default useLegacyStore({
+ *   linksMode: false,
+ *   legacyRequests: true,
+ *   cache: JSONAPICache,
+ *   handlers: (store) => {
+ *     const authHandler = new AuthHandler();
+ *     setOwner(authHandler, getOwner(store)!);
+ *     return [authHandler];
+ *   },
+ * });
+ * ```
+ *
+ * The `handlers` function is invoked lazily and only once per store instance,
+ * the first time `store.requestManager` is accessed, so it is safe to do
+ * owner-dependent setup like this inside of it.
+ *
+ * ### Accessing the Store from a Handler's Context
+ *
+ * If a handler only needs to read something *off of the store itself*
+ * (its cache, or a property/service you've attached to a custom store
+ * subclass) rather than an unrelated Ember service, there is a second,
+ * simpler option that requires no DI/`setOwner` wiring at all.
+ *
+ * Every request issued via {@link Store.request | store.request(...)}
+ * automatically carries the originating store along as
+ * {@link RequestInfo.store | context.request.store}. Any handler — a plain
+ * object, a function-built handler, or a class — can read it directly,
+ * without needing the `handlers` callback form shown above:
+ *
+ * ```ts
+ * import { useLegacyStore } from '@warp-drive/legacy';
+ * import type { NextFn } from '@warp-drive/core/request';
+ * import type { RequestContext } from '@warp-drive/core/types/request';
+ * import { JSONAPICache } from '@warp-drive/json-api';
+ *
+ * const LoggingHandler = {
+ *   request<T>(context: RequestContext, next: NextFn<T>) {
+ *     // only present when the request was made via `store.request(...)`
+ *     const store = context.request.store;
+ *     if (store) {
+ *       console.log(`[${store.constructor.name}] ${context.request.url ?? ''}`);
+ *     }
+ *     return next(context.request);
+ *   },
+ * };
+ *
+ * export default useLegacyStore({
+ *   linksMode: false,
+ *   legacyRequests: true,
+ *   cache: JSONAPICache,
+ *   handlers: [LoggingHandler],
+ * });
+ * ```
+ *
+ * The trade-off versus the `getOwner`/`setOwner` pattern above is that
+ * `context.request.store` is only populated for requests issued via
+ * `store.request(...)`; a request made directly against a
+ * {@link RequestManager} won't have it set unless the caller supplies it
+ * explicitly, so a handler relying on it should treat it as optional (as
+ * `LoggingHandler` does above).
+ *
+ * @summary Creates a `Store` class preconfigured for legacy apps, with `Model` schema support, request handlers,
+ * cache, and optional adapter, serializer, and fragment support.
  */
 export function useLegacyStore<T extends Cache>(
   options: LegacyModelStoreSetupOptions<T>,
@@ -153,13 +320,32 @@ export function useLegacyStore<T extends Cache>(
   // we extend the store to ensure we don't leak our prototype overrides to other stores below.
   class BaseKlass extends StoreKlass {}
   class LegacyConfiguredStore extends BaseKlass {
-    requestManager = new RequestManager()
-      .use(
-        [options.linksMode ? null : LegacyNetworkHandler, ...(options.handlers ?? []), Fetch].filter(
-          Boolean
-        ) as Handler[]
-      )
-      .useCache(CacheHandler);
+    constructor(createArgs?: unknown) {
+      super(createArgs);
+      // installed via defineProperty (rather than a class field/accessor) so that
+      // this lazy override of the inherited `requestManager` field does not
+      // conflict with the documented pattern of assigning it directly on
+      // consumer-authored Store subclasses. The setter preserves the ability
+      // to replace `requestManager` outright after construction.
+      let requestManager: RequestManager | undefined;
+      Object.defineProperty(this, 'requestManager', {
+        configurable: true,
+        enumerable: true,
+        get: (): RequestManager => {
+          if (!requestManager) {
+            const handlersOption = options.handlers;
+            const handlers = typeof handlersOption === 'function' ? handlersOption(this) : (handlersOption ?? []);
+            requestManager = new RequestManager()
+              .use([options.linksMode ? null : LegacyNetworkHandler, ...handlers, Fetch].filter(Boolean) as Handler[])
+              .useCache(CacheHandler);
+          }
+          return requestManager;
+        },
+        set: (value: RequestManager): void => {
+          requestManager = value;
+        },
+      });
+    }
 
     lifetimes =
       options.policy ??
@@ -229,7 +415,7 @@ export function useLegacyStore<T extends Cache>(
     }
 
     createCache(capabilities: CacheCapabilitiesManager) {
-      // eslint-disable-next-line new-cap
+      // oxlint-disable-next-line new-cap
       return new options.cache(capabilities);
     }
 
@@ -245,6 +431,7 @@ export function useLegacyStore<T extends Cache>(
       if (this.schema.isDelegated(key)) {
         return teardownModel.call(this, record as Model);
       }
+      releaseLegacySupport(key);
       return teardownRecord(record);
     }
 
@@ -252,11 +439,6 @@ export function useLegacyStore<T extends Cache>(
     modelFor(type: string): ModelSchema;
     modelFor(type: string): ModelSchema {
       assertType(this.schema, type);
-      // TODO I'm not sure this is right
-      assert(
-        `modelFor should only be used to lookup legacy models when in linksMode: false`,
-        !options.linksMode || !this.schema.isDelegated({ type })
-      );
 
       const klass =
         // prefer real models if present
@@ -272,6 +454,11 @@ export function useLegacyStore<T extends Cache>(
     adapterFor(this: Store, modelName: string): MinimumAdapterInterface;
     adapterFor(this: Store, modelName: string, _allowMissing: true): MinimumAdapterInterface | undefined;
     adapterFor(this: Store, modelName: string, _allowMissing?: true): MinimumAdapterInterface | undefined {
+      // createRecord asks for an adapter with _allowMissing to offer id generation;
+      // linksMode has no adapters, so that soft lookup finds none.
+      if (options.linksMode && _allowMissing) {
+        return undefined;
+      }
       assert(
         `useLegacyStore was setup in linksMode. linksMode assumes that all requests have been migrated away from adapters and serializers.`,
         !options.linksMode
@@ -324,7 +511,7 @@ export function useLegacyStore<T extends Cache>(
     restoreDeprecatedStoreBehaviors(BaseKlass);
   }
 
-  return LegacyConfiguredStore as typeof ConfiguredStore;
+  return LegacyConfiguredStore;
 }
 
 function assertType(schema: DelegatingSchemaService, type: string) {

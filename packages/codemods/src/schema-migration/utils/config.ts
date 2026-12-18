@@ -57,7 +57,7 @@ export function loadConfig(configPath: string): ConfigOptions {
     const config = JSON.parse(content) as FullConfig;
 
     // Remove metadata fields that shouldn't be used as CLI options
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // oxlint-disable-next-line no-unused-vars
     const { $schema, version, description, ...options } = config;
 
     // Resolve relative paths in config relative to the config file's directory
@@ -65,7 +65,9 @@ export function loadConfig(configPath: string): ConfigOptions {
 
     return resolvedOptions;
   } catch (error) {
-    throw new Error(`Failed to parse configuration file: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`Failed to parse configuration file: ${error instanceof Error ? error.message : String(error)}`, {
+      cause: error,
+    });
   }
 }
 
@@ -84,7 +86,9 @@ export function saveConfig(configPath: string, options: ConfigOptions): void {
     const content = JSON.stringify(fullConfig, null, 2);
     writeFileSync(configPath, content, 'utf8');
   } catch (error) {
-    throw new Error(`Failed to save configuration file: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`Failed to save configuration file: ${error instanceof Error ? error.message : String(error)}`, {
+      cause: error,
+    });
   }
 }
 
@@ -103,172 +107,6 @@ export function mergeOptions<T extends ConfigOptions>(cliOptions: T, configOptio
   }
 
   return merged;
-}
-
-/**
- * Interactive configuration generator
- */
-export async function generateConfig(): Promise<ConfigOptions> {
-  // Dynamic import to avoid type issues with inquirer
-  const { default: inquirer } = await import('inquirer');
-
-  // eslint-disable-next-line no-console
-  console.log('🔧 Warp Drive Codemod Configuration Generator\n');
-  // eslint-disable-next-line no-console
-  console.log('This tool will help you create a configuration file for consistent codemod execution.\n');
-
-  // Default to configuring for both transform types
-  const answers: Record<string, unknown> = {
-    transformType: 'both',
-  };
-
-  const promptAnswers: Record<string, unknown> = await inquirer.prompt([
-    {
-      type: 'confirm',
-      name: 'mirror',
-      message: 'Use @warp-drive-mirror instead of @warp-drive for imports?',
-      default: false,
-    },
-    {
-      type: 'input',
-      name: 'emberDataImportSource',
-      message: 'EmberData import source (leave empty for default):',
-      default: '',
-    },
-    {
-      type: 'input',
-      name: 'modelImportSource',
-      message: 'Base import path for existing model imports (leave empty for default):',
-      default: '',
-    },
-    {
-      type: 'input',
-      name: 'resourcesImport',
-      message: 'Base import path for new resource type imports (leave empty for default):',
-      default: '',
-    },
-  ]);
-
-  // Merge prompt answers with initial answers
-  Object.assign(answers, promptAnswers);
-
-  // Additional questions for model-to-schema transforms
-  if (answers.transformType === 'model-to-schema' || answers.transformType === 'both') {
-    const modelAnswers: Record<string, unknown> = await inquirer.prompt([
-      {
-        type: 'input',
-        name: 'resourcesDir',
-        message: 'Directory to write generated Schemas to:',
-        default: './resources',
-      },
-    ]);
-    Object.assign(answers, modelAnswers);
-  }
-
-  // Additional questions for mixin-to-schema transforms
-  if (answers.transformType === 'mixin-to-schema' || answers.transformType === 'both') {
-    const mixinAnswers: Record<string, unknown> = await inquirer.prompt([
-      {
-        type: 'input',
-        name: 'traitsDir',
-        message: 'Directory to write generated trait schemas to:',
-        default: './traits',
-      },
-    ]);
-    Object.assign(answers, mixinAnswers);
-  }
-
-  // Post-transform configuration
-  const postTransformAnswers: Record<string, unknown> = await inquirer.prompt([
-    {
-      type: 'confirm',
-      name: 'runPostTransformLinting',
-      message: 'Run ESLint unused-imports rules after transformation?',
-      default: true,
-    },
-    {
-      type: 'confirm',
-      name: 'runPostTransformPrettier',
-      message: 'Run Prettier formatting after transformation?',
-      default: true,
-    },
-    {
-      type: 'input',
-      name: 'eslintConfigPath',
-      message: 'Path to ESLint configuration file (leave empty for auto-detection):',
-      default: '',
-    },
-    {
-      type: 'input',
-      name: 'prettierConfigPath',
-      message: 'Path to Prettier configuration file (leave empty for auto-detection):',
-      default: '',
-    },
-  ]);
-
-  // Type mapping configuration
-  const typeMappingAnswer: Record<string, unknown> = await inquirer.prompt([
-    {
-      type: 'confirm',
-      name: 'configureTypeMapping',
-      message: 'Would you like to configure custom type mappings?',
-      default: false,
-    },
-  ]);
-
-  const typeMapping: Record<string, string> = {};
-  if (typeMappingAnswer.configureTypeMapping) {
-    // eslint-disable-next-line no-console
-    console.log('\nConfigure type mappings for custom EmberData transforms:');
-    let addMore = true;
-    while (addMore) {
-      const mappingAnswers: Record<string, unknown> = await inquirer.prompt([
-        {
-          type: 'input',
-          name: 'transformType',
-          message: 'Transform type (e.g., "uuid", "currency"):',
-          validate: (input: string) => input.trim().length > 0 || 'Transform type cannot be empty',
-        },
-        {
-          type: 'input',
-          name: 'typescriptType',
-          message: 'TypeScript type (e.g., "string", "number"):',
-          validate: (input: string) => input.trim().length > 0 || 'TypeScript type cannot be empty',
-        },
-      ]);
-
-      typeMapping[mappingAnswers.transformType as string] = mappingAnswers.typescriptType as string;
-
-      const continueAnswer: Record<string, unknown> = await inquirer.prompt([
-        {
-          type: 'confirm',
-          name: 'addAnother',
-          message: 'Add another type mapping?',
-          default: false,
-        },
-      ]);
-
-      addMore = continueAnswer.addAnother as boolean;
-    }
-  }
-
-  // Clean up the answers object and remove empty string values
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { transformType, ...config } = answers;
-
-  const finalConfig: ConfigOptions = {
-    ...(Object.keys(typeMapping).length > 0 && { typeMapping }),
-    ...postTransformAnswers,
-  };
-
-  // Add non-empty config values
-  Object.entries(config as ConfigOptions).forEach(([key, value]) => {
-    if (value !== undefined && value !== '') {
-      (finalConfig as Record<string, unknown>)[key] = value;
-    }
-  });
-
-  return finalConfig;
 }
 
 /**

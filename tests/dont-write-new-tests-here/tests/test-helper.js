@@ -1,3 +1,4 @@
+// oxfmt-ignore
 import '@warp-drive/ember/install';
 
 import { _backburner } from '@ember/runloop';
@@ -7,17 +8,16 @@ import { getPendingWaiterState } from '@ember/test-waiters';
 import * as QUnit from 'qunit';
 import { setup } from 'qunit-dom';
 
-import start from 'ember-exam/test-support/start';
-
 import { setBuildURLConfig } from '@ember-data/request-utils';
 import configureAsserts from '@ember-data/unpublished-test-infra/test-support/asserts/index';
 import { Store } from '@warp-drive/core';
 import { setConfig, setTestId } from '@warp-drive/holodeck';
+import startExam from '@warp-drive/internal-exam';
 import { Model, restoreDeprecatedModelRequestBehaviors } from '@warp-drive/legacy/model';
 import { restoreDeprecatedStoreBehaviors } from '@warp-drive/legacy/store';
 
-import Application from '../app';
-import config from '../config/environment';
+import Application from '../app/app';
+import config from '../app/config/environment';
 
 restoreDeprecatedStoreBehaviors(Store);
 restoreDeprecatedModelRequestBehaviors(Model);
@@ -192,4 +192,15 @@ QUnit.hooks.afterEach(function (assert) {
 
 setup(QUnit.assert);
 setApplication(Application.create(config.APP));
-start({ setupEmberOnerrorValidation: false, setupTestIsolationValidation: true });
+
+// @warp-drive/internal-exam's test loader needs an explicit map of
+// { modulePath: () => import(modulePath) } (built from `import.meta.glob`
+// in tests/index.html and passed in here as `availableModules`) to discover
+// and lazily load test modules for `--load-balance`/`--parallel` support.
+export async function start(options) {
+  await startExam({
+    setupEmberOnerrorValidation: false,
+    setupTestIsolationValidation: true,
+    ...options,
+  });
+}

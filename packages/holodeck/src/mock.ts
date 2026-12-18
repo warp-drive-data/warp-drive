@@ -1,6 +1,14 @@
-import { getIsRecording, mock } from '.';
+/**
+ * @module
+ * @summary Helpers `GET`, `POST`, `PUT`, `PATCH`, `DELETE` and `HEAD` that register a mocked request and its response
+ * with the Holodeck test server, plus the scaffold types they accept.
+ */
+
+import { mock } from '.';
 
 /**
+ * @summary Full description of a mocked request, its request body to match, and its response status, headers, and body,
+ * as sent to the Holodeck server to record a fixture.
  * @public
  */
 export interface Scaffold {
@@ -14,11 +22,30 @@ export interface Scaffold {
 }
 
 /**
+ * @summary Function that builds a complete mock scaffold, accepted by `mock` in place of a `LazyScaffold`.
  * @public
  */
 export type ScaffoldGenerator = () => Scaffold;
 
 /**
+ * A mock whose method and url are known up front, with the rest of the
+ * scaffold built only when holodeck is recording. This is what the mock
+ * helpers pass, so that in replay mode a test's response generators never
+ * run.
+ *
+ * @summary Mock whose method and url are known up front and whose full scaffold is built only when recording, as passed
+ * by the Holodeck mock helpers to `mock`.
+ * @public
+ */
+export interface LazyScaffold {
+  method: string;
+  url: string;
+  scaffold: () => Scaffold;
+}
+
+/**
+ * @summary Function passed to the Holodeck mock helpers that builds the response body, called only when recording a
+ * fixture.
  * @public
  */
 export type ResponseGenerator = () => Record<string, unknown>;
@@ -33,11 +60,15 @@ export type ResponseGenerator = () => Record<string, unknown>;
  * - status: the status code to return (default: 200)
  * - headers: the headers to return (default: {})
  * - body: the body to match against for the request (default: null)
- * - RECORD: whether to record the request (default: false)
+ * - RECORD: record this request even when the suite is replaying, such as under CI (default: false).
+ *   A local override for re-recording one request. Do not commit it; a committed RECORD means
+ *   that request is never replayed against its fixture.
  *
+ * @summary Mocks a GET request to a url on the Holodeck server, returning a generated response with a default 200
+ * status.
  * @param url the url to mock, relative to the mock server host (e.g. `users/1`)
  * @param response a function which generates the response to return
- * @param options status, headers for the response, body to match against for the request, and whether to record the request
+ * @param options status, headers for the response, body to match against for the request, and whether to force recording
  * @return
  */
 export function GET(
@@ -48,16 +79,20 @@ export function GET(
 ): Promise<void> {
   return mock(
     owner,
-    () => ({
-      status: options?.status ?? 200,
-      statusText: options?.statusText ?? 'OK',
-      headers: options?.headers ?? {},
-      body: options?.body ?? null,
+    {
       method: 'GET',
       url,
-      response: response(),
-    }),
-    getIsRecording() || (options?.RECORD ?? false)
+      scaffold: () => ({
+        status: options?.status ?? 200,
+        statusText: options?.statusText ?? 'OK',
+        headers: options?.headers ?? {},
+        body: options?.body ?? null,
+        method: 'GET',
+        url,
+        response: response(),
+      }),
+    },
+    options?.RECORD
   );
 }
 
@@ -127,6 +162,9 @@ const STATUS_TEXT_FOR = new Map([
 
 /**
  * Mock a POST request
+ *
+ * @summary Mocks a POST request to a url on the Holodeck server, returning a generated response with a 201 status, or
+ * 204 when it has no body.
  */
 export function POST(
   owner: object,
@@ -136,26 +174,33 @@ export function POST(
 ): Promise<void> {
   return mock(
     owner,
-    () => {
-      const body = response();
-      const status = options?.status ?? (body ? 201 : 204);
+    {
+      method: 'POST',
+      url,
+      scaffold: () => {
+        const body = response();
+        const status = options?.status ?? (body ? 201 : 204);
 
-      return {
-        status: status,
-        statusText: options?.statusText ?? STATUS_TEXT_FOR.get(status) ?? '',
-        headers: options?.headers ?? {},
-        body: options?.body ?? null,
-        method: 'POST',
-        url,
-        response: body,
-      };
+        return {
+          status: status,
+          statusText: options?.statusText ?? STATUS_TEXT_FOR.get(status) ?? '',
+          headers: options?.headers ?? {},
+          body: options?.body ?? null,
+          method: 'POST',
+          url,
+          response: body,
+        };
+      },
     },
-    getIsRecording() || (options?.RECORD ?? false)
+    options?.RECORD
   );
 }
 
 /**
  * mock a PUT request
+ *
+ * @summary Mocks a PUT request to a url on the Holodeck server, returning a generated response with a 200 status, or
+ * 204 when it has no body.
  */
 export function PUT(
   owner: object,
@@ -165,26 +210,32 @@ export function PUT(
 ): Promise<void> {
   return mock(
     owner,
-    () => {
-      const body = response();
-      const status = options?.status ?? (body ? 200 : 204);
+    {
+      method: 'PUT',
+      url,
+      scaffold: () => {
+        const body = response();
+        const status = options?.status ?? (body ? 200 : 204);
 
-      return {
-        status: status,
-        statusText: options?.statusText ?? STATUS_TEXT_FOR.get(status) ?? '',
-        headers: options?.headers ?? {},
-        body: options?.body ?? null,
-        method: 'PUT',
-        url,
-        response: body,
-      };
+        return {
+          status: status,
+          statusText: options?.statusText ?? STATUS_TEXT_FOR.get(status) ?? '',
+          headers: options?.headers ?? {},
+          body: options?.body ?? null,
+          method: 'PUT',
+          url,
+          response: body,
+        };
+      },
     },
-    getIsRecording() || (options?.RECORD ?? false)
+    options?.RECORD
   );
 }
 /**
  * mock a PATCH request
  *
+ * @summary Mocks a PATCH request to a url on the Holodeck server, returning a generated response with a 200 status, or
+ * 204 when it has no body.
  */
 export function PATCH(
   owner: object,
@@ -194,25 +245,32 @@ export function PATCH(
 ): Promise<void> {
   return mock(
     owner,
-    () => {
-      const body = response();
-      const status = options?.status ?? (body ? 200 : 204);
+    {
+      method: 'PATCH',
+      url,
+      scaffold: () => {
+        const body = response();
+        const status = options?.status ?? (body ? 200 : 204);
 
-      return {
-        status: status,
-        statusText: options?.statusText ?? STATUS_TEXT_FOR.get(status) ?? '',
-        headers: options?.headers ?? {},
-        body: options?.body ?? null,
-        method: 'PATCH',
-        url,
-        response: body,
-      };
+        return {
+          status: status,
+          statusText: options?.statusText ?? STATUS_TEXT_FOR.get(status) ?? '',
+          headers: options?.headers ?? {},
+          body: options?.body ?? null,
+          method: 'PATCH',
+          url,
+          response: body,
+        };
+      },
     },
-    getIsRecording() || (options?.RECORD ?? false)
+    options?.RECORD
   );
 }
 /**
  * mock a DELETE request
+ *
+ * @summary Mocks a DELETE request to a url on the Holodeck server, returning a generated response with a 200 status, or
+ * 204 when it has no body.
  */
 export function DELETE(
   owner: object,
@@ -222,21 +280,25 @@ export function DELETE(
 ): Promise<void> {
   return mock(
     owner,
-    () => {
-      const body = response();
-      const status = options?.status ?? (body ? 200 : 204);
+    {
+      method: 'DELETE',
+      url,
+      scaffold: () => {
+        const body = response();
+        const status = options?.status ?? (body ? 200 : 204);
 
-      return {
-        status: status,
-        statusText: options?.statusText ?? STATUS_TEXT_FOR.get(status) ?? '',
-        headers: options?.headers ?? {},
-        body: options?.body ?? null,
-        method: 'DELETE',
-        url,
-        response: body,
-      };
+        return {
+          status: status,
+          statusText: options?.statusText ?? STATUS_TEXT_FOR.get(status) ?? '',
+          headers: options?.headers ?? {},
+          body: options?.body ?? null,
+          method: 'DELETE',
+          url,
+          response: body,
+        };
+      },
     },
-    getIsRecording() || (options?.RECORD ?? false)
+    options?.RECORD
   );
 }
 
@@ -250,11 +312,15 @@ export function DELETE(
  * - status: the status code to return (default: 200)
  * - headers: the headers to return (default: {})
  * - body: the body to match against for the request (default: null)
- * - RECORD: whether to record the request (default: false)
+ * - RECORD: record this request even when the suite is replaying, such as under CI (default: false).
+ *   A local override for re-recording one request. Do not commit it; a committed RECORD means
+ *   that request is never replayed against its fixture.
  *
+ * @summary Mocks a HEAD request to a url on the Holodeck server, returning a generated response with a default 200
+ * status.
  * @param url the url to mock, relative to the mock server host (e.g. `users/1`)
  * @param response a function which generates the response to return
- * @param options status, headers for the response, body to match against for the request, and whether to record the request
+ * @param options status, headers for the response, body to match against for the request, and whether to force recording
  * @return
  */
 export function HEAD(
@@ -268,15 +334,19 @@ export function HEAD(
 ): Promise<void> {
   return mock(
     owner,
-    () => ({
-      status: options?.status ?? 200,
-      statusText: options?.statusText ?? 'OK',
-      headers: options?.headers ?? {},
-      body: options?.body ?? null,
+    {
       method: 'HEAD',
       url,
-      response: response(),
-    }),
-    getIsRecording() || (options?.RECORD ?? false)
+      scaffold: () => ({
+        status: options?.status ?? 200,
+        statusText: options?.statusText ?? 'OK',
+        headers: options?.headers ?? {},
+        body: options?.body ?? null,
+        method: 'HEAD',
+        url,
+        response: response(),
+      }),
+    },
+    options?.RECORD
   );
 }

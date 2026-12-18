@@ -1,7 +1,7 @@
 {
   "name": "@ember-data/tracking",
-  "description": "DEPRECATED - Use @warp-drive/ember",
-  "version": "5.9.0-alpha.10",
+  "description": "(Deprecated) Package that once wired WarpDrive into Ember's reactivity system; remove it and install `@warp-drive/ember` instead, following the migration steps on this page.",
+  "version": "5.10.0-alpha.28",
   "deprecated": "Use @warp-drive/ember",
   "private": false,
   "license": "MIT",
@@ -16,18 +16,14 @@
   "keywords": [
     "ember-addon"
   ],
-  "volta": {
-    "extends": "../../package.json"
-  },
   "dependencies": {
-    "@embroider/macros": "^1.19.6",
+    "@embroider/macros": "^1.21.4",
     "@warp-drive/core": "workspace:*"
   },
   "peerDependencies": {
     "@ember/test-waiters": "^3.1.0 || ^4.0.0"
   },
   "files": [
-    "unstable-preview-types",
     "addon-main.cjs",
     "dist",
     "README.md",
@@ -36,37 +32,32 @@
   ],
   "exports": {
     ".": {
-      "types": "./unstable-preview-types/index.d.ts",
+      "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     }
   },
   "scripts": {
-    "lint": "eslint . --quiet --cache --cache-strategy=content",
-    "build:pkg": "vite build",
+    "check:types": "node ./node_modules/typescript-7/bin/tsc --noEmit",
+    "build:pkg": "node node_modules/tsdown/dist/run.mjs",
     "prepack": "pnpm run build:pkg",
     "sync": "echo \"syncing\"",
-    "start": "vite"
+    "start": "node node_modules/tsdown/dist/run.mjs --watch"
   },
   "ember-addon": {
     "main": "addon-main.cjs",
     "type": "addon",
-    "version": 2,
-    "externals": [
-      "@ember/-internals",
-      "@ember/-internals/metal",
-      "@glimmer/validator"
-    ]
+    "version": 2
   },
   "devDependencies": {
-    "@babel/core": "^7.28.3",
-    "@babel/plugin-transform-typescript": "^7.28.0",
-    "@babel/preset-env": "^7.28.3",
-    "@babel/preset-typescript": "^7.27.1",
-    "@ember/test-waiters": "^4.1.1",
+    "@babel/core": "catalog:",
+    "@babel/plugin-transform-typescript": "catalog:",
+    "@babel/preset-env": "catalog:",
+    "@babel/preset-typescript": "catalog:",
+    "@ember/test-waiters": "catalog:",
     "@warp-drive/internal-config": "workspace:*",
-    "ember-source": "~6.10.0",
-    "typescript": "^5.9.3",
-    "vite": "^7.3.1"
+    "ember-source": "catalog:",
+    "tsdown": "catalog:",
+    "typescript-7": "catalog:"
   },
   "ember": {
     "edition": "octane"

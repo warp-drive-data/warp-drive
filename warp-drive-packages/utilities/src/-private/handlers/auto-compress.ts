@@ -10,6 +10,8 @@ function isCompressibleMethod(method?: HTTPMethod): boolean {
  * Whether the browser supports `ReadableStream` as a request body
  * in a `POST` request.
  *
+ * @summary Whether the current browser can send a `ReadableStream` as a `fetch` request body, detected once at
+ * module load.
  * @group Constants
  */
 export const SupportsRequestStreams: boolean = (() => {
@@ -28,7 +30,14 @@ export const SupportsRequestStreams: boolean = (() => {
   return duplexAccessed && !hasContentType;
 })();
 
-interface Constraints {
+/**
+ * The minimum body size, per body type, at which {@link AutoCompress} compresses a request
+ * body. Passed as {@link CompressionOptions.constraints}.
+ *
+ * @summary Minimum request body sizes, per body type, at which `AutoCompress` compresses a body.
+ * @public
+ */
+export interface Constraints {
   /**
    * The minimum size at which to compress blobs
    *
@@ -62,10 +71,12 @@ interface Constraints {
 }
 
 /**
- * Options for configuring the AutoCompress handler.
+ * Options for configuring the {@link AutoCompress} handler.
  *
+ * @summary Options for `new AutoCompress()`: the compression format, size constraints and whether to stream the body.
+ * @public
  */
-interface CompressionOptions {
+export interface CompressionOptions {
   /**
    * The compression format to use. Must be a valid
    * compression format supported by [CompressionStream](https://developer.mozilla.org/en-US/docs/Web/API/CompressionStream)
@@ -179,12 +190,23 @@ const TypedArray = Object.getPrototypeOf(Uint8Array) as typeof Uint8Array;
  * }
  * ```
  *
+ * @summary Request handler that compresses large `POST`, `PUT`, `PATCH`, and `DELETE` bodies with `CompressionStream`,
+ * optionally streaming them.
  * @group Handlers
  * @public
  * @since 5.5.0
  */
 export class AutoCompress implements Handler {
-  declare options: Required<CompressionOptions> & { constraints: Required<Constraints> };
+  /**
+   * The resolved options this handler was configured with, with all
+   * defaults (including `constraints` defaults) applied.
+   */
+  declare options: Required<CompressionOptions> & {
+    /**
+     * The resolved size constraints used to decide whether to compress a given request body.
+     */
+    constraints: Required<Constraints>;
+  };
 
   constructor(options: CompressionOptions = {}) {
     const opts = {

@@ -1,0 +1,224 @@
+# Deploys the docs for stable releases: one Cloudflare Worker per minor line at
+# v<major>-<minor>.warp-drive.io, the latest release mirrored at warp-drive.io, and the version
+# switcher's versions.json at versions.warp-drive.io.
+#
+# It reconciles rather than reacting to what triggered it: every run works out which release each
+# site should show (from the `vX.Y.Z` tags, npm, and docs-viewer/release-docs.json), reads which
+# release each one does show, and deploys only the difference. So it runs after every release,
+# whatever its channel; a canary or beta release finds nothing to do, and a run that failed or
+# never ran is caught up by the next one. See docs-viewer/src/release-docs.ts.
+#
+# Security model:
+#
+# - Nothing here runs on a tag push. `workflow_run` and `workflow_dispatch` always run this file as
+#   it is on `main`, so a tag can never bring its own workflow, and the `docs-release` environment
+#   that holds the Cloudflare credentials is restricted to `main` in repo Settings > Environments.
+# - Which commit a release's docs are built from is only as trustworthy as its tag. The npm check
+#   proves a version was published, not which commit it came from. What stops a tag from being
+#   created or moved is the repository's "All Tags" ruleset (Settings > Rules), which blocks
+#   creating, updating and deleting tags for everyone but its bypass list. Keep that list to the
+#   release identity.
+# - A release's own code (its install and build scripts, VitePress config, theme) runs only in the
+#   `build` job, which gets no secrets and a read-only token. This run is on `main`, so it shares
+#   `main`'s cache scope, and the runner's user has sudo: code running as that user could read the
+#   Actions runtime token from the runner's memory, write cache entries that `main`'s other
+#   workflows restore (some of which hold secrets), or replace this run's other artifacts. So the
+#   release's code runs as a separate user without sudo (scripts/docs-deploy/build-release-docs.sh),
+#   checked out next to `main`'s copy of the scripts that run it, and no job here uses the shared
+#   setup action or a cache: `pnpm/setup` runs with `cache: false`.
+# - The plan reaches the `deploy` job as a job output, which no other job can change, rather than as
+#   an artifact.
+# - The `deploy` job runs only `main`'s code. It treats each build as untrusted files: it strips
+#   anything Cloudflare reads as configuration (scripts/docs-deploy/check-dist.sh --untrusted), then
+#   adds its own `_headers`, `docs-build.json` and Worker config, with the Worker name and host
+#   worked out from the tag. Before deploying it re-reads the tags and npm, drops anything a newer
+#   release changed in the meantime, and takes every site's details from what it re-read.
+# - The Cloudflare token can edit every Worker in its account and DNS on the warp-drive.io zone, so
+#   it is kept in its own environment, apart from the token canary and the PR previews use.
+#
+# To retry a failed run, re-run it or dispatch this workflow from `main`. `redeploy` deploys every
+# site again even if it already shows the right release, for when the deploy itself changed.
+#
+# A tag that now points at another commit than its site was built from is never deployed by
+# itself: the plan holds that site back and the `moved-tags` job fails the run, while every other
+# site still deploys. Dispatch with `redeploy` to deploy the new commit on purpose. Recovery steps
+# are in docs-viewer/README.md under "Release Docs".
+name: Release docs deployment
+
+on:
+  workflow_run:
+    workflows: ['0. Release']
+    types: [completed]
+
+  workflow_dispatch:
+    inputs:
+      redeploy:
+        description: Deploy every site again, even ones that already show the right release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# One run at a time, and never cancel one mid-deploy. If GitHub drops a queued run, the next run
+# still deploys whatever it would have.
+concurrency:
+  group: docs-release
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: github.repository == 'warp-drive-data/warp-drive' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      plan: ${{ steps.plan.outputs.plan }}
+      builds: ${{ steps.plan.outputs.builds }}
+      has_builds: ${{ steps.plan.outputs.has_builds }}
+      has_work: ${{ steps.plan.outputs.has_work }}
+      has_moved: ${{ steps.plan.outputs.has_moved }}
+      latest_tag: ${{ steps.plan.outputs.latest_tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      # Node only: the CLI uses nothing but Node built-ins.
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          install: false
+          cache: false
+      - name: Plan
+        id: plan
+        run: node docs-viewer/src/release-docs-cli.ts plan --out release-docs/plan.json ${{ inputs.redeploy && '--redeploy' || '' }}
+
+  # Fails the run, so someone looks, when the plan held back a site whose tag was moved. The run
+  # summary names each one; see "A Tag That Moved" in docs-viewer/README.md.
+  moved-tags:
+    needs: plan
+    if: needs.plan.outputs.has_moved == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error::A release tag now points at another commit than its docs site was built from. That site was not deployed; see the plan job's summary. If the move was intended, dispatch this workflow with redeploy."
+          exit 1
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.has_builds == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        release: ${{ fromJSON(needs.plan.outputs.builds) }}
+    name: build ${{ matrix.release.tag }}
+    steps:
+      # `main`'s scripts, which run the build; never anything from the release
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: trusted
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Checkout ${{ matrix.release.tag }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ matrix.release.sha }}
+          path: release
+          fetch-depth: 1
+          persist-credentials: false
+      # Installs the runtimes the release's own package.json asks for (older releases build their
+      # docs with a different one), without caching. Not ./.github/actions/setup: that would be the
+      # release's copy of it, and it uses caches.
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          working-directory: release
+          install: false
+          cache: false
+      # as a separate user without sudo; see the script, and the security model above
+      - name: Build docs
+        run: trusted/scripts/docs-deploy/build-release-docs.sh release release-docs-dist
+        env:
+          BASE: ''
+          # every release site points search engines at warp-drive.io, the only one they index
+          HOSTNAME: https://warp-drive.io
+          DOCS_CHANNEL: stable
+          DOCS_TAG: ${{ matrix.release.tag }}
+          DOCS_LATEST_TAG: ${{ needs.plan.outputs.latest_tag }}
+          # the docs build's contributor lookups on api.github.com; this job's token is read-only
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Upload build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-release-${{ matrix.release.tag }}
+          path: release-docs-dist
+          retention-days: 7
+          if-no-files-found: error
+
+  deploy:
+    needs: [plan, build]
+    # `build` is skipped when only versions.json changed
+    if: >-
+      always() && needs.plan.result == 'success' && needs.plan.outputs.has_work == 'true' &&
+      (needs.build.result == 'success' || needs.build.result == 'skipped')
+    runs-on: ubuntu-latest
+    # holds the Cloudflare credentials for the release sites; restricted to `main` in repo
+    # Settings > Environments, and separate from `docs-deploy`, which canary and the PR previews use
+    environment: docs-release
+    permissions:
+      actions: read # download the build artifacts
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      # Not ./.github/actions/setup, whose caches the build jobs share a scope with
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          install: false
+          cache: false
+      # Only docs-viewer's own dependencies (which include the pinned `wrangler`), straight from the
+      # lockfile, and without running any install scripts.
+      - name: Install wrangler
+        run: pnpm install --frozen-lockfile --ignore-scripts --filter @warp-drive/internal-docs-viewer
+      - name: Write plan
+        run: |
+          mkdir -p release-docs
+          printf '%s\n' "$PLAN" > release-docs/plan.json
+        env:
+          PLAN: ${{ needs.plan.outputs.plan }}
+      - name: Download builds
+        if: needs.plan.outputs.has_builds == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: docs-release-v*
+          path: release-docs/builds
+      - name: Strip build output
+        run: |
+          shopt -s nullglob
+          for dir in release-docs/builds/*/; do
+            scripts/docs-deploy/check-dist.sh "$dir" --untrusted
+          done
+      - name: Confirm plan
+        run: node docs-viewer/src/release-docs-cli.ts confirm --plan release-docs/plan.json --out release-docs/confirmed.json
+      - name: Stage
+        run: node docs-viewer/src/release-docs-cli.ts stage --plan release-docs/confirmed.json --builds release-docs/builds --out release-docs/staged
+      # In order: minor lines, then warp-drive.io, then versions.json, so the switcher never lists
+      # a site that doesn't exist yet. `wrangler deploy` creates a Worker and its custom domain the
+      # first time.
+      - name: Deploy to Cloudflare Workers
+        run: |
+          while IFS=$'\t' read -r dir worker label; do
+            echo "::group::$worker ($label)"
+            scripts/docs-deploy/check-dist.sh "$dir/dist"
+            pnpm --dir docs-viewer exec wrangler deploy --config "$GITHUB_WORKSPACE/$dir/wrangler.json" --message "$label"
+            echo "::endgroup::"
+          done < release-docs/staged/order.tsv
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

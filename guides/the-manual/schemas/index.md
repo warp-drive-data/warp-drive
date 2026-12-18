@@ -1,7 +1,6 @@
 ---
 title: Overview
-order: 0
-categoryOrder: 3
+description: Start here for the schemas section to see how a ResourceSchema maps raw cached fields to camelCase reactive properties and relationships, then pick LegacyMode or PolarisMode.
 ---
 
 :::warning **🚧 Pardon Our Stardust!**
@@ -17,7 +16,7 @@ exploration.
 
 Schemas are how ***Warp*Drive** understands the structure of your data, powering features like caching, relational data, and reactivity.
 
-Schemas are also how [ReactiveResource](/api/@warp-drive/core/reactive/interfaces/ReactiveResource) knows to transform data from its raw serialized form in the cache into richer forms for use by your app.
+Schemas are also how [ReactiveResource](/api/@warp-drive/core/reactive/types/ReactiveResource) knows to transform data from its raw serialized form in the cache into richer forms for use by your app.
 
 <br>
 <img class="dark-only" src="../../images/building-blocks-dark.png" alt="abstractly: stacks of cubes together creating a harmonious structure amidst chaos of crashing waves" width="100%">
@@ -25,7 +24,7 @@ Schemas are also how [ReactiveResource](/api/@warp-drive/core/reactive/interface
 
 ## ResourceSchema
 
-[ResourceSchemas](/api/@warp-drive/core/types/schema/fields/type-aliases/ResourceSchema) define the structure of the data for a specific `ResourceType`, for instance `'user'` and set its [Mode](#modes)
+[ResourceSchemas](/api/@warp-drive/core/types/schema/fields/types/ResourceSchema) define the structure of the data for a specific `ResourceType`, for instance `'user'` and set its [Mode](#modes)
 
 Take for instance the following resource data for a user.
 
@@ -45,7 +44,7 @@ Take for instance the following resource data for a user.
 }
 ```
 
-The above resource is using the [{json:api} format](https://jsonapi.org/format/#document-resource-objects) which matches the format for resources expected by the [JSONAPICache](/api/@warp-drive/json-api/) we provided earlier to the store created.
+The above resource is using the [{json:api} format](https://jsonapi.org/format/#document-resource-objects) which matches the format for resources expected by the [JSONAPICache](/api/@warp-drive/json-api/classes/JSONAPICache) we provided earlier to the store created.
 
 :::tip 💡 TIP
 Dasherized keys is just a preference some APIs have, the JSONAPICache doesn't care what
@@ -103,7 +102,7 @@ Something you'll maybe note right away: schemas are JSON, which ensures a high d
 ***Warp*Drive** offers several categories of schema:
 
 - ResourceSchema
-- ObjectSchema
+- [ObjectSchema](/api/@warp-drive/core/types/schema/fields/types/ObjectSchema)
 - Traits
 
 ## Modes {#modes}

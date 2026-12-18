@@ -5,6 +5,8 @@ While this Graph is abstract, it currently is a private implementation required 
 
 We intend to make this Graph public API after some additional iteration during the 5.x timeframe, until then all APIs should be considered experimental and unstable, not fit for direct application or 3rd party library usage.
 
+  @summary Experimental, private relationship graph used by the {json:api} Cache to track links between resources
+  by identity.
   @module
 */
 import { DEBUG } from '@warp-drive/core/build-config/env';
@@ -30,11 +32,14 @@ function getWrapper(store: CacheCapabilitiesManager | Store): CacheCapabilitiesM
   return isStore(store) ? store._instanceCache._storeWrapper : store;
 }
 
+/** Returns the {@link Graph} associated with the given store or capabilities manager, if one has been created. */
 export function peekGraph(store: CacheCapabilitiesManager | Store): Graph | undefined {
   return Graphs.get(getWrapper(store));
 }
+/** The type of the {@link peekGraph} function. */
 export type peekGraph = typeof peekGraph;
 
+/** Returns the {@link Graph} for the given store, creating (and caching) one first if it does not yet exist. */
 export function graphFor(store: CacheCapabilitiesManager | Store): Graph {
   const wrapper = getWrapper(store);
   let graph = Graphs.get(wrapper);

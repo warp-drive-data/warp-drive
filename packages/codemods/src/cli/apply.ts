@@ -1,11 +1,11 @@
 import type { Command } from 'commander';
 import { Argument, Option } from 'commander';
 
-import { logger } from '../../utils/logger.js';
-import type { RunOptions } from '../legacy-compat-builders/run.js';
+import { logger } from '../../utils/logger.ts';
+import type { RunOptions } from '../legacy-compat-builders/run.ts';
 import type { MigrateOptions } from '../schema-migration/config.ts';
-import { type ConfigOptions, loadConfig, mergeOptions } from '../schema-migration/utils/config.js';
-import type { SharedCodemodOptions } from './index.js';
+import { type ConfigOptions, loadConfig, mergeOptions } from '../schema-migration/utils/config.ts';
+import type { SharedCodemodOptions } from './index.ts';
 
 export function createApplyCommand(program: Command) {
   const applyCommand = program
@@ -102,7 +102,7 @@ function createLegacyCompatBuildersCommand(applyCommand: Command) {
 }
 
 async function handleLegacyCompatBuilders(patterns: string[] | string, options: SharedCodemodOptions & RunOptions) {
-  const { runTransform } = await import('../legacy-compat-builders/run.js');
+  const { runTransform } = await import('../legacy-compat-builders/run.ts');
   const patternArray = Array.isArray(patterns) ? patterns : [patterns];
 
   await runTransform({
@@ -119,7 +119,7 @@ async function handleMigrateToSchema(
   options: SharedCodemodOptions & Record<string, unknown>
 ) {
   const log = logger.for('migrate-to-schema');
-  const { runMigration } = await import('../schema-migration/tasks/migrate.js');
+  const { runMigration } = await import('../schema-migration/tasks/migrate.ts');
   const inputDir = (typeof patterns === 'string' ? patterns : patterns[0]) || './app';
 
   let configOptions = {};

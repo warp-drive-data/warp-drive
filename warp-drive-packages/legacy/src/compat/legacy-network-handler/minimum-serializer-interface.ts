@@ -1,6 +1,6 @@
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line no-unused-vars
 import type { RequestManager, Store } from '@warp-drive/core';
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line no-unused-vars
 import type { Handler } from '@warp-drive/core/request';
 import type { ModelSchema } from '@warp-drive/core/types';
 import type { ObjectValue } from '@warp-drive/core/types/json/raw';
@@ -9,7 +9,19 @@ import type { JsonApiDocument, SingleResourceDocument } from '@warp-drive/core/t
 import type { AdapterPayload } from './minimum-adapter-interface.ts';
 import type { Snapshot } from './snapshot.ts';
 
-export type SerializerOptions = { includeId?: boolean };
+/**
+ * Options accepted by {@link MinimumSerializerInterface.serialize | serialize}
+ * and related legacy serializer methods.
+ *
+ * @summary Options for legacy serializer `serialize` calls, such as `includeId` to include the record id in the
+ * output.
+ */
+export type SerializerOptions = {
+  /**
+   * whether the resource's id should be included in the serialized output
+   */
+  includeId?: boolean;
+};
 export type RequestType =
   | 'findRecord'
   | 'queryRecord'
@@ -35,6 +47,8 @@ export type RequestType =
 
   Methods that are not required are marked as **optional**.
 
+  @summary Legacy contract for serializers: `normalizeResponse` to turn adapter payloads into JSON:API, plus
+  `serialize` and other optional methods.
   @public
 */
 export interface MinimumSerializerInterface {

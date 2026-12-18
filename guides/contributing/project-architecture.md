@@ -1,6 +1,8 @@
 ---
-order: 3
+description: See how WarpDrive's packages and primitives fit together through interface-driven boundaries, via an architectural diagram for contributors to the library itself.
 ---
+
+# Project Architecture
 
 ## Architectural Diagram
 

@@ -5,10 +5,11 @@ import { assert } from '@warp-drive/core/build-config/macros';
 import type { Store } from '../../../index.ts';
 import type { WarpDriveSignal } from '../../../signals/-private.ts';
 import { ARRAY_SIGNAL, consumeInternalSignal, entangleSignal, withSignalStore } from '../../../signals/-private.ts';
+import { fieldValueIdentity } from '../../../store/-private/managers/cache-key-manager.ts';
 import type { ResourceKey } from '../../../types/identifier.ts';
 import type { ArrayValue, ObjectValue, Value } from '../../../types/json/raw.ts';
 import type { OpaqueRecordInstance } from '../../../types/record.ts';
-import type { ArrayField, HashField, SchemaArrayField } from '../../../types/schema/fields.ts';
+import type { ArrayField, SchemaArrayField } from '../../../types/schema/fields.ts';
 import type { KindContext, ObjectContext } from '../default-mode.ts';
 import { ReactiveResource } from '../record.ts';
 import type { SchemaService } from '../schema.ts';
@@ -111,10 +112,10 @@ export interface ManagedArray extends Omit<Array<unknown>, '[]'> {
   [Context]: KindContext<SchemaArrayField | ArrayField>;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+// oxlint-disable-next-line typescript/no-extraneous-class
 export class ManagedArray {
   constructor(context: KindContext<SchemaArrayField | ArrayField>, owner: ReactiveResource, data: unknown[]) {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias
+    // oxlint-disable-next-line typescript/no-this-alias
     const self = this;
     this[SOURCE] = data?.slice();
     const IS_EDITABLE = context.editable ?? false;
@@ -135,7 +136,7 @@ export class ManagedArray {
     // listener.
     const RefStorage: StorageKlass =
       KeyMode === '@identity'
-        ? (WeakMap as unknown as StorageKlass)
+        ? WeakMap
         : // CAUTION CAUTION CAUTION
           // this is a pile of lies
           // the Map is Map<string, WeakRef<ReactiveResource>>
@@ -189,34 +190,11 @@ export class ManagedArray {
             return rawValue;
           }
 
-          /**
-           * When the array is polymorphic, we need to determine the real type
-           * in order to apply the correct identity as schema-object identity
-           * is only required to be unique by type
-           */
-          let objectType: string;
-          if (field.options?.polymorphic) {
-            const typePath = (field.options.type as string) ?? 'type';
-            // if we are polymorphic, then context.field.options.type will
-            // either specify a path on the rawValue to use as the type, defaulting to "type" or
-            // the special string "@hash" which tells us to treat field.type as a hashFn name with which
-            // to calc the type.
-            if (typePath === '@hash') {
-              assert(`Expected the field to define a hashFn as its type`, field.type);
-              const hashFn = schema.hashFn({ type: field.type });
-              // TODO consider if there are better options and name args we could provide.
-              objectType = hashFn(rawValue as object, null, null);
-            } else {
-              objectType = (rawValue as ObjectValue)[typePath] as string;
-              assert(
-                `Expected the type path for the field to be a value on the raw object`,
-                typePath && objectType && typeof objectType === 'string'
-              );
-            }
-          } else {
-            assert(`A non-polymorphic SchemaArrayField must provide a SchemaObject type in its definition`, field.type);
-            objectType = field.type;
-          }
+          // schema-object identity is only required to be unique by type, so a polymorphic array
+          // resolves the concrete type first
+          const identity = fieldValueIdentity(schema, field, rawValue);
+          assert(`Expected a schema-array element to resolve to a schema-object identity`, identity !== null);
+          const { type: objectType, hash } = identity;
 
           /**
            * When KeyMode=@hash the ReactiveResource is keyed into
@@ -227,9 +205,8 @@ export class ManagedArray {
            */
           let schemaObjectKeyValue: string | number | object;
           if (KeyMode === '@hash') {
-            const hashField = schema.resource({ type: objectType! }).identity as HashField;
-            const hashFn = schema.hashFn(hashField);
-            schemaObjectKeyValue = hashFn(rawValue as object, hashField.options ?? null, hashField.name);
+            assert(`Expected the '${objectType}' schema to declare an identity hash for key: '@hash'`, hash !== null);
+            schemaObjectKeyValue = hash;
           } else {
             // if mode is not @identity or @index, then access the key path.
             // we should assert that `mode` is a string
@@ -241,7 +218,7 @@ export class ManagedArray {
               const isPathKeyMode = KeyMode !== '@identity' && KeyMode !== '@index';
               if (isPathKeyMode) {
                 assert('mode must be a string', typeof KeyMode === 'string' && KeyMode !== '');
-                const modeField = schema.fields({ type: objectType! }).get(KeyMode);
+                const modeField = schema.fields({ type: objectType }).get(KeyMode);
                 assert('field must exist in schema', modeField);
                 assert(
                   'field must be a GenericField or LegacyAttributeField',
@@ -413,7 +390,7 @@ export class ManagedArray {
               transform.serialize(item, field.options ?? null, self.owner)
             );
           }
-          cache.setAttr(context.resourceKey, context.path, rawValue as Value);
+          cache.setAttr(context.resourceKey, context.path, rawValue);
           _SIGNAL.isStale = true;
         }
         return reflect;

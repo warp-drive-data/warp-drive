@@ -19,7 +19,7 @@ import type {
   SingleResourceDataDocument,
 } from '../../../types/spec/document.ts';
 import type { ApiError } from '../../../types/spec/error.ts';
-import type { ResourceIdentifierObject } from '../../../types/spec/json-api-raw.ts';
+import type { ExistingResourceObject, ResourceIdentifierObject } from '../../../types/spec/json-api-raw.ts';
 import type { RequestSignature } from '../../../types/symbols.ts';
 import { log } from '../debug/utils.ts';
 import type { Store } from '../store-service.ts';
@@ -38,16 +38,39 @@ export type LooseStoreRequestInfo<RT = unknown> = Omit<
 > & {
   records?: ResourceIdentifierObject[];
   headers?: Headers;
+  /**
+   * If provided, used instead of the AbortController auto-configured for each request by the RequestManager.
+   *
+   * Handlers never receive this: the RequestManager removes it before the first handler runs and
+   * exposes its signal as `request.signal` instead, which is why {@link ImmutableRequestInfo} omits it.
+   */
+  controller?: AbortController;
 };
 
+/**
+ * The request shape accepted by {@link Store.request}, either a fully-formed
+ * {@link ImmutableRequestInfo} or the looser {@link LooseStoreRequestInfo}.
+ *
+ * Only the looser form accepts `controller`, so a request carrying one, including a builder's
+ * output spread together with a `controller`, resolves to {@link LooseStoreRequestInfo}.
+ *
+ * @summary The request object `store.request` accepts, either a full immutable request info or a looser
+ * form with plain `records` and `headers`.
+ */
 export type StoreRequestInput<RT = unknown> = ImmutableRequestInfo<RT> | LooseStoreRequestInfo<RT>;
 
 export interface StoreRequestContext extends RequestContext {
-  request: ImmutableRequestInfo & { store: Store };
+  request: ImmutableRequestInfo & {
+    /** the store instance the request was issued through, used to enable store-aware cache handling. */
+    store: Store;
+  };
 }
 
 /**
  * A CacheHandler that adds support for using an WarpDrive Cache with a RequestManager.
+ *
+ * The [Caching](/guides/the-manual/caching/) guide explains how it decides whether a
+ * request can use the cache.
  *
  * This handler will only run when a request has supplied a `store` instance. Requests
  * issued by the store via `store.request()` will automatically have the `store` instance
@@ -84,7 +107,10 @@ export interface StoreRequestContext extends RequestContext {
  *   method: 'GET',
  *   [EnableHydration]: true
  * });
+ * ```
  *
+ * @summary The RequestManager cache handler that serves, dedupes, and caches store requests and returns
+ * reactive documents when hydration is enabled.
  */
 export const CacheHandler: CacheHandlerType = {
   request<T>(
@@ -200,7 +226,7 @@ export const CacheHandler: CacheHandlerType = {
         ? maybeUpdateUiObjects<T>(store, context.request, { shouldHydrate, identifier }, peeked.content)
         : peeked.content;
       const newError = cloneError(peeked);
-      newError.content = content as object;
+      newError.content = content;
       throw newError;
     }
 
@@ -257,13 +283,13 @@ function updateCacheForSuccess<T>(
     if (Array.isArray(request.records)) {
       response = store.cache.didCommit(
         request.records,
-        document as StructuredDataDocument<CollectionResourceDataDocument>
+        document as StructuredDataDocument<CollectionResourceDataDocument<ExistingResourceObject>>
       );
     } else if (request.data?.record) {
       // legacy fallback, the data option should no longer be used for this
       response = store.cache.didCommit(
         request.data.record,
-        document as StructuredDataDocument<SingleResourceDataDocument>
+        document as StructuredDataDocument<SingleResourceDataDocument<ExistingResourceObject, ExistingResourceObject>>
       );
 
       // a mutation combined with a 204 has no cache impact when no known records were involved

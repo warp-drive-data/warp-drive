@@ -1,8 +1,9 @@
 import { DEBUG } from '@warp-drive/core/build-config/env';
 import { assert } from '@warp-drive/core/build-config/macros';
 
+import { getRuntimeConfig } from '../../types/runtime.ts';
 import { cloneResponseProperties, type Context } from './context';
-import type { FetchError } from './utils';
+import { DOMError, type FetchError } from './utils';
 
 export type { FetchError };
 
@@ -22,9 +23,9 @@ const _fetch: typeof fetch =
     ? (...args) => fetch(...args)
     : typeof FastBoot !== 'undefined'
       ? (...args) => ((FastBoot as FastBoot).require('node-fetch') as typeof fetch)(...args)
-      : ((() => {
+      : () => {
           throw new Error('No Fetch Implementation Found');
-        }) as typeof fetch);
+        };
 
 // clones a response in a way that should still
 // allow it to stream
@@ -33,14 +34,35 @@ function cloneResponse(response: Response, overrides: Partial<Response>) {
   return new Response(response.body, Object.assign(props, overrides));
 }
 
+function withDateHeader(response: Response): Response {
+  const headers = new Headers(response.headers);
+  headers.set('date', new Date().toUTCString());
+  return cloneResponse(response, { headers });
+}
+
+// Detects Mirage (or another Pretender-based fetch mock), whose `Response`
+// may (unlike a spec-compliant `fetch()`, whose Response headers are always
+// immutable) allow header mutation and may not support streaming reads.
+//
+// This is inherently a heuristic - many legitimate tools (APM/monitoring
+// agents, browser extensions, polyfills) also patch `window.fetch`, and can
+// produce false positives. `setWarpDriveIsMaybeMirage(value)` lets an app
+// declare the answer explicitly (`true` or `false`), overriding the
+// heuristic in either direction; leave it unset to keep the default
+// detection. See https://github.com/warp-drive-data/warp-drive/issues/10535
 let IS_MAYBE_MIRAGE = () => false;
 if (DEBUG) {
-  IS_MAYBE_MIRAGE = () =>
-    Boolean(
+  IS_MAYBE_MIRAGE = () => {
+    const override = getRuntimeConfig().mirage;
+    if (override !== undefined) {
+      return override;
+    }
+    return Boolean(
       typeof window !== 'undefined' &&
       ((window as { server?: { pretender: unknown } }).server?.pretender ||
         window.fetch.toString().replace(/\s+/g, '') !== 'function fetch() { [native code] }'.replace(/\s+/g, ''))
     );
+  };
 }
 
 const MUTATION_OPS = new Set(['updateRecord', 'createRecord', 'deleteRecord']);
@@ -99,6 +121,9 @@ const ERROR_STATUS_CODE_FOR = new Map([
  * A basic Fetch Handler which converts a request into a
  * `fetch` call presuming the response to be `json`.
  *
+ * The [Making Requests](/guides/the-manual/requests/#requests-do-not-need-to-use-fetch)
+ * guide shows where it sits in the handler chain.
+ *
  * ```ts
  * import { RequestManager, Fetch } from '@warp-drive/core';
  *
@@ -106,9 +131,19 @@ const ERROR_STATUS_CODE_FOR = new Map([
  *   .use([Fetch]);
  * ```
  *
+ * @summary Terminal request handler that sends the request with native `fetch` and resolves with the
+ * parsed JSON body, turning HTTP failures into errors.
  * @public
+ * @badge Handler
  */
 const Fetch = {
+  /**
+   * Issues the request via native `fetch`, setting the response and
+   * (when requested) streaming the decoded body via {@link Context.setStream}
+   * as it downloads, then resolves with the parsed JSON body.
+   *
+   * @public
+   */
   async request<T>(context: Context): Promise<T> {
     let response: Response;
 
@@ -119,14 +154,15 @@ const Fetch = {
       );
       response = await _fetch(context.request.url, context.request);
     } catch (e) {
-      if (e instanceof DOMException && e.name === 'AbortError') {
+      const isDOMException = e instanceof DOMError;
+      if (isDOMException && e.name === 'AbortError') {
         (e as FetchError).statusText = 'Aborted';
         (e as FetchError).status = 20;
         (e as FetchError).isRequestError = true;
       } else {
         (e as FetchError).statusText = 'Unknown Network Error';
         (e as FetchError).status = 0;
-        if (!(e instanceof DOMException)) {
+        if (!isDOMException) {
           (e as FetchError).code = 0;
         }
         (e as FetchError).isRequestError = true;
@@ -140,13 +176,15 @@ const Fetch = {
 
     if (!isError && !isMutationOp && response.status !== 204 && !response.headers.has('date')) {
       if (IS_MAYBE_MIRAGE()) {
-        response.headers.set('date', new Date().toUTCString());
+        try {
+          response.headers.set('date', new Date().toUTCString());
+        } catch {
+          // IS_MAYBE_MIRAGE() was a false positive, or the mock's headers
+          // are (correctly) immutable - fall back to cloning.
+          response = withDateHeader(response);
+        }
       } else {
-        const headers = new Headers(response.headers);
-        headers.set('date', new Date().toUTCString());
-        response = cloneResponse(response, {
-          headers,
-        });
+        response = withDateHeader(response);
       }
     }
 
@@ -203,7 +241,7 @@ const Fetch = {
           isStreaming = true;
           stream = new TransformStream();
           // Listen for the abort event on the AbortSignal
-          // eslint-disable-next-line @typescript-eslint/no-loop-func
+          // oxlint-disable-next-line no-loop-func
           context.request.signal?.addEventListener('abort', () => {
             if (!isStreaming) {
               return;

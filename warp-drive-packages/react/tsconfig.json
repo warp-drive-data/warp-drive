@@ -6,7 +6,6 @@
     "moduleResolution": "bundler",
     "skipLibCheck": true,
     "disableSourceOfProjectReferenceRedirect": false,
-    "declarationDir": "declarations",
     "emitDeclarationOnly": true,
     "allowJs": false,
     "checkJs": false,
@@ -36,15 +35,8 @@
     "declarationMap": true,
     "inlineSourceMap": true,
     "inlineSources": true,
-    "baseUrl": ".",
     "types": [],
     "allowImportingTsExtensions": true,
-    "paths": {
-      "@warp-drive/core": ["../core/declarations"],
-      "@warp-drive/core/*": ["../core/declarations/*"],
-      "@warp-drive/tc39-proposal-signals": ["../tc39-proposal-signals/declarations"],
-      "@warp-drive/tc39-proposal-signals/*": ["../tc39-proposal-signals/declarations/*"]
-    },
     "erasableSyntaxOnly": true,
     "isolatedDeclarations": true,
     "isolatedModules": true,
@@ -54,6 +46,9 @@
   "references": [
     {
       "path": "../core"
+    },
+    {
+      "path": "../alien-signals"
     }
   ]
 }

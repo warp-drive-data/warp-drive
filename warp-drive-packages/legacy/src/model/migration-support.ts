@@ -15,6 +15,8 @@
  * additions. LegacyMode is not intended to be a long-term solution, but rather a stepping stone
  * to assist in more rapidly adopting modern WarpDrive features.
  *
+ * @summary Legacy helpers for migrating from `Model` to `ReactiveResource`: LegacyMode schema defaults, derivations,
+ * types, and a schema service that serves both at once.
  * @module
  */
 import { deprecate } from '@ember/debug';
@@ -24,8 +26,8 @@ import { recordIdentifierFor } from '@warp-drive/core';
 import { ENABLE_LEGACY_SCHEMA_SERVICE } from '@warp-drive/core/build-config/deprecations';
 import { assert } from '@warp-drive/core/build-config/macros';
 import type { CAUTION_MEGA_DANGER_ZONE_Extension, ProcessedExtension } from '@warp-drive/core/reactive';
+import type { ExtensibleField } from '@warp-drive/core/reactive/-private';
 import { Context } from '@warp-drive/core/reactive/-private';
-import type { ExtensibleField } from '@warp-drive/core/reactive/-private/schema';
 import { notifyInternalSignal } from '@warp-drive/core/signals/-leaked';
 import type { PrivateReactiveResourceArray } from '@warp-drive/core/store/-private';
 import { assertPrivateStore } from '@warp-drive/core/store/-private';
@@ -79,9 +81,23 @@ import type HasManyReference from './-private/references/has-many.ts';
 import { buildSchema } from './-private/schema-provider.ts';
 import type { _MaybeBelongsToFields, MaybeHasManyFields } from './-private/type-utils.ts';
 
+/**
+ * Adds the `Model`-style `belongsTo`/`hasMany` reference methods to a
+ * {@link TypedRecordInstance}, for use when migrating a resource from
+ * `Model` to a schema-based record while preserving these APIs.
+ *
+ * @summary Legacy type that adds the `Model`-style `belongsTo` and `hasMany` reference methods to a typed record
+ * migrating from `Model` to a schema-based record.
+ */
 export type WithLegacyDerivations<T extends TypedRecordInstance> = T &
   MinimalLegacyRecord & {
+    /**
+     * see {@link belongsTo}
+     */
     belongsTo: typeof belongsTo;
+    /**
+     * see {@link hasMany}
+     */
     hasMany: typeof hasMany;
   };
 
@@ -190,6 +206,8 @@ const LegacyFields = [
  * }>
  * ```
  *
+ * @summary Legacy type that adds the `Model`-style state flags and methods (`save`, `isNew`, `errors`, etc.) that
+ * `withDefaults` provides to a LegacyMode record type.
  */
 export type WithLegacy<T extends TypedRecordInstance> = T & LegacyModeRecord<T>;
 
@@ -231,7 +249,7 @@ function legacySupport(record: MinimalLegacyRecord, options: ObjectValue | null,
     case 'errors':
       // FIXME should be deprecated too?
       // @ts-expect-error
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+      // oxlint-disable-next-line typescript/no-unsafe-call
       return (state.errors = state.errors || Errors.create({ __record: record }));
     case 'hasDirtyAttributes':
       return record.currentState.isDirty;
@@ -320,6 +338,8 @@ legacySupport[Type] = '@legacy';
  * registerDerivations(schema);
  * ```
  *
+ * @summary Legacy helper that marks a resource schema as LegacyMode and adds the fields that give its records
+ * `Model`-like state and methods.
  * @param schema The schema to add legacy support to.
  * @return The schema with legacy support added.
  * @public
@@ -376,6 +396,9 @@ export function withDefaults(schema: WithPartial<LegacyResourceSchema, 'legacy' 
  *   ]
  * });
  * ```
+ *
+ * @summary Legacy alternative to `withDefaults` that makes a LegacyMode schema whose `save`, `reload`, and
+ * `destroyRecord` run without deprecation warnings.
  */
 export function withRestoredDeprecatedModelRequestBehaviors(
   schema: WithPartial<LegacyResourceSchema, 'legacy' | 'identity'>
@@ -419,13 +442,15 @@ export function withRestoredDeprecatedModelRequestBehaviors(
  * This must be called in order to use the fields added by {@link withDefaults} or
  * {@link withRestoredDeprecatedModelRequestBehaviors}.
  *
+ * @summary Legacy setup that registers the derivation, relationship behaviors, and extension a schema service needs to
+ * support LegacyMode records.
  * @param schema The schema service to register the derivations with.
  * @public
  */
 export function registerDerivations(schema: SchemaService): void {
   schema.registerDerivation(legacySupport);
   // @ts-expect-error
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+  // oxlint-disable-next-line typescript/no-unsafe-call
   schema._registerMode('@legacy', {
     belongsTo: {
       get(store: Store, record: object, cacheKey: ResourceKey, field: LegacyBelongsToField) {
@@ -457,9 +482,10 @@ export function registerDerivations(schema: SchemaService): void {
       },
       notify(store: Store, record: object, cacheKey: ResourceKey, field: LegacyHasManyField): boolean {
         const support = lookupLegacySupport(record as unknown as MinimalLegacyRecord);
-        // FIXME field.name here should likely be field.sourceKey || field.name
-        const manyArray = support && support._manyArrayCache[field.name];
-        const hasPromise = support && (support._relationshipPromisesCache[field.name] as Promise<unknown> | undefined);
+        // LegacySupport caches relationships by `sourceKey ?? name`
+        const key = field.sourceKey ?? field.name;
+        const manyArray = support && support._manyArrayCache[key];
+        const hasPromise = support && (support._relationshipPromisesCache[key] as Promise<unknown> | undefined);
 
         if (manyArray && hasPromise) {
           // do nothing, we will notify the ManyArray directly
@@ -482,7 +508,7 @@ export function registerDerivations(schema: SchemaService): void {
     name: 'deprecated-model-behaviors',
     kind: 'object',
     features: {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      // oxlint-disable-next-line typescript/no-unsafe-assignment
       get isReloading() {
         deprecate(
           `record.isReloading is deprecated, please use store.request and either <Request> or getRequuestState to keep track of the request state instead.`,
@@ -491,7 +517,7 @@ export function registerDerivations(schema: SchemaService): void {
             id: 'warp-drive:deprecate-legacy-request-methods',
             until: '6.0',
             for: '@warp-drive/core',
-            url: 'https://docs.warp-drive.io/api/@warp-drive/core/build-config/deprecations/variables/ENABLE_LEGACY_REQUEST_METHODS',
+            url: 'https://warp-drive.io/api/@warp-drive/core/build-config/deprecations/variables/ENABLE_LEGACY_REQUEST_METHODS',
             since: {
               enabled: '5.7',
               available: '5.7',
@@ -499,13 +525,13 @@ export function registerDerivations(schema: SchemaService): void {
           }
         );
         // @ts-expect-error
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+        // oxlint-disable-next-line typescript/no-unsafe-return
         return this._isReloading;
       },
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      // oxlint-disable-next-line typescript/no-unsafe-assignment
       set isReloading(v) {
         // @ts-expect-error
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+        // oxlint-disable-next-line typescript/no-unsafe-assignment
         this._isReloading = v;
       },
     },
@@ -540,14 +566,33 @@ export function registerDerivations(schema: SchemaService): void {
  * All calls to register resources, derivations, transformations, hash functions
  * etc. will be delegated to the primary schema service.
  *
+ * @summary Legacy schema service that serves a resource's schema from the primary service when it has one, and
+ * otherwise from its `Model` class, for incremental migration.
  * @class DelegatingSchemaService
  * @public
  */
 export interface DelegatingSchemaService {
+  /**
+   * Delegates to whichever of the primary/fallback schema services has a
+   * schema for the resource, preferring the primary. See {@link DelegatingSchemaService.isDelegated | isDelegated}.
+   */
   attributesDefinitionFor?(resource: ResourceKey | { type: string }): AttributesSchema;
+  /**
+   * Delegates to whichever of the primary/fallback schema services has a
+   * schema for the resource, preferring the primary. See {@link DelegatingSchemaService.isDelegated | isDelegated}.
+   */
   relationshipsDefinitionFor?(resource: ResourceKey | { type: string }): RelationshipsSchema;
+  /**
+   * Whether either the primary or fallback schema service has a schema
+   * for the given type.
+   */
   doesTypeExist?(type: string): boolean;
 }
+/**
+ * See the {@link DelegatingSchemaService | class documentation above} for usage.
+ * @summary Legacy schema service that serves a resource's schema from the primary service when it has one, and
+ * otherwise from its `Model` class, for incremental migration.
+ */
 export class DelegatingSchemaService implements SchemaService {
   /** @internal */
   _preferred!: SchemaService;
@@ -559,6 +604,10 @@ export class DelegatingSchemaService implements SchemaService {
     this._secondary = buildSchema(store);
   }
 
+  /**
+   * Whether the given resource's schema is being served by the fallback
+   * (legacy Model-derived) schema service rather than the primary one.
+   */
   isDelegated(resource: ResourceKey | { type: string }): boolean {
     return !this._preferred.hasResource(resource) && this._secondary.hasResource(resource);
   }
@@ -666,7 +715,7 @@ export class DelegatingSchemaService implements SchemaService {
    */
   _registerMode(mode: string, kinds: unknown): void {
     // @ts-expect-error
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+    // oxlint-disable-next-line typescript/no-unsafe-call
     this._preferred._registerMode(mode, kinds);
   }
 
@@ -683,11 +732,14 @@ export class DelegatingSchemaService implements SchemaService {
    */
   _kind(mode: string, kind: 'belongsTo' | 'hasMany'): () => unknown {
     // @ts-expect-error
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+    // oxlint-disable-next-line typescript/no-unsafe-call
     return this._preferred._kind(mode, kind) as () => unknown;
   }
 }
 
+/**
+ * @internal
+ */
 export interface PrivateDelegatingSchemaService extends DelegatingSchemaService {
   _preferred: SchemaService;
   _secondary: SchemaService;

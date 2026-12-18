@@ -11,10 +11,8 @@
 ![NPM Stable Version](https://img.shields.io/npm/v/ember-data/latest?label=version&style=flat&color=fdb155)
 ![NPM Downloads](https://img.shields.io/npm/dm/ember-data.svg?style=flat&color=fdb155)
 ![License](https://img.shields.io/github/license/warp-drive-data/warp-drive.svg?style=flat&color=fdb155)
-[![EmberJS Discord Community Server](https://img.shields.io/badge/EmberJS-grey?logo=discord&logoColor=fdb155)](https://discord.gg/zT3asNS
-)
-[![WarpDrive Discord Server](https://img.shields.io/badge/WarpDrive-grey?logo=discord&logoColor=fdb155)](https://discord.gg/PHBbnWJx5S
-)
+[![EmberJS Discord Community Server](https://img.shields.io/badge/EmberJS-grey?logo=discord&logoColor=fdb155)](https://discord.gg/zT3asNS)
+[![WarpDrive Discord Server](https://img.shields.io/badge/WarpDrive-grey?logo=discord&logoColor=fdb155)](https://discord.gg/PHBbnWJx5S)
 
 <p align="center">
   <br>
@@ -273,7 +271,7 @@ If our build assets are located in `<dir>/dist-test/*` and the entry point for t
 
 *\<dir>/diagnostic.js*
 ```ts
-import launch from '@warp-drive/diagnostic/server/default-setup.js';
+import { launch } from '@warp-drive/diagnostic/server';
 
 await launch();
 ```
@@ -289,20 +287,20 @@ start({
 });
 ```
 
-Next, we will want to install `bun`. (We intend to pre-bundle the runner as an executable in the near future, but until then this is required).
+The launcher runs on Node, so CI needs nothing beyond the Node install you already use to build your app.
 
-For github-actions, [use the official bun action](https://github.com/oven-sh/setup-bun#readme)
+For github-actions, [use the official setup-node action](https://github.com/actions/setup-node#readme)
 
 ```yml
-- uses: oven-sh/setup-bun@v1
+- uses: actions/setup-node@v7
   with:
-    bun-version: latest
+    node-version: lts/*
 ```
 
 Finally, give your tests a run to make sure they still work as expected.
 
 ```sh
-bun ./diagnostic.js
+node ./diagnostic.js
 ```
 
 And update any necessary scripts in `package.json`
@@ -312,7 +310,7 @@ And update any necessary scripts in `package.json`
   "scripts": {
      "build" "vite build",
 -    "test": "ember test"
-+    "test": "bun run build && bun ./diagnostic.js"
++    "test": "npm run build && node ./diagnostic.js"
   }
 }
 ```
@@ -462,7 +460,6 @@ module('My Module', function(hooks) {
 
 ```diff
 +    "@ember/test-helpers": "^3.3.0 || ^4.0.4 || ^5.1.0",
-+    "ember-cli-test-loader": ">= 3.1.0",
 +    "@embroider/addon-shim": ">= 1.8.6"
 ```
 

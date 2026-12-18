@@ -13,11 +13,11 @@ assert('foo', true);
 */
 
 // => _macros.getGlobalConfig().WarpDrive.env.DEBUG
-function buildMacroConstDEBUG(types, binding, state) {
+function buildMacroConstDEBUG(types, target, state) {
   return types.memberExpression(
     types.memberExpression(
       types.memberExpression(
-        types.callExpression(state.importer.import(binding, '@embroider/macros', 'getGlobalConfig'), []),
+        types.callExpression(state.importer.import(target, '@embroider/macros', 'getGlobalConfig'), []),
         types.identifier('WarpDrive')
       ),
       types.identifier('env')
@@ -27,9 +27,9 @@ function buildMacroConstDEBUG(types, binding, state) {
 }
 
 // => _macros.macroCondition(_macros.getGlobalConfig().WarpDrive.env.DEBUG)
-function buildMacroConditionDEBUG(types, binding, state) {
-  return types.callExpression(state.importer.import(binding, '@embroider/macros', 'macroCondition'), [
-    buildMacroConstDEBUG(types, binding, state),
+function buildMacroConditionDEBUG(types, target, state) {
+  return types.callExpression(state.importer.import(target, '@embroider/macros', 'macroCondition'), [
+    buildMacroConstDEBUG(types, target, state),
   ]);
 }
 
@@ -54,10 +54,10 @@ function buildAssert(types, originalCallExpression) {
 }
 
 // => ( <debug-macro> ? <assert-exp> : {});
-function buildAssertTernary(types, binding, state, originalCallExpression) {
+function buildAssertTernary(types, target, state, originalCallExpression) {
   return types.expressionStatement(
     types.conditionalExpression(
-      buildMacroConditionDEBUG(types, binding, state),
+      buildMacroConditionDEBUG(types, target, state),
       buildAssert(types, originalCallExpression),
       types.objectExpression([])
     )
@@ -77,6 +77,14 @@ export default function (babel) {
           const specifiers = path.get('specifiers');
 
           specifiers.forEach((specifier) => {
+            // Rolldown emits a defensive `import * as X from '...'` fallback
+            // alongside a literal `export * from '...'` re-export (to cover
+            // cases where the target's exports aren't statically known). A
+            // namespace (or default) specifier isn't one of our named imports,
+            // so there's nothing to transform -- skip it.
+            if (!specifier.isImportSpecifier()) {
+              return;
+            }
             const name = specifier.node.imported.name;
             if (!Utils.has(name)) {
               throw new Error(`Unexpected import '${name}' imported from '${importPath}'`);
@@ -85,6 +93,15 @@ export default function (babel) {
             const localBindingName = specifier.node.local.name;
             const binding = specifier.scope.getBinding(localBindingName);
 
+            // A binding that's re-exported (`export { assert }`) is a pass-through,
+            // not a call site -- there's nothing to expand at its export-specifier
+            // reference (and it isn't a CallExpression, so the check below would
+            // throw). Leave it untouched; the re-export defers this to wherever
+            // it's finally called.
+            if (binding.referencePaths.some((p) => p.parentPath.isExportSpecifier())) {
+              return;
+            }
+
             binding.referencePaths.forEach((p) => {
               const originalCallExpression = p.parentPath.node;
 
@@ -92,7 +109,7 @@ export default function (babel) {
                 throw new Error('Expected a call expression');
               }
 
-              const assertTernary = buildAssertTernary(t, binding, state, originalCallExpression);
+              const assertTernary = buildAssertTernary(t, p, state, originalCallExpression);
               p.parentPath.replaceWith(assertTernary);
             });
             specifier.scope.removeOwnBinding(localBindingName);
@@ -106,7 +123,7 @@ export default function (babel) {
       },
 
       Program(path, state) {
-        state.importer = new ImportUtil(t, path);
+        state.importer = new ImportUtil(babel, path);
       },
     },
   };

@@ -1,7 +1,7 @@
 {
   "name": "@warp-drive/vue",
   "description": "Data bindings and utilities for vuejs applications using WarpDrive",
-  "version": "5.9.0-alpha.10",
+  "version": "5.10.0-alpha.28",
   "license": "MIT",
   "author": "Chris Thoburn <runspired@users.noreply.github.com>",
   "type": "module",
@@ -19,14 +19,13 @@
     "warpdrive"
   ],
   "scripts": {
-    "build:pkg": "vite build",
+    "build:pkg": "node node_modules/tsdown/dist/run.mjs",
     "prepack": "pnpm run build:pkg",
     "sync": "echo \"syncing\"",
-    "lint": "eslint . --quiet --cache --cache-strategy=content",
-    "start": "vite"
+    "check:types": "node ./node_modules/typescript-7/bin/tsc --noEmit",
+    "start": "node node_modules/tsdown/dist/run.mjs --watch"
   },
   "files": [
-    "declarations",
     "addon-main.cjs",
     "dist",
     "README.md",
@@ -35,40 +34,35 @@
   ],
   "exports": {
     ".": {
-      "types": "./declarations/index.d.ts",
+      "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
     "./*": {
-      "types": "./declarations/*.d.ts",
+      "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
     }
   },
   "peerDependencies": {
-    "vue": "^3.5.19"
+    "vue": "catalog:"
   },
   "dependencies": {
-    "@embroider/macros": "^1.19.6",
+    "@embroider/macros": "catalog:",
     "@warp-drive/core": "workspace:*"
   },
   "peerDependenciesMeta": {},
   "devDependencies": {
-    "@babel/core": "^7.28.3",
-    "@babel/plugin-transform-typescript": "^7.28.0",
-    "@babel/preset-env": "^7.28.3",
-    "@babel/preset-typescript": "^7.27.1",
-    "@babel/runtime": "^7.28.3",
-    "decorator-transforms": "^2.3.0",
-    "@embroider/addon-dev": "^8.1.0",
-    "@vitejs/plugin-vue": "^6.0.1",
-    "@warp-drive/internal-config": "workspace:*",
+    "@babel/core": "catalog:",
+    "@babel/plugin-transform-typescript": "catalog:",
+    "@babel/preset-env": "catalog:",
+    "@babel/preset-typescript": "catalog:",
+    "@babel/runtime": "catalog:",
     "@warp-drive/core": "workspace:*",
-    "rollup": "^4.48.0",
-    "vue": "^3.5.19",
-    "vue-tsc": "^3.0.6",
-    "typescript": "^5.9.3",
-    "vite": "^7.3.1"
-  },
-  "volta": {
-    "extends": "../../package.json"
+    "@warp-drive/internal-config": "workspace:*",
+    "decorator-transforms": "catalog:",
+    "tsdown": "catalog:",
+    "typescript-7": "catalog:",
+    "unplugin-vue": "catalog:",
+    "vue": "catalog:",
+    "vue-tsc": "catalog:"
   }
 }

@@ -1,5 +1,5 @@
 /**
- * Components and Utilities for working with WarpDrive requests in Vue.
- *
+ * @summary Root entry of the Vue integration for WarpDrive; it currently exports nothing.
  * @module
+ * @mergeModuleWith <project>
  */

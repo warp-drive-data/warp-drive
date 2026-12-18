@@ -1,38 +1,37 @@
 {
   "name": "@warp-drive/internal-tooling",
-  "version": "5.9.0-alpha.10",
+  "version": "5.10.0-alpha.28",
   "description": "Internal Tooling for the WarpDrive Project Monorepo | Unpublished",
   "private": true,
   "type": "module",
   "files": [
+    "bin",
     "src"
   ],
   "scripts": {
-    "build:pkg": "bun run src/sync-logos.ts",
-    "prepack": "pnpm run build:pkg"
+    "build:pkg": "node src/sync-logos.ts",
+    "check:types": "tsc --noEmit",
+    "prepack": "pnpm run build:pkg",
+    "test": "node --test tests/*.spec.ts"
   },
   "bin": {
-    "sync-logos": "src/sync-logos.ts",
-    "sync-license": "src/sync-license.ts",
-    "sync-references": "src/sync-references.ts",
-    "sync-readme-tables": "src/sync-readme-tables.ts",
-    "sync-scripts": "src/sync-scripts.ts",
-    "sync-all": "src/sync-all.ts"
+    "sync-logos": "bin/sync-logos.mjs",
+    "sync-license": "bin/sync-license.mjs",
+    "sync-references": "bin/sync-references.mjs",
+    "sync-readme-tables": "bin/sync-readme-tables.mjs",
+    "sync-scripts": "bin/sync-scripts.mjs",
+    "sync-all": "bin/sync-all.mjs"
   },
   "dependencies": {
-    "@types/bun": "^1.2.20",
-    "typescript": "^5.9.3",
-    "chalk": "5.4.1",
-    "debug": "4.4.1",
-    "@types/debug": "4.1.12",
-    "@babel/parser": "^7.28.4",
-    "@babel/traverse": "^7.28.4",
-    "comment-json": "^4.2.5",
-    "@pnpm/find-workspace-dir": "1000.1.2",
-    "@pnpm/find-workspace-packages": "6.0.9",
-    "@pnpm/logger": "1001.0.0"
-  },
-  "volta": {
-    "extends": "../../package.json"
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "debug": "catalog:",
+    "@types/debug": "catalog:",
+    "@babel/parser": "catalog:",
+    "@babel/traverse": "catalog:",
+    "comment-json": "catalog:",
+    "@pnpm/find-workspace-dir": "catalog:",
+    "@pnpm/find-workspace-packages": "catalog:",
+    "@pnpm/logger": "catalog:"
   }
 }

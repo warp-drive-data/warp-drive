@@ -7,6 +7,13 @@ import type { InnerRelationshipDocument, ResourceObject } from '@warp-drive/core
 
 type ChangedRelationshipData = InnerRelationshipDocument;
 
+/**
+ * The resource object {@link serializePatch} produces: the resource's `type` and `id` (or `lid`
+ * for a new record) with only its changed attributes and relationships.
+ *
+ * @summary A JSON:API resource object holding only a record's changed attributes and relationships, as produced by `serializePatch`.
+ * @public
+ */
 export type JsonApiResourcePatch =
   | {
       type: string;
@@ -32,13 +39,31 @@ export type JsonApiResourcePatch =
  *
  * Serializes the current state of a resource or array of resources for use with POST or PUT requests.
  *
+ * @summary Copies the cached state of one or more resources into a JSON:API-style `{ data }` object, a starting point
+ * for request bodies.
  * @public
- * @param {Cache} cache}
- * @param {ResourceKey} identifier
- * @return {Object} An object with a `data` property containing the serialized resource patch
+ * @param cache - the cache to serialize the resource(s) from
+ * @param identifiers - the resource(s) to serialize
+ * @return an object with a `data` property containing the serialized resource(s)
  */
-export function serializeResources(cache: Cache, identifiers: ResourceKey): { data: ResourceObject };
-export function serializeResources(cache: Cache, identifiers: ResourceKey[]): { data: ResourceObject[] };
+export function serializeResources(
+  cache: Cache,
+  identifiers: ResourceKey
+): {
+  /**
+   * The serialized resource.
+   */
+  data: ResourceObject;
+};
+export function serializeResources(
+  cache: Cache,
+  identifiers: ResourceKey[]
+): {
+  /**
+   * The serialized resources.
+   */
+  data: ResourceObject[];
+};
 export function serializeResources(
   cache: Cache,
   identifiers: ResourceKey | ResourceKey[]
@@ -133,16 +158,23 @@ function _serializeResource(cache: Cache, identifier: ResourceKey): ResourceObje
  * const relationshipDiffMap = cache.changedRelationships(identifier);
  * ```
  *
+ * @summary Serializes only a resource's changed attributes and relationships from the cache into a JSON:API-style
+ * `{ data }` patch.
  * @public
- * @param {Cache} cache}
- * @param {ResourceKey} identifier
- * @return {Object} An object with a `data` property containing the serialized resource patch
+ * @param cache - the cache to serialize the resource's changes from
+ * @param identifier - the resource whose changes should be serialized
+ * @return an object with a `data` property containing the serialized resource patch
  */
 export function serializePatch(
   cache: Cache,
   identifier: ResourceKey
   // options: { include?: string[] } = {}
-): { data: JsonApiResourcePatch } {
+): {
+  /**
+   * The serialized resource patch.
+   */
+  data: JsonApiResourcePatch;
+} {
   const { id, lid, type } = identifier;
   assert(
     `A record with id ${String(id)} and type ${type} for lid ${lid} was not found not in the supplied Cache.`,

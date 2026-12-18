@@ -33,15 +33,10 @@ describe('Basic model class transformation', function () {
     },
     output: {
       [F.resource('user')]: ts`
-        import type { LegacyResourceSchema } from '@warp-drive/core-types/schema/fields';
+        import { withDefaults } from '@ember-data/model/migration-support';
 
-        const UserSchema = {
+        const UserSchema = withDefaults({
           type: 'user',
-          legacy: true,
-          identity: {
-            kind: '@id',
-            name: 'id'
-          },
           fields: [
             {
               kind: 'attribute',
@@ -81,7 +76,7 @@ describe('Basic model class transformation', function () {
               }
             }
           ]
-        } satisfies LegacyResourceSchema;
+        });
 
         export default UserSchema;
       `,
@@ -110,7 +105,7 @@ describe('Basic model class transformation', function () {
          * >
          * > For those cases, you can create a more specific type that derives
          * > from this type to ensure that your type definitions stay consistent
-         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/type-aliases/Mask | Masking}
+         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/types/Mask | Masking}
          *
          * See also {@link User} for fields + legacy mode features
          */
@@ -184,13 +179,10 @@ describe('Basic model class transformation', function () {
     },
     output: {
       [F.resource('user', 'js')]: js`
-        const UserSchema = {
+        import { withDefaults } from '@ember-data/model/migration-support';
+
+        const UserSchema = withDefaults({
           type: 'user',
-          legacy: true,
-          identity: {
-            kind: '@id',
-            name: 'id'
-          },
           fields: [
             {
               kind: 'attribute',
@@ -230,7 +222,7 @@ describe('Basic model class transformation', function () {
               }
             }
           ]
-        };
+        });
 
         export default UserSchema;
       `,
@@ -259,7 +251,7 @@ describe('Basic model class transformation', function () {
          * >
          * > For those cases, you can create a more specific type that derives
          * > from this type to ensure that your type definitions stay consistent
-         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/type-aliases/Mask | Masking}
+         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/types/Mask | Masking}
          *
          * See also {@link User} for fields + legacy mode features
          */
@@ -336,13 +328,10 @@ describe('Basic model class transformation', function () {
       },
       output: {
         [F.resource('user', 'js')]: js`
-        const UserSchema = {
+        import { withDefaults } from '@ember-data/model/migration-support';
+
+        const UserSchema = withDefaults({
           type: 'user',
-          legacy: true,
-          identity: {
-            kind: '@id',
-            name: 'id'
-          },
           fields: [
             {
               kind: 'attribute',
@@ -382,7 +371,7 @@ describe('Basic model class transformation', function () {
               }
             }
           ]
-        };
+        });
 
         export default UserSchema;
       `,
@@ -428,15 +417,10 @@ describe('Basic model class transformation', function () {
     },
     output: {
       [F.resource('user')]: ts`
-        import type { LegacyResourceSchema } from '@warp-drive/core-types/schema/fields';
+        import { withDefaults } from '@ember-data/model/migration-support';
 
-        const UserSchema = {
+        const UserSchema = withDefaults({
           type: 'user',
-          legacy: true,
-          identity: {
-            kind: '@id',
-            name: 'id'
-          },
           fields: [
             {
               kind: 'attribute',
@@ -485,7 +469,7 @@ describe('Basic model class transformation', function () {
               }
             }
           ]
-        } satisfies LegacyResourceSchema;
+        });
 
         export default UserSchema;
       `,
@@ -514,7 +498,7 @@ describe('Basic model class transformation', function () {
          * >
          * > For those cases, you can create a more specific type that derives
          * > from this type to ensure that your type definitions stay consistent
-         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/type-aliases/Mask | Masking}
+         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/types/Mask | Masking}
          *
          * See also {@link User} for fields + legacy mode features
          */
@@ -602,7 +586,7 @@ describe('Basic model class transformation', function () {
     },
     output: {
       [F.resource('user')]: ts`
-        import type { LegacyResourceSchema } from '@warp-drive/core-types/schema/fields';
+        import { withDefaults } from '@ember-data/model/migration-support';
 
         import type { Type } from '@warp-drive/core-types/symbols';
         import type { WithLegacy } from '@ember-data/model/migration-support';
@@ -610,13 +594,8 @@ describe('Basic model class transformation', function () {
         import type { Company } from './company.schema.ts';
         import type { Post } from './post.schema.ts';
 
-        const UserSchema = {
+        const UserSchema = withDefaults({
           type: 'user',
-          legacy: true,
-          identity: {
-            kind: '@id',
-            name: 'id'
-          },
           fields: [
             {
               kind: 'attribute',
@@ -665,7 +644,7 @@ describe('Basic model class transformation', function () {
               }
             }
           ]
-        } satisfies LegacyResourceSchema;
+        });
 
         export default UserSchema;
 
@@ -687,7 +666,7 @@ describe('Basic model class transformation', function () {
          * >
          * > For those cases, you can create a more specific type that derives
          * > from this type to ensure that your type definitions stay consistent
-         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/type-aliases/Mask | Masking}
+         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/types/Mask | Masking}
          *
          * See also {@link User} for fields + legacy mode features
          */
@@ -754,15 +733,10 @@ describe('Basic model class transformation', function () {
     },
     output: {
       [F.resource('user')]: ts`
-        import type { LegacyResourceSchema } from '@warp-drive/core-types/schema/fields';
+        import { withDefaults } from '@ember-data/model/migration-support';
 
-        const UserSchema = {
+        const UserSchema = withDefaults({
           type: 'user',
-          legacy: true,
-          identity: {
-            kind: '@id',
-            name: 'id'
-          },
           fields: [
             {
               kind: 'attribute',
@@ -786,7 +760,7 @@ describe('Basic model class transformation', function () {
               }
             }
           ]
-        } satisfies LegacyResourceSchema;
+        });
 
         export default UserSchema;
       `,
@@ -812,7 +786,7 @@ describe('Basic model class transformation', function () {
          * >
          * > For those cases, you can create a more specific type that derives
          * > from this type to ensure that your type definitions stay consistent
-         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/type-aliases/Mask | Masking}
+         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/types/Mask | Masking}
          *
          * See also {@link User} for fields + legacy mode features
          */

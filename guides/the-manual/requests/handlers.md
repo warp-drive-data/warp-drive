@@ -1,5 +1,5 @@
 ---
-order: 4
+description: Write a Handler middleware that calls next and normalizes a REST response into a JSON:API document with dasherize and singularize so the cache can consume it.
 ---
 
 # Handlers

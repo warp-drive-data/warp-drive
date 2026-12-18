@@ -1,12 +1,21 @@
-import chalk from 'chalk';
-import path from 'path';
-import os from 'os';
+#!/usr/bin/env node
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { styleText } from 'node:util';
 
 function write($text: string) {
-  console.log(chalk.gray($text));
+  console.log(styleText('gray', $text));
 }
 
 const Scaffolds = ['resource', 'trait', 'field', 'derivation', 'transform'];
+
+function fileExists($path: string): Promise<boolean> {
+  return fs.access($path).then(
+    () => true,
+    () => false
+  );
+}
 
 function getRelativePathToRoot($path: string) {
   return `~/${path.relative(os.homedir(), $path)}`;
@@ -14,11 +23,9 @@ function getRelativePathToRoot($path: string) {
 
 async function loadOrCreateConfig(): Promise<Record<string, unknown> & { DID_GENERATE: boolean }> {
   const configPath = path.join(process.cwd(), './schema.json');
-  const filePointer = Bun.file(configPath);
-  const fileExists = await filePointer.exists();
 
-  if (fileExists) {
-    const config = await filePointer.json();
+  if (await fileExists(configPath)) {
+    const config = JSON.parse(await fs.readFile(configPath, 'utf8'));
     config.DID_GENERATE = false;
     return config;
   }
@@ -29,10 +36,10 @@ async function loadOrCreateConfig(): Promise<Record<string, unknown> & { DID_GEN
   };
 
   write(
-    `\n\t🔨 Generating new ${chalk.yellow('schema.json')} configuration file in ${chalk.cyan(getRelativePathToRoot(process.cwd()))}`
+    `\n\t🔨 Generating new ${styleText('yellow', 'schema.json')} configuration file in ${styleText('cyan', getRelativePathToRoot(process.cwd()))}`
   );
 
-  await Bun.write(filePointer, JSON.stringify(config, null, 2));
+  await fs.writeFile(configPath, JSON.stringify(config, null, 2));
   config.DID_GENERATE = true;
   return config as Record<string, unknown> & { DID_GENERATE: true };
 }
@@ -116,49 +123,59 @@ export { ${className} };
 `;
 }
 
-async function main() {
-  const args = Bun.argv.slice(2);
+export async function main(args: string[]) {
   const [resource, name] = args;
 
   write(
-    `\n\t $ ${chalk.bold(chalk.greenBright('@warp-drive/') + chalk.magentaBright('schema'))} ${chalk.bold('scaffold')} ${resource ?? chalk.red('<mising type>')} ${name ?? chalk.red('<missing name>')}`
+    `\n\t $ ${styleText('bold', styleText('greenBright', '@warp-drive/') + styleText('magentaBright', 'schema'))} ${styleText('bold', 'scaffold')} ${resource ?? styleText('red', '<mising type>')} ${name ?? styleText('red', '<missing name>')}`
   );
 
-  if (!Scaffolds.includes(resource)) {
-    write(`\n\t${chalk.bold('💥 Error')} ${chalk.white(resource)} is not a valid scaffold.`);
-    write(`\n\t${chalk.bold('Available Scaffolds')}\n\t\t◆ ${Scaffolds.join(',\n\t\t◆ ')}\n`);
+  if (!resource || !Scaffolds.includes(resource)) {
+    write(
+      `\n\t${styleText('bold', '💥 Error')} ${styleText('white', resource ?? '<missing type>')} is not a valid scaffold.`
+    );
+    write(`\n\t${styleText('bold', 'Available Scaffolds')}\n\t\t◆ ${Scaffolds.join(',\n\t\t◆ ')}\n`);
+    process.exitCode = 1;
     return;
   }
 
   if (!name) {
-    write(`\n\t${chalk.bold('💥 Error')} Please supply a name for the ${chalk.white(resource)} to scaffold!\n`);
+    write(
+      `\n\t${styleText('bold', '💥 Error')} Please supply a name for the ${styleText('white', resource)} to scaffold!\n`
+    );
+    process.exitCode = 1;
+    return;
+  }
+
+  if (resource !== 'resource') {
+    write(
+      `\n\t${styleText('bold', '💥 Error')} The ${styleText('white', resource)} scaffold is not implemented yet. Only ${styleText('white', 'resource')} is available.\n`
+    );
+    process.exitCode = 1;
     return;
   }
 
   const config = await loadOrCreateConfig();
-  const relativeWritePath =
-    resource === 'resource' ? `${config.schemas}/${name}.ts` : `${config.schemas}/-${resource}s/${name}.ts`;
+  const relativeWritePath = `${config.schemas}/${name}.ts`;
+  const filePath = path.join(process.cwd(), relativeWritePath);
 
-  const file = Bun.file(path.join(process.cwd(), relativeWritePath));
-  const fileExists = await file.exists();
-
-  if (fileExists) {
-    write(`\n\t${chalk.bold('💥 Error')} ${chalk.white(relativeWritePath)} already exists! Skipping Scaffold.\n`);
+  if (await fileExists(filePath)) {
+    write(
+      `\n\t${styleText('bold', '💥 Error')} ${styleText('white', relativeWritePath)} already exists! Skipping Scaffold.\n`
+    );
+    process.exitCode = 1;
     return;
   }
 
-  switch (resource) {
-    case 'resource':
-      await Bun.write(file, config.DID_GENERATE ? generateFirstResource(name) : generateResource(name));
-      break;
-    default:
-      break;
-  }
+  await fs.mkdir(path.dirname(filePath), { recursive: true });
+  await fs.writeFile(filePath, config.DID_GENERATE ? generateFirstResource(name) : generateResource(name));
 
   write(
-    `\n\t🔨 Scaffolding new ${chalk.bold(chalk.cyan(name))} ${chalk.bold(chalk.white(resource))} in ${relativeWritePath}...`
+    `\n\t🔨 Scaffolding new ${styleText('bold', styleText('cyan', name))} ${styleText('bold', styleText('white', resource))} in ${relativeWritePath}...`
   );
   console.log(args);
 }
 
-await main();
+if (import.meta.main) {
+  await main(process.argv.slice(2));
+}

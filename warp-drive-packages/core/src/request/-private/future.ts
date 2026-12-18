@@ -9,6 +9,15 @@ export function isFuture<T>(maybe: unknown): maybe is Future<T> {
   return Boolean(maybe && maybe instanceof Promise && (maybe as Future<T>)[IS_FUTURE] === true);
 }
 
+/**
+ * Create a {@link Deferred}: a promise along with the `resolve`/`reject`
+ * callbacks that settle it, so the promise can be handed out before the
+ * work that will settle it has started.
+ *
+ * @summary Creates a promise together with its `resolve` and `reject` callbacks so it can be handed out
+ * before it is settled.
+ * @public
+ */
 export function createDeferred<T>(): Deferred<T> {
   let resolve!: (v: T) => void;
   let reject!: (v: unknown) => void;
@@ -21,11 +30,11 @@ export function createDeferred<T>(): Deferred<T> {
 
 export function upgradePromise<T>(promise: Promise<StructuredDocument<T>>, future: Future<T>): Future<T> {
   (promise as Future<T>)[IS_FUTURE] = true;
-  // eslint-disable-next-line @typescript-eslint/unbound-method
+  // oxlint-disable-next-line typescript/unbound-method
   (promise as Future<T>).getStream = future.getStream;
-  // eslint-disable-next-line @typescript-eslint/unbound-method
+  // oxlint-disable-next-line typescript/unbound-method
   (promise as Future<T>).abort = future.abort;
-  // eslint-disable-next-line @typescript-eslint/unbound-method
+  // oxlint-disable-next-line typescript/unbound-method
   (promise as Future<T>).onFinalize = future.onFinalize;
   (promise as Future<T>).id = future.id;
   (promise as Future<T>).lid = future.lid;

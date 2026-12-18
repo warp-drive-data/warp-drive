@@ -1,16 +1,13 @@
 {
   "name": "eslint-plugin-warp-drive",
-  "description": "ESLint rules for Applications using WarpDrive or EmberData",
+  "description": "ESLint rules and a recommended flat config for apps using WarpDrive, catching invalid resource types, ids and relationships, legacy imports and discouraged request patterns.",
   "main": "./src/index.js",
-  "version": "5.9.0-alpha.10",
+  "version": "5.10.0-alpha.28",
   "private": false,
   "repository": {
     "type": "git",
     "url": "https://github.com/warp-drive-data/warp-drive.git",
     "directory": "packages/eslint-plugin-warp-drive"
-  },
-  "volta": {
-    "extends": "../../package.json"
   },
   "exports": {
     ".": {
@@ -18,29 +15,40 @@
     },
     "./recommended": {
       "default": "./src/recommended.js"
+    },
+    "./recommended-templates": {
+      "default": "./src/recommended-templates.js"
+    },
+    "./recommended-react": {
+      "default": "./src/recommended-react.js"
+    },
+    "./recommended-internal": {
+      "default": "./src/recommended-internal.js"
     }
   },
   "dependencies": {
     "requireindex": "^1.2.0",
+    "ember-eslint-parser": "^0.16.1",
     "@warp-drive/core": "workspace:*",
     "@warp-drive/utilities": "workspace:*"
   },
   "devDependencies": {
     "@warp-drive/internal-config": "workspace:*",
-    "@babel/plugin-proposal-decorators": "7.28.0",
-    "@babel/core": "^7.28.3",
-    "eslint": "^9.34.0",
-    "mocha": "^11.1.0"
+    "@babel/eslint-parser": "catalog:",
+    "@babel/plugin-proposal-decorators": "catalog:",
+    "@babel/core": "catalog:",
+    "eslint": "catalog:",
+    "mocha": "catalog:"
   },
   "files": [
     "src",
-    "docs",
     "CHANGELOG.md",
     "README.md",
     "logos",
     "LICENSE.md"
   ],
   "scripts": {
+    "sync": "echo \"syncing\"",
     "skip:test": "mocha tests",
     "lint": "eslint . --quiet --cache --cache-strategy=content"
   },

@@ -6,6 +6,14 @@ import { LOG_IDENTIFIERS } from '@warp-drive/core/build-config/debugging';
 import { DEBUG } from '@warp-drive/core/build-config/env';
 import { assert } from '@warp-drive/core/build-config/macros';
 
+import type {
+  ForgetMethod,
+  GenerationMethod,
+  KeyInfo,
+  KeyInfoMethod,
+  ResetMethod,
+  UpdateMethod,
+} from '../../-types/q/identifier.ts';
 import { getOrSetGlobal, peekTransient, setTransient } from '../../../types/-private.ts';
 import {
   CACHE_OWNER,
@@ -17,20 +25,15 @@ import {
   type RequestKey,
   type ResourceKey,
 } from '../../../types/identifier.ts';
+import type { ObjectValue } from '../../../types/json/raw.ts';
 import type { ImmutableRequestInfo, RequestInfo } from '../../../types/request.ts';
+import type { FieldSchema, ObjectSchema } from '../../../types/schema/fields.ts';
+import type { SchemaService } from '../../../types/schema/schema-service.ts';
 import type {
   ExistingResourceIdentifierObject,
   ExistingResourceObject,
   ResourceIdentifierObject,
 } from '../../../types/spec/json-api-raw.ts';
-import type {
-  ForgetMethod,
-  GenerationMethod,
-  KeyInfo,
-  KeyInfoMethod,
-  ResetMethod,
-  UpdateMethod,
-} from '../../-types/q/identifier.ts';
 import { hasId, hasLid, hasType } from '../caches/resource-utils.ts';
 import { coerceId } from '../utils/coerce-id.ts';
 import { normalizeModelName } from '../utils/normalize-model-name.ts';
@@ -42,6 +45,10 @@ type NarrowIdentifierIfPossible<T> = T extends ExistingResourceIdentifierObject
   ? PersistedResourceKey<TypeFromIdentifier<T>>
   : ResourceKey;
 
+/**
+ * Type-guard that returns `true` if the given value is a stable {@link ResourceKey}
+ * (as opposed to a {@link RequestKey} or arbitrary, not-yet-stabilized resource data).
+ */
 export function isResourceKey(identifier: unknown): identifier is ResourceKey {
   if (DEBUG) {
     return (
@@ -57,6 +64,10 @@ export function isResourceKey(identifier: unknown): identifier is ResourceKey {
   }
 }
 
+/**
+ * Type-guard that returns `true` if the given value is a stable {@link RequestKey}
+ * (as opposed to a {@link ResourceKey} or arbitrary, not-yet-stabilized data).
+ */
 export function isRequestKey(identifier: unknown): identifier is RequestKey {
   if (DEBUG) {
     return (
@@ -70,6 +81,66 @@ export function isRequestKey(identifier: unknown): identifier is RequestKey {
   } else {
     return (identifier as RequestKey).type === '@document' && (identifier as RequestKey)[CACHE_OWNER] !== undefined;
   }
+}
+
+/**
+ * The identity of a field's value, as returned by {@link fieldValueIdentity}.
+ * Today only schema-object values (a `schema-object` field, or one element of
+ * a `schema-array`) have one: the concrete schema-object type the value
+ * resolves to, and the identity hash that type's `ObjectSchema` declares for
+ * it, or `null` when the schema declares `identity: null`.
+ */
+export interface FieldValueIdentity {
+  type: string;
+  hash: string | null;
+}
+
+/**
+ * The identity of `value` as a value of `field`, when the field kind has one.
+ *
+ * A `schema-object` value, or one element of a `schema-array`, resolves to its
+ * concrete schema-object type and the identity hash that type's `ObjectSchema`
+ * declares (`null` when the schema declares `identity: null`). A
+ * non-polymorphic field names the type directly; a polymorphic field reads it
+ * off the value at `options.type` (default `'type'`), or computes it with the
+ * hash function named by `field.type` when `options.type` is `'@hash'`.
+ *
+ * Every other field kind, and any non-object value, has no identity and
+ * returns `null`.
+ */
+export function fieldValueIdentity(
+  schema: SchemaService,
+  field: FieldSchema,
+  value: unknown
+): FieldValueIdentity | null {
+  if (field.kind !== 'schema-object' && field.kind !== 'schema-array') return null;
+  if (!value || typeof value !== 'object') return null;
+  const rawValue = value;
+
+  let type: string;
+  if (field.options?.polymorphic) {
+    const typePath = field.options.type ?? 'type';
+    if (typePath === '@hash') {
+      assert(`Expected the field to define a hashFn as its type`, field.type);
+      type = schema.hashFn({ type: field.type })(rawValue, null, null);
+    } else {
+      type = (rawValue as ObjectValue)[typePath] as string;
+      assert(
+        `Expected the type path for the field to be a value on the raw object`,
+        typePath && type && typeof type === 'string'
+      );
+    }
+  } else {
+    assert(`A non-polymorphic ${field.kind} field must provide a SchemaObject type in its definition`, field.type);
+    type = field.type;
+  }
+
+  const hashField = (schema.resource({ type }) as ObjectSchema).identity;
+  const hash =
+    hashField && hashField.kind === '@hash'
+      ? schema.hashFn(hashField)(rawValue, hashField.options ?? null, hashField.name)
+      : null;
+  return { type, hash };
 }
 
 const isFastBoot = typeof FastBoot !== 'undefined';
@@ -186,6 +257,8 @@ export type MergeMethod = (
 
   ⚠️ Caution: Requests that do not have a `method` assigned are assumed to be `GET`
 
+  @summary Overrides how the store generates `lid` cache keys for resources and documents; must be set
+  before the store is created.
   @public
 */
 export function setIdentifierGenerationMethod(method: GenerationMethod | null): void {
@@ -221,6 +294,8 @@ export function setIdentifierGenerationMethod(method: GenerationMethod | null): 
   `updateRecordIdentifier` that attempt to change the `id` or calling update
   without providing an `id` when one is missing will throw an error.
 
+  @summary Registers a callback run when an existing resource key receives new data, for updating your
+  own secondary lookup tables.
   @public
 */
 export function setIdentifierUpdateMethod(method: UpdateMethod | null): void {
@@ -239,6 +314,8 @@ export function setIdentifierUpdateMethod(method: UpdateMethod | null): void {
  Takes method which can expect to receive an existing `Identifier` that should be eliminated
  from any secondary lookup tables or caches that the user has populated for it.
 
+  @summary Registers a callback run when the store releases a resource key, for cleaning up your own
+  lookup tables.
   @public
 */
 export function setIdentifierForgetMethod(method: ForgetMethod | null): void {
@@ -259,6 +336,8 @@ export function setIdentifierForgetMethod(method: ForgetMethod | null): void {
  If you have properly used a WeakMap to encapsulate the state of your customization
  to the application instance, you may not need to implement the `resetMethod`.
 
+  @summary Registers a callback run when the store's key cache is torn down, for resetting any custom
+  key-generation state.
   @public
 */
 export function setIdentifierResetMethod(method: ResetMethod | null): void {
@@ -278,6 +357,8 @@ export function setIdentifierResetMethod(method: ResetMethod | null): void {
  import { setKeyInfoForResource } from '@warp-drive/core';
  ```
 
+  @summary Overrides how the store derives the `type` and `id` of a new `ResourceKey` from resource data;
+  must be set before the store is created.
   @public
  */
 export function setKeyInfoForResource(method: KeyInfoMethod | null): void {
@@ -449,7 +530,7 @@ export class CacheKeyManager {
   /** @internal */
   private _getRecordIdentifier(resource: unknown, shouldGenerate: 0 | 1 | 2): ResourceKey | undefined {
     if (LOG_IDENTIFIERS) {
-      // eslint-disable-next-line no-console
+      // oxlint-disable-next-line no-console
       console.groupCollapsed(`Identifiers: ${shouldGenerate ? 'Generating' : 'Peeking'} Identifier`, resource);
     }
     // short circuit if we're already the stable version
@@ -461,9 +542,9 @@ export class CacheKeyManager {
         }
       }
       if (LOG_IDENTIFIERS) {
-        // eslint-disable-next-line no-console
+        // oxlint-disable-next-line no-console
         console.log(`Identifiers: cache HIT - Stable ${resource.lid}`);
-        // eslint-disable-next-line no-console
+        // oxlint-disable-next-line no-console
         console.groupEnd();
       }
       return resource;
@@ -472,14 +553,14 @@ export class CacheKeyManager {
     // the resource is unknown, ask the application to identify this data for us
     const lid = this._generate(resource, 'record');
     if (LOG_IDENTIFIERS) {
-      // eslint-disable-next-line no-console
+      // oxlint-disable-next-line no-console
       console.log(`Identifiers: ${lid ? 'no ' : ''}lid ${lid ? lid + ' ' : ''}determined for resource`, resource);
     }
 
     let identifier: ResourceKey | null = /*#__NOINLINE__*/ getIdentifierFromLid(this._cache, lid, resource);
     if (identifier !== null) {
       if (LOG_IDENTIFIERS) {
-        // eslint-disable-next-line no-console
+        // oxlint-disable-next-line no-console
         console.groupEnd();
       }
       return identifier;
@@ -487,7 +568,7 @@ export class CacheKeyManager {
 
     if (shouldGenerate === 0) {
       if (LOG_IDENTIFIERS) {
-        // eslint-disable-next-line no-console
+        // oxlint-disable-next-line no-console
         console.groupEnd();
       }
       return;
@@ -509,7 +590,7 @@ export class CacheKeyManager {
     addResourceToCache(this._cache, identifier);
 
     if (LOG_IDENTIFIERS) {
-      // eslint-disable-next-line no-console
+      // oxlint-disable-next-line no-console
       console.groupEnd();
     }
 
@@ -633,7 +714,7 @@ export class CacheKeyManager {
     /*#__NOINLINE__*/ addResourceToCache(this._cache, identifier);
 
     if (LOG_IDENTIFIERS) {
-      // eslint-disable-next-line no-console
+      // oxlint-disable-next-line no-console
       console.log(`Identifiers: created identifier ${String(identifier)} for newly generated resource`, data);
     }
 
@@ -688,7 +769,7 @@ export class CacheKeyManager {
       }
 
       if (LOG_IDENTIFIERS) {
-        // eslint-disable-next-line no-console
+        // oxlint-disable-next-line no-console
         console.log(
           `Identifiers: merged identifiers ${generatedIdentifier.lid} and ${existingIdentifier.lid} for resource into ${identifier.lid}`,
           data
@@ -703,7 +784,7 @@ export class CacheKeyManager {
     // add to our own secondary lookup table
     if (id !== newId && newId !== null) {
       if (LOG_IDENTIFIERS) {
-        // eslint-disable-next-line no-console
+        // oxlint-disable-next-line no-console
         console.log(
           `Identifiers: updated id for identifier ${identifier.lid} from '${String(id)}' to '${String(
             newId
@@ -720,7 +801,7 @@ export class CacheKeyManager {
         typeSet.id.delete(id);
       }
     } else if (LOG_IDENTIFIERS) {
-      // eslint-disable-next-line no-console
+      // oxlint-disable-next-line no-console
       console.log(`Identifiers: updated identifier ${identifier.lid} resource`, data);
     }
 
@@ -807,7 +888,7 @@ export class CacheKeyManager {
     identifier[CACHE_OWNER] = undefined;
     this._forget(identifier, 'record');
     if (LOG_IDENTIFIERS) {
-      // eslint-disable-next-line no-console
+      // oxlint-disable-next-line no-console
       console.log(`Identifiers: released identifier ${identifierObject.lid}`);
     }
   }
@@ -1001,7 +1082,7 @@ function detectMerge(
 function getIdentifierFromLid(cache: StableCache, lid: string, resource: unknown): ResourceKey | null {
   const identifier = cache.resources.get(lid);
   if (LOG_IDENTIFIERS) {
-    // eslint-disable-next-line no-console
+    // oxlint-disable-next-line no-console
     console.log(`Identifiers: cache ${identifier ? 'HIT' : 'MISS'} - Non-Stable ${lid}`, resource);
   }
   return identifier || null;

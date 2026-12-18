@@ -1,5 +1,6 @@
 {
   "include": ["tests/**/*"],
+  "contentMappers": [{ "package": "ember-content-mapper", "extensions": [".gts", ".gjs"] }],
   "compilerOptions": {
     "lib": ["DOM", "ESNext"],
     "module": "esnext",
@@ -9,12 +10,10 @@
     "strict": true,
     "pretty": true,
     "exactOptionalPropertyTypes": false,
-    "downlevelIteration": true,
     "skipLibCheck": true,
     "allowSyntheticDefaultImports": true,
     "forceConsistentCasingInFileNames": true,
     "allowJs": true,
-    "baseUrl": ".",
     "noImplicitOverride": false,
     // TODO: Reenable this
     "noImplicitAny": false,
@@ -27,24 +26,6 @@
       "vite/client",
       "@ember-data/unpublished-test-infra/test-support/asserts/index"
     ],
-    "paths": {
-      "@warp-drive/holodeck": ["../../packages/holodeck/declarations"],
-      "@warp-drive/holodeck/*": ["../../packages/holodeck/declarations/*"],
-      "@warp-drive/ember": ["../../warp-drive-packages/ember/declarations"],
-      "@warp-drive/ember/*": ["../../warp-drive-packages/ember/declarations/*"],
-      "@warp-drive/legacy": ["../../warp-drive-packages/legacy/declarations"],
-      "@warp-drive/legacy/*": ["../../warp-drive-packages/legacy/declarations/*"],
-      "@warp-drive/core": ["../../warp-drive-packages/core/declarations"],
-      "@warp-drive/core/*": ["../../warp-drive-packages/core/declarations/*"],
-      "@warp-drive/utilities": ["../../warp-drive-packages/utilities/declarations"],
-      "@warp-drive/utilities/*": ["../../warp-drive-packages/utilities/declarations/*"],
-      "@warp-drive/diagnostic": ["../../packages/diagnostic/declarations"],
-      "@warp-drive/diagnostic/*": ["../../packages/diagnostic/declarations/*"],
-      "@warp-drive/json-api": ["../../warp-drive-packages/json-api/declarations"],
-      "@warp-drive/json-api/*": ["../../warp-drive-packages/json-api/declarations/*"],
-      "@ember-data/unpublished-test-infra": ["../../packages/unpublished-test-infra/unstable-preview-types"],
-      "@ember-data/unpublished-test-infra/*": ["../../packages/unpublished-test-infra/unstable-preview-types/*"]
-    },
     "allowImportingTsExtensions": true,
     "composite": true,
     "declarationDir": "unstable-preview-types",

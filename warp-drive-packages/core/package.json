@@ -1,7 +1,7 @@
 {
   "name": "@warp-drive/core",
-  "version": "5.9.0-alpha.10",
-  "description": "Core package for WarpDrive | All the Universal Basics",
+  "version": "5.10.0-alpha.28",
+  "description": "The core WarpDrive package, providing the `Store`, the `RequestManager` and its handlers, the Cache interface, reactive resources and `useRecommendedStore` for app setup.",
   "keywords": [
     "ember-addon"
   ],
@@ -13,16 +13,15 @@
     "directory": "warp-drive-packages/core"
   },
   "scripts": {
-    "build:pkg": "vite build",
+    "build:pkg": "node node_modules/tsdown/dist/run.mjs",
     "prepack": "pnpm run build:pkg",
-    "lint": "eslint . --quiet --cache --cache-strategy=content",
+    "check:types": "node ./node_modules/typescript-7/bin/tsc --noEmit",
     "sync": "echo \"syncing\"",
-    "start": "vite"
+    "start": "node node_modules/tsdown/dist/run.mjs --watch"
   },
   "files": [
     "dist",
     "cjs-dist",
-    "declarations",
     "addon-main.cjs",
     "CHANGELOG.md",
     "README.md",
@@ -31,34 +30,31 @@
   ],
   "exports": {
     ".": {
-      "types": "./declarations/index.d.ts",
+      "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
     "./*.cjs": {
       "default": "./cjs-dist/*.cjs"
     },
     "./*": {
-      "types": "./declarations/*.d.ts",
+      "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
     }
   },
   "dependencies": {
-    "@embroider/macros": "^1.19.6",
+    "@embroider/macros": "^1.21.4",
     "@warp-drive/build-config": "workspace:*"
   },
   "devDependencies": {
-    "@babel/core": "^7.28.3",
-    "@babel/plugin-transform-typescript": "^7.28.0",
-    "@babel/preset-typescript": "^7.27.1",
+    "@babel/core": "catalog:",
+    "@babel/plugin-transform-typescript": "catalog:",
+    "@babel/preset-typescript": "catalog:",
     "@warp-drive/internal-config": "workspace:*",
-    "decorator-transforms": "^2.3.0",
-    "ember-source": "~6.10.0",
-    "expect-type": "^1.2.2",
-    "typescript": "^5.9.3",
-    "vite": "^7.3.1"
-  },
-  "volta": {
-    "extends": "../../package.json"
+    "decorator-transforms": "catalog:",
+    "ember-source": "catalog:",
+    "expect-type": "catalog:",
+    "tsdown": "catalog:",
+    "typescript-7": "catalog:"
   },
   "ember-addon": {
     "main": "addon-main.cjs",

@@ -1,7 +1,7 @@
 {
   "name": "@warp-drive/utilities",
-  "version": "5.9.0-alpha.10",
-  "description": "Utilities package for WarpDrive | Things your app might find useful",
+  "version": "5.10.0-alpha.28",
+  "description": "Request-building utilities for WarpDrive, including URL and query-param helpers such as `buildBaseURL` and ready-made request builders for JSON:API, REST and ActiveRecord APIs.",
   "keywords": [
     "ember-addon"
   ],
@@ -13,16 +13,15 @@
     "directory": "warp-drive-packages/utilities"
   },
   "scripts": {
-    "build:pkg": "vite build; vite build -c ./vite.config-cjs.mjs;",
+    "build:pkg": "node node_modules/tsdown/dist/run.mjs && node node_modules/tsdown/dist/run.mjs -c ./tsdown.config-cjs.mjs",
     "prepack": "pnpm run build:pkg",
-    "lint": "eslint . --quiet --cache --cache-strategy=content",
+    "check:types": "node ./node_modules/typescript-7/bin/tsc --noEmit",
     "sync": "echo \"syncing\"",
-    "start": "vite"
+    "start": "node node_modules/tsdown/dist/run.mjs --watch"
   },
   "files": [
     "dist",
     "cjs-dist",
-    "declarations",
     "addon-main.cjs",
     "CHANGELOG.md",
     "README.md",
@@ -31,15 +30,15 @@
   ],
   "exports": {
     ".": {
-      "types": "./declarations/index.d.ts",
+      "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
     "./*.cjs": {
-      "types": "./declarations/*.d.ts",
+      "types": "./dist/*.d.ts",
       "default": "./cjs-dist/*.cjs"
     },
     "./*": {
-      "types": "./declarations/*.d.ts",
+      "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
     }
   },
@@ -47,21 +46,18 @@
     "@warp-drive/core": "workspace:*"
   },
   "dependencies": {
-    "@embroider/macros": "^1.19.6"
+    "@embroider/macros": "^1.21.4"
   },
   "devDependencies": {
-    "@babel/core": "^7.28.3",
-    "@babel/plugin-transform-typescript": "^7.28.0",
-    "@babel/preset-typescript": "^7.27.1",
-    "@warp-drive/internal-config": "workspace:*",
+    "@babel/core": "catalog:",
+    "@babel/plugin-transform-typescript": "catalog:",
+    "@babel/preset-typescript": "catalog:",
     "@warp-drive/core": "workspace:*",
-    "decorator-transforms": "^2.3.0",
-    "expect-type": "^1.2.2",
-    "typescript": "^5.9.3",
-    "vite": "^7.3.1"
-  },
-  "volta": {
-    "extends": "../../package.json"
+    "@warp-drive/internal-config": "workspace:*",
+    "decorator-transforms": "catalog:",
+    "expect-type": "catalog:",
+    "tsdown": "catalog:",
+    "typescript-7": "catalog:"
   },
   "ember-addon": {
     "main": "addon-main.cjs",

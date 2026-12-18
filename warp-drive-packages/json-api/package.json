@@ -1,7 +1,7 @@
 {
   "name": "@warp-drive/json-api",
-  "version": "5.9.0-alpha.10",
-  "description": "A {json:api} Cache Implementation for WarpDrive",
+  "version": "5.10.0-alpha.28",
+  "description": "The recommended in-memory JSON:API document and resource cache for WarpDrive, `JSONAPICache`, which most apps pass to `useRecommendedStore`.",
   "keywords": [
     "ember-addon"
   ],
@@ -13,15 +13,14 @@
     "directory": "warp-drive-packages/json-api"
   },
   "scripts": {
-    "build:pkg": "vite build",
+    "build:pkg": "node node_modules/tsdown/dist/run.mjs",
     "prepack": "pnpm run build:pkg",
-    "lint": "eslint . --quiet --cache --cache-strategy=content",
+    "check:types": "node ./node_modules/typescript-7/bin/tsc --noEmit",
     "sync": "echo \"syncing\"",
-    "start": "vite"
+    "start": "node node_modules/tsdown/dist/run.mjs --watch"
   },
   "files": [
     "dist",
-    "declarations",
     "addon-main.cjs",
     "CHANGELOG.md",
     "README.md",
@@ -30,11 +29,11 @@
   ],
   "exports": {
     ".": {
-      "types": "./declarations/index.d.ts",
+      "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
     "./*": {
-      "types": "./declarations/*.d.ts",
+      "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
     }
   },
@@ -42,24 +41,20 @@
     "@warp-drive/core": "workspace:*"
   },
   "dependencies": {
-    "@embroider/macros": "^1.19.6",
-    "json-to-ast": "2.1.0",
-    "fuse.js": "7.1.0"
+    "@embroider/macros": "^1.21.4",
+    "@humanwhocodes/momoa": "3.3.15",
+    "fuse.js": "7.5.0"
   },
   "devDependencies": {
-    "@babel/core": "^7.28.3",
-    "@babel/plugin-transform-typescript": "^7.28.0",
-    "@babel/preset-typescript": "^7.27.1",
-    "@types/json-to-ast": "^2.1.4",
-    "@warp-drive/internal-config": "workspace:*",
+    "@babel/core": "catalog:",
+    "@babel/plugin-transform-typescript": "catalog:",
+    "@babel/preset-typescript": "catalog:",
     "@warp-drive/core": "workspace:*",
-    "decorator-transforms": "^2.3.0",
-    "expect-type": "^1.2.2",
-    "typescript": "^5.9.3",
-    "vite": "^7.3.1"
-  },
-  "volta": {
-    "extends": "../../package.json"
+    "@warp-drive/internal-config": "workspace:*",
+    "decorator-transforms": "catalog:",
+    "expect-type": "catalog:",
+    "tsdown": "catalog:",
+    "typescript-7": "catalog:"
   },
   "ember-addon": {
     "main": "addon-main.cjs",

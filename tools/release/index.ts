@@ -1,19 +1,24 @@
-#!/usr/bin/env bun
-import chalk from 'chalk';
-import { printHelpDocs } from './help/docs.ts';
-import { normalizeFlag } from './utils/parse-args.ts';
-import { getCommands } from './utils/flags-config.ts';
-import { printAbout } from './help/sections/about.ts';
+#!/usr/bin/env node
+import { styleText } from 'node:util';
+
+import { backfillReleaseNotes } from './core/backfill-release-notes/index.ts';
+import { bootstrapNewPackages } from './core/bootstrap/index.ts';
+import { latestFor } from './core/latest-for/index.ts';
+import { promoteToLTS } from './core/promote/index.ts';
 import { executePublish } from './core/publish/index.ts';
 import { executeReleaseNoteGeneration } from './core/release-notes/index.ts';
+import { printHelpDocs } from './help/docs.ts';
+import { printAbout } from './help/sections/about.ts';
+import { getCommands } from './utils/flags-config.ts';
+import { normalizeFlag } from './utils/parse-args.ts';
 import { write } from './utils/write.ts';
-import { promoteToLTS } from './core/promote/index.ts';
-import { latestFor } from './core/latest-for/index.ts';
 
 const COMMANDS = {
   help: printHelpDocs,
   about: printAbout,
   release_notes: executeReleaseNoteGeneration,
+  backfill_release_notes: backfillReleaseNotes,
+  bootstrap: bootstrapNewPackages,
   publish: executePublish,
   latest_for: latestFor,
   promote: promoteToLTS,
@@ -42,7 +47,7 @@ const COMMANDS = {
 };
 
 async function main() {
-  const args = Bun.argv.slice(2);
+  const args = process.argv.slice(2);
 
   const commandArg = args.length === 0 ? 'help' : normalizeFlag(args[0]);
   const commands = getCommands();
@@ -52,11 +57,13 @@ async function main() {
   // we silence output for the latest_for command
   if (cmdString !== 'latest_for') {
     write(
-      chalk.grey(
-        `\n\t${chalk.bold(
-          chalk.greenBright('Warp') + chalk.magentaBright('Drive')
+      styleText(
+        'gray',
+        `\n\t${styleText(
+          'bold',
+          styleText('greenBright', 'Warp') + styleText('magentaBright', 'Drive')
         )} | Automated Release\n\t==============================`
-      ) + chalk.grey(`\n\tengine: ${chalk.cyan('bun@' + Bun.version)}\n`)
+      ) + styleText('gray', `\n\tengine: ${styleText('cyan', 'node@' + process.version)}\n`)
     );
   }
 

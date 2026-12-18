@@ -27,7 +27,17 @@ import { peekManagedObject } from './fields/managed-object.ts';
 import type { SchemaService } from './schema.ts';
 import { Checkout, Commit, Context, Destroy } from './symbols.ts';
 
-const IgnoredGlobalFields = new Set<string>(['length', 'nodeType', 'then', 'setInterval', 'document', STRUCTURED]);
+const IgnoredGlobalFields = new Set<string>([
+  'length',
+  'nodeType',
+  'then',
+  'setInterval',
+  'document',
+  'unknownProperty',
+  'size',
+  STRUCTURED,
+]);
+
 const symbolList = [Context, Destroy, RecordStore, Checkout, Commit];
 const RecordSymbols = new Set(symbolList);
 
@@ -105,14 +115,18 @@ export interface PrivateReactiveResource extends ReactiveResource {
  * and a ResourceKey to transform data from the cache into a rich, reactive
  * object.
  *
+ * The [ResourceSchemas](/guides/the-manual/schemas/resources/) guide shows how to
+ * define the schema it reads.
+ *
  * This class is not directly instantiable. To use it, you should
  * configure the store's `instantiateRecord` and `teardownRecord` hooks
  * with the matching hooks provided by this package.
  *
+ * @summary The rich, reactive record object that presents a resource's cached data through its `ResourceSchema`.
  * @hideconstructor
  * @public
  */
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+// oxlint-disable-next-line typescript/no-extraneous-class
 export class ReactiveResource {
   constructor(context: ResourceContext | ObjectContext) {
     const resourceKey = context.resourceKey;
@@ -162,7 +176,7 @@ export class ReactiveResource {
                   // handle the notification
                   // TODO we should likely handle this notification here
                   // also we should add a LOGGING flag
-                  // eslint-disable-next-line no-console
+                  // oxlint-disable-next-line no-console
                   console.warn(`Notification unhandled for ${key.join(',')} on ${resourceKey.type}`, proxy);
                   return;
                 }
@@ -252,7 +266,16 @@ export class ReactiveResource {
 
             break;
         }
-      }
+      },
+      // Each copy subscribes to the channel of the projection it renders and
+      // re-pulls that projection when notified. PolarisMode's default immutable
+      // instance shows only remote state, so it subscribes 'remote' and is not
+      // woken for purely-local changes it can't see. Legacy-mode schemas and any
+      // editable instance (including a checked-out PolarisMode copy) show a
+      // reconciled local view and so subscribe 'local' (the same as omitting the
+      // channel) and are not woken for purely-remote changes (e.g. a push that
+      // merely confirms a committed local mutation) that leave their view as-is.
+      context.legacy || context.editable ? 'local' : 'remote'
     );
 
     const proxy = new Proxy(this, {
@@ -267,6 +290,9 @@ export class ReactiveResource {
 
       has(target: ReactiveResource, prop: string | number | symbol) {
         if (prop === Destroy || prop === Checkout) {
+          return true;
+        }
+        if (prop === identityField?.name) {
           return true;
         }
         return fields.has(prop as string);
@@ -346,6 +372,8 @@ export class ReactiveResource {
           if (prop === Commit) {
             return () => Promise.resolve(_COMMIT(receiver as unknown as ReactiveResource));
           }
+          // this Proxy get trap must return raw property values, including methods, unbound
+          // oxlint-disable-next-line typescript/unbound-method
           return target[prop as keyof ReactiveResource];
         }
         if (prop === Signals) {
@@ -405,6 +433,8 @@ export class ReactiveResource {
               fn = function () {
                 const json: Record<string, unknown> = {};
                 for (const key in receiver) {
+                  // serializing arbitrary property values, never invoking them
+                  // oxlint-disable-next-line typescript/unbound-method
                   json[key] = receiver[key as keyof typeof receiver];
                 }
 
@@ -422,6 +452,8 @@ export class ReactiveResource {
             if (!fn) {
               fn = function* () {
                 for (const key in receiver) {
+                  // yielding arbitrary property values, never invoking them
+                  // oxlint-disable-next-line typescript/unbound-method
                   yield [key, receiver[key as keyof typeof receiver]];
                 }
               };
@@ -619,6 +651,8 @@ export class ReactiveResource {
         get() {
           const data: Record<string, unknown> = {};
           for (const key of fields.keys()) {
+            // building a debug-only snapshot of raw property values, never invoking them
+            // oxlint-disable-next-line typescript/unbound-method
             data[key] = proxy[key as keyof ReactiveResource];
           }
 
@@ -717,6 +751,8 @@ function assertNeverField(identifier: ResourceKey, field: never, path: string | 
  * Edits to editable resources will be automatically committed if a new
  * payload from the cache matches their existing value.
  *
+ * @summary Resolves with an editable copy of an immutable `ReactiveResource` so its fields can be
+ * changed locally.
  * @public
  *
  * @returns a promise that resolves to the editable resource
@@ -734,6 +770,8 @@ export function checkout<T>(resource: unknown): Promise<T & ReactiveResource> {
  * approach is for either the API or a Handler to reflect saved
  * changes back to update the cache.
  *
+ * @summary Forcibly makes an editable resource's local changes its new remote (immutable) state,
+ * bypassing a save round-trip.
  * @public
  */
 export function commit(record: ReactiveResource): Promise<void> {

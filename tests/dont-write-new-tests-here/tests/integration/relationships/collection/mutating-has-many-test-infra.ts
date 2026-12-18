@@ -13,8 +13,8 @@ import { DEPRECATE_MANY_ARRAY_DUPLICATES } from '@warp-drive/build-config/deprec
 import type { ExistingResourceIdentifierObject } from '@warp-drive/core-types/spec/json-api-raw';
 import { Type } from '@warp-drive/core-types/symbols';
 
-import type { ReactiveContext } from '../../../helpers/reactive-context';
-import { reactiveContext } from '../../../helpers/reactive-context';
+import type { ReactiveContext } from '../../../helpers/reactive-context.gts';
+import { reactiveContext } from '../../../helpers/reactive-context.gts';
 
 class User extends Model {
   @attr declare name: string;
@@ -428,7 +428,7 @@ export function runTestGroup(splitNum: number, offset: number) {
         });
 
         getMutations().forEach((mutation2) => {
-          test(`followed by Mutation: ${mutation2.name}`, async function (assert) {
+          test(`followed by Mutation: ${mutation2.name}`, async function (this: TestContext, assert: Assert) {
             const store = this.owner.lookup('service:store') as Store;
             const user = startingState.cb(store);
             const rc = await reactiveContext.call(this, user, {

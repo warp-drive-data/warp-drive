@@ -188,9 +188,9 @@
  * not show any in-process edits made to this editable copy.
  *
  * ```ts
- * import { Checkout } from '@warp-drive/schema-record';
+ * import { checkout } from '@warp-drive/core/reactive';
  *
- * const editable = await user[Checkout]();
+ * const editable = await checkout<EditableUser>(user);
  * ```
  *
  * ## Utilities
@@ -269,27 +269,29 @@
  * - {@link LegacyModeFieldSchema}
  * - {@link PolarisModeFieldSchema}
  *
+ * @summary Schema-driven reactive records, arrays, and documents the store builds from cached data, plus the
+ * `SchemaService` and schema types that define them.
  * @module
  */
 import { checkout } from './reactive/-private/record.ts';
 import type {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // oxlint-disable-next-line no-unused-vars
   isLegacyResourceSchema,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // oxlint-disable-next-line no-unused-vars
   isResourceSchema,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // oxlint-disable-next-line no-unused-vars
   LegacyModeFieldSchema,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // oxlint-disable-next-line no-unused-vars
   LegacyResourceSchema,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // oxlint-disable-next-line no-unused-vars
   ObjectSchema,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // oxlint-disable-next-line no-unused-vars
   objectSchema,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // oxlint-disable-next-line no-unused-vars
   PolarisModeFieldSchema,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // oxlint-disable-next-line no-unused-vars
   PolarisResourceSchema,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // oxlint-disable-next-line no-unused-vars
   resourceSchema,
 } from './types/schema/fields';
 
@@ -322,6 +324,16 @@ export {
   type RequestSubscription,
   type RequestLoadingState,
   type RequestState,
+  type PendingRequest,
+  type ResolvedRequest,
+  type RejectedRequest,
+  type CancelledRequest,
+  type SubscriptionArgs,
+  type RequestArgs,
+  type ContentFeatures,
+  type RecoveryFeatures,
+  type AutorefreshBehaviorCombos,
+  type AutorefreshBehaviorType,
 } from './signals/-private';
 
 export {

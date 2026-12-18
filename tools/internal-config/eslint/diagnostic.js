@@ -3,11 +3,11 @@ import * as qunit from './qunit.js';
 
 const QUNIT_BANNED_IMPORTS = ['ember-qunit', 'qunit', 'ember-exam'];
 
-/** @return {import('eslint').Linter.FlatConfig} */
-export function browser(config = {}) {
-  const base = qunit.ember(config);
-  base.rules = Object.assign(
-    base.rules,
+function withTemplateTagOverrides(config, templateTag) {
+  if (!templateTag) return templateTag;
+
+  templateTag.rules = Object.assign(
+    templateTag.rules,
     {
       'qunit/no-assert-equal': 'off',
     },
@@ -19,5 +19,22 @@ export function browser(config = {}) {
     config.rules ?? {}
   );
 
-  return base;
+  return templateTag;
+}
+
+/** @return {import('eslint').Linter.FlatConfig[]} */
+export function browser(config = {}) {
+  const { plain, templateTag } = qunit.ember(config);
+
+  // Only the `.gts`/`.gjs` block (the one still fully enforced by ESLint) needs these extra
+  // overrides layered on — the plain `.ts`/`.js` block already has every one of these rules off.
+  return [plain, withTemplateTagOverrides(config, templateTag)].filter(Boolean);
+}
+
+// For packages where oxlint's `qunit` jsPlugin already fully covers plain `.ts`/`.js` test
+// files — only the `.gts`/`.gjs` block ESLint still needs to enforce.
+/** @return {import('eslint').Linter.FlatConfig | undefined} */
+export function templateTag(config = {}) {
+  const { templateTag } = qunit.ember(config);
+  return withTemplateTagOverrides(config, templateTag);
 }

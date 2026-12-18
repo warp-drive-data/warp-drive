@@ -40,10 +40,12 @@
  *   the query or values in an array changes.
  * - URLs follow the most common ActiveRecord format (underscored pluralized resource types).
  *
+ * @summary Request builders for find, query, create, update, and delete against ActiveRecord-style APIs with
+ * underscored plural URLs.
  * @module
  * @public
  */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line no-unused-vars
 import type { RequestManager, Store } from '@warp-drive/core';
 
 export { findRecord } from './-private/active-record/find-record';

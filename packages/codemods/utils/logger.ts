@@ -1,11 +1,10 @@
 import assert from 'assert';
-import chalk from 'chalk';
 import type { Options, SourceLocation } from 'jscodeshift';
-import stripAnsi from 'strip-ansi';
+import { inspect, stripVTControlCharacters as stripAnsi, styleText } from 'node:util';
 import type { Logform, Logger as WinstonLogger } from 'winston';
 import { createLogger as createWinstonLogger, format as winstonFormat, transports as winstonTransports } from 'winston';
 
-import { isRecord } from './types.js';
+import { isRecord } from './types.ts';
 
 export interface LoggerOptions extends Options {
   verbose?: '0' | '1' | '2';
@@ -61,12 +60,12 @@ function formatMessage(raw: unknown, sanitize = (message: string) => message): s
     }
     if (message.length) {
       if (Object.entries(raw).length) {
-        message += `\n${Bun.inspect(raw)}`;
+        message += `\n${inspect(raw)}`;
       }
       return message;
     }
   }
-  return Bun.inspect(raw);
+  return inspect(raw);
 }
 
 function createFormatter(options: {
@@ -81,7 +80,7 @@ function createFormatter(options: {
 }
 
 const formatForConsole = createFormatter({
-  formatTimestamp: (timestamp) => chalk.gray(timestamp),
+  formatTimestamp: (timestamp) => styleText('gray', timestamp),
 });
 
 const formatForFile = createFormatter({
@@ -119,7 +118,7 @@ class Logger {
     this.name = name;
     if (Logger.options.logFile) {
       const filename = typeof Logger.options.logFile === 'string' ? Logger.options.logFile : 'ember-data-codemods.log';
-      // eslint-disable-next-line no-console
+      // oxlint-disable-next-line no-console
       console.log('Logging to', filename);
       this._logger = createWinstonLogger({
         format: winstonFormat.combine(winstonFormat.label({ label: name }), winstonFormat.timestamp(), formatForFile),

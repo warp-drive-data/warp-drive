@@ -1,61 +1,33 @@
 /**
- * This package provides a build-plugin that enables configuration of deprecations,
- * optional features, development/testing support and debug logging.
- *
- * This configuration is done using `setConfig` in `ember-cli-build`.
- *
- * ```ts [ember-cli-build.js]
- * 'use strict';
- *
- * const EmberApp = require('ember-cli/lib/broccoli/ember-app');
- *
- * module.exports = async function (defaults) {
- *   const { setConfig } = await import('@warp-drive/build-config'); // [!code focus]
- *
- *   const app = new EmberApp(defaults, {});
- *
- *   setConfig(app, __dirname, { // [!code focus:3]
- *     // settings here
- *   });
- *
- *   const { buildOnce } = await import('@embroider/vite');
- *   const { compatBuild } = await import('@embroider/compat');
- *
- *   return compatBuild(app, buildOnce);
- * };
- *
- * ```
- *
- * Available settings include:
- *
- * - {@link LOGGING | debugging}
- * - {@link DEPRECATIONS | deprecations}
- * - {@link FEATURES | features}
- * - {@link WarpDriveConfig.polyfillUUID | polyfillUUID}
- * - {@link WarpDriveConfig.includeDataAdapterInProduction | includeDataAdapterInProduction}
- * - {@link WarpDriveConfig.compatWith | compatWith}
- *
+ * @summary Build configuration for WarpDrive that sets up code stripping for environments, deprecations, canary
+ * features, and debug logging.
  * @module
+ * @mergeModuleWith <project>
  */
-
-import EmbroiderMacros from '@embroider/macros/src/node.js';
-import { getEnv } from './-private/utils/get-env.ts';
-import { getDeprecations } from './-private/utils/deprecations.ts';
-import { getFeatures } from './-private/utils/features.ts';
-import * as LOGGING from './debugging.ts';
-import type * as FEATURES from './canary-features.ts';
-import type * as DEPRECATIONS from './deprecations.ts';
-import type { MacrosConfig } from '@embroider/macros/src/node.js';
-import { createLoggingConfig } from './-private/utils/logging.ts';
 import type { PluginItem } from '@babel/core';
 import { buildMacros } from '@embroider/macros/src/babel.js';
+import EmbroiderMacros from '@embroider/macros/src/node.js';
+import type { MacrosConfig } from '@embroider/macros/src/node.js';
+
+import { getDeprecations } from './-private/utils/deprecations.ts';
+import { getFeatures } from './-private/utils/features.ts';
+import { getEnv } from './-private/utils/get-env.ts';
+import { createLoggingConfig } from './-private/utils/logging.ts';
+import type * as FEATURES from './canary-features.ts';
+import * as LOGGING from './debugging.ts';
+import type * as DEPRECATIONS from './deprecations.ts';
 
 /**
  * Create the Babel plugin for WarpDrive
  *
+ * The [Setup](/guides/configuration/#configure-the-build-plugin) guide shows how to
+ * configure it.
+ *
  * Note: If your project already uses [@embroider/macros](https://www.npmjs.com/package/@embroider/macros)
  * then you should use {@link setConfig} instead of this function.
  *
+ * @summary Creates the Babel plugins that apply a WarpDrive build config, for projects not already using
+ * `@embroider/macros`.
  * @param options WarpDrive configuration options
  * @returns An array of Babel plugins
  */
@@ -106,6 +78,9 @@ const _MacrosConfig = EmbroiderMacros.MacrosConfig as unknown as typeof MacrosCo
  * Build Configuration options for WarpDrive that
  * allow adjusting logging, deprecations, canary features
  * and optional features.
+ *
+ * @summary The options passed to `setConfig` or `babelPlugin` to control WarpDrive logging, deprecation code stripping,
+ * canary features, and optional features.
  */
 export interface WarpDriveConfig {
   /**
@@ -233,6 +208,9 @@ function recastMacrosConfig(macros: object): MacrosWithGlobalConfig {
  * that supports deprecated features, enabling canary features
  * and enabling/disabling optional features.
  *
+ * The [Setup](/guides/configuration/#configure-the-build-plugin) guide shows how to
+ * configure it.
+ *
  * The library uses [@embroider/macros](https://www.npmjs.com/package/@embroider/macros)
  * to perform this final configuration code transform.
  *
@@ -275,6 +253,9 @@ function recastMacrosConfig(macros: object): MacrosWithGlobalConfig {
  *   ],
  * };
  * ```
+ *
+ * @summary Applies a WarpDrive build config through `@embroider/macros`, controlling env behavior, logging,
+ * deprecated-code stripping, and canary features.
  */
 export function setConfig(macros: object, config: WarpDriveConfig): void;
 export function setConfig(context: object, appRoot: string, config: WarpDriveConfig): void;

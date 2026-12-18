@@ -3,6 +3,8 @@ import Mixin from '@ember/object/mixin';
 import { camelize, pluralize } from '@warp-drive/utilities/string';
 
 import type { Snapshot, SnapshotRecordArray } from '../../compat/-private.ts';
+// oxlint-disable-next-line no-unused-vars
+import type { RESTAdapter } from '../rest.ts';
 
 /*
  The structure of this file is such because typing Mixins is hard. Here we've structured it in
@@ -14,7 +16,31 @@ import type { Snapshot, SnapshotRecordArray } from '../../compat/-private.ts';
 // `interface BuildURLMixin { buildURL: typeof buildURL }`
 // then an extending class overwriting one of the methods will break because typescript
 // thinks it is a switch from an instance prop (that is a method) to an instance method.
+/**
+ * The methods provided by the `BuildURLMixin` mixin (see the exported
+ * `BuildURLMixin` {@link Mixin} below).
+ *
+ * See also {@link MixtBuildURLMixin}, the interface used to type `this`
+ * within these methods.
+ *
+ * @summary Legacy adapter mixin providing `buildURL` and the `urlFor*` hooks that turn a model name, id, snapshot, and
+ * request type into a request URL.
+ */
 export interface BuildURLMixin {
+  /**
+   * Builds a URL for a given type and optional ID.
+   *
+   * By default, it pluralizes the type's name (for example, 'post'
+   * becomes 'posts' and 'person' becomes 'people'). To override the
+   * pluralization see {@link BuildURLMixin.pathForType | pathForType}.
+   *
+   * If an ID is specified, it adds the ID to the path generated
+   * for the type, separated by a `/`.
+   *
+   * This overload builds the URL for a `store.findRecord(type, id)` call.
+   *
+   * @public
+   */
   buildURL(
     this: MixtBuildURLMixin,
     modelName: string,
@@ -22,6 +48,11 @@ export interface BuildURLMixin {
     snapshot: Snapshot,
     requestType: 'findRecord'
   ): string;
+  /**
+   * Builds the URL for a `store.findAll(type)` call.
+   *
+   * @public
+   */
   buildURL(
     this: MixtBuildURLMixin,
     modelName: string,
@@ -29,6 +60,11 @@ export interface BuildURLMixin {
     snapshot: SnapshotRecordArray,
     requestType: 'findAll'
   ): string;
+  /**
+   * Builds the URL for a `store.query(type, query)` call.
+   *
+   * @public
+   */
   buildURL(
     this: MixtBuildURLMixin,
     modelName: string,
@@ -37,6 +73,11 @@ export interface BuildURLMixin {
     requestType: 'query',
     query: Record<string, unknown>
   ): string;
+  /**
+   * Builds the URL for a `store.queryRecord(type, query)` call.
+   *
+   * @public
+   */
   buildURL(
     this: MixtBuildURLMixin,
     modelName: string,
@@ -45,6 +86,14 @@ export interface BuildURLMixin {
     requestType: 'queryRecord',
     query: Record<string, unknown>
   ): string;
+  /**
+   * Builds the URL for coalescing multiple `store.findRecord(type, id)`
+   * records into 1 request when the adapter's `coalesceFindRequests`
+   * property is `true`. The `id` and `snapshot` parameters will be
+   * arrays of ids and snapshots.
+   *
+   * @public
+   */
   buildURL(
     this: MixtBuildURLMixin,
     modelName: string,
@@ -52,6 +101,12 @@ export interface BuildURLMixin {
     snapshot: Snapshot[],
     requestType: 'findMany'
   ): string;
+  /**
+   * Builds the URL for fetching an async `hasMany` relationship when a
+   * URL is not provided by the server.
+   *
+   * @public
+   */
   buildURL(
     this: MixtBuildURLMixin,
     modelName: string,
@@ -59,6 +114,12 @@ export interface BuildURLMixin {
     snapshot: Snapshot,
     requestType: 'findHasMany'
   ): string;
+  /**
+   * Builds the URL for fetching an async `belongsTo` relationship when a
+   * URL is not provided by the server.
+   *
+   * @public
+   */
   buildURL(
     this: MixtBuildURLMixin,
     modelName: string,
@@ -66,6 +127,12 @@ export interface BuildURLMixin {
     snapshot: Snapshot,
     requestType: 'findBelongsTo'
   ): string;
+  /**
+   * Builds the URL for a `record.save()` call when the record was
+   * created locally using `store.createRecord()`.
+   *
+   * @public
+   */
   buildURL(
     this: MixtBuildURLMixin,
     modelName: string,
@@ -73,6 +140,12 @@ export interface BuildURLMixin {
     snapshot: Snapshot,
     requestType: 'createRecord'
   ): string;
+  /**
+   * Builds the URL for a `record.save()` call when the record has been
+   * updated locally.
+   *
+   * @public
+   */
   buildURL(
     this: MixtBuildURLMixin,
     modelName: string,
@@ -80,6 +153,12 @@ export interface BuildURLMixin {
     snapshot: Snapshot,
     requestType: 'updateRecord'
   ): string;
+  /**
+   * Builds the URL for a `record.save()` call when the record has been
+   * deleted locally.
+   *
+   * @public
+   */
   buildURL(
     this: MixtBuildURLMixin,
     modelName: string,
@@ -87,19 +166,95 @@ export interface BuildURLMixin {
     snapshot: Snapshot,
     requestType: 'deleteRecord'
   ): string;
+  /**
+   * Builds a URL for a given type and ID without a specific request type.
+   *
+   * @public
+   */
   buildURL(this: MixtBuildURLMixin, modelName: string, id: string, snapshot: Snapshot): string;
+  /**
+   * @private
+   */
   _buildURL(this: MixtBuildURLMixin, modelName: string | null | undefined, id?: string | null): string;
+  /**
+   * Builds a URL for a `store.findRecord(type, id)` call.
+   *
+   * @public
+   */
   urlForFindRecord(this: MixtBuildURLMixin, id: string, modelName: string, snapshot: Snapshot): string;
+  /**
+   * Builds a URL for a `store.findAll(type)` call.
+   *
+   * @public
+   */
   urlForFindAll(this: MixtBuildURLMixin, modelName: string, snapshots: SnapshotRecordArray): string;
+  /**
+   * Builds a URL for a `store.queryRecord(type, query)` call.
+   *
+   * @public
+   */
   urlForQueryRecord(this: MixtBuildURLMixin, query: Record<string, unknown>, modelName: string): string;
+  /**
+   * Builds a URL for a `store.query(type, query)` call.
+   *
+   * @public
+   */
   urlForQuery(this: MixtBuildURLMixin, query: Record<string, unknown>, modelName: string): string;
+  /**
+   * Builds a URL for coalescing multiple `store.findRecord(type, id)`
+   * records into 1 request when the adapter's `coalesceFindRequests`
+   * property is `true`.
+   *
+   * @public
+   */
   urlForFindMany(this: MixtBuildURLMixin, ids: string[], modelName: string, snapshots: Snapshot[]): string;
+  /**
+   * Builds a URL for fetching an async `hasMany` relationship when a
+   * URL is not provided by the server.
+   *
+   * @public
+   */
   urlForFindHasMany(this: MixtBuildURLMixin, id: string, modelName: string, snapshot: Snapshot): string;
+  /**
+   * Builds a URL for fetching an async `belongsTo` relationship when a
+   * URL is not provided by the server.
+   *
+   * @public
+   */
   urlForFindBelongsTo(this: MixtBuildURLMixin, id: string, modelName: string, snapshot: Snapshot): string;
+  /**
+   * Builds a URL for a `record.save()` call when the record was created
+   * locally using `store.createRecord()`.
+   *
+   * @public
+   */
   urlForCreateRecord(this: MixtBuildURLMixin, modelName: string, snapshot: Snapshot): string;
+  /**
+   * Builds a URL for a `record.save()` call when the record has been
+   * updated locally.
+   *
+   * @public
+   */
   urlForUpdateRecord(this: MixtBuildURLMixin, id: string, modelName: string, snapshot: Snapshot): string;
+  /**
+   * Builds a URL for a `record.save()` call when the record has been
+   * deleted locally.
+   *
+   * @public
+   */
   urlForDeleteRecord(this: MixtBuildURLMixin, id: string, modelName: string, snapshot: Snapshot): string;
+  /**
+   * @private
+   */
   urlPrefix(this: MixtBuildURLMixin, path?: string | null, parentURL?: string): string;
+  /**
+   * Determines the pathname for a given type.
+   *
+   * By default, it pluralizes the type's name (for example, 'post'
+   * becomes 'posts' and 'person' becomes 'people').
+   *
+   * @public
+   */
   pathForType(this: MixtBuildURLMixin, modelName: string): string;
 }
 
@@ -111,32 +266,6 @@ export interface MixtBuildURLMixin extends BuildURLMixin {
   namespace: string | null;
 }
 
-/**
-  ## Using BuildURLMixin
-
-  To use URL building, include the mixin when extending an adapter, and call `buildURL` where needed.
-  The default behaviour is designed for RESTAdapter.
-
-  ### Example
-
-  ```javascript
-  import Adapter, { BuildURLMixin } from '@ember-data/adapter';
-
-  export default class ApplicationAdapter extends Adapter.extend(BuildURLMixin) {
-    findRecord(store, type, id, snapshot) {
-      var url = this.buildURL(type.modelName, id, snapshot, 'findRecord');
-      return this.ajax(url, 'GET');
-    }
-  }
-  ```
-
-  ### Attributes
-
-  The `host` and `namespace` attributes will be used if defined, and are optional.
-
-  @class BuildURLMixin
-  @public
-*/
 /**
     Builds a URL for a given type and optional ID.
 
@@ -673,4 +802,12 @@ const mixinProps: BuildURLMixin = {
   pathForType,
 };
 
+/**
+ * The `Mixin` implementation of {@link BuildURLMixin}, ready to be applied
+ * to an `EmberObject` subclass such as an `Adapter`.
+ *
+ * @summary Legacy `Mixin` that adds `buildURL` and the `urlFor*` hooks to an adapter so it can turn a model name, id,
+ * snapshot, and request type into a request URL.
+ * @public
+ */
 export const BuildURLMixin: Mixin = Mixin.create(mixinProps);

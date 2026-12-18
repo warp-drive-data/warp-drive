@@ -9,11 +9,19 @@ type CheckFn = (context: RequestContext) => boolean;
 
 /**
  *
+ * @summary Request handler that wraps another handler and runs it only when a check function returns true for the
+ * request.
  * @group Handlers
  * @public
  */
 export class Gate implements Handler {
+  /**
+   * The wrapped handler to invoke when {@link Gate.checkFn | checkFn} returns `true`.
+   */
   declare handler: Handler;
+  /**
+   * The predicate used to decide whether {@link Gate.handler | handler} should run for a given request.
+   */
   declare checkFn: CheckFn;
 
   constructor(handler: Handler, checkFn: CheckFn) {

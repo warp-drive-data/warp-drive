@@ -1,6 +1,6 @@
 import { dasherize as internalDasherize, LRUCache, STRING_DASHERIZE_CACHE } from '@warp-drive/core/utils/string';
 
-// eslint-disable-next-line no-useless-escape
+// oxlint-disable-next-line no-useless-escape
 const STRING_CAMELIZE_REGEXP_1 = /(\-|\_|\.|\s)+(.)?/g;
 const STRING_CAMELIZE_REGEXP_2 = /(^|\/)([A-Z])/g;
 const CAMELIZE_CACHE = new LRUCache<string, string>((key: string) =>
@@ -10,7 +10,7 @@ const CAMELIZE_CACHE = new LRUCache<string, string>((key: string) =>
 );
 
 const STRING_UNDERSCORE_REGEXP_1 = /([a-z\d])([A-Z]+)/g;
-// eslint-disable-next-line no-useless-escape
+// oxlint-disable-next-line no-useless-escape
 const STRING_UNDERSCORE_REGEXP_2 = /\-|\s+/g;
 const UNDERSCORE_CACHE = new LRUCache<string, string>((str: string) =>
   str.replace(STRING_UNDERSCORE_REGEXP_1, '$1_$2').replace(STRING_UNDERSCORE_REGEXP_2, '_').toLowerCase()
@@ -34,6 +34,7 @@ const CAPITALIZE_CACHE = new LRUCache<string, string>((str: string) =>
  * dasherize('privateDocs/ownerInvoice';  // 'private-docs/owner-invoice'
  * ```
  *
+ * @summary Converts camelCase, underscored, or spaced strings to dasherized form, such as `innerHTML` to `inner-html`.
  * @public
  * @since 4.13.0
  */
@@ -53,6 +54,8 @@ export const dasherize: (str: string) => string = internalDasherize;
  * camelize('private-docs/owner-invoice');  // 'privateDocs/ownerInvoice'
  * ```
  *
+ * @summary Converts dashed, underscored, dotted, or spaced strings to lowerCamelCase, such as `action_name` to
+ * `actionName`.
  * @public
  * @since 4.13.0
  */
@@ -73,6 +76,7 @@ export function camelize(str: string): string {
  * underscore('privateDocs/ownerInvoice');  // 'private_docs/owner_invoice'
  * ```
  *
+ * @summary Converts camelCase, dashed, or spaced strings to lowercase snake_case, such as `innerHTML` to `inner_html`.
  * @public
  * @since 4.13.0
  */
@@ -93,6 +97,7 @@ export function underscore(str: string): string {
  * capitalize('privateDocs/ownerInvoice'); // 'PrivateDocs/ownerInvoice'
  * ```
  *
+ * @summary Uppercases the first letter of a string, and of each `/`-separated path segment, leaving the rest unchanged.
  * @public
  * @since 4.13.0
  */
@@ -104,6 +109,8 @@ export function capitalize(str: string): string {
  * Sets the maximum size of the LRUCache for all string transformation functions.
  * The default size is 10,000.
  *
+ * @summary Sets how many results the `camelize`, `underscore`, `capitalize`, and `dasherize` caches each keep (default
+ * 10,000).
  * @public
  * @since 4.13.0
  */

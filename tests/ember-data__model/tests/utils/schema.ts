@@ -30,7 +30,7 @@ export class TestSchema implements SchemaService {
   declare _schemas: Map<string, InternalSchema>;
   declare _transforms: Map<string, Transformation>;
   declare _hashFns: Map<string, HashFn>;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line typescript/no-explicit-any
   declare _derivations: Map<string, Derivation<any, any>>;
   declare _traits: Set<string>;
 
@@ -106,7 +106,7 @@ export class TestSchema implements SchemaService {
   }
 
   registerTransformation<T extends Value = string, PT = unknown>(transformation: Transformation<T, PT>): void {
-    this._transforms.set(transformation[Type], transformation as Transformation);
+    this._transforms.set(transformation[Type], transformation);
   }
 
   registerDerivation<R, T>(derivation: Derivation<R, T>): void {

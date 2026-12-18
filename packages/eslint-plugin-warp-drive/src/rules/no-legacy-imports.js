@@ -1,5 +1,8 @@
 /**
  * {@include ./no-legacy-imports.md}
+ *
+ * @summary Lint rule, with autofix, that rewrites imports from legacy EmberData module paths to their modern
+ * replacements.
  * @module
  */
 'use strict';
@@ -7,6 +10,7 @@
 const path = require('path');
 
 const RULE_ID = 'warp-drive.no-legacy-imports';
+const UNMAPPED_EXPORT_ID = 'warp-drive.no-legacy-imports.unmapped-export';
 
 // TODO: determine where this thing should live long-term
 function buildMapping() {
@@ -31,26 +35,54 @@ function buildMapping() {
 
   /**
    * Map key: `${module}::${exportName}` where exportName can be 'default'.
-   * Map value: replacement module string
+   * Map value: `{ module, export }` describing the replacement module and the
+   * (possibly renamed, possibly default<->named) export to use from it.
    */
   const lookup = new Map();
+  // All legacy module specifiers we have any bookkeeping for at all, whether or not
+  // every export of theirs has a known replacement yet.
+  const knownModules = new Set();
+  // module -> Set<replacement module>, used to derive a fallback below.
+  const moduleTargets = new Map();
 
   if (Array.isArray(mappingArray)) {
     for (const entry of mappingArray) {
-      // Only consider non-type exports and entries that have a clear replacement.module
-      if (!entry || entry.typeOnly) continue;
-      const srcMod = entry.module;
-      const exp = entry.export;
-      const repl = entry.replacement && entry.replacement.module;
-      if (!srcMod || !exp || !repl) continue;
-      lookup.set(`${srcMod}::${exp}`, repl);
+      if (!entry || !entry.module || !entry.export) continue;
+      knownModules.add(entry.module);
+
+      const replModule = entry.replacement && entry.replacement.module;
+      const replExport = entry.replacement && entry.replacement.export;
+      if (!replModule || !replExport) continue;
+
+      lookup.set(`${entry.module}::${entry.export}`, { module: replModule, export: replExport });
+
+      let targets = moduleTargets.get(entry.module);
+      if (!targets) {
+        targets = new Set();
+        moduleTargets.set(entry.module, targets);
+      }
+      targets.add(replModule);
     }
   }
 
-  return lookup;
+  // A module-level fallback: only safe when every export we know about for a given
+  // legacy module funnels into the exact same replacement module. This lets us route
+  // exports added since the mapping was last generated (e.g. new types exposed via
+  // `export *`) without having to enumerate every token by name. Modules that
+  // legitimately split across multiple replacement modules (e.g. some tokens go to
+  // `@warp-drive/core`, others to `@warp-drive/ember`) are left out on purpose —
+  // guessing wrong there would silently produce an incorrect rewrite.
+  const moduleFallback = new Map();
+  for (const [mod, targets] of moduleTargets) {
+    if (targets.size === 1) {
+      moduleFallback.set(mod, [...targets][0]);
+    }
+  }
+
+  return { lookup, moduleFallback, knownModules };
 }
 
-const MAPPING = buildMapping();
+const { lookup: MAPPING, moduleFallback: MODULE_FALLBACK, knownModules: KNOWN_MODULES } = buildMapping();
 
 /** @param {import('eslint').Rule.RuleContext} context */
 function createHelpers(context) {
@@ -69,61 +101,125 @@ function createHelpers(context) {
     return null;
   }
 
-  function groupImportSpecifiersByTarget(moduleName, specifiers) {
-    /** @type {Record<string, import('estree').ImportSpecifier[] | any[]>} */
+  /**
+   * @typedef {{ spec: any, originalExportName: string | null, targetExportName: string | null, isType: boolean, unresolved: boolean }} SpecifierDescriptor
+   */
+
+  /** @returns {Record<string, SpecifierDescriptor[]>} */
+  function groupImportSpecifiersByTarget(moduleName, specifiers, declarationIsTypeOnly) {
     const groups = Object.create(null);
     for (const spec of specifiers) {
       const expName = getImportExportNameFromImportSpecifier(spec);
+      // A specifier is type-only if the whole declaration is `import type ...`
+      // or if it carries its own inline `type` modifier (e.g. `{ type Foo }`).
+      const isType = declarationIsTypeOnly || spec.importKind === 'type';
       if (!expName) {
-        // namespace or unknown – keep under original module
+        // namespace or unknown – keep under original module, verbatim
         groups[moduleName] ||= [];
-        groups[moduleName].push(spec);
+        groups[moduleName].push({ spec, originalExportName: null, targetExportName: null, isType, unresolved: false });
         continue;
       }
-      const key = `${moduleName}::${expName}`;
-      const target = MAPPING.get(key);
-      const targetModule = target || moduleName; // unknowns remain under original module
+
+      const target = MAPPING.get(`${moduleName}::${expName}`);
+      let targetModule = moduleName;
+      let targetExportName = expName;
+      let unresolved = false;
+
+      if (target) {
+        targetModule = target.module;
+        targetExportName = target.export;
+      } else {
+        const fallbackModule = MODULE_FALLBACK.get(moduleName);
+        if (fallbackModule) {
+          // Not individually tracked, but this legacy module's known exports all funnel
+          // into a single replacement module, so route this one the same way.
+          targetModule = fallbackModule;
+        } else if (KNOWN_MODULES.has(moduleName)) {
+          // We actively track this legacy module but have no idea where this particular
+          // export goes (added after the mapping was generated, or genuinely ambiguous).
+          unresolved = true;
+        }
+      }
+
       groups[targetModule] ||= [];
-      groups[targetModule].push(spec);
+      groups[targetModule].push({ spec, originalExportName: expName, targetExportName, isType, unresolved });
     }
     return groups;
   }
 
   function hasAnyMappedTarget(groups, originalModule) {
-    return Object.keys(groups).some((mod) => mod !== originalModule);
+    return Object.keys(groups).some((mod) => {
+      if (mod !== originalModule) return true;
+      // Module didn't change, but the export itself may still have been renamed
+      // (e.g. default -> a named export, or a named export -> a different name).
+      return groups[mod].some((d) => d.originalExportName && d.targetExportName !== d.originalExportName);
+    });
   }
 
-  function buildImportTextForGroup(groupModule, specs, quote) {
-    const defaultSpecs = specs.filter((s) => s.type === 'ImportDefaultSpecifier');
-    const namedSpecs = specs.filter((s) => s.type === 'ImportSpecifier');
+  function collectUnresolvedExportNames(groups) {
+    const names = [];
+    for (const mod of Object.keys(groups)) {
+      for (const d of groups[mod]) {
+        if (d.unresolved) names.push(d.originalExportName);
+      }
+    }
+    return names;
+  }
 
-    const parts = ['import '];
-    if (defaultSpecs.length) {
-      // There can only be one default spec per declaration originally, but after grouping we still guard
-      parts.push(defaultSpecs.map((s) => sourceCode.getText(s)).join(', '));
+  function buildSpecifierText(descriptor) {
+    if (descriptor.targetExportName == null) {
+      // namespace or unrecognized specifier – keep it exactly as written
+      return { kind: 'verbatim', text: sourceCode.getText(descriptor.spec), isType: descriptor.isType };
     }
-    if (namedSpecs.length) {
-      if (defaultSpecs.length) parts.push(', ');
-      const body = namedSpecs.map((s) => sourceCode.getText(s)).join(', ');
-      parts.push('{ ', body, ' }');
+    const localName = descriptor.spec.local.name;
+    if (descriptor.targetExportName === 'default') {
+      return { kind: 'default', text: localName, isType: descriptor.isType };
     }
-    if (!defaultSpecs.length && !namedSpecs.length) {
+    const text =
+      descriptor.targetExportName === localName
+        ? descriptor.targetExportName
+        : `${descriptor.targetExportName} as ${localName}`;
+    return { kind: 'named', text, isType: descriptor.isType };
+  }
+
+  function buildImportTextForGroup(groupModule, descriptors, quote) {
+    const rendered = descriptors.map(buildSpecifierText);
+    // If every specifier landing in this group is type-only, hoist the `type`
+    // modifier onto the declaration itself instead of repeating it per-specifier.
+    const wholeImportIsType = rendered.length > 0 && rendered.every((r) => r.isType);
+
+    const defaults = rendered.filter((r) => r.kind === 'default').map((r) => r.text);
+    const verbatim = rendered.filter((r) => r.kind === 'verbatim').map((r) => r.text);
+    const named = rendered
+      .filter((r) => r.kind === 'named')
+      .map((r) => (r.isType && !wholeImportIsType ? `type ${r.text}` : r.text));
+
+    const segments = [];
+    if (defaults.length) segments.push(defaults.join(', '));
+    if (verbatim.length) segments.push(verbatim.join(', '));
+    if (named.length) segments.push(`{ ${named.join(', ')} }`);
+    if (!segments.length) {
       // Should not happen, but avoid generating invalid code
       return '';
     }
-    parts.push(' from ', quote, groupModule, quote, ';');
-    return parts.join('');
+
+    const importKeyword = wholeImportIsType ? 'import type ' : 'import ';
+    return [importKeyword, segments.join(', '), ' from ', quote, groupModule, quote, ';'].join('');
   }
 
   return {
     getQuoteChar,
     groupImportSpecifiersByTarget,
     hasAnyMappedTarget,
+    collectUnresolvedExportNames,
     buildImportTextForGroup,
   };
 }
 
-/** @type {import('eslint').Rule.RuleModule} */
+/**
+ * @summary ESLint rule object that autofixes imports from legacy EmberData module paths to their modern replacements.
+ * @type {import('eslint').Rule.RuleModule}
+ */
 module.exports = {
   meta: {
     type: 'suggestion',
@@ -133,10 +229,13 @@ module.exports = {
       description:
         'Rewrites legacy WarpDrive import module specifiers to their modern replacements using an embedded mapping.',
       recommended: false,
-      url: 'https://github.com/warp-drive-data/warp-drive/tree/main/packages/eslint-plugin-warp-drive/docs/no-legacy-imports.md',
+      url: 'https://warp-drive.io/api/eslint-plugin-warp-drive/rules/no-legacy-imports/',
     },
     messages: {
       [RULE_ID]: 'Rewrite import from "{{from}}" to modern modules.',
+      [UNMAPPED_EXPORT_ID]:
+        'Import{{plural}} "{{tokens}}" from legacy module "{{from}}" ha{{pluralVerb}} no known modern replacement yet. ' +
+        'This import was left as-is and needs manual migration.',
     },
   },
 
@@ -146,44 +245,51 @@ module.exports = {
     function handleImportDeclaration(node) {
       if (!node.source || !node.source.value || !node.specifiers || node.specifiers.length === 0) return;
       const fromModule = String(node.source.value);
+      const declarationIsTypeOnly = node.importKind === 'type';
 
-      const groups = helpers.groupImportSpecifiersByTarget(fromModule, node.specifiers);
+      const groups = helpers.groupImportSpecifiersByTarget(fromModule, node.specifiers, declarationIsTypeOnly);
       const hasMapped = helpers.hasAnyMappedTarget(groups, fromModule);
-      if (!hasMapped) return;
+      const unresolvedNames = helpers.collectUnresolvedExportNames(groups);
 
-      const groupKeys = Object.keys(groups);
+      if (!hasMapped && !unresolvedNames.length) return;
+
       const quote = helpers.getQuoteChar(node);
 
-      // Simple case: all specifiers map to a single replacement module and none remain at original
-      if (groupKeys.length === 1 && groupKeys[0] !== fromModule) {
-        const target = groupKeys[0];
+      if (hasMapped) {
+        const groupKeys = Object.keys(groups);
+        // Rebuild every group's specifier text from scratch (rather than only swapping the
+        // module string) since a replacement export may differ in name and/or default-vs-named
+        // kind from the original specifier.
         context.report({
           node,
           messageId: RULE_ID,
           data: { kind: 'import', from: fromModule },
           fix(fixer) {
-            const newText = `${quote}${target}${quote}`;
-            return fixer.replaceText(node.source, newText);
+            const pieces = [];
+            for (const mod of groupKeys) {
+              const text = helpers.buildImportTextForGroup(mod, groups[mod], quote);
+              if (text) pieces.push(text);
+            }
+            const replacement = pieces.join('\n');
+            return fixer.replaceText(node, replacement);
           },
         });
-        return;
       }
 
-      // Split into multiple imports
-      context.report({
-        node,
-        messageId: RULE_ID,
-        data: { kind: 'import', from: fromModule },
-        fix(fixer) {
-          const pieces = [];
-          for (const mod of groupKeys) {
-            const text = helpers.buildImportTextForGroup(mod, groups[mod], quote);
-            if (text) pieces.push(text);
-          }
-          const replacement = pieces.join('\n');
-          return fixer.replaceText(node, replacement);
-        },
-      });
+      if (unresolvedNames.length) {
+        // No fixer: we don't know where these tokens belong, so flag them for a human
+        // instead of silently leaving the legacy import in place.
+        context.report({
+          node,
+          messageId: UNMAPPED_EXPORT_ID,
+          data: {
+            from: fromModule,
+            tokens: unresolvedNames.join(', '),
+            plural: unresolvedNames.length > 1 ? 's' : '',
+            pluralVerb: unresolvedNames.length > 1 ? 've' : 's',
+          },
+        });
+      }
     }
 
     return {

@@ -1,12 +1,14 @@
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* oxlint-disable typescript/no-unsafe-argument */
+/* oxlint-disable typescript/no-unsafe-return */
+/* oxlint-disable typescript/no-unsafe-call */
+/* oxlint-disable typescript/no-unsafe-member-access */
+/* oxlint-disable typescript/no-unsafe-assignment */
 import { warn } from '@ember/debug';
 import Mixin from '@ember/object/mixin';
 
 import { camelize } from '@warp-drive/utilities/string';
+
+import { inverseForRelationship } from './utils.ts';
 
 /**
   ## Using Embedded Records
@@ -94,6 +96,8 @@ import { camelize } from '@warp-drive/utilities/string';
   are. Please read the docs for the methods this mixin provides, in case you need
   to modify it to fit your specific needs.**
 
+  @summary Legacy serializer mixin that extracts and serializes related records embedded in a payload instead of
+  referenced by id, configured per relationship via `attrs`.
   @class EmbeddedRecordsMixin
   @public
 */
@@ -477,8 +481,7 @@ export const EmbeddedRecordsMixin: Mixin = Mixin.create({
   */
   removeEmbeddedForeignKey(snapshot, embeddedSnapshot, relationship, json) {
     if (relationship.kind === 'belongsTo') {
-      const schema = this.store.modelFor(snapshot.modelName);
-      const parentRecord = schema.inverseFor(relationship.name, this.store);
+      const parentRecord = inverseForRelationship(this.store, snapshot.modelName, relationship.name);
       if (parentRecord) {
         const name = parentRecord.name;
         const embeddedSerializer = this.store.serializerFor(embeddedSnapshot.modelName);

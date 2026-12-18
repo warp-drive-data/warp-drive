@@ -1,7 +1,13 @@
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+/**
+ * @module
+ * @summary Legacy `JSONAPIAdapter`, which turns store requests into HTTP requests following JSON:API URL, verb and
+ * header conventions.
+ */
+
+// oxlint-disable-next-line no-unused-vars
 import type { RequestManager, Store } from '@warp-drive/core';
 import { assert } from '@warp-drive/core/build-config/macros';
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line no-unused-vars
 import type { Handler } from '@warp-drive/core/request';
 import type { ModelSchema } from '@warp-drive/core/types';
 import type { HTTPMethod } from '@warp-drive/core/types/request';
@@ -21,7 +27,7 @@ import { RESTAdapter } from './rest.ts';
     {@link Handler} instead to be used with the {@link RequestManager}
   :::
 
-  The `JSONAPIAdapter` is an adapter whichtransforms the store's
+  The `JSONAPIAdapter` is an adapter which transforms the store's
   requests into HTTP requests that follow the [JSON API format](http://jsonapi.org/format/).
 
   ## JSON API Conventions
@@ -148,12 +154,18 @@ import { RESTAdapter } from './rest.ts';
   Requests for the `person` model would now target
   `https://api.example.com/people/1`.
 
+  @summary Legacy adapter that turns store requests into HTTP requests following JSON:API URL, verb, and
+  `application/vnd.api+json` conventions.
   @since 1.13.0
   @class JSONAPIAdapter
   @public
   @constructor
 */
 class JSONAPIAdapter extends RESTAdapter {
+  /**
+   * The `Content-Type` header used when serializing request bodies
+   * that don't otherwise specify one.
+   */
   _defaultContentType = 'application/vnd.api+json';
 
   /**
@@ -248,6 +260,13 @@ class JSONAPIAdapter extends RESTAdapter {
     return this.ajax(url, 'GET', { data: { filter: { id: ids.join(',') } } });
   }
 
+  /**
+   * Determines the pathname for a given type.
+   *
+   * Unlike the base `BuildURLMixin` implementation, dasherizes (rather
+   * than camelizes) the type name before pluralizing it, per the
+   * {json:api} convention for member names.
+   */
   pathForType(modelName: string): string {
     const dasherized = dasherize(modelName);
     return pluralize(dasherized);

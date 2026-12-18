@@ -18,6 +18,42 @@
   by WarpDrive), while data sent to an API is **serialized**
   into the format the API expects.
 
+  ### Why It's Legacy
+
+  The Serializer pattern was designed to transform data between your API's format and the
+  {json:api} format the legacy store works with:
+
+  - `store.serializerFor` resolves a serializer by resource type at runtime, looking up
+    `serializer:<type>` and then `serializer:application` through Ember's owner, though an
+    API's format more often varies per API version than per resource type (see Serializer
+    Resolution below).
+  - Every response is converted into {json:api} before it reaches the cache, whatever format
+    the API actually uses.
+  - The provided serializer classes extend `EmberObject`, which, together with the owner
+    lookup, ties the pattern to Ember.
+
+  ### Modern Alternative
+
+  Use [Handlers](/api/@warp-drive/core/request/types/Handler) with the {@link RequestManager}.
+  Modern ***Warp*Drive**:
+
+  - normalizes a payload inside a handler when it needs transforming, using plain functions
+    and helpers such as `dasherize` and `singularize` from `@warp-drive/utilities/string`
+  - lets you pick a cache that understands your API's format natively, such as `JSONAPICache`
+    from `@warp-drive/json-api` for {json:api}, or write your own that implements the Cache
+    interface
+
+  For an alternative modern pattern to Serializers, see the
+  [Request Handlers Guide](/guides/the-manual/requests/handlers).
+
+  ### Setup
+
+  Serializers run inside the `LegacyNetworkHandler` from
+  [`@warp-drive/legacy/compat`](/api/@warp-drive/legacy/compat/). A store created with
+  `useLegacyStore` adds it unless `linksMode` is `true`; a store you build yourself must add it
+  to its `RequestManager`, as shown in
+  [Configure the Store](/guides/configuration/legacy-package-setup/setup/universal.md#configure-the-store).
+
   ### Implementing a Serializer
 
   There are only two required serializer methods, one for
@@ -101,21 +137,23 @@
   It is recommended that apps write their own serializer to best suit the needs of their API and
   application.
 
+  @summary Legacy serializer layer that converts data between an API's format and JSON:API for the adapter-based
+  request flow.
   @module
 */
 import EmberObject from '@ember/object';
 import * as s from '@ember/service';
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line no-unused-vars
 import type { RequestManager, Store } from '@warp-drive/core';
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line no-unused-vars
 import type { Handler } from '@warp-drive/core/request';
 import type { ModelSchema } from '@warp-drive/core/types';
 import type { EmptyResourceDocument, SingleResourceDocument } from '@warp-drive/core/types/spec/json-api-raw';
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line no-unused-vars
 import type { MinimumSerializerInterface } from './compat';
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line no-unused-vars
 import type { JSONSerializer } from './serializer/json';
 
 const service = s.service ?? s.inject;
@@ -137,12 +175,13 @@ const service = s.service ?? s.inject;
 
   For an example implementation, see the included {@link JSONSerializer}.
 
+  @summary Legacy abstract base class for serializers that normalize API responses into JSON:API and serialize
+  records into the API's request format.
   @class Serializer
   @public
 */
 
 export class Serializer extends EmberObject {
-  @service declare store: Store;
   /**
     The `store` property is the application's `store` that contains
     all records. It can be used to look up serializers for other model
@@ -160,10 +199,9 @@ export class Serializer extends EmberObject {
     });
     ```
 
-    @property store
-    @type {Store}
     @public
   */
+  @service declare store: Store;
 
   /**
     The `normalizeResponse` method is used to normalize a payload from the
@@ -263,9 +301,9 @@ export class Serializer extends EmberObject {
     ```
 
     @public
-    @param {Model} typeClass
-    @param {Object} hash
-    @return {Object}
+    @param _typeClass - the model class the hash is being normalized for
+    @param hash - the raw payload hash to normalize
+    @return the normalized resource document
   */
   normalize(_typeClass: ModelSchema, hash: Record<string, unknown>): SingleResourceDocument | EmptyResourceDocument {
     return hash as unknown as SingleResourceDocument;

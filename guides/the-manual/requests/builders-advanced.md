@@ -1,6 +1,6 @@
 ---
 title: Advanced Builders
-order: 3
+description: Structure builders around API patterns or domain logic, compose them, and use builder and type utilities, including with tRPC or GraphQL; this page is a draft outline.
 draft: true
 ---
 
@@ -11,8 +11,6 @@ draft: true
 ### {x,t}RPC with WarpDrive
 
 ### GraphQL with WarpDrive
-
-## Best Practices For Builders
 
 ## Composing Builders
 

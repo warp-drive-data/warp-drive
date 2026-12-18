@@ -74,13 +74,15 @@ export function hasMany<T extends MinimalLegacyRecord, K extends MaybeHasManyFie
 
 export function reload<T extends MinimalLegacyRecord>(this: T, options: Record<string, unknown> = {}): Promise<T> {
   if (!ENABLE_LEGACY_REQUEST_METHODS) {
-    assert(`You cannot use reload() on a record when ENABLE_LEGACY_REQUEST_METHODS is false.`, false);
+    const message = `You cannot use reload() on a record when ENABLE_LEGACY_REQUEST_METHODS is false.`;
+    assert(message, false);
+    return Promise.reject(new Error(message));
   } else {
     deprecate(`record.reload is deprecated, please use store.request to initiate a request instead.`, false, {
       id: 'warp-drive:deprecate-legacy-request-methods',
       until: '6.0',
       for: '@warp-drive/core',
-      url: 'https://docs.warp-drive.io/api/@warp-drive/core/build-config/deprecations/variables/ENABLE_LEGACY_REQUEST_METHODS',
+      url: 'https://warp-drive.io/api/@warp-drive/core/build-config/deprecations/variables/ENABLE_LEGACY_REQUEST_METHODS',
       since: {
         enabled: '5.7',
         available: '5.7',
@@ -99,14 +101,15 @@ export function _reload<T extends MinimalLegacyRecord>(this: T, options: Record<
   assert(`You cannot reload a record without an ID`, identifier.id);
 
   this.isReloading = true;
-  const promise = this[RecordStore].request({
-    op: 'findRecord',
-    data: {
-      options,
-      record: identifier,
-    },
-    cacheOptions: { [Symbol.for('wd:skip-cache')]: true },
-  })
+  const promise = this[RecordStore]
+    .request({
+      op: 'findRecord',
+      data: {
+        options,
+        record: identifier,
+      },
+      cacheOptions: { [Symbol.for('wd:skip-cache')]: true },
+    })
     .then(() => this)
     .finally(() => {
       this.isReloading = false;
@@ -133,13 +136,15 @@ export function deleteRecord<T extends MinimalLegacyRecord>(this: T): void {
 
 export function save<T extends MinimalLegacyRecord>(this: T, options?: Record<string, unknown>): Promise<T> {
   if (!ENABLE_LEGACY_REQUEST_METHODS) {
-    assert(`You cannot use save() on a record when ENABLE_LEGACY_REQUEST_METHODS is false.`, false);
+    const message = `You cannot use save() on a record when ENABLE_LEGACY_REQUEST_METHODS is false.`;
+    assert(message, false);
+    return Promise.reject(new Error(message));
   } else {
     deprecate(`record.save is deprecated, please use store.request to initiate a request instead.`, false, {
       id: 'warp-drive:deprecate-legacy-request-methods',
       until: '6.0',
       for: '@warp-drive/core',
-      url: 'https://docs.warp-drive.io/api/@warp-drive/core/build-config/deprecations/variables/ENABLE_LEGACY_REQUEST_METHODS',
+      url: 'https://warp-drive.io/api/@warp-drive/core/build-config/deprecations/variables/ENABLE_LEGACY_REQUEST_METHODS',
       since: {
         enabled: '5.7',
         available: '5.7',
@@ -165,13 +170,15 @@ export function _save<T extends MinimalLegacyRecord>(this: T, options?: Record<s
 
 export function destroyRecord<T extends MinimalLegacyRecord>(this: T, options?: Record<string, unknown>): Promise<T> {
   if (!ENABLE_LEGACY_REQUEST_METHODS) {
-    assert(`You cannot use destroyRecord() on a record when ENABLE_LEGACY_REQUEST_METHODS is false.`, false);
+    const message = `You cannot use destroyRecord() on a record when ENABLE_LEGACY_REQUEST_METHODS is false.`;
+    assert(message, false);
+    return Promise.reject(new Error(message));
   } else {
     deprecate(`record.destroyRecord is deprecated, please use store.request to initiate a request instead.`, false, {
       id: 'warp-drive:deprecate-legacy-request-methods',
       until: '6.0',
       for: '@warp-drive/core',
-      url: 'https://docs.warp-drive.io/api/@warp-drive/core/build-config/deprecations/variables/ENABLE_LEGACY_REQUEST_METHODS',
+      url: 'https://warp-drive.io/api/@warp-drive/core/build-config/deprecations/variables/ENABLE_LEGACY_REQUEST_METHODS',
       since: {
         enabled: '5.7',
         available: '5.7',

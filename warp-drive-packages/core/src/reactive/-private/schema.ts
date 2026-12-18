@@ -16,6 +16,7 @@ import type { Derivation, HashFn } from '../../types/schema/concepts.ts';
 import {
   type ArrayField,
   type CacheableFieldSchema,
+  type CollectionField,
   type DerivedField,
   type FieldSchema,
   type GenericField,
@@ -27,13 +28,17 @@ import {
   type LegacyHasManyField,
   type LegacyRelationshipField,
   type LegacyResourceSchema,
+  type LinksModeBelongsToField,
+  type LinksModeHasManyField,
   type ObjectField,
   type ObjectSchema,
   type PolarisResourceSchema,
+  type ResourceField,
   type ResourceSchema,
   type SchemaArrayField,
   type SchemaObjectField,
   type Trait,
+  isRelationshipKind,
 } from '../../types/schema/fields.ts';
 import { Type } from '../../types/symbols.ts';
 import type { WithPartial } from '../../types/utils.ts';
@@ -54,13 +59,19 @@ const TypeField = {
   kind: 'derived',
   options: { key: 'type' },
 } satisfies DerivedField;
+const IdentifierField = {
+  type: '@identity',
+  name: '$key',
+  kind: 'derived',
+  options: { key: '^' },
+} satisfies DerivedField;
 const DefaultIdentityField = { name: 'id', kind: '@id' } satisfies IdentityField;
 
 function _constructor(record: ReactiveResource) {
-  let state = Support.get(record as WeakKey);
+  let state = Support.get(record);
   if (!state) {
     state = {};
-    Support.set(record as WeakKey, state);
+    Support.set(record, state);
   }
 
   return (state._constructor = state._constructor || {
@@ -80,6 +91,9 @@ _constructor[Type] = '@constructor';
  * This should only be used for temporary migration purposes
  * to the new schema system when migrating from either Model
  * or ModelFragments.
+ *
+ * @summary Registers named methods, getters, and values to add to ReactiveResources, ReactiveObjects,
+ * or ReactiveArrays; meant only as a temporary aid when migrating from Model or ModelFragments.
  */
 export interface CAUTION_MEGA_DANGER_ZONE_Extension {
   /**
@@ -170,41 +184,73 @@ export interface CAUTION_MEGA_DANGER_ZONE_Extension {
    * ```
    *
    */
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
+  // oxlint-disable-next-line typescript/no-unsafe-function-type
   features: Record<string | symbol, unknown> | Function;
 }
 
+/**
+ * Describes one feature added to a resource by a schema extension, as
+ * classified by {@link processExtension} from the property descriptor it
+ * was declared with (a method, a plain value, or a getter/setter pair).
+ *
+ * @summary One normalized feature of a schema extension, tagged by kind as a method, a readonly or
+ * mutable value, or a getter/setter accessor.
+ */
 export type ExtensionDef =
   | {
+      /** A callable feature, installed as a method. */
       kind: 'method';
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
+      /** The function to invoke when the feature is called. */
+      // oxlint-disable-next-line typescript/no-unsafe-function-type
       fn: Function;
     }
   | {
+      /** A plain, non-writable data feature. */
       kind: 'readonly-value';
+      /** The value to expose for the feature. */
       value: unknown;
     }
   | {
+      /** A plain, writable data feature. */
       kind: 'mutable-value';
+      /** The value to expose for the feature. */
       value: unknown;
     }
   | {
+      /** An accessor feature with only a getter. */
       kind: 'readonly-field';
+      /** Computes the feature's value. */
       get: () => unknown;
     }
   | {
+      /** An accessor feature with both a getter and a setter. */
       kind: 'mutable-field';
+      /** Computes the feature's value. */
       get: () => unknown;
+      /** Assigns the feature's value. */
       set: (value: unknown) => void;
     }
   | {
+      /** An accessor feature with only a setter. */
       kind: 'writeonly-field';
+      /** Assigns the feature's value. */
       set: (value: unknown) => void;
     };
 
+/**
+ * The result of {@link processExtension} normalizing a
+ * {@link CAUTION_MEGA_DANGER_ZONE_Extension} into a lookup of its features
+ * by name.
+ *
+ * @summary A registered schema extension normalized into its kind, name, and a map of its features
+ * keyed by property name.
+ */
 export interface ProcessedExtension {
+  /** Whether this extension applies to objects/resources or to arrays. */
   kind: 'object' | 'array';
+  /** The name the extension was registered under. */
   name: string;
+  /** Each feature the extension exposes, keyed by its property name. */
   features: Map<string | symbol, ExtensionDef>;
 }
 
@@ -265,10 +311,19 @@ function processExtension(extension: CAUTION_MEGA_DANGER_ZONE_Extension): Proces
     features,
   };
 }
+/**
+ * A field (or schema) capable of declaring `objectExtensions` and/or
+ * `arrayExtensions` to mix registered {@link CAUTION_MEGA_DANGER_ZONE_Extension}
+ * features onto it.
+ */
 export interface ExtensibleField {
+  /** The kind of field, only some of which support extensions. */
   kind: 'schema-object' | 'schema-array' | 'array' | 'object' | 'hasMany';
+  /** Configures which registered extensions to mix onto this field. */
   options?: {
+    /** Names of registered object extensions to mix onto this field. */
     objectExtensions?: string[];
+    /** Names of registered array extensions to mix onto this field. */
     arrayExtensions?: string[];
   };
 }
@@ -377,14 +432,19 @@ function processExtensions(
  * Utility for constructing a ResourceSchema with the recommended
  * fields for the PolarisMode experience.
  *
+ * The [ResourceSchemas](/guides/the-manual/schemas/resources/) guide shows how to
+ * create a schema with it.
+ *
  * Using this requires registering the PolarisMode derivations
  *
  * ```ts
- * import { registerDerivations } from '@warp-drive/schema-record';
+ * import { registerDerivations } from '@warp-drive/core/reactive';
  *
  * registerDerivations(schema);
  * ```
  *
+ * @summary Adds the default `id` identity plus `$key`, `$type`, and `constructor` derived fields to a
+ * PolarisMode resource schema.
  * @public
  * @param schema
  * @return {PolarisResourceSchema}
@@ -396,6 +456,7 @@ export function withDefaults(schema: WithPartial<PolarisResourceSchema, 'identit
   // we add TypeField to the beginning so that it will
   // appear right next to the identity field
   schema.fields.unshift(TypeField);
+  schema.fields.unshift(IdentifierField);
   schema.fields.push(ConstructorField);
   return schema as PolarisResourceSchema;
 }
@@ -432,6 +493,8 @@ interface FromIdentityDerivation {
  *
  * `^` returns the entire identifier object.
  *
+ * @summary The `@identity` derivation, which reads a record's `id`, `lid`, `type`, or whole resource key
+ * for use in derived fields.
  * @public
  */
 export const fromIdentity = ((
@@ -456,14 +519,134 @@ fromIdentity[Type] = '@identity';
  * to use the PolarisMode defaults provided by
  *
  * ```ts
- * import { withDefaults } from '@warp-drive/schema-record';
+ * import { withDefaults } from '@warp-drive/core/reactive';
  * ```
  *
+ * The [Derivations](/guides/the-manual/schemas/derivations#about-built-in-derivations)
+ * guide explains when you need to call it.
+ *
+ * @summary Registers the `@identity` and `@constructor` derivations that schemas built with
+ * `withDefaults` depend on.
  * @public
  */
 export function registerDerivations(schema: SchemaServiceInterface): void {
   schema.registerDerivation(fromIdentity);
   schema.registerDerivation(_constructor);
+}
+
+/**
+ * A relationship field capable of declaring `options.as`, marking it as a
+ * concrete implementation of an abstract polymorphic type.
+ */
+type AbstractTypeImplementerField =
+  | LegacyBelongsToField
+  | LegacyHasManyField
+  | LinksModeBelongsToField
+  | LinksModeHasManyField
+  | ResourceField
+  | CollectionField;
+
+function isAbstractTypeImplementerField(field: FieldSchema): field is AbstractTypeImplementerField {
+  return isRelationshipKind(field.kind);
+}
+
+function isLegacyRelationshipField(field: FieldSchema): field is LegacyRelationshipField {
+  return field.kind === 'belongsTo' || field.kind === 'hasMany';
+}
+
+/**
+ * A relationship field contributed to an abstract type's schema, along with
+ * the name of the type that contributed it (either a concrete implementer,
+ * via `options.as`, or the abstract type's own schema), for use in assertion
+ * messages when two contributions disagree on shape.
+ */
+interface AbstractFieldContribution {
+  field: AbstractTypeImplementerField;
+  source: string;
+}
+
+/**
+ * Reduces a field to a plain object with a fixed key order, covering every
+ * option any relationship-implementer field can declare, so two fields can
+ * be compared for exact equality via `JSON.stringify` regardless of the key
+ * order the schema author happened to write them in.
+ *
+ * `options.as` is included and is *not* special-cased: every contributor to
+ * a given field name on an abstract type - including the abstract type's
+ * own schema, if it has one - is expected to declare `as` equal to that
+ * abstract type's own name. This is redundant/self-referential for the
+ * abstract type's own schema, but required for consistency: relationship
+ * resolution elsewhere (e.g. `inverse` name-matching) does not itself
+ * validate `as`, so a field with a missing or incorrect `as` can otherwise
+ * be silently pulled into a relationship it never declared it implements.
+ */
+function comparableAbstractFieldShape(field: FieldSchema): unknown {
+  const { kind, name, type, sourceKey, options } = field as {
+    kind: string;
+    name: string;
+    type?: string;
+    sourceKey?: string;
+    options?: {
+      as?: string;
+      async?: boolean;
+      inverse?: string | null;
+      polymorphic?: boolean;
+      linksMode?: boolean;
+      resetOnRemoteUpdate?: boolean;
+      arrayExtensions?: string[];
+    };
+  };
+  return {
+    kind,
+    name,
+    type,
+    sourceKey,
+    options: {
+      as: options?.as,
+      async: options?.async,
+      inverse: options?.inverse,
+      polymorphic: options?.polymorphic,
+      linksMode: options?.linksMode,
+      resetOnRemoteUpdate: options?.resetOnRemoteUpdate,
+      arrayExtensions: options?.arrayExtensions,
+    },
+  };
+}
+
+/**
+ * Asserts that two contributions to the same field name on an abstract
+ * polymorphic type - whether from two different concrete implementers, or
+ * from an implementer and the abstract type's own schema - declare an
+ * identical shape: `kind`, `type`, and every option, including `as` (which
+ * every contributor, the abstract type's own schema included, must declare
+ * equal to `abstractType`). A mismatch here (e.g. one implementer's field
+ * being a `hasMany` while another's is a `belongsTo`, the two disagreeing on
+ * `inverse`/`async`/`polymorphic`, or one omitting or misdeclaring `as`)
+ * cannot be resolved by picking one side arbitrarily, since that would
+ * silently leave whichever side lost the mismatch pointing at a relationship
+ * whose true shape differs from what its own schema declared.
+ */
+function assertConsistentAbstractFieldShape(
+  abstractType: string,
+  fieldName: string,
+  existing: { field: FieldSchema; source: string },
+  incoming: { field: FieldSchema; source: string }
+): void {
+  // This function exists solely to support the `assert()` call below - there
+  // is no other work here with an effect in production. Since `assert()`'s
+  // own babel-macro stripping only removes the call expression itself, not
+  // the (comparatively expensive, involving `JSON.stringify`) computation of
+  // its arguments, guard the whole body so none of it survives in production
+  // builds, matching how `assertPolymorphicType`/`assertInheritedSchema` and
+  // their call sites are gated in `assert-polymorphic-type.ts`.
+  if (DEBUG) {
+    const existingShape = comparableAbstractFieldShape(existing.field);
+    const incomingShape = comparableAbstractFieldShape(incoming.field);
+    assert(
+      `Expected the relationship '${fieldName}' on the abstract polymorphic type '${abstractType}' to be declared identically everywhere it is implemented (including 'options.as', which every contributor - the abstract type's own schema included - must declare equal to '${abstractType}'), but '${existing.source}' declares it as:\n\n${JSON.stringify(existingShape, null, 2)}\n\nwhile '${incoming.source}' declares it as:\n\n${JSON.stringify(incomingShape, null, 2)}\n\nAll concrete implementers of an abstract type - and the abstract type's own schema, if it has one - must declare an identical shape for any relationship field they share.`,
+      JSON.stringify(existingShape) === JSON.stringify(incomingShape)
+    );
+  }
 }
 
 interface InternalSchema {
@@ -476,10 +659,22 @@ interface InternalSchema {
   relationships: Record<string, LegacyRelationshipField>;
 }
 
+/**
+ * Defines how to convert a `GenericField`, `ObjectField`, or `ArrayField`
+ * between the raw value `T` stored in the cache and the presentation value
+ * `PT` exposed on the record.
+ *
+ * @summary A registered converter between a field's raw cache value and the value exposed on the
+ * record, with optional default.
+ */
 export type Transformation<T extends Value = Value, PT = unknown> = {
+  /** Converts the presentation value into the raw value to store in the cache. */
   serialize(value: PT, options: Record<string, unknown> | null, record: ReactiveResource): T;
+  /** Converts the raw cache value into its presentation value. */
   hydrate(value: T | undefined, options: Record<string, unknown> | null, record: ReactiveResource): PT;
+  /** Computes the value to use when the cache has no value for the field. */
   defaultValue?(options: Record<string, unknown> | null, identifier: ResourceKey): T;
+  /** The name under which this transformation is registered and looked up. */
   [Type]: string;
 };
 
@@ -535,6 +730,12 @@ interface InternalTrait {
 /**
  * A SchemaService designed to work with dynamically registered schemas.
  *
+ * The [Schemas](/guides/the-manual/schemas/) guide shows how to register schemas
+ * with it, and [Advanced Store Configuration](/guides/configuration/advanced#add-a-source-for-schema-for-your-data)
+ * shows how to give a store one.
+ *
+ * @summary The default schema service, which stores resource and object schemas, traits, derivations,
+ * transformations, hash functions and extensions registered at runtime.
  * @public
  */
 export class SchemaService implements SchemaServiceInterface {
@@ -545,12 +746,24 @@ export class SchemaService implements SchemaServiceInterface {
   /** @internal */
   declare _hashFns: Map<string, HashFn>;
   /** @internal */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line typescript/no-explicit-any
   declare _derivations: Map<string, Derivation<any, any, any>>;
   /** @internal */
   declare _traits: Map<string, InternalTrait>;
   /** @internal */
   declare _modes: Map<string, KindFns>;
+  /**
+   * Tracks, per abstract type, the relationship fields that concrete
+   * implementers have contributed via `options.as`, along with the type
+   * that contributed each one (for assertion messages). This is
+   * independent of whatever schema (synthesized or user-registered)
+   * currently occupies `_schemas` for that type, so that these fields
+   * survive regardless of the order in which the abstract type's
+   * implementers and its own (optional) concrete schema are registered.
+   *
+   * @internal
+   */
+  declare _abstractImplementerFields: Map<string, Map<string, AbstractFieldContribution>>;
   /** @internal */
   declare _extensions: {
     object: Map<string, ProcessedExtension>;
@@ -569,6 +782,7 @@ export class SchemaService implements SchemaServiceInterface {
     this._derivations = new Map();
     this._traits = new Map();
     this._modes = new Map();
+    this._abstractImplementerFields = new Map();
     this._extensions = {
       object: new Map(),
       array: new Map(),
@@ -653,6 +867,7 @@ export class SchemaService implements SchemaServiceInterface {
     const fields = new Map<string, FieldSchema>();
     const relationships: Record<string, LegacyRelationshipField> = {};
     const attributes: Record<string, LegacyAttributeField> = {};
+    const abstractImplementations: AbstractTypeImplementerField[] = [];
 
     for (const field of schema.fields) {
       assert(
@@ -663,8 +878,36 @@ export class SchemaService implements SchemaServiceInterface {
       fields.set(field.name, field);
       if (field.kind === 'attribute') {
         attributes[field.name] = field;
-      } else if (field.kind === 'belongsTo' || field.kind === 'hasMany') {
-        relationships[field.name] = field;
+      } else if (isAbstractTypeImplementerField(field)) {
+        // the `relationships` map is the legacy (Model-era) view of the schema
+        // and only ever contains belongsTo/hasMany fields.
+        if (isLegacyRelationshipField(field)) {
+          relationships[field.name] = field;
+        }
+        if (field.options?.as) {
+          abstractImplementations.push(field);
+        }
+      }
+    }
+
+    // This type may already be known as an abstract polymorphic type,
+    // implemented by other concrete types via `options.as`, from before it
+    // ever had a schema of its own (see `_registerAbstractTypeImplementation`).
+    // Carry those previously-contributed fields forward so that registering
+    // a "real" schema for the type - whenever that happens to occur - never
+    // erases the relationships its implementers depend on.
+    const implementerFields = this._abstractImplementerFields.get(schema.type);
+    if (implementerFields) {
+      for (const [name, contribution] of implementerFields) {
+        const ownField = fields.get(name);
+        if (!ownField) {
+          fields.set(name, contribution.field);
+          if (isLegacyRelationshipField(contribution.field)) {
+            relationships[name] = contribution.field;
+          }
+        } else if (DEBUG) {
+          assertConsistentAbstractFieldShape(schema.type, name, contribution, { field: ownField, source: schema.type });
+        }
       }
     }
 
@@ -686,6 +929,101 @@ export class SchemaService implements SchemaServiceInterface {
     }
 
     this._schemas.set(schema.type, internalSchema);
+
+    // A relationship field's `as` option marks it as a valid concrete
+    // implementer of an abstract polymorphic type (e.g. `as: 'commentable'`).
+    // That abstract type may never be given its own schema by the user - it
+    // may exist only to be implemented by concrete types like this one - or
+    // it may already have (or later receive) a schema of its own, e.g. if it
+    // turns out to also be a real, directly-resolvable resource. Either way,
+    // ensure it has a schema with this field present, so that it behaves
+    // like any other registered resource (`hasResource`, `fields`, etc.)
+    // instead of requiring special-casing wherever abstract relationship
+    // types are resolved.
+    for (const field of abstractImplementations) {
+      this._registerAbstractTypeImplementation(field, schema.type);
+    }
+  }
+
+  /** @internal */
+  private _registerAbstractTypeImplementation(field: AbstractTypeImplementerField, implementer: string): void {
+    const abstractType = field.options!.as!;
+
+    let implementerFields = this._abstractImplementerFields.get(abstractType);
+    if (!implementerFields) {
+      implementerFields = new Map();
+      this._abstractImplementerFields.set(abstractType, implementerFields);
+    }
+
+    // Unlike the original approach this replaced, `as` is *not* stripped here:
+    // the field as synthesized onto the abstract type's own schema keeps
+    // `options.as === abstractType`, redundant/self-referential as that is.
+    // This keeps every contributor - implementers and the abstract type's
+    // own schema alike - declaring the same thing, which is what
+    // `assertConsistentAbstractFieldShape` checks, and it is also what lets
+    // `assertPolymorphicType` (which reads a field's declared `as` off
+    // whatever `schema.fields()` serves for its type) correctly permit the
+    // abstract type itself to be pushed directly into this relationship.
+    const abstractField = { ...field };
+    const contribution: AbstractFieldContribution = { field: abstractField, source: implementer };
+
+    // all concrete implementations of an abstract type are required to
+    // share the same shape for the field that implements it, so the first
+    // one registered is as good a canonical source as any - but a later,
+    // differently-shaped one is almost certainly a mistake rather than an
+    // intentional override, so we catch it rather than silently ignoring it.
+    const existingImplementer = implementerFields.get(field.name);
+    if (existingImplementer) {
+      if (DEBUG) {
+        assertConsistentAbstractFieldShape(abstractType, field.name, existingImplementer, contribution);
+      }
+      return;
+    }
+    implementerFields.set(field.name, contribution);
+
+    let abstractSchema = this._schemas.get(abstractType);
+    if (!abstractSchema) {
+      abstractSchema = {
+        original: {
+          legacy: true,
+          identity: { kind: '@id', name: 'id' },
+          type: abstractType,
+          fields: [],
+        },
+        finalized: true,
+        fields: new Map(),
+        cacheFields: new Map(),
+        relationships: {},
+        attributes: {},
+        traits: new Set(),
+      };
+      this._schemas.set(abstractType, abstractSchema);
+    }
+
+    const existingAbstractField = abstractSchema.fields.get(field.name);
+    if (existingAbstractField) {
+      if (DEBUG) {
+        assertConsistentAbstractFieldShape(
+          abstractType,
+          field.name,
+          { field: existingAbstractField, source: abstractType },
+          contribution
+        );
+      }
+      return;
+    }
+
+    abstractSchema.fields.set(field.name, abstractField);
+    if (isLegacyRelationshipField(abstractField)) {
+      abstractSchema.relationships[field.name] = abstractField;
+    }
+
+    // If the schema is mid-finalization (traits pending), finalizeResource
+    // will recompute cacheFields from the current `fields` map anyway; avoid
+    // doing so prematurely from a partially-resolved set of fields.
+    if (abstractSchema.finalized) {
+      abstractSchema.cacheFields = getCacheFields(abstractSchema);
+    }
   }
 
   /**
@@ -725,7 +1063,7 @@ export class SchemaService implements SchemaServiceInterface {
   }
 
   registerTransformation<T extends Value = string, PT = unknown>(transformation: Transformation<T, PT>): void {
-    this._transforms.set(transformation[Type], transformation as Transformation);
+    this._transforms.set(transformation[Type], transformation);
   }
 
   registerDerivation<R, T, FM extends ObjectValue | null>(derivation: Derivation<R, T, FM>): void {

@@ -7,6 +7,8 @@ import type {
   PostQueryRequestOptions,
   QueryRequestOptions,
 } from '@warp-drive/core/types/request';
+import type { ApiError } from '@warp-drive/core/types/spec/error';
+import type { Meta } from '@warp-drive/core/types/spec/json-api-raw';
 
 import { buildBaseURL, buildQueryParams, type QueryUrlOptions } from '../../index.ts';
 import { pluralize } from '../../string.ts';
@@ -15,6 +17,9 @@ import { ACCEPT_HEADER_VALUE } from './-utils.ts';
 /**
  * Builds request options to query for resources, usually by a primary
  * type, configured for the url and header expectations of most JSON:API APIs.
+ *
+ * See the [Builders](/guides/the-manual/requests/builders) guide for what request builders do and
+ * when to use one.
  *
  * The key difference between this and `postQuery` is that this method will send the query
  * as query params in the url of a "GET" request instead of as the JSON body of a "POST"
@@ -58,13 +63,19 @@ import { ACCEPT_HEADER_VALUE } from './-utils.ts';
  * const data = await store.request(options);
  * ```
  *
+ * @summary Builds a JSON:API `GET` request that queries a resource type, sending the query as URL query params.
  * @public
+ * @badge Builder
  */
-export function query<T extends TypedRecordInstance>(
+export function query<
+  T extends TypedRecordInstance,
+  M extends Meta | undefined = Meta | undefined,
+  E extends object = ApiError,
+>(
   type: TypeFromInstance<T>,
   query?: QueryParamsSource,
   options?: ConstrainedRequestOptions
-): QueryRequestOptions<ReactiveDataDocument<T[]>>;
+): QueryRequestOptions<ReactiveDataDocument<T[], M, E>>;
 export function query(
   type: string,
   query?: QueryParamsSource,
@@ -72,7 +83,7 @@ export function query(
 ): QueryRequestOptions;
 export function query(
   type: string,
-  // eslint-disable-next-line @typescript-eslint/no-shadow
+  // oxlint-disable-next-line no-shadow
   query: QueryParamsSource = {},
   options: ConstrainedRequestOptions = {}
 ): QueryRequestOptions {
@@ -102,6 +113,9 @@ export function query(
 /**
  * Builds request options to query for resources, usually by a primary
  * type, configured for the url and header expectations of most JSON:API APIs.
+ *
+ * See the [Builders](/guides/the-manual/requests/builders) guide for what request builders do and
+ * when to use one.
  *
  * The key difference between this and `query` is that this method will send the query
  * as the JSON body of a "POST" request instead of as query params in the url of a "GET"
@@ -138,16 +152,18 @@ export function query(
  * const data = await store.request(options);
  * ```
  *
+ * @summary Builds a JSON:API `POST` request that sends a query as the JSON body, cached under a key built from the
+ * query params.
  * @public
- * @param identifier
- * @param query
- * @param options
+ * @param type - the name of the resource type to query
+ * @param query - the query params to send with the request
+ * @param options - options to modify the request behavior
  */
-export function postQuery<T>(
+export function postQuery<T, M extends Meta | undefined = Meta | undefined, E extends object = ApiError>(
   type: TypeFromInstance<T>,
   query?: QueryParamsSource,
   options?: ConstrainedRequestOptions
-): PostQueryRequestOptions<ReactiveDataDocument<T[]>>;
+): PostQueryRequestOptions<ReactiveDataDocument<T[], M, E>>;
 export function postQuery(
   type: string,
   query?: QueryParamsSource,
@@ -155,7 +171,7 @@ export function postQuery(
 ): PostQueryRequestOptions;
 export function postQuery(
   type: string,
-  // eslint-disable-next-line @typescript-eslint/no-shadow
+  // oxlint-disable-next-line no-shadow
   query: QueryParamsSource = {},
   options: ConstrainedRequestOptions = {}
 ): PostQueryRequestOptions {

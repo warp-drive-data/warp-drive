@@ -1,6 +1,6 @@
 ---
 title: Advanced Handlers
-order: 6
+description: Write Handler objects that use RequestContext, setStream, setResponse, and next to retry errors, handle aborts, and curry streams down the chain; draft page.
 draft: true
 ---
 
@@ -102,7 +102,8 @@ A more efficient handler might read from the response stream, building up the
 response content before passing along the chunk downstream.
 
 ```ts
-import type { Handler, RequestContext } from '@ember-data/request';
+import type { Handler } from '@warp-drive/core/request';
+import type { RequestContext } from '@warp-drive/core/types/request';
 
 const FetchHandler: Handler = {
   async request<T>(context: RequestContext) {
@@ -131,7 +132,8 @@ Each handler in the chain can catch errors from upstream and choose to
 either handle the error, re-throw the error, or throw a new error.
 
 ```ts
-import type { Handler, NextFn, RequestContext } from '@ember-data/request';
+import type { Handler, NextFn } from '@warp-drive/core/request';
+import type { RequestContext } from '@warp-drive/core/types/request';
 
 const MAX_RETRIES = 5;
 const AuthHandler: Handler = {

@@ -1,9 +1,7 @@
-import chalk from 'chalk';
-import path from 'path';
-import { globby } from 'globby';
-import fs from 'fs';
-
-/** @type {import('bun-types')} */
+import fs from 'node:fs';
+import { copyFile, glob } from 'node:fs/promises';
+import path from 'node:path';
+import { styleText } from 'node:util';
 
 /**
  * A small script to copy all `.d.ts` files from a `src` directory
@@ -22,11 +20,11 @@ import fs from 'fs';
  *
  * @example
  * ```sh
- * bun ../../scripts/copy-declarations.mjs addon dist-types
+ * node ../../scripts/copy-declarations.mjs addon dist-types
  * ```
  */
 async function main() {
-  const args = Bun.argv.slice(2);
+  const args = process.argv.slice(2);
 
   if (args.length === 0) {
     args.push('src', 'unstable-preview-types');
@@ -41,23 +39,27 @@ async function main() {
   const relativeOutputPath = path.relative(process.cwd(), outputPath);
 
   console.log(
-    chalk.grey(
-      chalk.bold(
-        `\nCopying ${chalk.cyan('**/*.d.ts')} files\n\tfrom: ${chalk.yellow(relativeInputPath)}\n\tto: ${chalk.yellow(
+    styleText(
+      'grey',
+      styleText(
+        'bold',
+        `\nCopying ${styleText('cyan', '**/*.d.ts')} files\n\tfrom: ${styleText('yellow', relativeInputPath)}\n\tto: ${styleText(
+          'yellow',
           relativeOutputPath
         )}`
       )
     )
   );
 
-  const files = await globby([`${inputPath}/**/*.d.ts`]);
+  const files = await Array.fromAsync(glob(`${inputPath}/**/*.d.ts`));
 
   if (files.length === 0) {
-    console.log(chalk.red(`\nNo **/*.d.ts files found in ${chalk.white(relativeInputPath)}\n`));
+    console.log(styleText('red', `\nNo **/*.d.ts files found in ${styleText('white', relativeInputPath)}\n`));
     process.exitCode = 1;
+    return;
   }
 
-  console.log(chalk.grey(`\nFound ${chalk.cyan(files.length)} files\n`));
+  console.log(styleText('grey', `\nFound ${styleText('cyan', String(files.length))} files\n`));
 
   for (const file of files) {
     const relativeFile = path.relative(process.cwd(), file);
@@ -65,18 +67,16 @@ async function main() {
     const outputFile = path.resolve(outputPath, innerPath);
     const relativeOutFile = path.relative(process.cwd(), outputFile);
 
-    console.log(chalk.grey(`\t${chalk.cyan(relativeFile)} => ${chalk.green(relativeOutFile)}`));
+    console.log(styleText('grey', `\t${styleText('cyan', relativeFile)} => ${styleText('green', relativeOutFile)}`));
 
     // ensure the output directory exists
     const outDir = path.dirname(outputFile);
     fs.mkdirSync(outDir, { recursive: true });
 
-    const inFile = Bun.file(file);
-    const outFile = Bun.file(outputFile);
-    await Bun.write(outFile, inFile);
+    await copyFile(file, outputFile);
   }
 
-  console.log(chalk.grey(chalk.bold(`\n✅ Copied ${chalk.cyan(files.length)} files\n`)));
+  console.log(styleText('grey', styleText('bold', `\n✅ Copied ${styleText('cyan', String(files.length))} files\n`)));
 }
 
 await main();

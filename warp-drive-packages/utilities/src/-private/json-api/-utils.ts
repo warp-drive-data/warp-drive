@@ -3,6 +3,13 @@ import type { QueryParamsSource } from '@warp-drive/core/types/params';
 import type { BuildURLConfig } from '../../index.ts';
 import { buildQueryParams as buildParams, setBuildURLConfig as setConfig } from '../../index.ts';
 
+/**
+ * The configuration {@link setBuildURLConfig} accepts: the {@link BuildURLConfig} fields, plus
+ * the {json:api} profile and extension URIs to send in the `Accept` header.
+ *
+ * @summary Configuration for the JSON:API request builders: host, namespace, and the profile and extension URIs for `Accept`.
+ * @public
+ */
 export interface JSONAPIConfig extends BuildURLConfig {
   profiles?: {
     pagination?: string;
@@ -24,6 +31,9 @@ export let ACCEPT_HEADER_VALUE = 'application/vnd.api+json';
  *
  * Extensions and profiles are keyed by their namespace with the value being
  * their URI.
+ *
+ * The [Basic Usage](/guides/the-manual/cookbook/basic-usage#step-2-configure-some-request-defaults)
+ * guide uses it to configure a host, a namespace and a pagination profile.
  *
  * Example:
  *
@@ -54,6 +64,8 @@ export let ACCEPT_HEADER_VALUE = 'application/vnd.api+json';
  * }
  * ```
  *
+ * @summary Sets the JSON:API extensions and profiles sent in the `Accept` header, plus the global URL host and
+ * namespace.
  * @public
  * @param {BuildURLConfig} config
  * @return {void}
@@ -200,7 +212,7 @@ export function buildQueryParams(query: JsonApiQuery | QueryParamsSource): strin
       // include: 'field1,field2'
       // include: ['field1', 'field2']
     } else {
-      finalQuery.include = include as string;
+      finalQuery.include = include;
     }
   }
 
@@ -212,7 +224,9 @@ export function buildQueryParams(query: JsonApiQuery | QueryParamsSource): strin
 
       // fields: { 'company': ['field1', 'field2'] }
       if (Array.isArray(value)) {
-        finalQuery[`fields[${resourceType}]`] = value.sort().join(',');
+        // toSorted: `value` belongs to the caller, sorting it in place would
+        // reorder whatever else they are doing with it
+        finalQuery[`fields[${resourceType}]`] = value.toSorted().join(',');
 
         // fields: { 'company': 'field1' }
         // fields: { 'company': 'field1,field2' }

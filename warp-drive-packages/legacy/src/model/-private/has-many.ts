@@ -11,9 +11,9 @@ import { dasherize, singularize } from '@warp-drive/utilities/string';
 
 import type { NoNull, RelationshipDecorator, RelationshipOptions } from './belongs-to.ts';
 import { lookupLegacySupport } from './legacy-relationships-support.ts';
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import type { Model } from './model.ts';
 import type { MinimalLegacyRecord } from './model-methods.ts';
+// oxlint-disable-next-line no-unused-vars
+import type { Model } from './model.ts';
 import { isElementDescriptor } from './util.ts';
 
 function normalizeType(type: string) {
@@ -55,6 +55,7 @@ function _hasMany<T, Async extends boolean>(
     options,
     kind: 'hasMany',
     name: '<Unknown BelongsTo>',
+    sourceKey: options.sourceKey,
   };
 
   return computed({
@@ -245,6 +246,8 @@ function _hasMany<T, Async extends boolean>(
   must be declared as polymorphic, and the `as` option must be used to declare the abstract
   type each record satisfies on both sides.
 
+  @summary Legacy `Model` decorator that declares a to-many relationship to another resource type, configured with
+  required `async` and `inverse` options.
   @public
   @param type the name of the related resource
   @param options a hash of options

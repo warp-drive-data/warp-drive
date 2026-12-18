@@ -900,20 +900,15 @@ export default class TestModel extends Model.extend(WorkstreamableMixin) {
       }
 
       expect(schemaType.code).toMatchInlineSnapshot(`
-        "import type { LegacyResourceSchema } from '@warp-drive/core-types/schema/fields';
+        "import { withDefaults } from '@ember-data/model/migration-support';
 
         import type { Type } from '@warp-drive/core-types/symbols';
         import type { WithLegacy } from '@ember-data/model/migration-support';
         import type { Workstreamable } from 'test-app/data/resources/workstreamable.schema.ts';
         import type { WorkstreamableTrait } from 'test-app/data/traits/workstreamable.schema';
 
-        const TestModelSchema = {
+        const TestModelSchema = withDefaults({
           'type': 'test-model',
-          'legacy': true,
-          'identity': {
-            'kind': '@id',
-            'name': 'id'
-          },
           'fields': [
             {
               'kind': 'belongsTo',
@@ -927,7 +922,7 @@ export default class TestModel extends Model.extend(WorkstreamableMixin) {
           'traits': [
             'workstreamable'
           ]
-        } satisfies LegacyResourceSchema;
+        });
 
         export default TestModelSchema;
 
@@ -945,7 +940,7 @@ export default class TestModel extends Model.extend(WorkstreamableMixin) {
          * >
          * > For those cases, you can create a more specific type that derives
          * > from this type to ensure that your type definitions stay consistent
-         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/type-aliases/Mask | Masking}
+         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/types/Mask | Masking}
          *
          * See also {@link TestModel} for fields + legacy mode features
          */
@@ -1232,18 +1227,13 @@ export default class Translatable extends Model {
       expect(schema).toMatchInlineSnapshot(`
         {
           "baseName": "test-model",
-          "code": "import type { LegacyResourceSchema } from '@warp-drive/core-types/schema/fields';
+          "code": "import { withDefaults } from '@ember-data/model/migration-support';
 
         import type { Type } from '@warp-drive/core-types/symbols';
         import type { WithLegacy } from '@ember-data/model/migration-support';
 
-        const TestModelSchema = {
+        const TestModelSchema = withDefaults({
           'type': 'test-model',
-          'legacy': true,
-          'identity': {
-            'kind': '@id',
-            'name': 'id'
-          },
           'fields': [
             {
               'kind': 'attribute',
@@ -1251,7 +1241,7 @@ export default class Translatable extends Model {
               'type': 'string'
             }
           ]
-        } satisfies LegacyResourceSchema;
+        });
 
         export default TestModelSchema;
 
@@ -1269,7 +1259,7 @@ export default class Translatable extends Model {
          * >
          * > For those cases, you can create a more specific type that derives
          * > from this type to ensure that your type definitions stay consistent
-         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/type-aliases/Mask | Masking}
+         * > with the schema. For more details read about {@link https://warp-drive.io/api/@warp-drive/core/types/record/types/Mask | Masking}
          *
          * See also {@link TestModel} for fields + legacy mode features
          */

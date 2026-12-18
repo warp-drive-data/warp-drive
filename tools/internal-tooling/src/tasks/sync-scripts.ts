@@ -3,8 +3,9 @@
  * we expect for each package type.
  */
 import debug from 'debug';
-import chalk from 'chalk';
-import { runPrettier, walkPackages, type ProjectPackage } from './-utils';
+import { styleText } from 'node:util';
+
+import { runPrettier, walkPackages, type ProjectPackage } from './-utils.ts';
 
 const log = debug('wd:sync-scripts');
 
@@ -15,36 +16,39 @@ const PUBLIC_PACKAGES = {
 // does not have vite
 const CLASSIC_TEST_APP = {
   'build:tests': 'IS_TESTING=true EMBER_CLI_TEST_COMMAND=true ember build --output-path=dist-test --suppress-sizes',
-  'build:production': 'bun run build:tests -e production',
-  start: 'bun run build:tests --watch',
+  'build:production': 'pnpm run build:tests -e production',
+  start: 'pnpm run build:tests --watch',
   'check:types': 'tsc --noEmit',
 };
 
+// .gts/.gjs are type-checked by TypeScript 7 itself via the `ember-content-mapper`
+// content mapper declared in the app's tsconfig, so these apps run the TS 7 `tsc`
+// rather than Glint's standalone `ember-tsc` checker.
 const GLINT_TEST_APP = {
-  'check:types': 'ember-tsc',
+  'check:types': 'node ./node_modules/typescript-7/bin/tsc --noEmit --runExternalCode',
 };
 
 const EXAM_TEST_APP = {
   examine:
     'export EXAM_PARALLEL_COUNT=$(./bin/calculate-test-jobs); ember exam --test-port=0 --path=dist-test --parallel=$EXAM_PARALLEL_COUNT --load-balance',
-  test: 'bun run examine',
-  'test:production': 'bun run examine',
-  'test:start': 'bun run ember test --test-port=0 --path=dist-test --serve --no-launch',
+  test: 'pnpm run examine',
+  'test:production': 'pnpm run examine',
+  'test:start': 'pnpm ember test --test-port=0 --path=dist-test --serve --no-launch',
 };
 
 const TESTEM_TEST_APP = {
   test: 'ember test --test-port=0 --path=dist-test',
   'test:production': 'ember test --test-port=0 --path=dist-test --environment=production',
-  'test:start': 'bun run test --serve --no-launch',
+  'test:start': 'pnpm run test --serve --no-launch',
 };
 
 const DIAGNOSTIC_TEST_APP = {
-  test: 'bun ./diagnostic.js',
-  'test:production': 'bun ./diagnostic.js',
-  'test:start': 'bun ./diagnostic.js --serve --no-launch',
+  test: 'node ./diagnostic.js',
+  'test:production': 'node ./diagnostic.js',
+  'test:start': 'node ./diagnostic.js --serve --no-launch',
 };
 
-const SPECIAL_CASED_TEST_APPS = new Set(['fastboot-test-app', 'embroider-basic-compat']);
+const SPECIAL_CASED_TEST_APPS = new Set(['embroider-basic-compat']);
 const TOOLING_PACKAGES = new Set(['@ember-data/codemods', 'eslint-plugin-warp-drive']);
 
 const PUBLIC_PACKAGES_EXCEPT_TOOLING = {
@@ -125,7 +129,7 @@ function isViteApp(project: ProjectPackage) {
 
 export async function main() {
   log(
-    `\n\t${chalk.gray('=').repeat(60)}\n\t\t${chalk.magentaBright('@warp-drive/')}${chalk.greenBright('internal-tooling')} Sync Scripts\n\t${chalk.gray('=').repeat(60)}\n\n\t\t${chalk.gray(`Syncing default scripts for each package type`)}\n\n`
+    `\n\t${styleText('gray', '=').repeat(60)}\n\t\t${styleText('magentaBright', '@warp-drive/')}${styleText('greenBright', 'internal-tooling')} Sync Scripts\n\t${styleText('gray', '=').repeat(60)}\n\n\t\t${styleText('gray', `Syncing default scripts for each package type`)}\n\n`
   );
 
   let anyFileEdited = false;

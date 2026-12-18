@@ -4,7 +4,7 @@ import type { Type } from '@warp-drive/core/types/symbols';
 import { module, setupRenderingTest, test } from '@warp-drive/diagnostic/ember';
 import { JSONAPICache } from '@warp-drive/json-api';
 
-import { reactiveContext } from '../-utils/reactive-context';
+import { reactiveContext } from '../-utils/reactive-context.gts';
 
 const Store = useRecommendedStore({
   cache: JSONAPICache,
@@ -204,7 +204,7 @@ module('Reactivity | schema object fields can receive remote updates', function 
     assert.equal(record.id, '1', 'id is accessible');
     assert.equal(record.$type, 'user', '$type is accessible');
     assert.satisfies(
-      record.address as { zip: number },
+      record.address,
       {
         zip: 90219,
       },
@@ -235,7 +235,7 @@ module('Reactivity | schema object fields can receive remote updates', function 
     assert.equal(record.id, '1', 'id is accessible');
     assert.equal(record.$type, 'user', '$type is accessible');
     assert.satisfies(
-      record.address as { zip: number },
+      record.address,
       {
         zip: 90210,
       },

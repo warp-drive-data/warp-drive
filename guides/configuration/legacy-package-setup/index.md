@@ -1,8 +1,8 @@
 ---
 title: Overview
-order: 0
-categoryOrder: 3
-categoryTitle: Older Packages (Ember Only)
+description: Install the pre-unification @ember-data/* and @warp-drive/* packages with exact pinned versions, for apps still on the legacy multi-package setup rather than @warp-drive/core.
+legacy: true
+legacyAdvice: "New apps should follow [Installation](/guides/installation/index.md) and [Setup](/guides/configuration/index.md), which use `@warp-drive/core` instead of these packages."
 ---
 
 
@@ -21,8 +21,8 @@ interface-driven boundaries between each other and brought together by configura
 Below, we detail the installation for the most common configurations.
 
 <br>
-<img class="dark-only" src="../../images/configuration-dark.png" alt="interchangable components talk with each other" width="100%">
-<img class="light-only" src="../../images/configuration-light.png" alt="interchangable components talk with each other" width="100%">
+<img class="dark-only" src="../../images/configuration-dark.png" alt="interchangeable components talk with each other" width="100%">
+<img class="light-only" src="../../images/configuration-light.png" alt="interchangeable components talk with each other" width="100%">
 
 ::: warning ⚠️ Caution
 WarpDrive packages follow lockstep: dependencies and peer-dependencies between WarpDrive packages are version-locked at the time of publish.
@@ -167,7 +167,7 @@ bun add --exact @ember-data/debug@latest
 
 :::
 
-Optionally, to use the legacy `@ember-data/model` experience (via Model or via ReactiveResource) install the following packages:
+Optionally, to use the legacy `@ember-data/model` experience (via Model or via [ReactiveResource](/api/@warp-drive/core/reactive/types/ReactiveResource)) install the following packages:
 
 ::: code-group
 
@@ -307,7 +307,7 @@ bun add --exact @warp-drive/experiments@latest
 
 The `ember-data` package declares the core and ember.js packages including all legacy packages as its dependencies. It configures and automatically provides a store service configured for the maximal legacy experience, 
 
-This auto-bundled experience sounds useful, however, this approach works poorly with vite, typescript and peer dependency grouping.
+This auto-bundled experience sounds useful, however, this approach works poorly with vite, TypeScript and peer dependency grouping.
 
 If you're curious, the exact list of packages to replicate `ember-data` including all deprecations is:
 

@@ -5,17 +5,18 @@ import { DEPRECATE_RELATIONSHIP_REMOTE_UPDATE_CLEARING_LOCAL_STATE } from '@warp
 import { DEBUG } from '@warp-drive/core/build-config/env';
 import { assert } from '@warp-drive/core/build-config/macros';
 
-import type { ResourceKey } from '../../../types.ts';
-import type { ReplaceRelatedRecordsOperation } from '../../../types/graph.ts';
 import { _add, _removeLocal, _removeRemote, diffCollection } from '../-diff.ts';
 import { checkIfNew, isBelongsTo, isHasMany, notifyChange } from '../-utils.ts';
+import type { NotificationChannel } from '../../../store/-private/managers/notification-manager.ts';
+import type { ResourceKey } from '../../../types.ts';
+import type { ReplaceRelatedRecordsOperation } from '../../../types/graph.ts';
 import { assertPolymorphicType } from '../debug/assert-polymorphic-type.ts';
 import type { CollectionEdge } from '../edges/collection.ts';
 import type { Graph } from '../graph.ts';
 
 function count(label: string) {
   // @ts-expect-error
-  // eslint-disable-next-line
+  // oxlint-disable-next-line
   globalThis.__WarpDriveMetricCountData[label] = (globalThis.__WarpDriveMetricCountData[label] || 0) + 1;
 }
 
@@ -171,7 +172,9 @@ function replaceRelatedRecordsLocal(graph: Graph, op: ReplaceRelatedRecordsOpera
   // we only notify if the localState changed and were not already dirty before
   // because if we were already dirty then we have already notified
   if (becameDirty && !wasDirty) {
-    notifyChange(graph, relationship);
+    // this is a purely local mutation -- nothing about remote state changed,
+    // so a remote-only reader has nothing to see here and shouldn't be woken.
+    notifyChange(graph, relationship, 'local');
   }
 }
 
@@ -224,7 +227,7 @@ function replaceRelatedRecordsRemote(graph: Graph, op: ReplaceRelatedRecordsOper
       } else {
         if (DEBUG_RELATIONSHIP_NOTIFICATIONS) {
           if (!relationship.isDirty) {
-            // eslint-disable-next-line no-console
+            // oxlint-disable-next-line no-console
             console.log(
               `setting relationship to dirty because the remote addition was not in our previous list of local additions`
             );
@@ -242,7 +245,7 @@ function replaceRelatedRecordsRemote(graph: Graph, op: ReplaceRelatedRecordsOper
       } else {
         if (DEBUG_RELATIONSHIP_NOTIFICATIONS) {
           if (!relationship.isDirty) {
-            // eslint-disable-next-line no-console
+            // oxlint-disable-next-line no-console
             console.log(
               `setting relationship to dirty because the remote removal was not in our previous list of local removals`
             );
@@ -342,8 +345,39 @@ function replaceRelatedRecordsRemote(graph: Graph, op: ReplaceRelatedRecordsOper
     }
   }
 
-  if (relationship.isDirty && !wasDirty) {
-    flushCanonical(graph, relationship);
+  // A remote update is notified per projection, on that projection's channel
+  // (see NotificationChannel's delivery matrix):
+  //
+  // - `diff.remoteOrderChanged` is exactly "did remoteState's membership or
+  //   order change". Remote-only readers (e.g. a non-editable `linksMode`
+  //   ManyArray) re-pull remote state when notified, so they are notified on
+  //   the `'remote'` channel whenever it changes - including a push that
+  //   merely confirms an already-committed local mutation, since the remote
+  //   projection genuinely changes there too.
+  // - `diff.changed` is exactly "did this remote update, once reconciled
+  //   against whatever local currently shows, produce an observably different
+  //   local materialization" (it already accounts for the deprecated
+  //   `resetOnRemoteUpdate` reconciliation rules - see `_compare` in
+  //   -diff.ts). Local-view readers re-pull reconciled local state when
+  //   notified, so they are notified on the `'local'` channel; a push that
+  //   only confirms a committed local mutation leaves their view unchanged
+  //   and correctly stays silent for them.
+  //
+  // When both change, the two schedules coalesce into a single unscoped
+  // notification (see `Graph._scheduleLocalSync`).
+  //
+  // Neither gate consults `relationship.isDirty` or `localState` freshness
+  // beyond what the diff itself computed: the old `isDirty`-transition gate
+  // (`relationship.isDirty && !wasDirty`) latched `true` forever for readers
+  // that never run `computeLocalState`, and a single ungated/unscoped
+  // `diff.changed` notify let a stale `localState` snapshot (never refreshed
+  // by remote-only readers) suppress genuine remote changes - both caught by
+  // `tests/json-api`'s "update hasMany with repeated patch".
+  if (diff.remoteOrderChanged) {
+    flushCanonical(graph, relationship, 'remote');
+  }
+  if (diff.changed) {
+    flushCanonical(graph, relationship, 'local');
   }
 }
 
@@ -374,6 +408,14 @@ export function addToInverse(
         removeFromInverse(graph, relationship.remoteState, relationship.definition.inverseKey, resourceKey, isRemote);
       }
       relationship.remoteState = value;
+      // a belongsTo holds one member, so the inverse just told us its complete remote state even
+      // though no payload for this side has been seen. A hasMany learns only one member this way,
+      // so its remote state stays incomplete and the hasMany branch below leaves this flag alone.
+      relationship.state.hasReceivedRemoteData = true;
+      // remote state definitely changed here (we just assigned it), independent of
+      // whether local also needs reconciling below -- notify unconditionally so a
+      // remote-only reader isn't at the mercy of the localState check further down.
+      notifyChange(graph, relationship);
     }
 
     if (relationship.localState !== value) {
@@ -382,7 +424,10 @@ export function addToInverse(
       }
       relationship.localState = value;
 
-      notifyChange(graph, relationship);
+      if (!isRemote) {
+        // purely local mutation; already notified (unscoped) above for the remote case.
+        notifyChange(graph, relationship, 'local');
+      }
     }
   } else if (isHasMany(relationship)) {
     if (isRemote) {
@@ -396,7 +441,10 @@ export function addToInverse(
         relationship.remoteState.push(value);
         relationship.remoteMembers.add(value);
         if (relationship.additions?.has(value)) {
+          // this confirms a local addition: the local projection already shows the member,
+          // but the remote projection just gained it and remote-only readers must re-pull.
           relationship.additions.delete(value);
+          flushCanonical(graph, relationship, 'remote');
         } else {
           relationship.isDirty = true;
           relationship.state.hasReceivedData = true;
@@ -412,7 +460,7 @@ export function addToInverse(
       }
 
       if (_add(graph, resourceKey, relationship, value, null, isRemote)) {
-        notifyChange(graph, relationship);
+        notifyChange(graph, relationship, 'local');
       }
     }
   } else {
@@ -456,21 +504,31 @@ export function removeFromInverse(
     if (isRemote) {
       graph._addToTransaction(relationship);
       relationship.remoteState = null;
+      relationship.state.hasReceivedRemoteData = true;
+      // remote state definitely changed here; see the equivalent comment in addToInverse.
+      notifyChange(graph, relationship);
     }
     if (relationship.localState === value) {
       relationship.localState = null;
 
-      notifyChange(graph, relationship);
+      if (!isRemote) {
+        notifyChange(graph, relationship, 'local');
+      }
     }
   } else if (isHasMany(relationship)) {
     if (isRemote) {
       graph._addToTransaction(relationship);
+      const wasMember = relationship.remoteMembers.has(value);
       if (_removeRemote(relationship, value)) {
         notifyChange(graph, relationship);
+      } else if (wasMember) {
+        // this confirms a local removal: the local projection already dropped the member,
+        // but the remote projection just lost it and remote-only readers must re-pull.
+        notifyChange(graph, relationship, 'remote');
       }
     } else {
       if (_removeLocal(relationship, value)) {
-        notifyChange(graph, relationship);
+        notifyChange(graph, relationship, 'local');
       }
     }
   } else {
@@ -485,8 +543,8 @@ export function removeFromInverse(
   }
 }
 
-function flushCanonical(graph: Graph, rel: CollectionEdge) {
+function flushCanonical(graph: Graph, rel: CollectionEdge, channel?: NotificationChannel) {
   if (rel.accessed) {
-    graph._scheduleLocalSync(rel);
+    graph._scheduleLocalSync(rel, channel);
   }
 }

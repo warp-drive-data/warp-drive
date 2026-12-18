@@ -1,5 +1,5 @@
 {
-  "include": ["src/**/*"],
+  "include": ["client/src/**/*"],
   "compilerOptions": {
     "lib": ["DOM", "ESNext"],
     "module": "esnext",
@@ -9,7 +9,6 @@
     "strict": true,
     "pretty": true,
     "exactOptionalPropertyTypes": false,
-    "downlevelIteration": true,
     "skipLibCheck": true,
     "disableSourceOfProjectReferenceRedirect": false,
     "jsx": "react-jsx",
@@ -20,19 +19,13 @@
     // but causes us to not rebuild properly
     "composite": true,
     "incremental": true,
-    "rootDir": "src",
+    "rootDir": "client/src",
     "declaration": true,
     "declarationMap": true,
-    "declarationDir": "unstable-preview-types",
     "inlineSourceMap": true,
     "inlineSources": true,
     "types": ["ember-source/types"],
-    "paths": {
-      "@warp-drive/core": ["../../warp-drive-packages/core/declarations"],
-      "@warp-drive/core/*": ["../../warp-drive-packages/core/declarations/*"]
-    },
     "allowImportingTsExtensions": true,
-    "baseUrl": ".",
     "erasableSyntaxOnly": true,
     "isolatedDeclarations": true,
     "isolatedModules": true,

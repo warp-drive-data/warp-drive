@@ -1,5 +1,8 @@
 /**
  * {@include ./no-create-record-rerender.md}
+ *
+ * @summary Lint rule that disallows `store.createRecord` in getters, constructors, class properties, and component
+ * lifecycle hooks, where it can cause re-render issues.
  * @module
  */
 // @ts-check
@@ -21,7 +24,11 @@ const forbiddenParentMethodKeyNames = [
   'didDestroyElement',
 ];
 
-/** @type {import('eslint').Rule.RuleModule} */
+/**
+ * @summary ESLint rule object that reports `store.createRecord` calls in getters, constructors, class properties, and
+ * component lifecycle hooks.
+ * @type {import('eslint').Rule.RuleModule}
+ */
 module.exports = {
   meta: {
     type: 'problem',
@@ -29,7 +36,7 @@ module.exports = {
       description: 'Disallow use of `store.createRecord` in getters, constructors, and class properties',
       category: 'Possible Errors',
       recommended: true,
-      url: 'https://github.com/warp-drive-data/warp-drive/tree/main/packages/eslint-plugin-warp-drive/docs/no-create-record-rerender.md',
+      url: 'https://warp-drive.io/api/eslint-plugin-warp-drive/rules/no-create-record-rerender/',
     },
     messages: {
       [messageId]:
@@ -151,7 +158,11 @@ function getParentFunction(/** @type {import('eslint').Rule.Node} */ node) {
  * @return {Boolean}
  */
 function parentFunctionIsConstructor(maybeParentFunction) {
-  return 'kind' in maybeParentFunction.parent && maybeParentFunction.parent.kind === 'constructor';
+  return (
+    maybeParentFunction.parent !== null &&
+    'kind' in maybeParentFunction.parent &&
+    maybeParentFunction.parent.kind === 'constructor'
+  );
 }
 
 /**
@@ -161,6 +172,7 @@ function parentFunctionIsConstructor(maybeParentFunction) {
  */
 function parentFunctionIsInit(maybeParentFunction) {
   return (
+    maybeParentFunction.parent !== null &&
     'key' in maybeParentFunction.parent &&
     maybeParentFunction.parent.key.type === 'Identifier' &&
     forbiddenParentMethodKeyNames.includes(maybeParentFunction.parent.key.name)

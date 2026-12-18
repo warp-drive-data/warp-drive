@@ -2,6 +2,7 @@ import type { ReactiveDataDocument } from '@warp-drive/core/reactive';
 import type { QueryParamsSource } from '@warp-drive/core/types/params';
 import type { TypeFromInstance } from '@warp-drive/core/types/record';
 import type { ConstrainedRequestOptions, QueryRequestOptions } from '@warp-drive/core/types/request';
+import type { Meta } from '@warp-drive/core/types/spec/json-api-raw';
 
 import { buildBaseURL, buildQueryParams, type QueryUrlOptions } from '../../index.ts';
 import { camelize, pluralize } from '../../string';
@@ -10,6 +11,9 @@ import { copyForwardUrlOptions, extractCacheOptions } from '../builder-utils.ts'
 /**
  * Builds request options to query for resources, usually by a primary
  * type, configured for the url and header expectations of most REST APIs.
+ *
+ * See the [Builders](/guides/the-manual/requests/builders) guide for what request builders do and
+ * when to use one.
  *
  * **Basic Usage**
  *
@@ -49,16 +53,17 @@ import { copyForwardUrlOptions, extractCacheOptions } from '../builder-utils.ts'
  * const data = await store.request(options);
  * ```
  *
+ * @summary Builds a `GET` request that queries a resource type with query params, using REST-style URLs.
  * @public
  * @param identifier
  * @param query
  * @param options
  */
-export function query<T>(
+export function query<T, M extends Meta | undefined = Meta | undefined, E extends object = object>(
   type: TypeFromInstance<T>,
   query?: QueryParamsSource,
   options?: ConstrainedRequestOptions
-): QueryRequestOptions<ReactiveDataDocument<T[]>>;
+): QueryRequestOptions<ReactiveDataDocument<T[], M, E>>;
 export function query(
   type: string,
   query?: QueryParamsSource,
@@ -66,7 +71,7 @@ export function query(
 ): QueryRequestOptions;
 export function query(
   type: string,
-  // eslint-disable-next-line @typescript-eslint/no-shadow
+  // oxlint-disable-next-line no-shadow
   query: QueryParamsSource = {},
   options: ConstrainedRequestOptions = {}
 ): QueryRequestOptions {

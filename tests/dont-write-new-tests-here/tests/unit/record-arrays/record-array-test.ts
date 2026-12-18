@@ -7,8 +7,8 @@ import Model, { attr } from '@ember-data/model';
 import { createDeferred } from '@ember-data/request';
 import type Store from '@ember-data/store';
 import testInDebug from '@ember-data/unpublished-test-infra/test-support/test-in-debug';
+import type { Type } from '@warp-drive/core-types/symbols';
 import { Context } from '@warp-drive/core/reactive/-private';
-import { Type } from '@warp-drive/core-types/symbols';
 
 class Tag extends Model {
   @attr declare name: string;
@@ -197,8 +197,11 @@ module('unit/record-arrays/live-array - LiveArray', function (hooks) {
     let model1Saved = 0;
     let model2Saved = 0;
     store.saveRecord = (record) => {
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-      record === record1 ? model1Saved++ : model2Saved++;
+      if (record === record1) {
+        model1Saved++;
+      } else {
+        model2Saved++;
+      }
       return Promise.resolve(record);
     };
 

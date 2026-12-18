@@ -1,6 +1,6 @@
 {
   "name": "blueprint-tests",
-  "version": "5.9.0-alpha.10",
+  "version": "5.10.0-alpha.28",
   "private": true,
   "description": "Provides tests for blueprints",
   "repository": {
@@ -11,36 +11,19 @@
   "license": "MIT",
   "author": "",
   "scripts": {
-    "lint": "eslint . --quiet --cache --cache-strategy=content",
+    "sync": "echo \"syncing\"",
     "test:blueprints": "mocha tests"
   },
   "devDependencies": {
-    "@babel/core": "^7.28.3",
     "@ember-data/adapter": "workspace:*",
-    "@ember-data/debug": "workspace:*",
-    "@ember-data/graph": "workspace:*",
-    "@ember-data/json-api": "workspace:*",
-    "@ember-data/legacy-compat": "workspace:*",
     "@ember-data/model": "workspace:*",
-    "@ember-data/request": "workspace:*",
-    "@ember-data/request-utils": "workspace:*",
     "@ember-data/serializer": "workspace:*",
-    "@ember-data/store": "workspace:*",
-    "@ember-data/unpublished-test-infra": "workspace:*",
-    "@ember/edition-utils": "^1.2.0",
-    "@ember/test-helpers": "5.2.0",
-    "@ember/test-waiters": "^4.1.1",
-    "@glimmer/component": "^2.0.0",
-    "@warp-drive/core-types": "workspace:*",
+    "@ember-tooling/blueprint-model": "^0.7.1",
     "@warp-drive/internal-config": "workspace:*",
-    "ember-cli": "~6.10.0",
-    "ember-cli-blueprint-test-helpers": "^0.19.2",
-    "ember-source": "~6.10.0",
-    "mocha": "^11.1.0",
-    "silent-error": "^1.1.1"
-  },
-  "volta": {
-    "extends": "../../package.json"
+    "@warp-drive/legacy": "workspace:*",
+    "ember-data": "workspace:*",
+    "mocha": "catalog:",
+    "warp-drive": "workspace:*"
   },
   "dependencies": {}
 }

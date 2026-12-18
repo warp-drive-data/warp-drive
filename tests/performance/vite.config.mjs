@@ -1,20 +1,17 @@
+import { extensions, ember, hbs } from '@embroider/vite';
+import zlib from 'node:zlib';
 import { defineConfig } from 'vite';
-import { extensions, classicEmberSupport, ember } from '@embroider/vite';
-import { babel } from '@rollup/plugin-babel';
 import { compression } from 'vite-plugin-compression2';
 // import { analyzer } from 'vite-bundle-analyzer';
 
-import zlib from 'zlib';
+import { maybeBabel } from '@warp-drive/internal-config/vite/babel.js';
 
 export default defineConfig({
   plugins: [
-    classicEmberSupport(),
+    hbs(),
     ember(),
     // extra plugins here
-    babel({
-      babelHelpers: 'runtime',
-      extensions,
-    }),
+    maybeBabel({ extensions, babelHelpers: 'runtime' }),
     // analyzer(),
     compression({
       algorithm: 'brotliCompress',

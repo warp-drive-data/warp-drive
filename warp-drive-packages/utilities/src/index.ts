@@ -1,4 +1,5 @@
 /**
+ * @summary Helpers for building request URLs and sorted query strings, with a configurable global host and namespace.
  * @module
  * @mergeModuleWith <project>
  */
@@ -11,8 +12,21 @@ import type { QueryParamsSerializationOptions, QueryParamsSource, Serializable }
 // host and namespace which are provided by the final consuming
 // class to the prototype which can result in overwrite errors
 
+/**
+ * The global configuration used by {@link buildBaseURL} when a call does
+ * not provide its own `host`/`namespace`. Set via {@link setBuildURLConfig}.
+ *
+ * @summary The global `host` and `namespace` that `buildBaseURL` prefixes onto URLs when a call does not pass its own.
+ * @public
+ */
 export interface BuildURLConfig {
+  /**
+   * The scheme, domain and port (if any) to prefix built URLs with, e.g. `'https://api.example.com'`.
+   */
   host: string | null;
+  /**
+   * The path segment to insert between `host` and the resource path, e.g. `'api/v1'`.
+   */
   namespace: string | null;
 }
 
@@ -27,6 +41,10 @@ const CONFIG: BuildURLConfig = getOrSetGlobal('CONFIG', {
  *
  * These values may still be overridden by passing
  * them to buildBaseURL directly.
+ *
+ * The [Basic Usage](/guides/the-manual/cookbook/basic-usage#step-2-configure-some-request-defaults)
+ * guide sets these defaults through the `@warp-drive/utilities/json-api` version of this function,
+ * which also sets this global configuration.
  *
  * This method may be called as many times as needed.
  * host values of `''` or `'/'` are equivalent.
@@ -54,6 +72,7 @@ const CONFIG: BuildURLConfig = getOrSetGlobal('CONFIG', {
  * });
  * ```
  *
+ * @summary Sets the app-wide default `host` and `namespace` used by `buildBaseURL` and the request builders.
  * @public
  */
 export function setBuildURLConfig(config: BuildURLConfig): void {
@@ -80,77 +99,350 @@ export function setBuildURLConfig(config: BuildURLConfig): void {
   );
 }
 
+/**
+ * {@link buildBaseURL} options for a `findRecord` request.
+ *
+ * @summary Options passed to `buildBaseURL` to build the URL for fetching one resource by type and id.
+ * @public
+ */
 export interface FindRecordUrlOptions {
+  /**
+   * The request operation this URL is for.
+   */
   op: 'findRecord';
-  identifier: { type: string; id: string };
+  /**
+   * The type and id of the record to find.
+   */
+  identifier: {
+    /**
+     * The resource type.
+     */
+    type: string;
+    /**
+     * The resource id.
+     */
+    id: string;
+  };
+  /**
+   * The path segment for the resource, defaults to `identifier.type` if not provided.
+   */
   resourcePath?: string;
+  /**
+   * Overrides the globally configured host for this call only.
+   */
   host?: string;
+  /**
+   * Overrides the globally configured namespace for this call only.
+   */
   namespace?: string;
 }
 
+/**
+ * {@link buildBaseURL} options for a `query` request.
+ *
+ * @summary Options passed to `buildBaseURL` to build the URL for querying a collection of one resource type.
+ * @public
+ */
 export interface QueryUrlOptions {
+  /**
+   * The request operation this URL is for.
+   */
   op: 'query';
-  identifier: { type: string };
+  /**
+   * The type of the records to query.
+   */
+  identifier: {
+    /**
+     * The resource type.
+     */
+    type: string;
+  };
+  /**
+   * The path segment for the resource, defaults to `identifier.type` if not provided.
+   */
   resourcePath?: string;
+  /**
+   * Overrides the globally configured host for this call only.
+   */
   host?: string;
+  /**
+   * Overrides the globally configured namespace for this call only.
+   */
   namespace?: string;
 }
 
+/**
+ * {@link buildBaseURL} options for a `findMany` request.
+ *
+ * @summary Options passed to `buildBaseURL` to build the URL for fetching several resources, pathed by the first
+ * identifier's type.
+ * @public
+ */
 export interface FindManyUrlOptions {
+  /**
+   * The request operation this URL is for.
+   */
   op: 'findMany';
-  identifiers: { type: string; id: string }[];
+  /**
+   * The type and id of each record to find.
+   */
+  identifiers: {
+    /**
+     * The resource type.
+     */
+    type: string;
+    /**
+     * The resource id.
+     */
+    id: string;
+  }[];
+  /**
+   * The path segment for the resource, defaults to the first identifier's `type` if not provided.
+   */
   resourcePath?: string;
+  /**
+   * Overrides the globally configured host for this call only.
+   */
   host?: string;
+  /**
+   * Overrides the globally configured namespace for this call only.
+   */
   namespace?: string;
 }
+/**
+ * {@link buildBaseURL} options for a `findRelatedCollection` request.
+ *
+ * @summary Options passed to `buildBaseURL` to build the URL for a record's has-many relationship, ending in the
+ * field name.
+ * @public
+ */
 export interface FindRelatedCollectionUrlOptions {
+  /**
+   * The request operation this URL is for.
+   */
   op: 'findRelatedCollection';
-  identifier: { type: string; id: string };
+  /**
+   * The type and id of the record whose relationship is being fetched.
+   */
+  identifier: {
+    /**
+     * The resource type.
+     */
+    type: string;
+    /**
+     * The resource id.
+     */
+    id: string;
+  };
+  /**
+   * The relationship field name, appended to the resource path.
+   */
   fieldPath: string;
+  /**
+   * The path segment for the resource, defaults to `identifier.type` if not provided.
+   */
   resourcePath?: string;
+  /**
+   * Overrides the globally configured host for this call only.
+   */
   host?: string;
+  /**
+   * Overrides the globally configured namespace for this call only.
+   */
   namespace?: string;
 }
 
+/**
+ * {@link buildBaseURL} options for a `findRelatedRecord` request.
+ *
+ * @summary Options passed to `buildBaseURL` to build the URL for a record's belongs-to relationship, ending in the
+ * field name.
+ * @public
+ */
 export interface FindRelatedResourceUrlOptions {
+  /**
+   * The request operation this URL is for.
+   */
   op: 'findRelatedRecord';
-  identifier: { type: string; id: string };
+  /**
+   * The type and id of the record whose relationship is being fetched.
+   */
+  identifier: {
+    /**
+     * The resource type.
+     */
+    type: string;
+    /**
+     * The resource id.
+     */
+    id: string;
+  };
+  /**
+   * The relationship field name, appended to the resource path.
+   */
   fieldPath: string;
+  /**
+   * The path segment for the resource, defaults to `identifier.type` if not provided.
+   */
   resourcePath?: string;
+  /**
+   * Overrides the globally configured host for this call only.
+   */
   host?: string;
+  /**
+   * Overrides the globally configured namespace for this call only.
+   */
   namespace?: string;
 }
 
+/**
+ * {@link buildBaseURL} options for a `createRecord` request.
+ *
+ * @summary Options passed to `buildBaseURL` to build the collection URL a new record of a given type is saved to.
+ * @public
+ */
 export interface CreateRecordUrlOptions {
+  /**
+   * The request operation this URL is for.
+   */
   op: 'createRecord';
-  identifier: { type: string };
+  /**
+   * The type of the record being created.
+   */
+  identifier: {
+    /**
+     * The resource type.
+     */
+    type: string;
+  };
+  /**
+   * The path segment for the resource, defaults to `identifier.type` if not provided.
+   */
   resourcePath?: string;
+  /**
+   * Overrides the globally configured host for this call only.
+   */
   host?: string;
+  /**
+   * Overrides the globally configured namespace for this call only.
+   */
   namespace?: string;
 }
 
+/**
+ * {@link buildBaseURL} options for an `updateRecord` request.
+ *
+ * @summary Options passed to `buildBaseURL` to build the URL for saving changes to an existing record by type and id.
+ * @public
+ */
 export interface UpdateRecordUrlOptions {
+  /**
+   * The request operation this URL is for.
+   */
   op: 'updateRecord';
-  identifier: { type: string; id: string };
+  /**
+   * The type and id of the record being updated.
+   */
+  identifier: {
+    /**
+     * The resource type.
+     */
+    type: string;
+    /**
+     * The resource id.
+     */
+    id: string;
+  };
+  /**
+   * The path segment for the resource, defaults to `identifier.type` if not provided.
+   */
   resourcePath?: string;
+  /**
+   * Overrides the globally configured host for this call only.
+   */
   host?: string;
+  /**
+   * Overrides the globally configured namespace for this call only.
+   */
   namespace?: string;
 }
 
+/**
+ * {@link buildBaseURL} options for a `deleteRecord` request.
+ *
+ * @summary Options passed to `buildBaseURL` to build the URL for deleting an existing record by type and id.
+ * @public
+ */
 export interface DeleteRecordUrlOptions {
+  /**
+   * The request operation this URL is for.
+   */
   op: 'deleteRecord';
-  identifier: { type: string; id: string };
+  /**
+   * The type and id of the record being deleted.
+   */
+  identifier: {
+    /**
+     * The resource type.
+     */
+    type: string;
+    /**
+     * The resource id.
+     */
+    id: string;
+  };
+  /**
+   * The path segment for the resource, defaults to `identifier.type` if not provided.
+   */
   resourcePath?: string;
+  /**
+   * Overrides the globally configured host for this call only.
+   */
   host?: string;
+  /**
+   * Overrides the globally configured namespace for this call only.
+   */
   namespace?: string;
 }
 
+/**
+ * {@link buildBaseURL} options for building a URL directly from a `resourcePath`
+ * without an associated request operation.
+ *
+ * @summary Options passed to `buildBaseURL` to build a URL from an explicit `resourcePath` with no request `op`.
+ * @public
+ */
 export interface GenericUrlOptions {
+  /**
+   * The path segment for the resource.
+   */
   resourcePath: string;
+  /**
+   * Overrides the globally configured host for this call only.
+   */
   host?: string;
+  /**
+   * Overrides the globally configured namespace for this call only.
+   */
   namespace?: string;
 }
 
+/**
+ * The union of all `op`-specific option shapes accepted by {@link buildBaseURL}, one of:
+ *
+ * - {@link FindRecordUrlOptions}
+ * - {@link QueryUrlOptions}
+ * - {@link FindManyUrlOptions}
+ * - {@link FindRelatedCollectionUrlOptions}
+ * - {@link FindRelatedResourceUrlOptions}
+ * - {@link CreateRecordUrlOptions}
+ * - {@link UpdateRecordUrlOptions}
+ * - {@link DeleteRecordUrlOptions}
+ * - {@link GenericUrlOptions}
+ *
+ * @summary Any of the option shapes `buildBaseURL` accepts, one per request `op` plus a generic `resourcePath` form.
+ * @public
+ */
 export type UrlOptions =
   | FindRecordUrlOptions
   | QueryUrlOptions
@@ -198,6 +490,9 @@ function resourcePathForType(options: UrlOptions): string {
  * Does not include support for building query params (see `buildQueryParams`)
  * so that it may be composed cleanly with other query-params strategies.
  *
+ * See the [Builders](/guides/the-manual/requests/builders) guide for writing your own request
+ * builders.
+ *
  * Usage:
  *
  * ```ts
@@ -227,6 +522,7 @@ function resourcePathForType(options: UrlOptions): string {
  *   - 'findRecord' 'query' 'findMany' 'findRelatedCollection' 'findRelatedRecord'` 'createRecord' 'updateRecord' 'deleteRecord'
  * - Depending on the value of `op`, `identifier` or `identifiers` will be required.
  *
+ * @summary Joins host, namespace, resource path, id, and relationship field into a request URL without query params.
  * @public
  */
 export function buildBaseURL(urlOptions: UrlOptions): string {
@@ -349,6 +645,11 @@ function handleInclude(include: string | string[]): string[] {
  * filter out keys of an object that have falsy values or point to empty arrays
  * returning a new object with only those keys that have truthy values / non-empty arrays
  *
+ * See [Cache Keys for Requests](/guides/the-manual/requests/builders#cache-keys-for-requests) for
+ * why builders need stable query params.
+ *
+ * @summary Returns a copy of an object without keys whose values are `undefined`, `null`, empty strings, or empty
+ * arrays.
  * @public
  * @param source object to filter keys with empty values from
  * @return A new object with the keys that contained empty values removed
@@ -371,7 +672,14 @@ export function filterEmpty(source: Record<string, Serializable>): Record<string
  * Sorts query params by both key and value returning a new URLSearchParams
  * object with the keys inserted in sorted order.
  *
+ * See [Cache Keys for Requests](/guides/the-manual/requests/builders#cache-keys-for-requests) for
+ * why builders need stable query params.
+ *
  * Treats `included` specially, splicing it into an array if it is a string and sorting the array.
+ *
+ * The `params` given are never mutated: neither the object itself nor any array
+ * value it holds is reordered or replaced, so passing state that is also
+ * rendered (a tracked array of filter values, for instance) is safe.
  *
  * Options:
  * - arrayFormat: 'bracket' | 'indices' | 'repeat' | 'comma'
@@ -381,6 +689,8 @@ export function filterEmpty(source: Record<string, Serializable>): Record<string
  * 'repeat': appends the key for every value e.g. `&ids=1&ids=2`
  * 'comma' (default): appends the key once with a comma separated list of values e.g. `&ids=1,2`
  *
+ * @summary Builds a `URLSearchParams` with keys and array values sorted, so equivalent queries produce identical
+ * params.
  * @public
  * @return A {@link URLSearchParams} with keys inserted in sorted order
  */
@@ -388,7 +698,10 @@ export function sortQueryParams(params: QueryParamsSource, options?: QueryParams
   const opts = Object.assign({}, DEFAULT_QUERY_PARAMS_SERIALIZATION_OPTIONS, options);
   const paramsIsObject = !(params instanceof URLSearchParams);
   const urlParams = new URLSearchParams();
-  const dictionaryParams: Record<string, Serializable> = paramsIsObject ? params : {};
+  // shallow copy so that normalizing `include` below does not write back onto
+  // the caller's object. Array values are still shared with the caller, so
+  // everything downstream must sort copies rather than sorting in place.
+  const dictionaryParams: Record<string, Serializable> = paramsIsObject ? Object.assign({}, params) : {};
 
   if (!paramsIsObject) {
     params.forEach((value, key) => {
@@ -414,26 +727,26 @@ export function sortQueryParams(params: QueryParamsSource, options?: QueryParams
   sortedKeys.forEach((key) => {
     const value = dictionaryParams[key];
     if (Array.isArray(value)) {
-      value.sort();
+      const sortedValue = value.toSorted();
       switch (opts.arrayFormat) {
         case 'indices':
-          value.forEach((v, i) => {
+          sortedValue.forEach((v, i) => {
             urlParams.append(`${key}[${i}]`, String(v));
           });
           return;
         case 'bracket':
-          value.forEach((v) => {
+          sortedValue.forEach((v) => {
             urlParams.append(`${key}[]`, String(v));
           });
           return;
         case 'repeat':
-          value.forEach((v) => {
+          sortedValue.forEach((v) => {
             urlParams.append(key, String(v));
           });
           return;
         case 'comma':
         default:
-          urlParams.append(key, value.join(','));
+          urlParams.append(key, sortedValue.join(','));
           return;
       }
     } else {
@@ -447,7 +760,14 @@ export function sortQueryParams(params: QueryParamsSource, options?: QueryParams
 /**
  * Sorts query params by both key and value, returning a query params string
  *
+ * See [Cache Keys for Requests](/guides/the-manual/requests/builders#cache-keys-for-requests) for
+ * why builders need stable query params.
+ *
  * Treats `included` specially, splicing it into an array if it is a string and sorting the array.
+ *
+ * The `params` given are never mutated: neither the object itself nor any array
+ * value it holds is reordered or replaced, so passing state that is also
+ * rendered (a tracked array of filter values, for instance) is safe.
  *
  * Options:
  * - arrayFormat: 'bracket' | 'indices' | 'repeat' | 'comma'
@@ -457,6 +777,8 @@ export function sortQueryParams(params: QueryParamsSource, options?: QueryParams
  * 'repeat': appends the key for every value e.g. `ids=1&ids=2`
  * 'comma' (default): appends the key once with a comma separated list of values e.g. `ids=1,2`
  *
+ * @summary Serializes query params into a string with keys and array values sorted, so equivalent queries share one
+ * URL.
  * @public
  * @return A sorted query params string without the leading `?`
  */
