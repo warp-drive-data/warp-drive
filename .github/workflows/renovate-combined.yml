@@ -1,0 +1,42 @@
+# Opens one PR that bumps every dependency at once, alongside the individual and grouped PRs the
+# hosted Renovate app opens from .github/renovate.json. If this PR's CI passes, merging it lands
+# all updates in one go, and the hosted app then closes the individual PRs it superseded.
+#
+# This is a second, self-hosted Renovate run. It reads the repo's .github/renovate.json like the
+# hosted app does (so minimumReleaseAge, rangeStrategy, labels etc. all still apply), and
+# .github/renovate-combined.json forces everything into one group on its own `renovate-combined/`
+# branch prefix so the two never touch each other's branches.
+#
+# Setup: add a RENOVATE_COMBINED_TOKEN repository secret -- a fine-grained PAT (or GitHub App
+# token) for this repo with Contents, Pull requests, Issues and Workflows read/write. It must not
+# be the default GITHUB_TOKEN: PRs opened with that token don't trigger CI, and the whole point
+# of this PR is to see whether CI passes.
+name: Renovate (combined updates)
+
+on:
+  schedule:
+    # Mondays 05:17 UTC
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: renovate-combined
+  cancel-in-progress: false
+
+# All writes authenticate as RENOVATE_COMBINED_TOKEN, not GITHUB_TOKEN.
+permissions:
+  contents: read
+
+jobs:
+  renovate:
+    if: github.repository == 'warp-drive-data/warp-drive'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Run Renovate
+        uses: renovatebot/github-action@cd01a7e29b5091242878d716318b19d554f7ee30 # v48.0.3
+        with:
+          configurationFile: .github/renovate-combined.json
+          token: ${{ secrets.RENOVATE_COMBINED_TOKEN }}
+        env:
+          LOG_LEVEL: info
