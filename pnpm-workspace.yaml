@@ -329,7 +329,7 @@ catalog:
   "@rolldown/plugin-babel": ^0.3.2
   "@rollup/plugin-babel": ^7.2.1
   "@sqlite.org/sqlite-wasm": 3.46.0-build2
-  "@sveltejs/kit": ^3.5.2
+  "@sveltejs/kit": ^3.5.3
   "@sveltejs/package": ^3.0.3
   "@sveltejs/vite-plugin-svelte": ^7.3.3
   "@types/babel__core": ^7.20.5
@@ -402,7 +402,7 @@ catalog:
   semver: ^7.8.6
   sharp: ^0.35.6
   silent-error: ^1.1.1
-  svelte: ^5.61.0
+  svelte: ^5.61.1
   svgo: ^4.1.0
   terser: ^5.51.4
   testem: ^3.21.5
