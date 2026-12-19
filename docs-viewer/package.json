@@ -49,9 +49,14 @@
     "magicast": "catalog:",
     "vue": "catalog:",
     "vite": "catalog:",
-    "execa": "catalog:"
+    "execa": "catalog:",
+    "fontfaceobserver-es": "catalog:",
+    "shiki": "catalog:",
+    "shiki-magic-move": "catalog:",
+    "twgl.js": "catalog:"
   },
   "devDependencies": {
-    "wrangler": "catalog:"
+    "wrangler": "catalog:",
+    "@svg-jar/plugin": "catalog:"
   }
 }

@@ -45,6 +45,7 @@ const DOCS_BUILD = docsBuildFromEnv(process.env);
 
 const TypeDocSidebar = await postProcessApiDocs();
 
+import svgJar from '@svg-jar/plugin/vite';
 import { ViteImageOptimizer } from 'vite-plugin-image-optimizer';
 import { groupIconMdPlugin, groupIconVitePlugin } from 'vitepress-plugin-group-icons';
 import llmstxt from 'vitepress-plugin-llms';
@@ -268,6 +269,7 @@ export default withPwa(
             },
           }),
           plugin,
+          svgJar({ target: 'vue' }),
           ViteImageOptimizer({
             // // Configure optimization options for different image formats
             // png: {
@@ -357,18 +359,22 @@ export default withPwa(
         ['meta', { property: 'og:image', content: '/logos/warp-drive/github-header.png' }],
         // ['meta', { property: 'og:image', content: '/logos/social1.png' }],
         // ['meta', { property: 'og:image', content: '/logos/social2.png' }],
-        // [
-        //   'link',
-        //   { rel: 'preconnect', href: 'https://fonts.googleapis.com' }
-        // ],
-        // [
-        //   'link',
-        //   { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }
-        // ],
-        // [
-        //   'link',
-        //   { href: 'https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&amp;display=swap', rel: 'stylesheet' }
-        // ]
+        ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
+        ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
+        [
+          'link',
+          {
+            href: 'https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&amp;display=swap',
+            rel: 'stylesheet',
+          },
+        ],
+        [
+          'link',
+          {
+            href: 'https://fonts.googleapis.com/css2?family=Cantarell:wght@400;700&amp;display=swap',
+            rel: 'stylesheet',
+          },
+        ],
       ],
 
       // github pages supports cleanURLs
