@@ -402,8 +402,8 @@ catalogs:
       specifier: ^10.2.0
       version: 10.2.0
     eslint-plugin-import-x:
-      specifier: ^4.20.2
-      version: 4.20.2
+      specifier: ^4.20.3
+      version: 4.20.3
     eslint-plugin-mocha:
       specifier: ^12.0.2
       version: 12.0.2
@@ -3798,7 +3798,7 @@ importers:
         version: 10.2.0(eslint@10.17.0)
       eslint-plugin-import-x:
         specifier: 'catalog:'
-        version: 4.20.2(39a8a06e95be17d5b58cf5d4939e346c)
+        version: 4.20.3(39a8a06e95be17d5b58cf5d4939e346c)
       eslint-plugin-mocha:
         specifier: 'catalog:'
         version: 12.0.2(eslint@10.17.0)
@@ -9889,8 +9889,8 @@ packages:
     peerDependencies:
       eslint: '>=8'
 
-  eslint-plugin-import-x@4.20.2:
-    resolution: {integrity: sha512-l0GUt3ZsTJTl+/hyjLDgvqTUbdGhVg2TYfjUvqXEIItxQAh7bF4/2359Y14XLGnV+Hno47VwWXEZ/QSbvj9+VA==}
+  eslint-plugin-import-x@4.20.3:
+    resolution: {integrity: sha512-dxbjBU0dCHzJSFn6x5kaABeJNwuSACgu6P6kVLZSRPuIufHukNKFrxTJQjShvWMEWp3sYoeIkUV0KjzeOuwePg==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
       '@typescript-eslint/parser': '*'
@@ -18483,7 +18483,7 @@ snapshots:
       ember-eslint-parser: 0.16.1(79078ec7a8e1ffe0752438395b4b73fc)
       eslint: 10.17.0
       eslint-config-prettier: 10.2.0(eslint@10.17.0)
-      eslint-plugin-import-x: 4.20.2(39a8a06e95be17d5b58cf5d4939e346c)
+      eslint-plugin-import-x: 4.20.3(39a8a06e95be17d5b58cf5d4939e346c)
       eslint-plugin-mocha: 12.0.2(eslint@10.17.0)
       eslint-plugin-n: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
       eslint-plugin-qunit: 8.2.6(eslint@10.17.0)
@@ -18538,7 +18538,7 @@ snapshots:
       ember-eslint-parser: 0.16.1(79078ec7a8e1ffe0752438395b4b73fc)
       eslint: 10.17.0
       eslint-config-prettier: 10.2.0(eslint@10.17.0)
-      eslint-plugin-import-x: 4.20.2(39a8a06e95be17d5b58cf5d4939e346c)
+      eslint-plugin-import-x: 4.20.3(39a8a06e95be17d5b58cf5d4939e346c)
       eslint-plugin-mocha: 12.0.2(eslint@10.17.0)
       eslint-plugin-n: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
       eslint-plugin-qunit: 8.2.6(eslint@10.17.0)
@@ -18593,7 +18593,7 @@ snapshots:
       ember-eslint-parser: 0.16.1(79078ec7a8e1ffe0752438395b4b73fc)
       eslint: 10.17.0
       eslint-config-prettier: 10.2.0(eslint@10.17.0)
-      eslint-plugin-import-x: 4.20.2(39a8a06e95be17d5b58cf5d4939e346c)
+      eslint-plugin-import-x: 4.20.3(39a8a06e95be17d5b58cf5d4939e346c)
       eslint-plugin-mocha: 12.0.2(eslint@10.17.0)
       eslint-plugin-n: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
       eslint-plugin-qunit: 8.2.6(eslint@10.17.0)
@@ -18648,7 +18648,7 @@ snapshots:
       ember-eslint-parser: 0.16.1(79078ec7a8e1ffe0752438395b4b73fc)
       eslint: 10.17.0
       eslint-config-prettier: 10.2.0(eslint@10.17.0)
-      eslint-plugin-import-x: 4.20.2(39a8a06e95be17d5b58cf5d4939e346c)
+      eslint-plugin-import-x: 4.20.3(39a8a06e95be17d5b58cf5d4939e346c)
       eslint-plugin-mocha: 12.0.2(eslint@10.17.0)
       eslint-plugin-n: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
       eslint-plugin-qunit: 8.2.6(eslint@10.17.0)
@@ -18703,7 +18703,7 @@ snapshots:
       ember-eslint-parser: 0.16.1(79078ec7a8e1ffe0752438395b4b73fc)
       eslint: 10.17.0
       eslint-config-prettier: 10.2.0(eslint@10.17.0)
-      eslint-plugin-import-x: 4.20.2(39a8a06e95be17d5b58cf5d4939e346c)
+      eslint-plugin-import-x: 4.20.3(39a8a06e95be17d5b58cf5d4939e346c)
       eslint-plugin-mocha: 12.0.2(eslint@10.17.0)
       eslint-plugin-n: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
       eslint-plugin-qunit: 8.2.6(eslint@10.17.0)
@@ -18758,7 +18758,7 @@ snapshots:
       ember-eslint-parser: 0.16.1(79078ec7a8e1ffe0752438395b4b73fc)
       eslint: 10.17.0
       eslint-config-prettier: 10.2.0(eslint@10.17.0)
-      eslint-plugin-import-x: 4.20.2(39a8a06e95be17d5b58cf5d4939e346c)
+      eslint-plugin-import-x: 4.20.3(39a8a06e95be17d5b58cf5d4939e346c)
       eslint-plugin-mocha: 12.0.2(eslint@10.17.0)
       eslint-plugin-n: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
       eslint-plugin-qunit: 8.2.6(eslint@10.17.0)
@@ -18813,7 +18813,7 @@ snapshots:
       ember-eslint-parser: 0.16.1(79078ec7a8e1ffe0752438395b4b73fc)
       eslint: 10.17.0
       eslint-config-prettier: 10.2.0(eslint@10.17.0)
-      eslint-plugin-import-x: 4.20.2(39a8a06e95be17d5b58cf5d4939e346c)
+      eslint-plugin-import-x: 4.20.3(39a8a06e95be17d5b58cf5d4939e346c)
       eslint-plugin-mocha: 12.0.2(eslint@10.17.0)
       eslint-plugin-n: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
       eslint-plugin-qunit: 8.2.6(eslint@10.17.0)
@@ -18868,7 +18868,7 @@ snapshots:
       ember-eslint-parser: 0.16.1(79078ec7a8e1ffe0752438395b4b73fc)
       eslint: 10.17.0
       eslint-config-prettier: 10.2.0(eslint@10.17.0)
-      eslint-plugin-import-x: 4.20.2(39a8a06e95be17d5b58cf5d4939e346c)
+      eslint-plugin-import-x: 4.20.3(39a8a06e95be17d5b58cf5d4939e346c)
       eslint-plugin-mocha: 12.0.2(eslint@10.17.0)
       eslint-plugin-n: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
       eslint-plugin-qunit: 8.2.6(eslint@10.17.0)
@@ -18923,7 +18923,7 @@ snapshots:
       ember-eslint-parser: 0.16.1(79078ec7a8e1ffe0752438395b4b73fc)
       eslint: 10.17.0
       eslint-config-prettier: 10.2.0(eslint@10.17.0)
-      eslint-plugin-import-x: 4.20.2(39a8a06e95be17d5b58cf5d4939e346c)
+      eslint-plugin-import-x: 4.20.3(39a8a06e95be17d5b58cf5d4939e346c)
       eslint-plugin-mocha: 12.0.2(eslint@10.17.0)
       eslint-plugin-n: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
       eslint-plugin-qunit: 8.2.6(eslint@10.17.0)
@@ -18978,7 +18978,7 @@ snapshots:
       ember-eslint-parser: 0.16.1(79078ec7a8e1ffe0752438395b4b73fc)
       eslint: 10.17.0
       eslint-config-prettier: 10.2.0(eslint@10.17.0)
-      eslint-plugin-import-x: 4.20.2(39a8a06e95be17d5b58cf5d4939e346c)
+      eslint-plugin-import-x: 4.20.3(39a8a06e95be17d5b58cf5d4939e346c)
       eslint-plugin-mocha: 12.0.2(eslint@10.17.0)
       eslint-plugin-n: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
       eslint-plugin-qunit: 8.2.6(eslint@10.17.0)
@@ -19033,7 +19033,7 @@ snapshots:
       ember-eslint-parser: 0.16.1(79078ec7a8e1ffe0752438395b4b73fc)
       eslint: 10.17.0
       eslint-config-prettier: 10.2.0(eslint@10.17.0)
-      eslint-plugin-import-x: 4.20.2(39a8a06e95be17d5b58cf5d4939e346c)
+      eslint-plugin-import-x: 4.20.3(39a8a06e95be17d5b58cf5d4939e346c)
       eslint-plugin-mocha: 12.0.2(eslint@10.17.0)
       eslint-plugin-n: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
       eslint-plugin-qunit: 8.2.6(eslint@10.17.0)
@@ -19088,7 +19088,7 @@ snapshots:
       ember-eslint-parser: 0.16.1(79078ec7a8e1ffe0752438395b4b73fc)
       eslint: 10.17.0
       eslint-config-prettier: 10.2.0(eslint@10.17.0)
-      eslint-plugin-import-x: 4.20.2(39a8a06e95be17d5b58cf5d4939e346c)
+      eslint-plugin-import-x: 4.20.3(39a8a06e95be17d5b58cf5d4939e346c)
       eslint-plugin-mocha: 12.0.2(eslint@10.17.0)
       eslint-plugin-n: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
       eslint-plugin-qunit: 8.2.6(eslint@10.17.0)
@@ -19143,7 +19143,7 @@ snapshots:
       ember-eslint-parser: 0.16.1(79078ec7a8e1ffe0752438395b4b73fc)
       eslint: 10.17.0
       eslint-config-prettier: 10.2.0(eslint@10.17.0)
-      eslint-plugin-import-x: 4.20.2(39a8a06e95be17d5b58cf5d4939e346c)
+      eslint-plugin-import-x: 4.20.3(39a8a06e95be17d5b58cf5d4939e346c)
       eslint-plugin-mocha: 12.0.2(eslint@10.17.0)
       eslint-plugin-n: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
       eslint-plugin-qunit: 8.2.6(eslint@10.17.0)
@@ -20922,7 +20922,7 @@ snapshots:
       eslint: 10.17.0
       eslint-compat-utils: 0.5.1(eslint@10.17.0)
 
-  eslint-plugin-import-x@4.20.2(39a8a06e95be17d5b58cf5d4939e346c):
+  eslint-plugin-import-x@4.20.3(39a8a06e95be17d5b58cf5d4939e346c):
     dependencies:
       cjs-module-lexer: 2.3.0
       comment-parser: 1.4.9
