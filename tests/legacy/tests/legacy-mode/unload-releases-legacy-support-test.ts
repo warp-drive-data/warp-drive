@@ -1,6 +1,7 @@
 import { setOwner } from '@ember/owner';
 
 import { recordIdentifierFor } from '@warp-drive/core';
+import type { PrivateRequestStateService } from '@warp-drive/core/store/-private';
 import type { Type } from '@warp-drive/core/types/symbols';
 import { module, setupTest, test } from '@warp-drive/diagnostic/ember';
 import { JSONAPICache } from '@warp-drive/json-api';
@@ -83,5 +84,37 @@ module('Legacy | Unload | legacy support', function (hooks) {
     store.unloadRecord(tag);
 
     assert.false(LEGACY_SUPPORT.has(identifier), 'unloading the record releases its legacy support');
+  });
+
+  test('unloading a model releases its request and notification subscriptions', async function (assert) {
+    class Item extends Model {
+      declare [Type]: 'item';
+    }
+    this.owner.register('model:item', Item);
+    const store = new Store();
+    setOwner(store, this.owner);
+    this.owner.register('service:store', store, { instantiate: false });
+
+    const item = store.push<Item>({ data: { type: 'item', id: '1' } });
+    const identifier = recordIdentifierFor(item);
+    const requests = store.getRequestStateService() as PrivateRequestStateService;
+    const { _subscriptions } = requests as unknown as { _subscriptions: Map<object, unknown[]> };
+    const { _cache } = store.notifications as unknown as { _cache: Map<object, unknown[]> };
+
+    // Force lazy RecordState creation in production builds too.
+    assert.false(item.isSaving);
+    assert.true(_subscriptions.has(identifier));
+    assert.true(_cache.has(identifier));
+
+    const request = { data: [{ op: 'findRecord', recordIdentifier: identifier, options: undefined }] };
+    const first = requests._enqueue(Promise.resolve(), request);
+    const second = requests._enqueue(Promise.resolve(), request);
+    assert.equal(requests.getPendingRequestsForRecord(identifier).length, 2);
+    await Promise.all([first, second]);
+    assert.false(requests._pending.has(identifier), 'the last settlement removes the pending entry');
+
+    store.unloadRecord(item);
+    assert.false(_subscriptions.has(identifier), 'the record state is no longer retained');
+    assert.false(_cache.has(identifier), 'the last unsubscribe removes the notification entry');
   });
 });
