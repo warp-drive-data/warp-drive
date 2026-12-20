@@ -48,6 +48,22 @@ module('Legacy | Query array teardown', function (hooks) {
     assert.false(manager._set.has(second));
   });
 
+  test('an in-flight update cannot register a destroyed query again', async function (assert) {
+    const store = setupStore(this.owner);
+    const manager = store.recordArrayManager;
+    const people = await store.query('person', { page: 1 });
+    const key = recordIdentifierFor(people[0]);
+
+    const update = people.update();
+    people.destroy();
+    await update;
+
+    assert.equal(people.length, 0, 'the late response does not repopulate the array');
+    assert.false(manager._managed.has(people));
+    assert.false(manager._set.has(people));
+    assert.false(manager._identifiers.has(key));
+  });
+
   test('a failed query leaves no unreachable collection in the manager', async function (assert) {
     const store = setupStore(this.owner);
     const manager = store.recordArrayManager;
