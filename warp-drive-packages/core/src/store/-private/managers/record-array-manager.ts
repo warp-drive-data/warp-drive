@@ -150,13 +150,10 @@ export class RecordArrayManager {
    * be shown in RecordArrays. It is used to dedupe added/removed
    * and state change events.
    *
-   * As a Map, it grows to be very large - there may be ways to
-   * reduce its size by instead migrating to it functioning as
-   * an exclusion list. Any entry not in the list would be considered
-   * visible.
+   * Visibility alone should never keep a resource key alive.
    * @internal
    */
-  declare private _visibilitySet: Map<ResourceKey, boolean>;
+  declare private _visibilitySet: WeakMap<ResourceKey, boolean>;
 
   constructor(options: { store: Store }) {
     this.store = options.store;
@@ -169,7 +166,7 @@ export class RecordArrayManager {
     this._keyedArrays = new Map();
     this._identifiers = new Map();
     this._set = new Map();
-    this._visibilitySet = new Map();
+    this._visibilitySet = new WeakMap();
 
     this._documentSubscription = this.store.notifications.subscribe(
       'document',
@@ -223,7 +220,10 @@ export class RecordArrayManager {
 
     // first flush any staged changes
     if (pending) {
-      sync(array, pending, this._set.get(array)!);
+      const removed = sync(array, pending, this._set.get(array)!);
+      if (removed.length && this._managed.has(array)) {
+        disassociate(this._identifiers, array, removed);
+      }
       this._pending.delete(array);
     }
 
@@ -317,8 +317,8 @@ export class RecordArrayManager {
         links: null,
         meta: null,
       };
-      array = createLegacyQueryArray(options);
-      this._set.set(array, new Set());
+      // A failed query never returns an array to its caller. Track it only once populated.
+      return createLegacyQueryArray(options);
     } else {
       const options: ReactiveRequestCollectionCreateArgs = {
         store: this.store,
@@ -333,6 +333,14 @@ export class RecordArrayManager {
 
     this._managed.add(array);
     return array;
+  }
+
+  /** @internal */
+  _unregisterQueryArray(array: ReactiveResourceArray): void {
+    disassociate(this._identifiers, array, array[Context].source);
+    this._set.delete(array);
+    this._managed.delete(array);
+    this._pending.delete(array);
   }
 
   /** @internal */
@@ -416,6 +424,10 @@ export class RecordArrayManager {
     identifiers: ResourceKey[],
     payload: CollectionResourceDocument | null
   ): void {
+    // A refresh may finish after the caller has destroyed its array.
+    if (array.isDestroyed || this.isDestroying || this.isDestroyed) {
+      return;
+    }
     this._pending.delete(array);
     const source = array[Context].source;
     assert(
@@ -428,6 +440,7 @@ export class RecordArrayManager {
     this._set.set(array, new Set(identifiers));
 
     if (isLegacyQueryArray(array)) {
+      this._managed.add(array);
       notifyInternalSignal(array[Context].signal);
       array.meta = payload?.meta || null;
       array.links = payload?.links || null;
@@ -513,7 +526,7 @@ export class RecordArrayManager {
     for (const set of this._set.values()) {
       set.clear();
     }
-    this._visibilitySet.clear();
+    this._visibilitySet = new WeakMap();
   }
 
   destroy(): void {
@@ -574,6 +587,9 @@ export function disassociateIdentifier(
   const cache = ArraysCache.get(identifier);
   if (cache) {
     cache.delete(array);
+    if (cache.size === 0) {
+      ArraysCache.delete(identifier);
+    }
   }
 }
 
@@ -624,6 +640,7 @@ function sync(array: ReactiveResourceArray, changes: Map<ResourceKey, 'add' | 'd
     }
     */
   }
+  return removes;
 }
 
 function isLegacyQueryArray(array: ReactiveResourceArray): array is LegacyQueryArray {

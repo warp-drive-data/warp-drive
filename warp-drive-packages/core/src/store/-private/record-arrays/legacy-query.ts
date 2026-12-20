@@ -172,9 +172,8 @@ function _updateCollection(this: LegacyQueryArray): Promise<LegacyQueryArray> {
 function upgradeManager(obj: MinimumManager): asserts obj is RecordArrayManager {}
 
 function destroyCollection(this: ReactiveResourceArray, clear: boolean): void {
-  destroy.call(this, clear ?? false);
   const { manager } = this[Context];
   upgradeManager(manager);
-  manager._managed.delete(this);
-  manager._pending.delete(this);
+  manager._unregisterQueryArray(this);
+  destroy.call(this, clear ?? false);
 }
