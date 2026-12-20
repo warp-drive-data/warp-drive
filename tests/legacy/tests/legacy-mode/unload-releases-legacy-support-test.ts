@@ -108,13 +108,29 @@ module('Legacy | Unload | legacy support', function (hooks) {
 
     const request = { data: [{ op: 'findRecord', recordIdentifier: identifier, options: undefined }] };
     const first = requests._enqueue(Promise.resolve(), request);
-    const second = requests._enqueue(Promise.resolve(), request);
+    let finish!: () => void;
+    const pending = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    const second = requests._enqueue(pending, request);
     assert.equal(requests.getPendingRequestsForRecord(identifier).length, 2);
-    await Promise.all([first, second]);
+    await first;
+    assert.equal(requests.getPendingRequestsForRecord(identifier).length, 1, 'the second request stays pending');
+    finish();
+    await second;
     assert.false(requests._pending.has(identifier), 'the last settlement removes the pending entry');
 
     store.unloadRecord(item);
     assert.false(_subscriptions.has(identifier), 'the record state is no longer retained');
     assert.false(_cache.has(identifier), 'the last unsubscribe removes the notification entry');
+
+    const other = store.push<Item>({ data: { type: 'item', id: '2' } });
+    const otherKey = recordIdentifierFor(other);
+    assert.false(other.isSaving);
+    const observe = () => assert.ok(false, 'unloading should not dispatch a request');
+    requests.subscribeForRecord(otherKey, observe);
+    store.unloadRecord(other);
+    assert.equal(_subscriptions.get(otherKey)?.length, 1);
+    assert.equal(_subscriptions.get(otherKey)?.[0], observe, 'an independent subscriber is preserved');
   });
 });
