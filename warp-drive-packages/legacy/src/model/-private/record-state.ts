@@ -9,7 +9,7 @@ import {
   peekInternalSignal,
   withSignalStore,
 } from '@warp-drive/core/signals/-leaked';
-import type { RequestCacheRequestState, RequestStateService } from '@warp-drive/core/store/-private';
+import type { PrivateRequestStateService, RequestCacheRequestState } from '@warp-drive/core/store/-private';
 import { recordIdentifierFor } from '@warp-drive/core/store/-private';
 import type { Cache } from '@warp-drive/core/types/cache';
 import type { ResourceKey } from '@warp-drive/core/types/identifier';
@@ -79,7 +79,7 @@ export default class RecordState {
   /** @internal */
   declare private record: MinimalLegacyRecord;
   /** @internal */
-  declare private rs: RequestStateService;
+  declare private requestHandler: (req: RequestCacheRequestState) => void;
 
   /** @internal */
   declare private pendingCount: number;
@@ -164,6 +164,7 @@ export default class RecordState {
       }
     };
 
+    this.requestHandler = handleRequest;
     requests.subscribeForRecord(identity, handleRequest);
 
     // we instantiate lazily
@@ -198,7 +199,10 @@ export default class RecordState {
 
   /** @internal */
   destroy(): void {
-    storeFor(this.record, false)!.notifications.unsubscribe(this.handler);
+    const store = storeFor(this.record, false)!;
+    const requests = store.getRequestStateService() as PrivateRequestStateService;
+    requests._unsubscribeForRecord(this.identifier, this.requestHandler);
+    store.notifications.unsubscribe(this.handler);
   }
 
   /** @internal */

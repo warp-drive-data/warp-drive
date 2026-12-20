@@ -198,11 +198,12 @@ export class RequestStateService {
 
   /** @internal */
   private _dequeue(identifier: ResourceKey, request: InternalRequest): void {
-    const pending = this._pending.get(identifier)!;
-    this._pending.set(
-      identifier,
-      pending.filter((req) => req !== request)
-    );
+    const remaining = this._pending.get(identifier)!.filter((req) => req !== request);
+    if (remaining.length) {
+      this._pending.set(identifier, remaining);
+    } else {
+      this._pending.delete(identifier);
+    }
   }
 
   /** @internal */
@@ -267,6 +268,22 @@ export class RequestStateService {
     subscriptions.push(callback);
   }
 
+  /** @internal */
+  _unsubscribeForRecord(identifier: ResourceKey, callback: RequestSubscription): void {
+    const subscriptions = this._subscriptions.get(identifier);
+    if (!subscriptions) {
+      return;
+    }
+
+    // A subscriber may unload a record during delivery. Don't splice the list being iterated.
+    const remaining = subscriptions.filter((subscription) => subscription !== callback);
+    if (remaining.length) {
+      this._subscriptions.set(identifier, remaining);
+    } else {
+      this._subscriptions.delete(identifier);
+    }
+  }
+
   /**
    * Retrieve all active requests for a given resource identity.
    *
@@ -304,5 +321,6 @@ export class RequestStateService {
 export interface PrivateRequestStateService extends RequestStateService {
   _pending: Map<ResourceKey, InternalRequest[]>;
   _clearEntries(identifier: ResourceKey): void;
+  _unsubscribeForRecord(identifier: ResourceKey, callback: RequestSubscription): void;
   _enqueue<T>(promise: Promise<T>, queryRequest: Request): Promise<T>;
 }

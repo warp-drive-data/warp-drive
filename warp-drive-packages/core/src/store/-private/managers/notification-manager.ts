@@ -288,6 +288,9 @@ function _unsubscribe(
     }
 
     callbacks.splice(index, 1);
+    if (callbacks.length === 0) {
+      cache.delete(cacheKey);
+    }
   }
 }
 
