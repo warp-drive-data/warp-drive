@@ -146,38 +146,48 @@ const stepCodeHtml = computed(() =>
 const activeStep = ref(0);
 const stepsContainer = ref<HTMLElement | null>(null);
 let observer: IntersectionObserver | null = null;
+const stepsOnLine = new Set<number>();
 
+function setActiveStep(index: number) {
+  activeStep.value = index;
+  code.value = steps[selectedFramework.value][index];
+}
+
+// The observer's root is shrunk to a line across the middle of the viewport. The steps sit edge to edge, so the
+// active step is whichever one crosses that line, whatever direction or speed the page was scrolled.
 function createObserver() {
   observer?.disconnect();
+  stepsOnLine.clear();
 
   observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
         const index = Number(entry.target.getAttribute("data-step-index"));
         if (isNaN(index)) continue;
-        activeStep.value = index;
-        code.value = steps[selectedFramework.value][index];
+        if (entry.isIntersecting) {
+          stepsOnLine.add(index);
+        } else {
+          stepsOnLine.delete(index);
+        }
+      }
+      // Two steps can touch the line for a moment where they meet. Above the first step or below the last, none do.
+      if (stepsOnLine.size > 0) {
+        setActiveStep(Math.max(...stepsOnLine));
       }
     },
-    {
-      rootMargin: "0px 0px -20% 0px",
-      threshold: 0.01,
-    }
+    { rootMargin: "-50% 0px -50% 0px" }
   );
 
   if (stepsContainer.value) {
-    const stepEls = stepsContainer.value.querySelectorAll(".step-content");
-    for (const el of stepEls) {
-      observer.observe(el);
+    for (const step of stepsContainer.value.querySelectorAll(".step")) {
+      observer.observe(step);
     }
   }
 }
 
 function changeFramework(framework: keyof typeof steps) {
   selectedFramework.value = framework;
-  activeStep.value = 0;
-  code.value = steps[framework][0];
+  setActiveStep(activeStep.value);
   nextTick(() => createObserver());
 }
 
@@ -236,10 +246,11 @@ onUnmounted(() => {
         <div
           v-for="(step, index) in steps[selectedFramework]"
           :key="`${selectedFramework}-${index}`"
+          :data-step-index="index"
           class="step"
           :class="{ active: activeStep === index }"
         >
-          <div :data-step-index="index" class="step-content">
+          <div class="step-content">
             <div class="step-number">{{ index + 1 }}</div>
             <h3>{{ step.title }}</h3>
             <p>{{ step.description }}</p>
