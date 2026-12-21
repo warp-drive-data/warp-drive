@@ -1,0 +1,1 @@
+{"url":"api/echo?include=pets&page%5Bsize%5D=2","status":200,"statusText":"OK","headers":{"Content-Type":"application/vnd.api+json","Content-Encoding":"br","Cache-Control":"no-store","Content-Length":47},"method":"GET","requestBody":null,"program":"echo"}
