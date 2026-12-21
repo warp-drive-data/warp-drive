@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { useData } from "vitepress";
 import { onMounted, onUnmounted, ref } from "vue";
+
 import Bubble from "./bubble.vue";
 import Button from "./button.vue";
 import Starfield from "./starfield.vue";
-import { useData } from "vitepress";
 
 const { frontmatter } = useData();
 
@@ -148,6 +149,7 @@ html:not(.fonts-loaded) .hero {
   padding: 0;
   margin: 2.5rem 0 0 0;
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
 
   li {

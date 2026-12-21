@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { VPNavBarSearch } from "vitepress/theme";
+
 import logo from "./logo.svg";
 import word from "./word.svg";
 </script>
@@ -48,7 +49,7 @@ import word from "./word.svg";
   box-shadow: 0 2px 12px rgba(0 0 0 / 0.05);
   align-items: center;
   justify-content: space-between;
-  gap: 2rem;
+  gap: 1rem;
 
   @media (min-width: 540px) {
     gap: 2rem;
