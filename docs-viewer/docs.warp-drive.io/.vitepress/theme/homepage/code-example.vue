@@ -3,7 +3,7 @@ import "shiki-magic-move/dist/style.css";
 
 import { createHighlighter } from "shiki";
 import { ShikiMagicMove } from "shiki-magic-move/vue";
-import { ref, onMounted, onUnmounted, nextTick } from "vue";
+import { computed, ref, onMounted, onUnmounted, nextTick } from "vue";
 
 const steps = {
   ember: [
@@ -151,6 +151,13 @@ const languages: Record<keyof typeof steps, string> = {
 
 const code = ref(steps.ember[0]);
 const selectedFramework = ref<keyof typeof steps>("ember");
+
+// Below 980px each step shows its own static code block instead of the sticky magic-move panel
+const stepCodeHtml = computed(() =>
+  steps[selectedFramework.value].map((step) =>
+    highlighter.codeToHtml(step.code, { lang: languages[selectedFramework.value], theme: "aurora-x" })
+  )
+);
 const activeStep = ref(0);
 const stepsContainer = ref<HTMLElement | null>(null);
 let observer: IntersectionObserver | null = null;
@@ -225,6 +232,17 @@ onUnmounted(() => {
       </div>
 
       <div ref="stepsContainer" class="steps-panel">
+        <div class="tabs step-tabs">
+          <button
+            v-for="(_, framework) in steps"
+            :key="framework"
+            class="tab"
+            :class="{ active: selectedFramework === framework }"
+            @click="changeFramework(framework as keyof typeof steps)"
+          >
+            {{ framework.charAt(0).toUpperCase() + framework.slice(1) }}
+          </button>
+        </div>
         <div
           v-for="(step, index) in steps[selectedFramework]"
           :key="`${selectedFramework}-${index}`"
@@ -236,6 +254,7 @@ onUnmounted(() => {
             <h3>{{ step.title }}</h3>
             <p>{{ step.description }}</p>
           </div>
+          <div class="step-code" v-html="stepCodeHtml[index]"></div>
         </div>
       </div>
     </div>
@@ -277,12 +296,13 @@ onUnmounted(() => {
   top: 7rem;
   width: 100%;
   height: 40vh;
-  display: flex;
+  display: none;
   flex-direction: column;
   z-index: 1;
   flex-shrink: 0;
 
   @media (min-width: 980px) {
+    display: flex;
     flex: 1 1 70%;
     width: auto;
     top: 15rem;
@@ -339,35 +359,73 @@ onUnmounted(() => {
   }
 }
 
+.step-tabs {
+  align-self: flex-start;
+  border: 1px solid rgb(234 150 255 / 20%);
+  border-radius: 8px;
+  overflow: hidden;
+
+  .tab:last-child {
+    border-right: none;
+  }
+
+  @media (min-width: 980px) {
+    display: none;
+  }
+}
+
 /* Steps panel */
 .steps-panel {
   flex: 1 1 40%;
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: 3rem;
+
+  @media (min-width: 980px) {
+    gap: 0;
+  }
 }
 
 .step {
-  min-height: 50vh;
-  transition: opacity 0.3s ease;
-  opacity: 0.4;
-
   @media (min-width: 980px) {
     min-height: 80vh;
-  }
+    transition: opacity 0.3s ease;
+    opacity: 0.4;
 
-  &:last-child {
-    min-height: 0;
-
-    @media (min-width: 980px) {
+    &:last-child {
       min-height: 0;
       height: calc(-28rem + 100vh);
     }
-  }
 
-  &.active {
-    opacity: 1;
+    &.active {
+      opacity: 1;
+    }
   }
+}
+
+.step-code {
+  margin-top: 1.5rem;
+  background: #0b0411;
+  border: 1px solid rgb(234 150 255 / 20%);
+  border-radius: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  @media (min-width: 980px) {
+    display: none;
+  }
+}
+
+/* Vue compiles :deep() wrongly when it is nested, so this rule stays at the top level */
+.step-code :deep(pre) {
+  margin: 0;
+  padding: 1rem;
+  width: max-content;
+  min-width: 100%;
+  font-size: 14px;
+  line-height: 1.6;
+  /* shiki sets the theme background inline */
+  background-color: transparent !important;
 }
 
 .step-content {
