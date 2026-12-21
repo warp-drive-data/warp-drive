@@ -69,11 +69,26 @@ const year = new Date().getFullYear();
 
 .content {
   display: flex;
-  flex-wrap: wrap;
-  gap: 3rem 10rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.5rem;
   max-width: 1344px;
   margin: 0 auto;
   padding: 4rem 2rem 6rem;
+  text-align: center;
+
+  /* The four columns need about 570px plus three 2rem gaps, so they fit in a row from 768px */
+  @media (min-width: 768px) {
+    flex-direction: row;
+    align-items: flex-start;
+    /* The gap is 2rem at 768px and grows to 10rem at 1280px */
+    gap: clamp(2rem, 25vw - 10rem, 10rem);
+    text-align: left;
+  }
+
+  @media (min-width: 980px) {
+    padding: 4rem 4rem 6rem;
+  }
 }
 
 .link-group {
@@ -107,8 +122,12 @@ const year = new Date().getFullYear();
 }
 
 .copyright {
-  margin: 0 0 0 auto;
+  margin: 0;
   color: #fff;
   font-size: 1rem;
+
+  @media (min-width: 768px) {
+    margin-left: auto;
+  }
 }
 </style>
