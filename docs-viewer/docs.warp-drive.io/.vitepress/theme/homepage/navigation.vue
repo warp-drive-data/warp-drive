@@ -101,7 +101,7 @@ onUnmounted(() => {
   border-bottom-left-radius: 0.5rem;
   border-bottom-right-radius: 0.5rem;
   backdrop-filter: blur(13px);
-  padding: 1rem 2rem;
+  padding: 1rem;
   box-shadow: 0 2px 12px rgba(0 0 0 / 0.05);
   align-items: center;
   justify-content: space-between;
@@ -109,6 +109,7 @@ onUnmounted(() => {
 
   @media (min-width: 540px) {
     gap: 2rem;
+    padding: 1rem 2rem;
   }
 
   &::before {
@@ -147,7 +148,7 @@ onUnmounted(() => {
     gap: 0.25rem;
     text-shadow: 0 2px 2px rgba(0 0 0 / 0.25);
 
-    @media (max-width: 539px) {
+    @media (max-width: 979px) {
       &.open {
         display: flex;
         flex-direction: column;
@@ -167,7 +168,7 @@ onUnmounted(() => {
       }
     }
 
-    @media (min-width: 540px) {
+    @media (min-width: 980px) {
       display: flex;
     }
 
@@ -193,19 +194,20 @@ onUnmounted(() => {
   filter: drop-shadow(0 0 6px #110819);
 }
 
+/*
+ * On phones narrower than about 390px the logo and word mark shrink together so the nav still fits.
+ * The padding, gaps, search and menu buttons take about 156px, and the logo and word mark are 235px wide together.
+ */
 .logo {
-  height: 42px;
-  width: 66px;
+  width: min(66px, calc((100vw - 156px) * 66 / 235));
+  height: auto;
+  aspect-ratio: 66 / 42;
 }
 
 .word {
-  display: none;
-  height: 18px;
-  width: 169px;
-
-  @media (min-width: 980px) {
-    display: block;
-  }
+  width: min(169px, calc((100vw - 156px) * 169 / 235));
+  height: auto;
+  aspect-ratio: 169 / 18;
 }
 
 .menu-button {
@@ -222,7 +224,7 @@ onUnmounted(() => {
     background: rgba(255 196 166 / 0.13);
   }
 
-  @media (min-width: 540px) {
+  @media (min-width: 980px) {
     display: none;
   }
 }
@@ -241,7 +243,7 @@ onUnmounted(() => {
   display: flex;
   justify-content: flex-end;
 
-  @media (max-width: 539px) {
+  @media (max-width: 979px) {
     margin-left: auto;
   }
 
