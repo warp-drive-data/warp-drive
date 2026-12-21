@@ -152,4 +152,11 @@ import word from "./word.svg";
     }
   }
 }
+
+/* VitePress only gives the button a background from 48rem, where it shows the "Search" label */
+@media (min-width: 48rem) {
+  .search :deep(.VPNavBarSearchButton) {
+    background-color: #0b0411;
+  }
+}
 </style>
