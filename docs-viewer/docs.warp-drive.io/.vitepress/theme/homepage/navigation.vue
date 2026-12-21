@@ -1,23 +1,79 @@
 <script setup lang="ts">
 import { VPNavBarSearch } from "vitepress/theme";
+import { nextTick, onMounted, onUnmounted, ref } from "vue";
 
 import logo from "./logo.svg";
 import word from "./word.svg";
+
+const isMenuOpen = ref(false);
+const navigation = ref<HTMLElement | null>(null);
+const menu = ref<HTMLUListElement | null>(null);
+const menuButton = ref<HTMLButtonElement | null>(null);
+
+async function toggleMenu() {
+  isMenuOpen.value = !isMenuOpen.value;
+  if (isMenuOpen.value) {
+    await nextTick();
+    menu.value?.querySelector("a")?.focus();
+  }
+}
+
+function closeMenuOnLinkClick(event: MouseEvent) {
+  if (event.target instanceof Element && event.target.closest("a")) {
+    isMenuOpen.value = false;
+  }
+}
+
+function closeMenuOnOutsidePointer(event: PointerEvent) {
+  if (isMenuOpen.value && event.target instanceof Node && !navigation.value?.contains(event.target)) {
+    isMenuOpen.value = false;
+  }
+}
+
+function closeMenuOnEscape(event: KeyboardEvent) {
+  if (isMenuOpen.value && event.key === "Escape") {
+    isMenuOpen.value = false;
+    menuButton.value?.focus();
+  }
+}
+
+onMounted(() => {
+  document.addEventListener("pointerdown", closeMenuOnOutsidePointer);
+  document.addEventListener("keydown", closeMenuOnEscape);
+});
+
+onUnmounted(() => {
+  document.removeEventListener("pointerdown", closeMenuOnOutsidePointer);
+  document.removeEventListener("keydown", closeMenuOnEscape);
+});
 </script>
 
 <template>
   <header class="container">
-    <nav class="navigation">
+    <nav ref="navigation" class="navigation">
       <a href="/" class="logo-mark">
         <logo class="logo" />
         <word class="word" />
       </a>
-      <ul>
+      <ul id="site-menu" ref="menu" :class="{ open: isMenuOpen }" @click="closeMenuOnLinkClick">
         <li><a href="/" class="active">Home</a></li>
         <li><a href="/guides">Guides</a></li>
         <li><a href="/api">API</a></li>
       </ul>
       <div class="search"><VPNavBarSearch /></div>
+      <button
+        ref="menuButton"
+        class="menu-button"
+        type="button"
+        aria-controls="site-menu"
+        :aria-expanded="isMenuOpen"
+        @click="toggleMenu"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24">
+          <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <span class="visually-hidden">Menu</span>
+      </button>
     </nav>
   </header>
 </template>
@@ -83,13 +139,33 @@ import word from "./word.svg";
   }
 
   ul {
-    display: flex;
+    display: none;
     justify-content: center;
     list-style: none;
     margin: 0;
     padding: 0;
     gap: 0.25rem;
     text-shadow: 0 2px 2px rgba(0 0 0 / 0.25);
+
+    @media (max-width: 539px) {
+      &.open {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: calc(100% + 0.5rem);
+        right: 1rem;
+        min-width: 12rem;
+        padding: 0.5rem;
+        background: rgb(17 8 25 / 95%);
+        border: 1px solid rgba(255 255 255 / 0.15);
+        border-radius: 0.5rem;
+        box-shadow: 0 8px 24px rgba(0 0 0 / 0.4);
+
+        a {
+          padding: 0.5rem 1rem;
+        }
+      }
+    }
 
     @media (min-width: 540px) {
       display: flex;
@@ -132,10 +208,42 @@ import word from "./word.svg";
   }
 }
 
+.menu-button {
+  display: flex;
+  padding: 0.5rem;
+  background: transparent;
+  border: none;
+  border-radius: 0.5rem;
+  color: #ffc474;
+  cursor: pointer;
+
+  &:hover,
+  &[aria-expanded="true"] {
+    background: rgba(255 196 166 / 0.13);
+  }
+
+  @media (min-width: 540px) {
+    display: none;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .search {
   width: 66px;
   display: flex;
   justify-content: flex-end;
+
+  @media (max-width: 539px) {
+    margin-left: auto;
+  }
 
   @media (min-width: 980px) {
     width: 250px;
