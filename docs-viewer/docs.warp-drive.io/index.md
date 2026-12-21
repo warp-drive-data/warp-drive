@@ -1,11 +1,32 @@
 ---
-# https://vitepress.dev/reference/default-theme-home-page
-layout: home
+layout: false
+
+# The homepage's self-hosted fonts, declared in .vitepress/theme/homepage/home.vue
+head:
+  - - link
+    - rel: preload
+      href: /fonts/syncopate-700-latin.woff2
+      as: font
+      type: font/woff2
+      crossorigin: ''
+  - - link
+    - rel: preload
+      href: /fonts/cantarell-400-latin.woff2
+      as: font
+      type: font/woff2
+      crossorigin: ''
+  - - link
+    - rel: preload
+      href: /fonts/cantarell-700-latin.woff2
+      as: font
+      type: font/woff2
+      crossorigin: ''
 
 hero:
   name: "The Manual"
   text: Boldly Read What No Dev Has Read Before
-  tagline: "Comprehensive Documentation for Engineers Aiming for the Stars 💫"
+  tagline: "WarpDrive is a universal data framework for <strong>ambitious</strong> web applications. Handling the tough
+        parts for you like caching, persistence, request deduplication and testing."
   image:
     light: /logos/warp-drive/logo-chrome-slab@2x.png
     dark: /logos/warp-drive/logo-yellow-slab.svg
@@ -42,36 +63,8 @@ features:
     details: From Weekend Hobby To Enterprise - WarpDrive Delivers
 ---
 
-<script setup>
-import { VPTeamPage, VPTeamPageTitle, VPTeamMembers } from 'vitepress/theme'
-import { data as members } from './.vitepress/data/contributors.data.ts'
-import { data as coreTeam } from './.vitepress/data/core.data.ts'
-import { data as top12 } from './.vitepress/data/all-time.data.ts'
-import ContributorList from './.vitepress/theme/ContributorList.vue';
-
-console.log(top12);
+<script setup lang="ts">
+import Home from './.vitepress/theme/homepage/home.vue';
 </script>
 
-<VPTeamPage>
-  <VPTeamPageTitle>
-    <template #title>The Core Team</template>
-    <template #lead>Some People You Should Really Buy a Coffee For.</template>
-  </VPTeamPageTitle>
-  <VPTeamMembers size="small" :members="coreTeam" />
-</VPTeamPage>
-
-<VPTeamPage>
-  <VPTeamPageTitle>
-    <template #title>The Hall Of Fame</template>
-    <template #lead>The Top 12 All Time Contributors / Excluding The Core Team</template>
-  </VPTeamPageTitle>
-  <VPTeamMembers size="small" :members="top12.decoratedTop12" />
-</VPTeamPage>
-
-<VPTeamPage>
-  <VPTeamPageTitle>
-    <template #title>Our Contributors</template>
-    <template #lead>A big thank you to all the amazing people who have helped improve this project.</template>
-  </VPTeamPageTitle>
-</VPTeamPage>
-<ContributorList :contributors="members" />
+<Home />

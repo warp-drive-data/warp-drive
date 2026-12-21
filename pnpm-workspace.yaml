@@ -401,6 +401,8 @@ catalog:
   react-dom: ^19.3.1
   semver: ^7.8.6
   sharp: ^0.35.6
+  shiki: ^4.6.0
+  shiki-magic-move: ^1.4.0
   silent-error: ^1.1.1
   svelte: ^5.61.0
   svgo: ^4.1.0
@@ -410,6 +412,7 @@ catalog:
   todomvc-common: ^1.0.5
   tsdown: ^0.23.10
   turbo: ^2.11.14
+  twgl.js: ^7.0.5
   typedoc: ^0.28.20
   typedoc-plugin-markdown: ^4.14.1
   typedoc-plugin-mdn-links: ^5.1.1
@@ -555,6 +558,8 @@ patchedDependencies:
   ## `@mergeModuleWith <project>`. Keyed to a range so 0.28.x bumps keep it; install fails if
   ## it stops applying. Widen the range for 0.29, and drop it once a release includes the fix.
   "rolldown-plugin-dts@>=0.28.8 <0.29": patches/rolldown-plugin-dts@0.28.patch
+  ## Used by the homepage's WebGL shaders (docs-viewer/docs.warp-drive.io/.vitepress/theme/homepage).
+  twgl.js: patches/twgl.js.patch
 
 ## pnpm 11 requires explicit opt-in for dependency postinstall/build scripts.
 ## unrs-resolver (native resolver used transitively by eslint-import-context)

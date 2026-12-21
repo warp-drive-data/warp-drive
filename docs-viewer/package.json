@@ -49,7 +49,10 @@
     "magicast": "catalog:",
     "vue": "catalog:",
     "vite": "catalog:",
-    "execa": "catalog:"
+    "execa": "catalog:",
+    "shiki": "catalog:",
+    "shiki-magic-move": "catalog:",
+    "twgl.js": "catalog:"
   },
   "devDependencies": {
     "wrangler": "catalog:"
