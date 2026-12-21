@@ -288,10 +288,10 @@ import Starfield from "./starfield.vue";
         Support for any API format. Mix and match standard APIs like JSON:API, GraphQL, tRPC or write a completely
         bespoke handler.
       </p>
-      <img src="./sources.png" width="395" height="505" alt="Multiple API sources logos" />
+      <img src="./sources.png" width="790" height="1010" alt="Multiple API sources logos" />
     </div>
     <div class="b box speed">
-      <img src="./network.png" width="1260" height="337" alt="Network performance graph" />
+      <img src="./network.png" width="1490" height="576" alt="Network performance graph" />
       <h2>Light Speed Performance</h2>
       <p>
         WarpDrive provides an out the box caching system suitable for most apps, you can be sure you are only hitting
@@ -312,7 +312,7 @@ import Starfield from "./starfield.vue";
         Why make the same requests across tabs and windows? WarpDrive can make a request once and share it between all
         instances of your app.
       </p>
-      <img src="./workload.png" width="415" height="740" alt="" />
+      <img src="./workload.png" width="1481" height="831" alt="" />
     </div>
     <div class="f box typed">
       <h2><span>let</span> data: <span>BeTyped</span>;</h2>
@@ -320,7 +320,7 @@ import Starfield from "./starfield.vue";
         Working with JSON shouldn’t be a guessing game. Your requests are fully typed so you know exactly what you’re
         working with.
       </p>
-      <img src="./types.png" width="602" height="271" alt="TypeScript code example" />
+      <img src="./types.png" width="1204" height="542" alt="TypeScript code example" />
     </div>
   </section>
 </template>
