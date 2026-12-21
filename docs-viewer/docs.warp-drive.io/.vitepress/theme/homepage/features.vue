@@ -62,7 +62,7 @@ const features = [
     margin: 0;
     padding: 1.5rem 1rem;
     border-bottom: 1px solid rgb(234 150 255 / 8%);
-    color: #4f3c45;
+    color: #7e624a;
     font-family: var(--vp-font-family-base);
     font-size: clamp(1.5rem, 2.5vw, 2.125rem);
     font-weight: 200;

@@ -74,6 +74,9 @@ onUnmounted(() => {
 <style>
 .homepage {
   background: #110819;
+  font-family:
+    "Cantarell", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+    "Noto Color Emoji";
 
   /* VPTeamPage overrides */
   .VPTeamPage {

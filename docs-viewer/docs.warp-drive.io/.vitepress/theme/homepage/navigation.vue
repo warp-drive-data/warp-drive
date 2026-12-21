@@ -59,6 +59,7 @@ onUnmounted(() => {
         <li><a href="/" class="active">Home</a></li>
         <li><a href="/guides">Guides</a></li>
         <li><a href="/api">API</a></li>
+        <li><a href="/skills">Skills</a></li>
       </ul>
       <div class="search"><VPNavBarSearch /></div>
       <button
@@ -101,11 +102,12 @@ onUnmounted(() => {
   border-bottom-left-radius: 0.5rem;
   border-bottom-right-radius: 0.5rem;
   backdrop-filter: blur(13px);
-  padding: 1rem;
+  padding: 1rem 2rem;
   box-shadow: 0 2px 12px rgba(0 0 0 / 0.05);
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  font-size: 1rem;
 
   @media (min-width: 540px) {
     gap: 2rem;
@@ -146,7 +148,6 @@ onUnmounted(() => {
     margin: 0;
     padding: 0;
     gap: 0.25rem;
-    text-shadow: 0 2px 2px rgba(0 0 0 / 0.25);
 
     @media (max-width: 979px) {
       &.open {
@@ -177,6 +178,9 @@ onUnmounted(() => {
       color: #ffc474;
       padding: 0.25rem 1rem;
       border-radius: 20rem;
+      -webkit-text-stroke: 3px #110819a7;
+      paint-order: stroke fill;
+      font-weight: bold;
 
       &:hover,
       &.active {
@@ -199,13 +203,13 @@ onUnmounted(() => {
  * The padding, gaps, search and menu buttons take about 156px, and the logo and word mark are 235px wide together.
  */
 .logo {
-  width: min(66px, calc((100vw - 156px) * 66 / 235));
+  width: min(66px, calc((100vw - 180px) * 66 / 235));
   height: auto;
   aspect-ratio: 66 / 42;
 }
 
 .word {
-  width: min(169px, calc((100vw - 156px) * 169 / 235));
+  width: min(169px, calc((100vw - 180px) * 169 / 235));
   height: auto;
   aspect-ratio: 169 / 18;
 }
@@ -254,19 +258,19 @@ onUnmounted(() => {
   .VPNavBarSearch {
     padding-left: 0;
     flex: 0;
-
-    &:deep(.DocSearch-Button) {
-      height: 36px;
-      background-color: #0c0a0e;
-      border-radius: 20rem;
-    }
   }
+}
+
+.search :deep(.VPNavBarSearchButton) {
+  height: 36px;
 }
 
 /* VitePress only gives the button a background from 48rem, where it shows the "Search" label */
 @media (min-width: 48rem) {
   .search :deep(.VPNavBarSearchButton) {
     background-color: #0b0411;
+    height: 36px;
+    border-radius: 20rem;
   }
 }
 </style>
