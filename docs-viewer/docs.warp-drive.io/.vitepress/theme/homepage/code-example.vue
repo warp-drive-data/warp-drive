@@ -26,8 +26,7 @@ export default class MyComponent extends Component {
   @service store;
 
   get request() {
-    const requestOptions = findRecord("user", this.args.userId);
-    return this.store.request(requestOptions);
+    return this.store.request(findRecord("user", this.args.userId));
   }
 }`,
     },
@@ -42,8 +41,7 @@ export default class MyComponent extends Component {
   @service store;
 
   get request() {
-    const requestOptions = findRecord("user", this.args.userId);
-    return this.store.request(requestOptions);
+    return this.store.request(findRecord("user", this.args.userId));
   }
 
   <template>
@@ -90,12 +88,6 @@ export function UserList() {
       query={listUsers()}
       states={{
         loading: ({ state }) => <div>Loading Users...</div>,
-        error: ({ error, features }) => (
-          <div>
-            <p>Error: {error.message}</p>
-            <p><button onClick={features.retry}>Try Again?</button></p>
-          </div>
-        ),
         content: ({ result, features }) => (
           <ul>
             {result.data.map(user => <li>{user.name}</li>)}
@@ -119,19 +111,10 @@ export function UserList() {
       subscribe={true}
       states={{
         loading: ({ state }) => <div>Loading Users...</div>,
-        error: ({ error, features }) => (
-          <div>
-            <p>Error: {error.message}</p>
-            <p><button onClick={features.retry}>Try Again?</button></p>
-          </div>
-        ),
         content: ({ result, features }) => (
-          <div>
-            <ul>
-              {result.data.map(user => <li>{user.name}</li>)}
-            </ul>
-            <button onClick={features.refresh}>Refresh</button>
-          </div>
+          <ul>
+            {result.data.map(user => <li>{user.name}</li>)}
+          </ul>
         ),
       }}
     />
@@ -381,6 +364,7 @@ onUnmounted(() => {
   border: 1px solid rgb(234 150 255 / 20%);
   border-radius: 8px;
   overflow: hidden;
+  margin: 0 auto;
 
   .tab:last-child {
     border-right: none;

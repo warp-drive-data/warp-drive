@@ -22,7 +22,7 @@ import Starfield from "./starfield.vue";
   }
 
   @media (min-width: 980px) {
-    padding: 0 4rem;
+    padding: 0 4rem 4rem;
     grid-template-columns: repeat(10, 1fr);
     grid-template-areas:
       "a a a a b b b b b b"
