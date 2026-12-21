@@ -198,20 +198,18 @@ onUnmounted(() => {
   filter: drop-shadow(0 0 6px #110819);
 }
 
-/*
- * On phones narrower than about 390px the logo and word mark shrink together so the nav still fits.
- * The padding, gaps, search and menu buttons take about 156px, and the logo and word mark are 235px wide together.
- */
 .logo {
-  width: min(66px, calc((100vw - 180px) * 66 / 235));
-  height: auto;
-  aspect-ratio: 66 / 42;
+  height: 42px;
+  width: 66px;
 }
 
 .word {
-  width: min(169px, calc((100vw - 180px) * 169 / 235));
-  height: auto;
-  aspect-ratio: 169 / 18;
+  height: 18px;
+  width: 169px;
+
+  @media (max-width: 430px) {
+    display: none;
+  }
 }
 
 .menu-button {
