@@ -2,8 +2,8 @@
 import { VPNavBarSearch } from "vitepress/theme";
 import { nextTick, onMounted, onUnmounted, ref } from "vue";
 
-import logo from "./logo.svg";
-import word from "./word.svg";
+import logo from "./logo.svg?unsafe-inline";
+import word from "./word.svg?unsafe-inline";
 
 const isMenuOpen = ref(false);
 const navigation = ref<HTMLElement | null>(null);
