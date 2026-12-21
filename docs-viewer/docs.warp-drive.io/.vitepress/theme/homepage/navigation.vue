@@ -217,7 +217,7 @@ onUnmounted(() => {
 .menu-button {
   display: flex;
   padding: 0.5rem;
-  background: transparent;
+  background: #0b0411;
   border: none;
   border-radius: 0.5rem;
   color: #ffc474;
@@ -225,7 +225,12 @@ onUnmounted(() => {
 
   &:hover,
   &[aria-expanded="true"] {
-    background: rgba(255 196 166 / 0.13);
+    background: #572859;
+  }
+
+  /* The nav gap grows to 2rem from 540px, but the search and menu buttons stay 1rem apart */
+  @media (min-width: 540px) {
+    margin-left: -1rem;
   }
 
   @media (min-width: 980px) {
@@ -263,6 +268,23 @@ onUnmounted(() => {
 
 .search :deep(.VPNavBarSearchButton) {
   height: 36px;
+}
+
+/* Below 48rem VitePress shows only the magnifier, so match it to the menu button */
+@media (max-width: 47.99rem) {
+  .search :deep(.VPNavBarSearchButton) {
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    background-color: #0b0411;
+    border-radius: 0.5rem;
+    color: #ffc474;
+
+    &:hover {
+      background-color: #572859;
+    }
+  }
 }
 
 /* VitePress only gives the button a background from 48rem, where it shows the "Search" label */
