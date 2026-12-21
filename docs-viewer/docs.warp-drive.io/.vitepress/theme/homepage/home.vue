@@ -91,7 +91,8 @@ onUnmounted(() => {
 
   /* Section titles */
   .VPTeamPageTitle {
-    padding: 0 0 16px;
+    padding: 0 0 24px;
+    text-align: center;
   }
 
   .VPTeamPageTitle .title {
@@ -104,7 +105,7 @@ onUnmounted(() => {
   }
 
   .VPTeamPageTitle .lead {
-    color: #a98c88;
+    color: #fff;
     font-size: 1.125rem;
   }
 
@@ -118,8 +119,13 @@ onUnmounted(() => {
     gap: 12px;
   }
 
-  .core-team .VPTeamMembers .container {
-    gap: 12px;
+  .core-team {
+    .VPTeamPageTitle {
+      padding: 0 0 80px;
+    }
+    .VPTeamMembers .container {
+      gap: 12px;
+    }
   }
 
   /* Member cards */
@@ -157,6 +163,7 @@ onUnmounted(() => {
   .core-team .VPTeamMembersItem.small .avatar {
     width: 64px;
     height: 64px;
+    margin-top: -44px;
   }
 
   .VPTeamMembersItem .profile {

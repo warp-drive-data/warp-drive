@@ -58,6 +58,7 @@ onUnmounted(() => {
       <ul id="site-menu" ref="menu" :class="{ open: isMenuOpen }" @click="closeMenuOnLinkClick">
         <li><a href="/" class="active">Home</a></li>
         <li><a href="/guides">Guides</a></li>
+        <li><a href="/guides/tutorials">Tutorial</a></li>
         <li><a href="/api">API</a></li>
         <li><a href="/skills">Skills</a></li>
       </ul>

@@ -15,7 +15,7 @@ defineProps<Props>();
 
 <style scoped>
 .section-intro {
-  max-width: calc(520px + 4rem);
+  max-width: calc(600px + 4rem);
   margin: 0 auto;
   padding: 0 2rem;
   text-align: center;

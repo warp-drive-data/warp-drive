@@ -175,7 +175,7 @@ function createObserver() {
         setActiveStep(Math.max(...stepsOnLine));
       }
     },
-    { rootMargin: "-50% 0px -50% 0px" }
+    { rootMargin: "-65% 0px -35% 0px" }
   );
 
   if (stepsContainer.value) {
@@ -470,7 +470,7 @@ onUnmounted(() => {
   }
 
   p {
-    color: #a98c88;
+    color: #fff;
     font-size: 1.125rem;
     line-height: 1.6;
     margin: 0;

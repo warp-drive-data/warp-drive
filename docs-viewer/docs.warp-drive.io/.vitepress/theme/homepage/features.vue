@@ -36,10 +36,6 @@ const features = [
 <style scoped>
 .features {
   padding: 6rem 0 4rem;
-
-  @media (min-width: 980px) {
-    padding: 12rem 0 6rem;
-  }
 }
 
 .feature-grid {
