@@ -5,6 +5,8 @@ import { createHighlighter } from "shiki";
 import { ShikiMagicMove } from "shiki-magic-move/vue";
 import { computed, ref, onMounted, onUnmounted, nextTick } from "vue";
 
+import SectionIntro from "./section-intro.vue";
+
 const steps = {
   ember: [
     {
@@ -207,6 +209,11 @@ onUnmounted(() => {
 
 <template>
   <section class="code-example">
+    <SectionIntro class="intro" title="Learn the Basics">
+      Getting started with WarpDrive is easy.<br />
+      Starting simple but adaptable to the most complex of use cases.
+    </SectionIntro>
+
     <div class="code-layout">
       <div class="code-panel">
         <div class="tabs">
@@ -269,6 +276,16 @@ onUnmounted(() => {
 
   @media (min-width: 980px) {
     padding: 5rem 4rem;
+  }
+}
+
+/* The section already has side padding */
+.intro {
+  padding-inline: 0;
+  margin-bottom: 3rem;
+
+  @media (min-width: 980px) {
+    margin-bottom: 5rem;
   }
 }
 
