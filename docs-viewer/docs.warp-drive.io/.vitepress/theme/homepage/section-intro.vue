@@ -35,7 +35,7 @@ h2 {
 p {
   margin: 0;
   color: #fff;
-  font-size: 1rem;
+  font-size: 1.125rem;
   line-height: 1.5;
 }
 </style>
