@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { VPTeamPage, VPTeamPageTitle, VPTeamMembers } from "vitepress/theme";
-import { onMounted, onUnmounted } from "vue";
 
 import { data as top12 } from "../../data/all-time.data.ts";
 import { data as members } from "../../data/contributors.data.ts";
@@ -13,53 +12,45 @@ import Hero from "./hero.vue";
 import MakeItSo from "./make-it-so.vue";
 import Navigation from "./navigation.vue";
 import SiteFooter from "./site-footer.vue";
-
-onMounted(() => {
-  document.body.classList.add("homepage", "dark");
-});
-
-onUnmounted(() => {
-  document.body.classList.remove("homepage", "dark");
-});
 </script>
 
 <template>
-  <Navigation />
-  <Hero />
-  <Bento />
-  <Suspense>
-    <CodeExample />
-  </Suspense>
+  <div class="homepage">
+    <Navigation />
+    <Hero />
+    <Bento />
+    <Suspense>
+      <CodeExample />
+    </Suspense>
 
-  <VPTeamPage class="core-team">
-    <VPTeamPageTitle>
-      <template #title>The Core Team</template>
-      <template #lead>Some People You Should Really Buy a Coffee For.</template>
-    </VPTeamPageTitle>
-    <VPTeamMembers size="small" :members="coreTeam" />
-  </VPTeamPage>
+    <VPTeamPage class="core-team">
+      <VPTeamPageTitle>
+        <template #title>The Core Team</template>
+        <template #lead>Some People You Should Really Buy a Coffee For.</template>
+      </VPTeamPageTitle>
+      <VPTeamMembers size="small" :members="coreTeam" />
+    </VPTeamPage>
 
-  <VPTeamPage class="hall-of-fame">
-    <VPTeamPageTitle>
-      <template #title>The Hall Of Fame</template>
-      <template #lead>The Top 12 All Time Contributors / Excluding The Core Team</template>
-    </VPTeamPageTitle>
-    <VPTeamMembers size="small" :members="top12.decoratedTop12" />
-  </VPTeamPage>
+    <VPTeamPage class="hall-of-fame">
+      <VPTeamPageTitle>
+        <template #title>The Hall Of Fame</template>
+        <template #lead>The Top 12 All Time Contributors / Excluding The Core Team</template>
+      </VPTeamPageTitle>
+      <VPTeamMembers size="small" :members="top12.decoratedTop12" />
+    </VPTeamPage>
 
-  <VPTeamPage>
-    <VPTeamPageTitle>
-      <template #title>Our Contributors</template>
-      <template #lead>A big thank you to all the amazing people who have helped improve this project.</template>
-    </VPTeamPageTitle>
-    <ContributorList :contributors="members" />
-  </VPTeamPage>
+    <VPTeamPage>
+      <VPTeamPageTitle>
+        <template #title>Our Contributors</template>
+        <template #lead>A big thank you to all the amazing people who have helped improve this project.</template>
+      </VPTeamPageTitle>
+      <ContributorList :contributors="members" />
+    </VPTeamPage>
 
-  <Features />
-  <MakeItSo />
-  <SiteFooter />
-  <!-- <div class="contributors-wrapper">
-  </div> -->
+    <Features />
+    <MakeItSo />
+    <SiteFooter />
+  </div>
 </template>
 
 <style>
@@ -100,12 +91,14 @@ onUnmounted(() => {
     U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-.homepage {
+body:has(.homepage) {
   background: #110819;
   font-family:
     "Cantarell", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
     "Noto Color Emoji";
+}
 
+.homepage {
   /* VPTeamPage overrides */
   .VPTeamPage {
     margin: 0 auto;
