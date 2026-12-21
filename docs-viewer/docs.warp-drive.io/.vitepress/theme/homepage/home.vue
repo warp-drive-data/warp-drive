@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import FontFaceObserver from "fontfaceobserver-es";
 import { VPTeamPage, VPTeamPageTitle, VPTeamMembers } from "vitepress/theme";
 import { onMounted, onUnmounted } from "vue";
 
@@ -15,16 +14,8 @@ import MakeItSo from "./make-it-so.vue";
 import Navigation from "./navigation.vue";
 import SiteFooter from "./site-footer.vue";
 
-// So we can alter the fallback fonts to reduce layout shifts
-const cantarell = new FontFaceObserver("Cantarell");
-const syncopate = new FontFaceObserver("Syncopate");
-
 onMounted(() => {
   document.body.classList.add("homepage", "dark");
-
-  Promise.all([cantarell.load(), syncopate.load()]).then(() => {
-    document.documentElement.classList.add("fonts-loaded");
-  });
 });
 
 onUnmounted(() => {
@@ -72,6 +63,43 @@ onUnmounted(() => {
 </template>
 
 <style>
+/*
+ * Self-hosted Latin subsets, preloaded from index.md. With `optional`, a font that misses the first paint is not
+ * swapped in later, so the page never reflows; it is used from the next page view once cached.
+ */
+@font-face {
+  font-family: "Syncopate";
+  font-style: normal;
+  font-weight: 700;
+  font-display: optional;
+  src: url("/fonts/syncopate-700-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Cantarell";
+  font-style: normal;
+  font-weight: 400;
+  font-display: optional;
+  src: url("/fonts/cantarell-400-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Cantarell";
+  font-style: normal;
+  font-weight: 700;
+  font-display: optional;
+  src: url("/fonts/cantarell-700-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 .homepage {
   background: #110819;
   font-family:

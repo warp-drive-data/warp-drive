@@ -126,24 +126,6 @@ onUnmounted(() => {
   }
 }
 
-html:not(.fonts-loaded) .hero {
-  h1 {
-    font-family:
-      ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-    font-weight: 900;
-    font-stretch: 122%;
-    line-height: 0.9;
-    font-size-adjust: cap-height 1;
-  }
-
-  p {
-    font-family:
-      ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-    font-size-adjust: cap-height 0.75;
-    margin-bottom: 2.6rem;
-  }
-}
-
 .actions {
   list-style: none;
   padding: 0;

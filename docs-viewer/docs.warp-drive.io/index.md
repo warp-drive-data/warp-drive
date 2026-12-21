@@ -1,6 +1,27 @@
 ---
 layout: false
 
+# The homepage's self-hosted fonts, declared in .vitepress/theme/homepage/home.vue
+head:
+  - - link
+    - rel: preload
+      href: /fonts/syncopate-700-latin.woff2
+      as: font
+      type: font/woff2
+      crossorigin: ''
+  - - link
+    - rel: preload
+      href: /fonts/cantarell-400-latin.woff2
+      as: font
+      type: font/woff2
+      crossorigin: ''
+  - - link
+    - rel: preload
+      href: /fonts/cantarell-700-latin.woff2
+      as: font
+      type: font/woff2
+      crossorigin: ''
+
 hero:
   name: "The Manual"
   text: Boldly Read What No Dev Has Read Before
