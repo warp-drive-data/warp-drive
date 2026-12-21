@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, onMounted, onUnmounted } from "vue";
+
 import { useWebGLComponent, hexToGLSLColor } from "./webgl-component";
 
 interface Props {
