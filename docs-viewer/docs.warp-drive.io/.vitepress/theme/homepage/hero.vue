@@ -105,7 +105,7 @@ onUnmounted(() => {
     font-family:
       "Syncopate", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
       "Noto Color Emoji";
-    font-size: clamp(3rem, 4.5vw, 4rem);
+    font-size: clamp(2.5rem, 4.5vw, 4rem);
     font-weight: 900;
     line-height: 1;
     margin: 0 0 2.5rem;
