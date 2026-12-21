@@ -75,6 +75,11 @@ const features = [
     li:not(:nth-child(2n)) {
       border-right: 1px solid rgb(234 150 255 / 8%);
     }
+
+    li:last-child {
+      grid-column: span 2;
+      border-right: none;
+    }
   }
 
   @media (min-width: 980px) {
