@@ -51,9 +51,9 @@ onUnmounted(() => {
 <template>
   <header class="container">
     <nav ref="navigation" class="navigation">
-      <a href="/" class="logo-mark">
-        <span class="logo" v-html="logoSvg"></span>
-        <span class="word" v-html="wordSvg"></span>
+      <a href="/" class="logo-mark" aria-label="WarpDrive home">
+        <span class="logo" aria-hidden="true" v-html="logoSvg"></span>
+        <span class="word" aria-hidden="true" v-html="wordSvg"></span>
       </a>
       <ul id="site-menu" ref="menu" :class="{ open: isMenuOpen }" @click="closeMenuOnLinkClick">
         <li><a href="/" class="active">Home</a></li>
