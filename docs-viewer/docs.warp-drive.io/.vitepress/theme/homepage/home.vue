@@ -102,7 +102,7 @@ onUnmounted(() => {
 
   .VPTeamPageTitle .lead {
     color: #a98c88;
-    font-size: 0.9rem;
+    font-size: 1.125rem;
   }
 
   /* Members grid */

@@ -31,7 +31,7 @@ const year = new Date().getFullYear();
 <template>
   <footer class="site-footer">
     <div class="background-container">
-      <Starfield :speed="0.2" :trail-length="0.004" :origin="[0.5, 0]" :max-fps="60" />
+      <Starfield :speed="0.4" :trail-length="0.004" :origin="[0.5, 1]" :max-fps="60" />
     </div>
     <div class="content">
       <div v-for="group in linkGroups" :key="group.title" class="link-group">

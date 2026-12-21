@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import "shiki-magic-move/dist/style.css";
+
 import { createHighlighter } from "shiki";
 import { ShikiMagicMove } from "shiki-magic-move/vue";
 import { ref, onMounted, onUnmounted, nextTick } from "vue";
-import "shiki-magic-move/dist/style.css";
 
 const steps = {
   ember: [
@@ -268,7 +269,7 @@ onUnmounted(() => {
   overflow: hidden;
   box-shadow: 0 0 230px -110px #ff00d6;
   position: sticky;
-  top: 5rem;
+  top: 7rem;
   width: 100%;
   height: 40vh;
   display: flex;
@@ -387,7 +388,7 @@ onUnmounted(() => {
     font-family:
       "cantarell", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
       "Noto Color Emoji";
-    font-size: 1.25rem;
+    font-size: 1.5rem;
     font-weight: 700;
     color: #ffc474;
     margin: 0 0 0.5rem;
@@ -395,7 +396,7 @@ onUnmounted(() => {
 
   p {
     color: #a98c88;
-    font-size: 1rem;
+    font-size: 1.125rem;
     line-height: 1.6;
     margin: 0;
   }
