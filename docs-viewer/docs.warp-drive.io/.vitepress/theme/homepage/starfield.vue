@@ -9,6 +9,8 @@ interface Props {
   maxFps?: number;
   respectReducedMotion?: boolean;
   enableScrollSpeed?: boolean;
+  // Where the stars radiate from, as a fraction of the canvas width and height from the bottom left
+  origin?: [number, number];
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -18,6 +20,7 @@ const props = withDefaults(defineProps<Props>(), {
   maxFps: 60,
   respectReducedMotion: true,
   enableScrollSpeed: false,
+  origin: () => [0.5, 0.5],
 });
 
 const scrollProgress = ref(0);
@@ -74,6 +77,7 @@ const fragmentShaderSource = /*glsl*/ `
   uniform float u_accumulated_time;
   uniform float u_trail_length;
   uniform vec3 u_color;
+  uniform vec2 u_origin;
 
   float Cell(vec2 c) {
     vec2 uv = fract(c);
@@ -85,7 +89,7 @@ const fragmentShaderSource = /*glsl*/ `
     float trailLength = u_trail_length;
 
     // Convert screen coordinates to normalized coordinates centered at origin
-    vec2 p = gl_FragCoord.xy / u_resolution.xy - 0.5;
+    vec2 p = gl_FragCoord.xy / u_resolution.xy - u_origin;
 
     // Convert to polar coordinates
     float a = fract(atan(p.x, p.y) / 6.2832);
@@ -116,6 +120,7 @@ const initialUniforms = {
   u_accumulated_time: 0,
   u_trail_length: props.trailLength,
   u_color: glslColor.value,
+  u_origin: props.origin,
 };
 
 const updateUniforms = (uniforms: Record<string, any>, time: number, currentProps: Props) => {
@@ -131,6 +136,7 @@ const updateUniforms = (uniforms: Record<string, any>, time: number, currentProp
   uniforms.u_accumulated_time = accumulatedTime.value;
   uniforms.u_trail_length = currentProps.trailLength;
   uniforms.u_color = hexToGLSLColor(currentProps.color || "#6f1f6f");
+  uniforms.u_origin = currentProps.origin;
 };
 
 const { canvas, isLoading, hasError, errorMessage, shouldAnimate } = useWebGLComponent(

@@ -10,6 +10,9 @@ import Hero from "./hero.vue";
 import Navigation from "./navigation.vue";
 import Bento from "./bento.vue";
 import CodeExample from "./code-example.vue";
+import Features from "./features.vue";
+import MakeItSo from "./make-it-so.vue";
+import SiteFooter from "./site-footer.vue";
 
 // So we can alter the fallback fonts to reduce layout shifts
 const cantarell = new FontFaceObserver("Cantarell");
@@ -59,6 +62,10 @@ onUnmounted(() => {
     </VPTeamPageTitle>
     <ContributorList :contributors="members" />
   </VPTeamPage>
+
+  <Features />
+  <MakeItSo />
+  <SiteFooter />
   <!-- <div class="contributors-wrapper">
   </div> -->
 </template>
