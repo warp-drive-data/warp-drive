@@ -45,7 +45,6 @@ const DOCS_BUILD = docsBuildFromEnv(process.env);
 
 const TypeDocSidebar = await postProcessApiDocs();
 
-import svgJar from '@svg-jar/plugin/vite';
 import { ViteImageOptimizer } from 'vite-plugin-image-optimizer';
 import { groupIconMdPlugin, groupIconVitePlugin } from 'vitepress-plugin-group-icons';
 import llmstxt from 'vitepress-plugin-llms';
@@ -269,7 +268,6 @@ export default withPwa(
             },
           }),
           plugin,
-          svgJar({ target: 'vue' }),
           ViteImageOptimizer({
             // // Configure optimization options for different image formats
             // png: {

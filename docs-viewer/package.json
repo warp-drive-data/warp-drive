@@ -55,7 +55,6 @@
     "twgl.js": "catalog:"
   },
   "devDependencies": {
-    "wrangler": "catalog:",
-    "@svg-jar/plugin": "catalog:"
+    "wrangler": "catalog:"
   }
 }

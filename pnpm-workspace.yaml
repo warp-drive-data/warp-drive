@@ -332,7 +332,6 @@ catalog:
   "@sveltejs/kit": ^3.5.2
   "@sveltejs/package": ^3.0.3
   "@sveltejs/vite-plugin-svelte": ^7.3.3
-  "@svg-jar/plugin": ^1.2.0
   "@types/babel__core": ^7.20.5
   "@types/debug": ^4.1.13
   "@types/jquery": ^4.0.1

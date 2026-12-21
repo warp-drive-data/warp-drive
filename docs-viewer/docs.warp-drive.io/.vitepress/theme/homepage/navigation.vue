@@ -2,8 +2,8 @@
 import { VPNavBarSearch } from "vitepress/theme";
 import { nextTick, onMounted, onUnmounted, ref } from "vue";
 
-import logo from "./logo.svg?unsafe-inline";
-import word from "./word.svg?unsafe-inline";
+import logoSvg from "./logo.svg?raw";
+import wordSvg from "./word.svg?raw";
 
 const isMenuOpen = ref(false);
 const navigation = ref<HTMLElement | null>(null);
@@ -52,8 +52,8 @@ onUnmounted(() => {
   <header class="container">
     <nav ref="navigation" class="navigation">
       <a href="/" class="logo-mark">
-        <logo class="logo" />
-        <word class="word" />
+        <span class="logo" v-html="logoSvg"></span>
+        <span class="word" v-html="wordSvg"></span>
       </a>
       <ul id="site-menu" ref="menu" :class="{ open: isMenuOpen }" @click="closeMenuOnLinkClick">
         <li><a href="/" class="active">Home</a></li>
@@ -211,6 +211,13 @@ onUnmounted(() => {
   @media (max-width: 430px) {
     display: none;
   }
+}
+
+.logo :deep(svg),
+.word :deep(svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .menu-button {
