@@ -67,7 +67,7 @@ import { UserList } from './user-list.tsx';
 export function App(props) {
   return (
     <div className='App'>
-      <StoreProvider @Store={Store}>
+      <StoreProvider Store={Store}>
         <h1>Hello React!</h1>
         <UserList />
       </StoreProvider>
@@ -141,8 +141,13 @@ export function UserList() {
 
 const highlighter = await createHighlighter({
   themes: ["aurora-x"],
-  langs: ["javascript", "typescript", "glimmer-ts"],
+  langs: ["typescript", "glimmer-ts", "tsx"],
 });
+
+const languages: Record<keyof typeof steps, string> = {
+  ember: "glimmer-ts",
+  react: "tsx",
+};
 
 const code = ref(steps.ember[0]);
 const selectedFramework = ref<keyof typeof steps>("ember");
@@ -210,7 +215,7 @@ onUnmounted(() => {
         </div>
         <div class="code-box">
           <ShikiMagicMove
-            lang="glimmer-ts"
+            :lang="languages[selectedFramework]"
             theme="aurora-x"
             :highlighter="highlighter"
             :code="code.code"
