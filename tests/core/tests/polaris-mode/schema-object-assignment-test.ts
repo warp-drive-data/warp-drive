@@ -88,7 +88,7 @@ function setupStore() {
       fields: [
         { kind: 'schema-object', name: 'address', type: 'address' },
         { kind: 'schema-array', name: 'others', type: 'address' },
-        { kind: 'schema-object', name: 'contact', options: { polymorphic: true } },
+        { kind: 'schema-object', name: 'contact', type: null, options: { polymorphic: true } },
       ],
     }),
   ]);
@@ -185,9 +185,7 @@ module('Writes | assigning whole objects to schema-object and schema-array field
 
     assert.equal(editable.others[0].postalCode, '75001');
     assert.equal(editable.others[0].since?.getTime(), 0);
-    assert.deepEqual(cached('others'), [
-      { 'postal-code': '75001', city: 'Paris', since: '1970-01-01T00:00:00.000Z' },
-    ]);
+    assert.deepEqual(cached('others'), [{ 'postal-code': '75001', city: 'Paris', since: '1970-01-01T00:00:00.000Z' }]);
   });
 
   test('objects added to a schema-array in place are converted', async function (assert) {

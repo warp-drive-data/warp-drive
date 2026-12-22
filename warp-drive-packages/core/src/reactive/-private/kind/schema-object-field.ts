@@ -81,7 +81,7 @@ export function setSchemaObjectField(context: KindContext<SchemaObjectField>): b
   let newValue = value as Value;
   if (value !== null) {
     assert(`Expected value to be an object`, typeof value === 'object');
-    const rawValue = serializeSchemaObject(store, context.field, value as object, context.record);
+    const rawValue = serializeSchemaObject(store, context.field, value, context.record);
     if (rawValue === false) return false;
     newValue = rawValue;
   } else {

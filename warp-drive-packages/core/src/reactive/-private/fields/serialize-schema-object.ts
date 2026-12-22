@@ -118,7 +118,7 @@ function serializeFieldValue(store: Store, field: FieldSchema, value: unknown, r
     case 'schema-object':
       if (value === null) return null;
       assert(`Expected the value of ${field.name} to be an object`, typeof value === 'object');
-      return serializeSchemaObject(store, field, value as object, record);
+      return serializeSchemaObject(store, field, value, record);
     case 'schema-array':
       if (value === null) return null;
       assert(`Expected the value of ${field.name} to be an array`, Array.isArray(value));
