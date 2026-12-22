@@ -16,6 +16,7 @@ import type { SchemaService } from '../schema.ts';
 import { Context, Destroy, SOURCE } from '../symbols.ts';
 import type { ProxiedMethod } from './extension.ts';
 import { isExtensionProp, performArrayExtensionGet, performExtensionSet } from './extension.ts';
+import { serializeSchemaObject } from './serialize-schema-object.ts';
 
 type KeyType = string | symbol | number;
 const ARRAY_GETTER_METHODS = new Set<KeyType>([
@@ -367,6 +368,19 @@ export class ManagedArray {
 
         if (isExtensionProp(extensions, prop)) {
           return performExtensionSet(receiver, extensions!, signals, prop, value);
+        }
+
+        // Array methods which move existing elements (e.g. `splice`) hand us back the
+        // ReactiveResource we created for them, only newly provided objects need converting.
+        if (
+          field.kind === 'schema-array' &&
+          value &&
+          typeof value === 'object' &&
+          convertToInt(prop) !== null &&
+          !(value as Partial<ReactiveResource>)[Context]
+        ) {
+          value = serializeSchemaObject(context.store, field, value, self.owner);
+          if (value === false) return false;
         }
 
         const reflect = Reflect.set(target, prop, value, receiver);

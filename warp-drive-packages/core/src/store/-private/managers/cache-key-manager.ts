@@ -27,7 +27,7 @@ import {
 } from '../../../types/identifier.ts';
 import type { ObjectValue } from '../../../types/json/raw.ts';
 import type { ImmutableRequestInfo, RequestInfo } from '../../../types/request.ts';
-import type { FieldSchema, ObjectSchema } from '../../../types/schema/fields.ts';
+import type { FieldSchema, ObjectSchema, SchemaArrayField, SchemaObjectField } from '../../../types/schema/fields.ts';
 import type { SchemaService } from '../../../types/schema/schema-service.ts';
 import type {
   ExistingResourceIdentifierObject,
@@ -116,24 +116,7 @@ export function fieldValueIdentity(
   if (field.kind !== 'schema-object' && field.kind !== 'schema-array') return null;
   if (!value || typeof value !== 'object') return null;
   const rawValue = value;
-
-  let type: string;
-  if (field.options?.polymorphic) {
-    const typePath = field.options.type ?? 'type';
-    if (typePath === '@hash') {
-      assert(`Expected the field to define a hashFn as its type`, field.type);
-      type = schema.hashFn({ type: field.type })(rawValue, null, null);
-    } else {
-      type = (rawValue as ObjectValue)[typePath] as string;
-      assert(
-        `Expected the type path for the field to be a value on the raw object`,
-        typePath && type && typeof type === 'string'
-      );
-    }
-  } else {
-    assert(`A non-polymorphic ${field.kind} field must provide a SchemaObject type in its definition`, field.type);
-    type = field.type;
-  }
+  const type = fieldValueType(schema, field, rawValue);
 
   const hashField = (schema.resource({ type }) as ObjectSchema).identity;
   const hash =
@@ -141,6 +124,33 @@ export function fieldValueIdentity(
       ? schema.hashFn(hashField)(rawValue, hashField.options ?? null, hashField.name)
       : null;
   return { type, hash };
+}
+
+/**
+ * The concrete schema-object type `value` resolves to as the value of a
+ * `schema-object` field, or as one element of a `schema-array`. See
+ * {@link fieldValueIdentity} for how polymorphic fields are resolved.
+ */
+export function fieldValueType(
+  schema: SchemaService,
+  field: SchemaObjectField | SchemaArrayField,
+  value: object
+): string {
+  if (field.options?.polymorphic) {
+    const typePath = field.options.type ?? 'type';
+    if (typePath === '@hash') {
+      assert(`Expected the field to define a hashFn as its type`, field.type);
+      return schema.hashFn({ type: field.type })(value, null, null);
+    }
+    const type = (value as ObjectValue)[typePath] as string;
+    assert(
+      `Expected the type path for the field to be a value on the raw object`,
+      typePath && type && typeof type === 'string'
+    );
+    return type;
+  }
+  assert(`A non-polymorphic ${field.kind} field must provide a SchemaObject type in its definition`, field.type);
+  return field.type;
 }
 
 const isFastBoot = typeof FastBoot !== 'undefined';
