@@ -47,7 +47,7 @@ const SYNC_PROPS = new Set<KeyType>(['[]', 'length']);
 function isArrayGetter<T>(prop: KeyType): prop is keyof Array<T> {
   return ARRAY_GETTER_METHODS.has(prop);
 }
-const ARRAY_SETTER_METHODS = new Set<KeyType>(['push', 'pop', 'unshift', 'shift', 'splice', 'sort']);
+const ARRAY_SETTER_METHODS = new Set<KeyType>(['push', 'pop', 'unshift', 'shift', 'splice', 'sort', 'reverse']);
 
 function isArraySetter<T>(prop: KeyType): prop is keyof Array<T> {
   return ARRAY_SETTER_METHODS.has(prop);
@@ -145,6 +145,53 @@ export class ManagedArray {
           // into two separate methods.
           Map<object, MemoizedSchemaObject>;
     const ManagedRecordRefs = field.kind === 'schema-array' ? new RefStorage() : null;
+    // Array methods read elements as ReactiveResources and write those same instances back to
+    // their new index. The cache must only ever hold raw values, so we track which raw value
+    // each instance was created for in order to move that instead.
+    const RawValues = field.kind === 'schema-array' ? new WeakMap<object, unknown>() : null;
+    // the reverse, used to keep the path of instances the app holds onto correct after a move
+    const RefsByRawValue =
+      field.kind === 'schema-array' && KeyMode !== '@index' ? new WeakMap<object, MemoizedSchemaObject>() : null;
+
+    const track = (ref: MemoizedSchemaObject, record: ReactiveResource, rawValue: unknown) => {
+      RawValues!.set(record, rawValue);
+      RefsByRawValue?.set(rawValue as object, ref);
+    };
+    const setIndex = (ref: MemoizedSchemaObject, index: number) => {
+      if (ref.index !== index) {
+        ref.index = index;
+        ref.context.path[ref.context.path.length - 1] = index as unknown as string;
+      }
+    };
+    const updateIndexes = (previous: unknown[]) => {
+      // a removed element has no value in the cache anymore, it must not
+      // present the value of the element which took its place.
+      for (const rawValue of previous) {
+        const ref = RefsByRawValue!.get(rawValue as object);
+        if (ref) setIndex(ref, -1);
+      }
+      self[SOURCE].forEach((rawValue, index) => {
+        const ref = RefsByRawValue!.get(rawValue as object);
+        if (ref) setIndex(ref, index);
+      });
+    };
+    const syncSource = () => {
+      _SIGNAL.isStale = false;
+      const newData = cache.getAttr(context.resourceKey, context.path) as ArrayValue | null | undefined;
+      const source = self[SOURCE];
+      if (newData && newData !== source) {
+        // The first edit within an element replaces the raw values with clones. An instance reads
+        // the cache by index, so the value now at its index is the one it represents.
+        if (RefsByRawValue) {
+          source.forEach((rawValue, index) => {
+            const record = RefsByRawValue.get(rawValue as object)?.value.deref();
+            if (record && index < newData.length) RawValues!.set(record, newData[index]);
+          });
+        }
+        source.length = 0;
+        source.push(...newData);
+      }
+    };
     const extensions = context.legacy ? schema.CAUTION_MEGA_DANGER_ZONE_arrayExtensions(field) : null;
     const proxy = new Proxy(this[SOURCE], {
       get<R extends typeof Proxy<unknown[]>>(target: unknown[], prop: keyof R, receiver: R) {
@@ -163,12 +210,7 @@ export class ManagedArray {
 
         const index = convertToInt(prop);
         if (_SIGNAL.isStale && (index !== null || SYNC_PROPS.has(prop) || isArrayGetter(prop))) {
-          _SIGNAL.isStale = false;
-          const newData = cache.getAttr(context.resourceKey, context.path);
-          if (newData && newData !== self[SOURCE]) {
-            self[SOURCE].length = 0;
-            self[SOURCE].push(...(newData as ArrayValue));
-          }
+          syncSource();
         }
 
         if (prop === 'length') {
@@ -244,10 +286,8 @@ export class ManagedArray {
 
           // confirm the type and key still match
           if (record && recordRef!.type === objectType && recordRef!.identity === schemaObjectKeyValue) {
-            if (recordRef!.index !== index) {
-              recordRef!.index = index;
-              recordRef!.context.path[recordRef!.context.path.length - 1] = index as unknown as string;
-            }
+            setIndex(recordRef!, index);
+            track(recordRef!, record, rawValue);
             return record;
           } else if (record) {
             // TODO schedule idle once we can
@@ -273,13 +313,15 @@ export class ManagedArray {
           };
           const schemaObject = new ReactiveResource(objectContext);
 
-          ManagedRecordRefs!.set(schemaObjectKeyValue as object, {
+          const newRef: MemoizedSchemaObject = {
             type: objectType,
             identity: schemaObjectKeyValue,
             index,
             context: objectContext,
             value: new WeakRef(schemaObject),
-          });
+          };
+          ManagedRecordRefs!.set(schemaObjectKeyValue as object, newRef);
+          track(newRef, schemaObject, rawValue);
 
           return schemaObject;
         }
@@ -323,9 +365,13 @@ export class ManagedArray {
                 );
               }
               consumeInternalSignal(_SIGNAL);
+              if (RawValues && _SIGNAL.isStale) syncSource();
+              // appending moves nothing
+              const previous = RefsByRawValue && prop !== 'push' ? self[SOURCE].slice() : null;
               transaction = true;
               const result = Reflect.apply(target[prop] as ProxiedMethod, receiver, arguments) as unknown;
               transaction = false;
+              if (previous) updateIndexes(previous);
               return result;
             };
             boundFns.set(prop, fn);
@@ -367,6 +413,13 @@ export class ManagedArray {
 
         if (isExtensionProp(extensions, prop)) {
           return performExtensionSet(receiver, extensions!, signals, prop, value);
+        }
+
+        // we are about to write the whole array, which must include any edits made within its elements
+        if (RawValues && _SIGNAL.isStale) syncSource();
+
+        if (RawValues?.has(value as object)) {
+          value = RawValues.get(value as object);
         }
 
         const reflect = Reflect.set(target, prop, value, receiver);
