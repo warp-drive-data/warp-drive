@@ -2,10 +2,11 @@ import { assert } from '@warp-drive/build-config/macros';
 
 import { entangleSignal } from '../../../signals/-private';
 import { fieldValueIdentity } from '../../../store/-private/managers/cache-key-manager.ts';
-import type { ObjectValue, Value } from '../../../types/json/raw';
+import type { Value } from '../../../types/json/raw';
 import type { SchemaObjectField } from '../../../types/schema/fields';
 import type { KindContext } from '../default-mode';
 import { ManagedObjectMap } from '../fields/managed-object';
+import { serializeSchemaObject } from '../fields/serialize-schema-object.ts';
 import { ReactiveResource } from '../record';
 import { Destroy } from '../symbols';
 
@@ -80,15 +81,9 @@ export function setSchemaObjectField(context: KindContext<SchemaObjectField>): b
   let newValue = value as Value;
   if (value !== null) {
     assert(`Expected value to be an object`, typeof value === 'object');
-    newValue = { ...(value as ObjectValue) };
-    // FIXME the case of field.type to string here is likely incorrect
-    const schemaFields = store.schema.fields({ type: context.field.type as string });
-    for (const key of Object.keys(newValue)) {
-      if (!schemaFields.has(key)) {
-        assert(`Field ${key} does not exist on schema object ${context.field.type}`);
-        return false;
-      }
-    }
+    const rawValue = serializeSchemaObject(store, context.field, value, context.record);
+    if (rawValue === false) return false;
+    newValue = rawValue;
   } else {
     ManagedObjectMap.delete(context.record);
   }

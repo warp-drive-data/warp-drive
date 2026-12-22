@@ -1,4 +1,5 @@
-import type { Type } from '@warp-drive/core/types/symbols';
+import type { Transformation } from '@warp-drive/core/reactive';
+import { Type } from '@warp-drive/core/types/symbols';
 import type { TestContext } from '@warp-drive/diagnostic/ember';
 import { module, setupRenderingTest, skip, test } from '@warp-drive/diagnostic/ember';
 import { PUT } from '@warp-drive/holodeck/mock';
@@ -13,6 +14,13 @@ import { type Product, ProductSchema } from '../-test-store/schemas/product.js';
 import { type User, UserSchema } from '../-test-store/schemas/user.js';
 import type { Store } from '../-test-store/store.ts';
 import { createTestStore } from '../-test-store/store.ts';
+
+// `withArrayDefaults('notes', 'string')` gives the field the type `array:string`
+const ArrayStringTransform: Transformation<string, string> = {
+  serialize: (value) => value,
+  hydrate: (value) => value as string,
+  [Type]: 'array:string',
+};
 
 interface AppTestContext extends TestContext {
   store: Store;
@@ -151,6 +159,7 @@ module('Integration - Nested fragments', function (hooks) {
       ],
     };
 
+    this.store.schema.registerTransformation(ArrayStringTransform);
     const user = this.store.createRecord<User>('user', data as User);
     const orders = user.orders as WithFragmentArray<Order>;
 
