@@ -333,8 +333,8 @@ catalogs:
       specifier: ^2.0.6
       version: 2.0.6
     '@vitejs/plugin-vue':
-      specifier: ^6.1.1
-      version: 6.1.1
+      specifier: ^6.1.2
+      version: 6.1.2
     '@vue/babel-plugin-jsx':
       specifier: ^3.0.0
       version: 3.0.0
@@ -582,11 +582,11 @@ catalogs:
       specifier: ^5.1.2
       version: 5.1.2
     vue:
-      specifier: ^3.5.47
-      version: 3.5.47
+      specifier: ^3.5.48
+      version: 3.5.48
     vue-tsc:
-      specifier: ^3.4.1
-      version: 3.4.1
+      specifier: ^3.4.4
+      version: 3.4.4
     winston:
       specifier: ^3.19.0
       version: 3.19.0
@@ -629,7 +629,7 @@ overrides:
   '@babel/traverse': ^7.29.18
   prettier: ^3.10.3
   '@types/node': ^26.6.12
-  '@vue/compiler-sfc': 3.5.47
+  '@vue/compiler-sfc': 3.5.48
   '@shikijs/langs': 4.6.1
   string.prototype.matchall: npm:@nolyfill/string.prototype.matchall@^1.0.44
 
@@ -810,13 +810,13 @@ importers:
         version: 1.15.0
       vitepress-plugin-mermaid:
         specifier: 'catalog:'
-        version: 2.0.17(a92fbb73d0eaa5652a2af2530c502c59)
+        version: 2.0.17(e8ba7feddf654b1b108820f5406d6ba0)
       vitepress-plugin-tabs:
         specifier: 'catalog:'
-        version: 0.9.1(737d9c299d77823280d2df6c09e57b1a)
+        version: 0.9.1(59ed06b10265d9bab09da91f6b7b0fea)
       vue:
         specifier: 'catalog:'
-        version: 3.5.47(typescript@6.0.3)
+        version: 3.5.48(typescript@6.0.3)
     devDependencies:
       wrangler:
         specifier: 'catalog:'
@@ -3334,7 +3334,7 @@ importers:
         version: 1.21.4
       '@vitejs/plugin-vue':
         specifier: 'catalog:'
-        version: 6.1.1(813b91596a0271ae11e7e3e5803063b5)
+        version: 6.1.2(f8f3c855c07fd55856ddeacd01b34070)
       '@vue/babel-plugin-jsx':
         specifier: 'catalog:'
         version: 3.0.0(@babel/core@7.29.19)
@@ -3352,7 +3352,7 @@ importers:
         version: file:packages/holodeck(dac767c886d02f54ab97059ada96a59e)
       '@warp-drive/internal-config':
         specifier: workspace:*
-        version: file:tools/internal-config(4bf010564766798d4e89f8f3b72b1d97)
+        version: file:tools/internal-config(4f736e95e96f22426e534f47b1b860ce)
       '@warp-drive/json-api':
         specifier: workspace:*
         version: file:warp-drive-packages/json-api(b26a565ce848fca803e51ff7426152bd)
@@ -3361,7 +3361,7 @@ importers:
         version: file:warp-drive-packages/utilities(b26a565ce848fca803e51ff7426152bd)
       '@warp-drive/vue':
         specifier: workspace:*
-        version: file:warp-drive-packages/vue(2b63b8c0cac2629b808451641624746b)
+        version: file:warp-drive-packages/vue(12fadf8b02a21c771ae2b9b604b2bdd4)
       babel-plugin-debug-macros:
         specifier: 'catalog:'
         version: 2.0.1(@babel/core@7.29.19)
@@ -3376,10 +3376,10 @@ importers:
         version: 8.4.2
       vue:
         specifier: 'catalog:'
-        version: 3.5.47(typescript@7.1.0-beta)
+        version: 3.5.48(typescript@7.1.0-beta)
       vue-tsc:
         specifier: 'catalog:'
-        version: 3.4.1(typescript@7.1.0-beta)
+        version: 3.4.4(typescript@7.1.0-beta)
 
   tests/json-api:
     devDependencies:
@@ -4392,25 +4392,25 @@ importers:
         version: 7.29.19
       '@warp-drive/internal-config':
         specifier: workspace:*
-        version: file:tools/internal-config(ed40188c7e432b7a68b4f8dac5950e98)
+        version: file:tools/internal-config(44305fd426c1a67613a60e2c181381ee)
       decorator-transforms:
         specifier: 'catalog:'
         version: 2.4.0(@babel/core@7.29.19)
       tsdown:
         specifier: 'catalog:'
-        version: 0.23.10(1112f99a9645bdf6d39754d20c06005a)
+        version: 0.23.10(f1c7c288dd27854ef9d3f138e7a9ae9b)
       typescript-7:
         specifier: 'catalog:'
         version: typescript@7.1.0-beta
       unplugin-vue:
         specifier: 'catalog:'
-        version: 8.0.1(vue@3.5.47(typescript@7.1.0-beta))
+        version: 8.0.1(vue@3.5.48(typescript@7.1.0-beta))
       vue:
         specifier: 'catalog:'
-        version: 3.5.47(typescript@7.1.0-beta)
+        version: 3.5.48(typescript@7.1.0-beta)
       vue-tsc:
         specifier: 'catalog:'
-        version: 3.4.1(typescript@7.1.0-beta)
+        version: 3.4.4(typescript@7.1.0-beta)
 
 packages:
 
@@ -7155,6 +7155,9 @@ packages:
   '@rolldown/pluginutils@1.1.1':
     resolution: {integrity: sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA==}
 
+  '@rolldown/pluginutils@1.1.2':
+    resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
+
   '@rollup/plugin-babel@6.1.0':
     resolution: {integrity: sha512-dFZNuFD2YRcoomP4oYf+DvQNSUA9ih+A3vUqopQx5EdtPGo3WBnQcI/S8pwpz91UsGfL0HsMSOlaMld8HrbubA==}
     engines: {node: '>=14.0.0'}
@@ -8151,8 +8154,8 @@ packages:
   '@vite-pwa/workbox-window@8.0.15':
     resolution: {integrity: sha512-iA3z/yl3Jp1EXKmeLEg/KjyTdm6ZQZEM7YTI72lQv4ImuDlz7cGUu06Kafm7Un3/Pggci+RMrVwGZxoq9jkm4g==}
 
-  '@vitejs/plugin-vue@6.1.1':
-    resolution: {integrity: sha512-ESHe2nVa454xILK3YHLF0NCbtk6CMib3VdxAcGuyis1P6amD5WtTxkPXrQc6s6NtGzqz/Nf9aNA22wJJA8rK7g==}
+  '@vitejs/plugin-vue@6.1.2':
+    resolution: {integrity: sha512-y8jggAgWIHNKA9/L15iEosqYrxIev4pj2akrYMfJ2VSLpLjRSJOakEj36g/QF1pxwN+I68B1PfayJ6kPREBdAA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       vite: ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
@@ -8183,8 +8186,8 @@ packages:
   '@volar/language-core@2.4.32':
     resolution: {integrity: sha512-Jsd5/I3vFwAEYCdlITJXPgWF5ZRDhRqGkgs27itCp9lE5ZBA4YaE+Q9w9gM8YUJhJUXR9jygXhhcWQ525fwuaw==}
 
-  '@volar/language-core@2.4.33':
-    resolution: {integrity: sha512-L9ca3VBXO/2kmch+W9DZScEPbtRgHMG1bI+ok9an6bRrV3faaLZMO6pv+H65VHkO2DGWXeRMu+06kl6TYrm7DA==}
+  '@volar/language-core@2.4.35':
+    resolution: {integrity: sha512-mhwxnhBiDawIGKqb6jV2fuE51LdkzqKzfztXKhjpN8KmE1foHa7zi5yRGK/lpFXiXXKgIcUdKC/Jp8ze1g9qZw==}
 
   '@volar/language-server@2.4.30':
     resolution: {integrity: sha512-tcP9fzzUBbsLIFHhgnRU4ncQjMn9G9Vax0ffkQmdCrXVEYqRroUepmyC5AVgiju5bCiLD6a55qen5iOTQHkb3g==}
@@ -8210,8 +8213,8 @@ packages:
       typescript:
         optional: true
 
-  '@volar/language-service@2.4.33':
-    resolution: {integrity: sha512-efPlcF4VtcrPtj7XhhnNSF0eXfdowo2Kw/vLMD9Hn71dQzaWi/hNsLQ9vChZyMV7dK74jnL2jU9vtD/vkDslBw==}
+  '@volar/language-service@2.4.35':
+    resolution: {integrity: sha512-1fX84XlyaS0FJIf38/Q8MLnaFk3Xcn2EYjwRJvTHpEtRsfY51zJRbmMLbcZARaY3ggsrkBeOJthuOvdylJspwQ==}
     peerDependencies:
       typescript: 6.0.3
     peerDependenciesMeta:
@@ -8224,8 +8227,8 @@ packages:
   '@volar/source-map@2.4.32':
     resolution: {integrity: sha512-RtDBL6WaJZC2k2H1ivuaqlaya+7jJ3XYU7xM4gjlD6gy0CyjmSUyyjllBCrOD9KdRPxKyVE9yeL6m9dZLKPY+A==}
 
-  '@volar/source-map@2.4.33':
-    resolution: {integrity: sha512-wyixlrG2LrwZ3SdQSMn5MZV4++j5BjD7Q0gxaHW1I3XBjXfMN5Dvs7vQvaJJu5n6+xFi0ruGyZK5sprlcYzCsw==}
+  '@volar/source-map@2.4.35':
+    resolution: {integrity: sha512-nu5HHN/pgQQfYAi7pKanGHva9Tp/k/uKSsHF5iMM1Z2NZLd6jUrZvqbYqoph7EHn4Tp/IENDDB++gGicyPxXiA==}
 
   '@volar/test-utils@2.4.30':
     resolution: {integrity: sha512-juUg/EoBxFA/7FgbzznnF7gg2v1pYNMnvLpsm7sGZXw0fa9i20R40V6eftcjudSHH02SLqkuislpgJzskrvQKQ==}
@@ -8246,8 +8249,8 @@ packages:
       typescript:
         optional: true
 
-  '@volar/typescript@2.4.33':
-    resolution: {integrity: sha512-SIcmP2yg3JHT5E+D1CfXVbC1yZM0l+Hg+KJKPg11Otlh8rjVwZbB3jqCY38l9hA/HacFkdt/6txLGfnewC+dNw==}
+  '@volar/typescript@2.4.35':
+    resolution: {integrity: sha512-vwGTiK/ZEh72+VryIUj7MWJKFmktfsscRGJmLAT9OgymS3v5GSmsv8EkKwypRENed1KVY6VblhiQhSixm2sV1Q==}
     peerDependencies:
       typescript: 6.0.3
     peerDependenciesMeta:
@@ -8278,14 +8281,20 @@ packages:
   '@vue/compiler-core@3.5.47':
     resolution: {integrity: sha512-xbUKXtPx9xM48gdpGatozxMydqwwCxwa3N3HRH2bsDwlwgwVPPAY5Of7Zjn9tRuf1bQi9IrNEUvfriA7xYALhA==}
 
+  '@vue/compiler-core@3.5.48':
+    resolution: {integrity: sha512-CmXQCSb3UJMwFzkKU1fHj6q/Ab36BsNwfSmeHF1L1DRNVGwkzOhVoIFtNb3oro0E24OoZWKp2mAe/LYi3wPFjg==}
+
   '@vue/compiler-dom@3.5.47':
     resolution: {integrity: sha512-FSRyMXkIo+qfYNAUFpPipSvXzsbH7uQ2cIcNIk4/kpcSwoy2osIIrVyuPNG1vW6Anvf6kU8Oib+iYs2hBRoikA==}
 
-  '@vue/compiler-sfc@3.5.47':
-    resolution: {integrity: sha512-T2DRi7JtfgcHcrs8Anx3nR04DXmNvyQ63H6zAWCgKSybqZJFlH+U1A6tMwapFrxJLZC7fklLDP8C9BxIuLnHLQ==}
+  '@vue/compiler-dom@3.5.48':
+    resolution: {integrity: sha512-KDOIgoJuUh6kyFpNLG7My2dqSZqlPetdjT7sFXa5WjVgWK07DlBDK17gqhb7uct/OEaxDJ9+CbQKVFbmDZiGEQ==}
 
-  '@vue/compiler-ssr@3.5.47':
-    resolution: {integrity: sha512-7Ck+2eIkftCCw/07GaGJhPoH5UB2GLmP4XQz5BjyVyuL0CEKw0WQvLVb0iTdhMsSdcvcWfKTC+/Tf/NJGOa27w==}
+  '@vue/compiler-sfc@3.5.48':
+    resolution: {integrity: sha512-rrjRGfB2DJ46s65ZY7dXjsxaG44inSUEemPYp06WibTFQib8+7lm/eRWuvg5eOT/8+xK/24CFKHg3nihJLvxFQ==}
+
+  '@vue/compiler-ssr@3.5.48':
+    resolution: {integrity: sha512-rxudMgbXZf8jf0/mUsCtEZd8i/M12aaShdDArimKTMq52saExdGsCR33yt7ylSJHwDFVF3WZp/IGnfRCAMFN1Q==}
 
   '@vue/devtools-api@8.2.1':
     resolution: {integrity: sha512-6u4vXBlIBAC1wMplIZgpyPn7uh/s4Bf6F5bMzvLv+EdJ0aHs/+4B7Ygv864EStQSjRbsRzTko/kUG1A1IejQ3A==}
@@ -8296,29 +8305,32 @@ packages:
   '@vue/devtools-shared@8.2.1':
     resolution: {integrity: sha512-Fkac7lUdGReh6pVOi3AYPRGe82LQqRmAfThW7RRligOAP0ZA/Z1z9XLHDM9dv34pV2HRc79DK8uKPeG2fLnA/g==}
 
-  '@vue/language-core@3.4.1':
-    resolution: {integrity: sha512-xY85jN20QD7ixRF0vKxm2LsQrD6zNHkP9uQe056lA1hm8JS92prpABJkeBI7NVm28FqlKv+xtvq6zrTMKsVcqw==}
+  '@vue/language-core@3.4.4':
+    resolution: {integrity: sha512-FOsM2fR/K2twyC29ZfMvAf2ldW7w5N+GX7pL7n4oyi9bJDvMC7HKLSBUq8CdKUPtcBnqlS4jC9dD1MPa0oGB2Q==}
 
   '@vue/reactivity@3.5.45':
     resolution: {integrity: sha512-WqkyubNWpI4OYBOipSrjIssMdJO8K1i9Zts/Wm8Er10/0msOEwCyWWWvZnAI7WW3kQsTong6DJp8Cbb+vd4cPA==}
 
-  '@vue/reactivity@3.5.47':
-    resolution: {integrity: sha512-6iuspHOyn9yenqhwELQiOeBa+JX3bpLVadwg8cwNkslqcOJZHuSUsbF7EUw92nV4ifKjZzF78EQnLThHwOnfAA==}
+  '@vue/reactivity@3.5.48':
+    resolution: {integrity: sha512-WRxdFLPq8nEx7/jMx69G36OE42K5eTqTYu/2j0Bq+CnaCnMWluWRrFTLCKzu5hVC/tTBwVvAElhR2weLnViY/g==}
 
-  '@vue/runtime-core@3.5.47':
-    resolution: {integrity: sha512-hd5oji/0YlB14d4kLvma8nj9q0ltYuWLS9Oi7IBNdqhNTPNxzmMRi4iRfI6X7I6uf6a7GtD7PZYdGZb/9fvixw==}
+  '@vue/runtime-core@3.5.48':
+    resolution: {integrity: sha512-aYR0CwrCpmObCzv/zAVmXTHGYmwANgobZohLw7AHP8Ixctcm3pIv62P8FgYgn0SiZfqFQeXURYQckf0sBbIyWg==}
 
-  '@vue/runtime-dom@3.5.47':
-    resolution: {integrity: sha512-uESQlsglAWF40lkSuO9Ymto+NCagWP1DbLpZpMvXNCV+AADqxuH5aaxJruy//Yuy0Vt2th/25PYcEawPl3YnBw==}
+  '@vue/runtime-dom@3.5.48':
+    resolution: {integrity: sha512-vypjP3sRZAfzfIjLjeFp2u7qwtQpuQFaML1fuXt6lRuYl5L5ssuJESHLO/nO9i5L5vBr3brf0Cd+7gqImeYu+A==}
 
-  '@vue/server-renderer@3.5.47':
-    resolution: {integrity: sha512-WoHtOIi0msvWk85150TcCEWdKfeEcPO2wo8yQ0lWi1UWiNjiVWi+5ZKYhO4gHe4D5Nb0uBVBzZJOtJfS+JAstA==}
+  '@vue/server-renderer@3.5.48':
+    resolution: {integrity: sha512-8g8cj+B4v4FpusFq9GUSfK4MVEelMAo+0KW1Qb9T4MghAAfl1HL7QkvdsQWHoxcSwpSQrwXiniqJiuifSb9rKg==}
 
   '@vue/shared@3.5.45':
     resolution: {integrity: sha512-ue9fgHmVNPlP7iW3+cxoBX/Cnlw53dHlVSw0JKGY6z1lObg8pHoj928M2nzG4/yVsMZ3NaRZ2s2z61uC16NDwQ==}
 
   '@vue/shared@3.5.47':
     resolution: {integrity: sha512-MrIBiAoWPEs9NBg2ZElTghaUMDfpVL+Zbogw31saY9vmHXShBncOAUzuYkAVASRWB3AsDhgCcn8L9LDG7Lez2Q==}
+
+  '@vue/shared@3.5.48':
+    resolution: {integrity: sha512-ikUHOOKXU+tw2kbPWqEh++rIOXac/ruO7RCEn+iQV0QrtwZUTdBrfmx+i54QyNXLMx5FKxtXcX8jJolwA1WVgw==}
 
   '@vueuse/core@15.0.0':
     resolution: {integrity: sha512-Zv67h5mrk7YHDJsRObx+DXaCBz6RKBUpxqLesJ+3xZNPG6yuQs7ja7kg3veFrrouYLWAqydQ7CwGEbLVxB43Ng==}
@@ -13011,14 +13023,14 @@ packages:
   vscode-uri@3.2.0:
     resolution: {integrity: sha512-m2gXo3bn0G1kT9InzMf07fTbqMbGtyckj3bH5ktLO+1Ssv+yiATZ4dhwaQv9UZWxJh6E9IFGnQyjgWVDWVBDrg==}
 
-  vue-tsc@3.4.1:
-    resolution: {integrity: sha512-0ACJCrew8n0/eEMGcLNlBii7rBfQ4DK8l0SnNtA7PC9M91rCkRw9daYBkakAShJwOMhJPxOa6dgKA+m6qtIzsQ==}
+  vue-tsc@3.4.4:
+    resolution: {integrity: sha512-30Igwsx8RSOw2/KgDFWRr4wOtcJUXukRzlB8VTLrdNqObCcsFpI/mFs7/0K08YB4L+qe7FugeRKzUEKJIMKojg==}
     hasBin: true
     peerDependencies:
       typescript: 6.0.3
 
-  vue@3.5.47:
-    resolution: {integrity: sha512-eb2WX28Y895u9wSVVDXr5pvipHb3U8wSvYqoT5UUqG5idmNjT169BDnhigOfkEP+zI6nDVnhHqZgrERpJ90M0w==}
+  vue@3.5.48:
+    resolution: {integrity: sha512-gKZNTRN5XnjUZsCxzP8FmJPh2CjeyQhigwnmCFugna0DrXhPFm6MQJvq2VBaE5sFcargITTOkpExdhUXzn6SOQ==}
     peerDependencies:
       typescript: 6.0.3
     peerDependenciesMeta:
@@ -16001,6 +16013,32 @@ snapshots:
       - utf-8-validate
       - vite
 
+  '@nullvoxpopuli/ember-rolldown@3.0.3(1de06f0ff1243821cefee8d1933479c4)':
+    dependencies:
+      '@babel/core': 7.29.19
+      '@babel/plugin-transform-typescript': 7.29.19(@babel/core@7.29.19)
+      '@embroider/core': 4.6.11
+      '@jridgewell/remapping': 2.3.5
+      '@nullvoxpopuli/ember-build-tooling-utils': 2.1.1(@babel/runtime@7.29.19)(vite@8.4.2)
+      babel-plugin-ember-template-compilation: 4.0.2
+      content-tag: 4.2.1
+      decorator-transforms: 2.4.0(@babel/core@7.29.19)
+      get-tsconfig: 4.14.3
+      magic-string: 1.4.5
+    optionalDependencies:
+      tsdown: 0.23.10(9c8e1c8ab53aadf8aedb6ae0a6e02cd9)
+      typescript: 6.0.3
+    transitivePeerDependencies:
+      - '@babel/plugin-transform-runtime'
+      - '@babel/runtime'
+      - '@glint/template'
+      - bufferutil
+      - canvas
+      - rolldown
+      - supports-color
+      - utf-8-validate
+      - vite
+
   '@nullvoxpopuli/ember-rolldown@3.0.3(271985e1d41cc7e9065758036670bccb)':
     dependencies:
       '@babel/core': 7.29.19
@@ -16105,58 +16143,6 @@ snapshots:
       - utf-8-validate
       - vite
 
-  '@nullvoxpopuli/ember-rolldown@3.0.3(714450bd38055bde098ac0a206ba75bb)':
-    dependencies:
-      '@babel/core': 7.29.19
-      '@babel/plugin-transform-typescript': 7.29.19(@babel/core@7.29.19)
-      '@embroider/core': 4.6.11
-      '@jridgewell/remapping': 2.3.5
-      '@nullvoxpopuli/ember-build-tooling-utils': 2.1.1(@babel/runtime@7.29.19)
-      babel-plugin-ember-template-compilation: 4.0.2
-      content-tag: 4.2.1
-      decorator-transforms: 2.4.0(@babel/core@7.29.19)
-      get-tsconfig: 4.14.3
-      magic-string: 1.4.5
-    optionalDependencies:
-      tsdown: 0.23.10(ce8e3bdfd25691c27c04fe06da4742b4)
-      typescript: 6.0.3
-    transitivePeerDependencies:
-      - '@babel/plugin-transform-runtime'
-      - '@babel/runtime'
-      - '@glint/template'
-      - bufferutil
-      - canvas
-      - rolldown
-      - supports-color
-      - utf-8-validate
-      - vite
-
-  '@nullvoxpopuli/ember-rolldown@3.0.3(7822ae7218428a4ea007adc39ecbe24a)':
-    dependencies:
-      '@babel/core': 7.29.19
-      '@babel/plugin-transform-typescript': 7.29.19(@babel/core@7.29.19)
-      '@embroider/core': 4.6.11
-      '@jridgewell/remapping': 2.3.5
-      '@nullvoxpopuli/ember-build-tooling-utils': 2.1.1(@babel/runtime@7.29.19)(vite@8.4.2)
-      babel-plugin-ember-template-compilation: 4.0.2
-      content-tag: 4.2.1
-      decorator-transforms: 2.4.0(@babel/core@7.29.19)
-      get-tsconfig: 4.14.3
-      magic-string: 1.4.5
-    optionalDependencies:
-      tsdown: 0.23.10(ce8e3bdfd25691c27c04fe06da4742b4)
-      typescript: 6.0.3
-    transitivePeerDependencies:
-      - '@babel/plugin-transform-runtime'
-      - '@babel/runtime'
-      - '@glint/template'
-      - bufferutil
-      - canvas
-      - rolldown
-      - supports-color
-      - utf-8-validate
-      - vite
-
   '@nullvoxpopuli/ember-rolldown@3.0.3(aa1a1ab54d864164523cc0f72e9ab057)':
     dependencies:
       '@babel/core': 7.29.19
@@ -16197,6 +16183,32 @@ snapshots:
       magic-string: 1.4.5
     optionalDependencies:
       tsdown: 0.23.10(typescript@6.0.3)
+      typescript: 6.0.3
+    transitivePeerDependencies:
+      - '@babel/plugin-transform-runtime'
+      - '@babel/runtime'
+      - '@glint/template'
+      - bufferutil
+      - canvas
+      - rolldown
+      - supports-color
+      - utf-8-validate
+      - vite
+
+  '@nullvoxpopuli/ember-rolldown@3.0.3(ca23c18de90a63b00f4c2367f1e7ccaa)':
+    dependencies:
+      '@babel/core': 7.29.19
+      '@babel/plugin-transform-typescript': 7.29.19(@babel/core@7.29.19)
+      '@embroider/core': 4.6.11
+      '@jridgewell/remapping': 2.3.5
+      '@nullvoxpopuli/ember-build-tooling-utils': 2.1.1(@babel/runtime@7.29.19)
+      babel-plugin-ember-template-compilation: 4.0.2
+      content-tag: 4.2.1
+      decorator-transforms: 2.4.0(@babel/core@7.29.19)
+      get-tsconfig: 4.14.3
+      magic-string: 1.4.5
+    optionalDependencies:
+      tsdown: 0.23.10(9c8e1c8ab53aadf8aedb6ae0a6e02cd9)
       typescript: 6.0.3
     transitivePeerDependencies:
       - '@babel/plugin-transform-runtime'
@@ -16926,6 +16938,8 @@ snapshots:
   '@rolldown/pluginutils@1.0.1': {}
 
   '@rolldown/pluginutils@1.1.1': {}
+
+  '@rolldown/pluginutils@1.1.2': {}
 
   '@rollup/plugin-babel@6.1.0(@babel/core@7.29.19)(rollup@4.71.0)':
     dependencies:
@@ -17803,17 +17817,17 @@ snapshots:
     dependencies:
       '@types/trusted-types': 2.0.7
 
-  '@vitejs/plugin-vue@6.1.1(731c1419bf8009f17ab0f0ae18acd2f0)':
+  '@vitejs/plugin-vue@6.1.2(43a7f0cd33c6231eb2fa40c0750c30c2)':
     dependencies:
-      '@rolldown/pluginutils': 1.1.1
+      '@rolldown/pluginutils': 1.1.2
       vite: 8.4.2(@types/node@26.6.12)
-      vue: 3.5.47(typescript@6.0.3)
+      vue: 3.5.48(typescript@6.0.3)
 
-  '@vitejs/plugin-vue@6.1.1(813b91596a0271ae11e7e3e5803063b5)':
+  '@vitejs/plugin-vue@6.1.2(f8f3c855c07fd55856ddeacd01b34070)':
     dependencies:
-      '@rolldown/pluginutils': 1.1.1
+      '@rolldown/pluginutils': 1.1.2
       vite: 8.4.2
-      vue: 3.5.47(typescript@7.1.0-beta)
+      vue: 3.5.48(typescript@7.1.0-beta)
 
   '@vitest/mocker@5.1.2(vite@8.4.2(@types/node@26.6.12))':
     dependencies:
@@ -17852,9 +17866,9 @@ snapshots:
     dependencies:
       '@volar/source-map': 2.4.32
 
-  '@volar/language-core@2.4.33':
+  '@volar/language-core@2.4.35':
     dependencies:
-      '@volar/source-map': 2.4.33
+      '@volar/source-map': 2.4.35
 
   '@volar/language-server@2.4.30(typescript@6.0.3)':
     dependencies:
@@ -17920,9 +17934,9 @@ snapshots:
     optionalDependencies:
       typescript: 7.1.0-beta
 
-  '@volar/language-service@2.4.33(typescript@7.1.0-beta)':
+  '@volar/language-service@2.4.35(typescript@7.1.0-beta)':
     dependencies:
-      '@volar/language-core': 2.4.33
+      '@volar/language-core': 2.4.35
       vscode-languageserver-protocol: 3.18.5
       vscode-languageserver-textdocument: 1.0.16
       vscode-uri: 3.2.0
@@ -17933,7 +17947,7 @@ snapshots:
 
   '@volar/source-map@2.4.32': {}
 
-  '@volar/source-map@2.4.33': {}
+  '@volar/source-map@2.4.35': {}
 
   '@volar/test-utils@2.4.30(typescript@6.0.3)':
     dependencies:
@@ -17989,10 +18003,10 @@ snapshots:
     optionalDependencies:
       typescript: 7.1.0-beta
 
-  '@volar/typescript@2.4.33(typescript@7.1.0-beta)':
+  '@volar/typescript@2.4.35(typescript@7.1.0-beta)':
     dependencies:
-      '@volar/language-core': 2.4.33
-      '@volar/language-service': 2.4.33(typescript@7.1.0-beta)
+      '@volar/language-core': 2.4.35
+      '@volar/language-service': 2.4.35(typescript@7.1.0-beta)
       path-browserify: 1.0.1
       vscode-uri: 3.2.0
     optionalDependencies:
@@ -18024,7 +18038,7 @@ snapshots:
       '@babel/helper-module-imports': 8.0.0
       '@babel/helper-plugin-utils': 8.0.1(@babel/core@7.29.19)
       '@babel/parser': 7.29.19
-      '@vue/compiler-sfc': 3.5.47
+      '@vue/compiler-sfc': 3.5.48
     transitivePeerDependencies:
       - supports-color
 
@@ -18036,27 +18050,40 @@ snapshots:
       estree-walker: 2.0.2
       source-map-js: 1.3.0
 
+  '@vue/compiler-core@3.5.48':
+    dependencies:
+      '@babel/parser': 7.29.19
+      '@vue/shared': 3.5.48
+      entities: 7.0.1
+      estree-walker: 2.0.2
+      source-map-js: 1.3.0
+
   '@vue/compiler-dom@3.5.47':
     dependencies:
       '@vue/compiler-core': 3.5.47
       '@vue/shared': 3.5.47
 
-  '@vue/compiler-sfc@3.5.47':
+  '@vue/compiler-dom@3.5.48':
+    dependencies:
+      '@vue/compiler-core': 3.5.48
+      '@vue/shared': 3.5.48
+
+  '@vue/compiler-sfc@3.5.48':
     dependencies:
       '@babel/parser': 7.29.19
-      '@vue/compiler-core': 3.5.47
-      '@vue/compiler-dom': 3.5.47
-      '@vue/compiler-ssr': 3.5.47
-      '@vue/shared': 3.5.47
+      '@vue/compiler-core': 3.5.48
+      '@vue/compiler-dom': 3.5.48
+      '@vue/compiler-ssr': 3.5.48
+      '@vue/shared': 3.5.48
       estree-walker: 2.0.2
       magic-string: 0.30.21
       postcss: 8.5.34
       source-map-js: 1.3.0
 
-  '@vue/compiler-ssr@3.5.47':
+  '@vue/compiler-ssr@3.5.48':
     dependencies:
-      '@vue/compiler-dom': 3.5.47
-      '@vue/shared': 3.5.47
+      '@vue/compiler-dom': 3.5.48
+      '@vue/shared': 3.5.48
 
   '@vue/devtools-api@8.2.1':
     dependencies:
@@ -18071,12 +18098,13 @@ snapshots:
 
   '@vue/devtools-shared@8.2.1': {}
 
-  '@vue/language-core@3.4.1':
+  '@vue/language-core@3.4.4':
     dependencies:
-      '@volar/language-core': 2.4.33
+      '@volar/language-core': 2.4.35
       '@vue/compiler-dom': 3.5.47
       '@vue/shared': 3.5.47
       alien-signals: 3.2.1
+      entities: 7.0.1
       muggle-string: 0.4.1
       path-browserify: 1.0.1
       picomatch: 4.0.7
@@ -18085,52 +18113,54 @@ snapshots:
     dependencies:
       '@vue/shared': 3.5.45
 
-  '@vue/reactivity@3.5.47':
+  '@vue/reactivity@3.5.48':
     dependencies:
-      '@vue/shared': 3.5.47
+      '@vue/shared': 3.5.48
 
-  '@vue/runtime-core@3.5.47':
+  '@vue/runtime-core@3.5.48':
     dependencies:
-      '@vue/reactivity': 3.5.47
-      '@vue/shared': 3.5.47
+      '@vue/reactivity': 3.5.48
+      '@vue/shared': 3.5.48
 
-  '@vue/runtime-dom@3.5.47':
+  '@vue/runtime-dom@3.5.48':
     dependencies:
-      '@vue/reactivity': 3.5.47
-      '@vue/runtime-core': 3.5.47
-      '@vue/shared': 3.5.47
+      '@vue/reactivity': 3.5.48
+      '@vue/runtime-core': 3.5.48
+      '@vue/shared': 3.5.48
       csstype: 3.2.4
 
-  '@vue/server-renderer@3.5.47':
+  '@vue/server-renderer@3.5.48':
     dependencies:
-      '@vue/compiler-ssr': 3.5.47
-      '@vue/runtime-dom': 3.5.47
-      '@vue/shared': 3.5.47
+      '@vue/compiler-ssr': 3.5.48
+      '@vue/runtime-dom': 3.5.48
+      '@vue/shared': 3.5.48
 
   '@vue/shared@3.5.45': {}
 
   '@vue/shared@3.5.47': {}
 
-  '@vueuse/core@15.0.0(vue@3.5.47(typescript@6.0.3))':
+  '@vue/shared@3.5.48': {}
+
+  '@vueuse/core@15.0.0(vue@3.5.48(typescript@6.0.3))':
     dependencies:
       '@types/web-bluetooth': 0.0.21
       '@vueuse/metadata': 15.0.0
-      '@vueuse/shared': 15.0.0(vue@3.5.47(typescript@6.0.3))
-      vue: 3.5.47(typescript@6.0.3)
+      '@vueuse/shared': 15.0.0(vue@3.5.48(typescript@6.0.3))
+      vue: 3.5.48(typescript@6.0.3)
 
-  '@vueuse/integrations@15.0.0(32c78f5417669701daa5de0104d5808f)':
+  '@vueuse/integrations@15.0.0(ca9f419f1478554200a9e7f351c85f09)':
     dependencies:
-      '@vueuse/core': 15.0.0(vue@3.5.47(typescript@6.0.3))
-      '@vueuse/shared': 15.0.0(vue@3.5.47(typescript@6.0.3))
-      vue: 3.5.47(typescript@6.0.3)
+      '@vueuse/core': 15.0.0(vue@3.5.48(typescript@6.0.3))
+      '@vueuse/shared': 15.0.0(vue@3.5.48(typescript@6.0.3))
+      vue: 3.5.48(typescript@6.0.3)
     optionalDependencies:
       focus-trap: 8.2.4
 
   '@vueuse/metadata@15.0.0': {}
 
-  '@vueuse/shared@15.0.0(vue@3.5.47(typescript@6.0.3))':
+  '@vueuse/shared@15.0.0(vue@3.5.48(typescript@6.0.3))':
     dependencies:
-      vue: 3.5.47(typescript@6.0.3)
+      vue: 3.5.48(typescript@6.0.3)
 
   '@warp-drive-internal/specs@file:specs(202826468c636725135105d7ee1d60cf)':
     dependencies:
@@ -18632,12 +18662,67 @@ snapshots:
       - vite
       - vue-tsc
 
-  '@warp-drive/internal-config@file:tools/internal-config(4bf010564766798d4e89f8f3b72b1d97)':
+  '@warp-drive/internal-config@file:tools/internal-config(44305fd426c1a67613a60e2c181381ee)':
     dependencies:
       '@babel/core': 7.29.19
       '@babel/eslint-parser': 8.1.8(@babel/core@7.29.19)(eslint@10.17.0)
       '@eslint/js': 10.0.1(eslint@10.17.0)
-      '@nullvoxpopuli/ember-rolldown': 3.0.3(7822ae7218428a4ea007adc39ecbe24a)
+      '@nullvoxpopuli/ember-rolldown': 3.0.3(ca23c18de90a63b00f4c2367f1e7ccaa)
+      '@rolldown/plugin-babel': 0.3.2(f6122af182569da39a33fbcd8711d4f4)
+      '@rollup/plugin-babel': 7.2.1(@babel/core@7.29.19)
+      '@types/debug': 4.1.13
+      '@typescript-eslint/eslint-plugin': 8.76.0(dcf0e9e2f34563a5a6819e12c60eea4c)
+      '@typescript-eslint/parser': 8.76.0(eslint@10.17.0)(typescript@6.0.3)
+      comment-json: 5.0.0
+      debug: 4.4.3
+      ember-eslint-parser: 0.16.1(79078ec7a8e1ffe0752438395b4b73fc)
+      eslint: 10.17.0
+      eslint-config-prettier: 10.2.0(eslint@10.17.0)
+      eslint-plugin-import-x: 4.20.2(39a8a06e95be17d5b58cf5d4939e346c)
+      eslint-plugin-mocha: 12.0.2(eslint@10.17.0)
+      eslint-plugin-n: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
+      eslint-plugin-qunit: 8.2.6(eslint@10.17.0)
+      globals: 17.15.0
+      tsdown: 0.23.10(9c8e1c8ab53aadf8aedb6ae0a6e02cd9)
+      typescript: 6.0.3
+      typescript-eslint: 8.76.0(eslint@10.17.0)(typescript@6.0.3)
+    transitivePeerDependencies:
+      - '@arethetypeswrong/core'
+      - '@babel/plugin-transform-runtime'
+      - '@babel/runtime'
+      - '@glint/template'
+      - '@tsdown/css'
+      - '@tsdown/exe'
+      - '@types/babel__core'
+      - '@typescript-eslint/utils'
+      - '@typescript/native'
+      - '@vitejs/devtools'
+      - '@volar/typescript'
+      - '@vue/language-core'
+      - '@yuku-toolchain/wasm'
+      - bufferutil
+      - canvas
+      - eslint-import-resolver-node
+      - jiti
+      - publint
+      - rolldown
+      - rollup
+      - supports-color
+      - ts-declaration-location
+      - tsrs
+      - tsx
+      - unplugin-unused
+      - unrun
+      - utf-8-validate
+      - vite
+      - vue-tsc
+
+  '@warp-drive/internal-config@file:tools/internal-config(4f736e95e96f22426e534f47b1b860ce)':
+    dependencies:
+      '@babel/core': 7.29.19
+      '@babel/eslint-parser': 8.1.8(@babel/core@7.29.19)(eslint@10.17.0)
+      '@eslint/js': 10.0.1(eslint@10.17.0)
+      '@nullvoxpopuli/ember-rolldown': 3.0.3(1de06f0ff1243821cefee8d1933479c4)
       '@rolldown/plugin-babel': 0.3.2(21b856de2c8034666a67da6395711c9c)
       '@rollup/plugin-babel': 7.2.1(@babel/core@7.29.19)
       '@types/debug': 4.1.13
@@ -18653,7 +18738,7 @@ snapshots:
       eslint-plugin-n: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
       eslint-plugin-qunit: 8.2.6(eslint@10.17.0)
       globals: 17.15.0
-      tsdown: 0.23.10(ce8e3bdfd25691c27c04fe06da4742b4)
+      tsdown: 0.23.10(9c8e1c8ab53aadf8aedb6ae0a6e02cd9)
       typescript: 6.0.3
       typescript-eslint: 8.76.0(eslint@10.17.0)(typescript@6.0.3)
     transitivePeerDependencies:
@@ -18962,61 +19047,6 @@ snapshots:
       - vite
       - vue-tsc
 
-  '@warp-drive/internal-config@file:tools/internal-config(ed40188c7e432b7a68b4f8dac5950e98)':
-    dependencies:
-      '@babel/core': 7.29.19
-      '@babel/eslint-parser': 8.1.8(@babel/core@7.29.19)(eslint@10.17.0)
-      '@eslint/js': 10.0.1(eslint@10.17.0)
-      '@nullvoxpopuli/ember-rolldown': 3.0.3(714450bd38055bde098ac0a206ba75bb)
-      '@rolldown/plugin-babel': 0.3.2(f6122af182569da39a33fbcd8711d4f4)
-      '@rollup/plugin-babel': 7.2.1(@babel/core@7.29.19)
-      '@types/debug': 4.1.13
-      '@typescript-eslint/eslint-plugin': 8.76.0(dcf0e9e2f34563a5a6819e12c60eea4c)
-      '@typescript-eslint/parser': 8.76.0(eslint@10.17.0)(typescript@6.0.3)
-      comment-json: 5.0.0
-      debug: 4.4.3
-      ember-eslint-parser: 0.16.1(79078ec7a8e1ffe0752438395b4b73fc)
-      eslint: 10.17.0
-      eslint-config-prettier: 10.2.0(eslint@10.17.0)
-      eslint-plugin-import-x: 4.20.2(39a8a06e95be17d5b58cf5d4939e346c)
-      eslint-plugin-mocha: 12.0.2(eslint@10.17.0)
-      eslint-plugin-n: 18.6.0(eslint@10.17.0)(typescript@6.0.3)
-      eslint-plugin-qunit: 8.2.6(eslint@10.17.0)
-      globals: 17.15.0
-      tsdown: 0.23.10(ce8e3bdfd25691c27c04fe06da4742b4)
-      typescript: 6.0.3
-      typescript-eslint: 8.76.0(eslint@10.17.0)(typescript@6.0.3)
-    transitivePeerDependencies:
-      - '@arethetypeswrong/core'
-      - '@babel/plugin-transform-runtime'
-      - '@babel/runtime'
-      - '@glint/template'
-      - '@tsdown/css'
-      - '@tsdown/exe'
-      - '@types/babel__core'
-      - '@typescript-eslint/utils'
-      - '@typescript/native'
-      - '@vitejs/devtools'
-      - '@volar/typescript'
-      - '@vue/language-core'
-      - '@yuku-toolchain/wasm'
-      - bufferutil
-      - canvas
-      - eslint-import-resolver-node
-      - jiti
-      - publint
-      - rolldown
-      - rollup
-      - supports-color
-      - ts-declaration-location
-      - tsrs
-      - tsx
-      - unplugin-unused
-      - unrun
-      - utf-8-validate
-      - vite
-      - vue-tsc
-
   '@warp-drive/internal-config@file:tools/internal-config(f79451580e3c2369d94e78b7c59f5f47)':
     dependencies:
       '@babel/core': 7.29.19
@@ -19212,9 +19242,9 @@ snapshots:
       vitepress: 2.0.0-alpha.21(@types/node@26.6.12)(typescript@6.0.3)
       vitepress-plugin-group-icons: 1.8.2(vite@8.4.2(@types/node@26.6.12))
       vitepress-plugin-llms: 1.15.0
-      vitepress-plugin-mermaid: 2.0.17(a92fbb73d0eaa5652a2af2530c502c59)
-      vitepress-plugin-tabs: 0.9.1(737d9c299d77823280d2df6c09e57b1a)
-      vue: 3.5.47(typescript@6.0.3)
+      vitepress-plugin-mermaid: 2.0.17(e8ba7feddf654b1b108820f5406d6ba0)
+      vitepress-plugin-tabs: 0.9.1(59ed06b10265d9bab09da91f6b7b0fea)
+      vue: 3.5.48(typescript@6.0.3)
     transitivePeerDependencies:
       - '@rspack/core'
       - '@types/babel__core'
@@ -19464,11 +19494,11 @@ snapshots:
       - '@glint/template'
       - supports-color
 
-  '@warp-drive/vue@file:warp-drive-packages/vue(2b63b8c0cac2629b808451641624746b)':
+  '@warp-drive/vue@file:warp-drive-packages/vue(12fadf8b02a21c771ae2b9b604b2bdd4)':
     dependencies:
       '@embroider/macros': 1.21.4
       '@warp-drive/core': file:warp-drive-packages/core(@babel/core@7.29.19)
-      vue: 3.5.47(typescript@7.1.0-beta)
+      vue: 3.5.48(typescript@7.1.0-beta)
     transitivePeerDependencies:
       - '@babel/core'
       - '@glint/template'
@@ -23138,19 +23168,7 @@ snapshots:
 
   robust-predicates@3.0.3: {}
 
-  rolldown-plugin-dts@0.31.0(2ff849a0aec577679a3e925236072051):
-    dependencies:
-      get-tsconfig: 5.0.0-beta.7
-      obug: 3.0.0
-      rolldown: 1.5.0
-      yuku: 0.30.1
-    optionalDependencies:
-      typescript: 7.1.0-beta
-      vue-tsc: 3.4.1(typescript@7.1.0-beta)
-    transitivePeerDependencies:
-      - '@yuku-toolchain/wasm'
-
-  rolldown-plugin-dts@0.31.0(8cbfa5419a8e613b543682d61823f758):
+  rolldown-plugin-dts@0.31.0(3ef839841e3b2523a709f89bb61bd5cb):
     dependencies:
       get-tsconfig: 5.0.0-beta.7
       obug: 3.0.0
@@ -23158,7 +23176,19 @@ snapshots:
       yuku: 0.30.1
     optionalDependencies:
       typescript: 6.0.3
-      vue-tsc: 3.4.1(typescript@7.1.0-beta)
+      vue-tsc: 3.4.4(typescript@7.1.0-beta)
+    transitivePeerDependencies:
+      - '@yuku-toolchain/wasm'
+
+  rolldown-plugin-dts@0.31.0(402553ccf1fbe2749d3d5d9a46086a74):
+    dependencies:
+      get-tsconfig: 5.0.0-beta.7
+      obug: 3.0.0
+      rolldown: 1.5.0
+      yuku: 0.30.1
+    optionalDependencies:
+      typescript: 7.1.0-beta
+      vue-tsc: 3.4.4(typescript@7.1.0-beta)
     transitivePeerDependencies:
       - '@yuku-toolchain/wasm'
 
@@ -24021,7 +24051,7 @@ snapshots:
 
   ts-dedent@2.3.0: {}
 
-  tsdown@0.23.10(1112f99a9645bdf6d39754d20c06005a):
+  tsdown@0.23.10(9c8e1c8ab53aadf8aedb6ae0a6e02cd9):
     dependencies:
       cac: 7.1.1
       defu: 6.1.7
@@ -24031,32 +24061,7 @@ snapshots:
       obug: 3.0.0
       picomatch: 4.0.7
       rolldown: 1.5.0
-      rolldown-plugin-dts: 0.31.0(2ff849a0aec577679a3e925236072051)
-      tinyexec: 1.5.1
-      tinyglobby: 0.2.17
-      tinyps: 0.5.2
-      unconfig-core: 7.5.0
-      verkit: 0.5.0
-    optionalDependencies:
-      typescript: 7.1.0-beta
-    transitivePeerDependencies:
-      - '@volar/typescript'
-      - '@vue/language-core'
-      - '@yuku-toolchain/wasm'
-      - tsrs
-      - vue-tsc
-
-  tsdown@0.23.10(ce8e3bdfd25691c27c04fe06da4742b4):
-    dependencies:
-      cac: 7.1.1
-      defu: 6.1.7
-      empathic: 2.1.0
-      hookable: 6.1.2
-      import-without-cache: 0.4.1
-      obug: 3.0.0
-      picomatch: 4.0.7
-      rolldown: 1.5.0
-      rolldown-plugin-dts: 0.31.0(8cbfa5419a8e613b543682d61823f758)
+      rolldown-plugin-dts: 0.31.0(3ef839841e3b2523a709f89bb61bd5cb)
       tinyexec: 1.5.1
       tinyglobby: 0.2.17
       tinyps: 0.5.2
@@ -24064,6 +24069,31 @@ snapshots:
       verkit: 0.5.0
     optionalDependencies:
       typescript: 6.0.3
+    transitivePeerDependencies:
+      - '@volar/typescript'
+      - '@vue/language-core'
+      - '@yuku-toolchain/wasm'
+      - tsrs
+      - vue-tsc
+
+  tsdown@0.23.10(f1c7c288dd27854ef9d3f138e7a9ae9b):
+    dependencies:
+      cac: 7.1.1
+      defu: 6.1.7
+      empathic: 2.1.0
+      hookable: 6.1.2
+      import-without-cache: 0.4.1
+      obug: 3.0.0
+      picomatch: 4.0.7
+      rolldown: 1.5.0
+      rolldown-plugin-dts: 0.31.0(402553ccf1fbe2749d3d5d9a46086a74)
+      tinyexec: 1.5.1
+      tinyglobby: 0.2.17
+      tinyps: 0.5.2
+      unconfig-core: 7.5.0
+      verkit: 0.5.0
+    optionalDependencies:
+      typescript: 7.1.0-beta
     transitivePeerDependencies:
       - '@volar/typescript'
       - '@vue/language-core'
@@ -24322,7 +24352,7 @@ snapshots:
 
   unpipe@1.0.0: {}
 
-  unplugin-vue@8.0.1(vue@3.5.47(typescript@7.1.0-beta)):
+  unplugin-vue@8.0.1(vue@3.5.48(typescript@7.1.0-beta)):
     dependencies:
       '@jridgewell/gen-mapping': 0.3.13
       '@jridgewell/trace-mapping': 0.3.31
@@ -24330,7 +24360,7 @@ snapshots:
       obug: 3.0.0
       unplugin: 3.7.0(vite@8.4.2)
       vite: 8.4.2
-      vue: 3.5.47(typescript@7.1.0-beta)
+      vue: 3.5.48(typescript@7.1.0-beta)
     transitivePeerDependencies:
       - '@farmfe/core'
       - '@rsbuild/core'
@@ -24530,18 +24560,18 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  vitepress-plugin-mermaid@2.0.17(a92fbb73d0eaa5652a2af2530c502c59):
+  vitepress-plugin-mermaid@2.0.17(e8ba7feddf654b1b108820f5406d6ba0):
     dependencies:
       mermaid: 12.4.1
       vitepress: 2.0.0-alpha.21(@types/node@26.6.12)(typescript@6.0.3)
-      vue: 3.5.47(typescript@6.0.3)
+      vue: 3.5.48(typescript@6.0.3)
     optionalDependencies:
       '@mermaid-js/mermaid-mindmap': 9.3.0
 
-  vitepress-plugin-tabs@0.9.1(737d9c299d77823280d2df6c09e57b1a):
+  vitepress-plugin-tabs@0.9.1(59ed06b10265d9bab09da91f6b7b0fea):
     dependencies:
       vitepress: 2.0.0-alpha.21(@types/node@26.6.12)(typescript@6.0.3)
-      vue: 3.5.47(typescript@6.0.3)
+      vue: 3.5.48(typescript@6.0.3)
 
   vitepress@2.0.0-alpha.21(@types/node@26.6.12)(typescript@6.0.3):
     dependencies:
@@ -24551,17 +24581,17 @@ snapshots:
       '@iconify-json/simple-icons': 1.2.101
       '@shikijs/transformers': 4.6.0
       '@types/markdown-it': 14.2.0
-      '@vitejs/plugin-vue': 6.1.1(731c1419bf8009f17ab0f0ae18acd2f0)
+      '@vitejs/plugin-vue': 6.1.2(43a7f0cd33c6231eb2fa40c0750c30c2)
       '@vue/devtools-api': 8.2.1
       '@vue/shared': 3.5.45
-      '@vueuse/core': 15.0.0(vue@3.5.47(typescript@6.0.3))
-      '@vueuse/integrations': 15.0.0(32c78f5417669701daa5de0104d5808f)
+      '@vueuse/core': 15.0.0(vue@3.5.48(typescript@6.0.3))
+      '@vueuse/integrations': 15.0.0(ca9f419f1478554200a9e7f351c85f09)
       focus-trap: 8.2.4
       mark.js: 8.11.1
       minisearch: 7.2.0
       shiki: 4.6.0
       vite: 8.4.2(@types/node@26.6.12)
-      vue: 3.5.47(typescript@6.0.3)
+      vue: 3.5.48(typescript@6.0.3)
     transitivePeerDependencies:
       - '@types/node'
       - '@vitejs/devtools'
@@ -24686,29 +24716,29 @@ snapshots:
 
   vscode-uri@3.2.0: {}
 
-  vue-tsc@3.4.1(typescript@7.1.0-beta):
+  vue-tsc@3.4.4(typescript@7.1.0-beta):
     dependencies:
-      '@volar/typescript': 2.4.33(typescript@7.1.0-beta)
-      '@vue/language-core': 3.4.1
+      '@volar/typescript': 2.4.35(typescript@7.1.0-beta)
+      '@vue/language-core': 3.4.4
       typescript: 7.1.0-beta
 
-  vue@3.5.47(typescript@6.0.3):
+  vue@3.5.48(typescript@6.0.3):
     dependencies:
-      '@vue/compiler-dom': 3.5.47
-      '@vue/compiler-sfc': 3.5.47
-      '@vue/runtime-dom': 3.5.47
-      '@vue/server-renderer': 3.5.47
-      '@vue/shared': 3.5.47
+      '@vue/compiler-dom': 3.5.48
+      '@vue/compiler-sfc': 3.5.48
+      '@vue/runtime-dom': 3.5.48
+      '@vue/server-renderer': 3.5.48
+      '@vue/shared': 3.5.48
     optionalDependencies:
       typescript: 6.0.3
 
-  vue@3.5.47(typescript@7.1.0-beta):
+  vue@3.5.48(typescript@7.1.0-beta):
     dependencies:
-      '@vue/compiler-dom': 3.5.47
-      '@vue/compiler-sfc': 3.5.47
-      '@vue/runtime-dom': 3.5.47
-      '@vue/server-renderer': 3.5.47
-      '@vue/shared': 3.5.47
+      '@vue/compiler-dom': 3.5.48
+      '@vue/compiler-sfc': 3.5.48
+      '@vue/runtime-dom': 3.5.48
+      '@vue/server-renderer': 3.5.48
+      '@vue/shared': 3.5.48
     optionalDependencies:
       typescript: 7.1.0-beta
 
