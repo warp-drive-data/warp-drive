@@ -388,9 +388,9 @@ catalog:
   mermaid: ^12.4.1
   mocha: ^12.0.3
   morgan: ^1.12.1
-  oxfmt: ^0.82.0
-  oxlint: ^1.97.0
-  oxlint-tsgolint: ^7.0.2009
+  oxfmt: ^0.84.0
+  oxlint: ^1.99.0
+  oxlint-tsgolint: ^7.1.2000
   pretender: ^3.4.7
   prettier: ^3.10.3
   prettier-plugin-ember-template-tag: ^2.1.9
@@ -416,7 +416,7 @@ catalog:
   typedoc-plugin-no-inherit: ^1.6.1
   typedoc-vitepress-theme: ^1.1.4
   typescript: ^6.0.3
-  typescript-7: "npm:typescript@7.1.0-beta"
+  typescript-7: "npm:typescript@7.1.2"
   typescript-eslint: ^8.76.0
   typescript-toastify: ^1.0.4
   unplugin-vue: ^8.0.1
